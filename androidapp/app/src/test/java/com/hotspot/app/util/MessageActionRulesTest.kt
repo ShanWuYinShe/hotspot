@@ -7,7 +7,7 @@ class MessageActionRulesTest {
     @Test
     fun ownTextMessageCanCopyEditAndRecall() {
         assertEquals(
-            listOf(MessageAction.LIKE, MessageAction.COPY, MessageAction.EDIT, MessageAction.RECALL),
+            listOf(MessageAction.LIKE, MessageAction.REPLY, MessageAction.COPY, MessageAction.EDIT, MessageAction.RECALL),
             MessageActionRules.availableActions(isMine = true, isRecalled = false, type = "text", content = "hi"),
         )
     }
@@ -15,7 +15,7 @@ class MessageActionRulesTest {
     @Test
     fun otherTextMessageCanCopyAndReportButNotEdit() {
         assertEquals(
-            listOf(MessageAction.LIKE, MessageAction.COPY, MessageAction.REPORT),
+            listOf(MessageAction.LIKE, MessageAction.REPLY, MessageAction.COPY, MessageAction.REPORT),
             MessageActionRules.availableActions(isMine = false, isRecalled = false, type = "text", content = "hi"),
         )
     }
@@ -23,11 +23,11 @@ class MessageActionRulesTest {
     @Test
     fun imageMessageHasNoCopyOrEditOnlyRecallOrReport() {
         assertEquals(
-            listOf(MessageAction.LIKE, MessageAction.RECALL),
+            listOf(MessageAction.LIKE, MessageAction.REPLY, MessageAction.RECALL),
             MessageActionRules.availableActions(isMine = true, isRecalled = false, type = "image", content = null),
         )
         assertEquals(
-            listOf(MessageAction.LIKE, MessageAction.REPORT),
+            listOf(MessageAction.LIKE, MessageAction.REPLY, MessageAction.REPORT),
             MessageActionRules.availableActions(isMine = false, isRecalled = false, type = "image", content = null),
         )
     }
@@ -35,7 +35,7 @@ class MessageActionRulesTest {
     @Test
     fun blankTextMessageCannotCopyOrEdit() {
         assertEquals(
-            listOf(MessageAction.LIKE, MessageAction.RECALL),
+            listOf(MessageAction.LIKE, MessageAction.REPLY, MessageAction.RECALL),
             MessageActionRules.availableActions(isMine = true, isRecalled = false, type = "text", content = "  "),
         )
     }

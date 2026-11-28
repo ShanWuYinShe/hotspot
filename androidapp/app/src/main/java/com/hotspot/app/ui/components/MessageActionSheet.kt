@@ -140,6 +140,7 @@ fun MessageActionSheet(
 
 private fun actionLabel(action: MessageAction, liked: Boolean): String = when (action) {
     MessageAction.LIKE -> if (liked) "取消点赞" else "点赞"
+    MessageAction.REPLY -> "回复"
     MessageAction.COPY -> "复制"
     MessageAction.EDIT -> "编辑"
     MessageAction.RECALL -> "撤回"

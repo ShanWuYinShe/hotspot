@@ -1,7 +1,7 @@
 package com.hotspot.app.util
 
 /** 消息长按操作（私聊/群聊共用）：点赞、复制、编辑（自己的文本）、撤回（自己的）、举报（他人的）。 */
-enum class MessageAction { LIKE, COPY, EDIT, RECALL, REPORT }
+enum class MessageAction { LIKE, REPLY, COPY, EDIT, RECALL, REPORT }
 
 object MessageActionRules {
     /**
@@ -18,9 +18,13 @@ object MessageActionRules {
         content: String?,
         /** 是否仍在撤回时间窗内（调用方按 limits.message_recall_window_seconds 计算）。 */
         withinRecallWindow: Boolean = true,
+        /** 是否提供引用回复（群聊端入口尚未实现，先关闭以免菜单出现无效项）。 */
+        allowReply: Boolean = true,
     ): List<MessageAction> = buildList {
         if (isRecalled || type == "system") return@buildList
         add(MessageAction.LIKE)
+        // 引用回复：任何未撤回、非系统消息都可被引用（自己/他人的都行）
+        if (allowReply) add(MessageAction.REPLY)
         if (type == "text" && !content.isNullOrBlank()) add(MessageAction.COPY)
         if (isMine) {
             if (type == "text" && !content.isNullOrBlank()) add(MessageAction.EDIT)
