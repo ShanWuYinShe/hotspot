@@ -93,6 +93,13 @@
 
 	let menuEl = $state<HTMLElement | null>(null);
 	let menuOpen = $state(false);
+	/** 图片加载失败（对象过期/被清理时兜底为可重试占位）。 */
+	let imageError = $state(false);
+	// 切换消息/URL 时重置失败态（组件按 key 复用，不重置会沿用上一条的失败标记）。
+	$effect(() => {
+		const _url = imageUrl;
+		imageError = false;
+	});
 	let editing = $state(false);
 	let draft = $state('');
 
@@ -217,16 +224,27 @@
 			<button
 				type="button"
 				class="block max-w-full cursor-zoom-in rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent-default"
-				aria-label="查看大图"
-				onclick={() => onImageClick?.(imageUrl)}
+				aria-label={imageError ? '图片加载失败，点击重试' : '查看大图'}
+				onclick={() => (imageError ? (imageError = false) : onImageClick?.(imageUrl))}
 			>
-				<img
-					src={imageUrl}
-					alt="图片消息"
-					loading="lazy"
-					decoding="async"
-					class="max-h-[320px] w-auto max-w-full rounded-md bg-surface-subtle object-contain"
-				/>
+				{#if imageError}
+					<div
+						class="flex h-40 w-56 flex-col items-center justify-center gap-1 rounded-md bg-surface-subtle/60 px-3 text-center text-xs text-text-secondary"
+						role="status"
+					>
+						<span class="text-sm text-text-primary">图片加载失败</span>
+						<span>点击重试</span>
+					</div>
+				{:else}
+					<img
+						src={imageUrl}
+						alt="图片消息"
+						loading="lazy"
+						decoding="async"
+						class="max-h-[320px] w-auto max-w-full rounded-md bg-surface-subtle object-contain"
+						onerror={() => (imageError = true)}
+					/>
+				{/if}
 			</button>
 			<p class="mt-1 flex items-center gap-0.75 text-xs leading-none tabular-nums {sent ? 'justify-end' : 'justify-start'} text-text-secondary">
 				{time}
