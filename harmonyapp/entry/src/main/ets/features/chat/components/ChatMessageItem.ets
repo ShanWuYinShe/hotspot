@@ -162,12 +162,18 @@ export struct ChatMessageItem {
             Text('图片加载失败')
               .fontSize(DesignConstants.FONT.SIZE.XS)
               .fontColor(this.palette.textSecondary)
+            Text('点击重试')
+              .fontSize(DesignConstants.FONT.SIZE.XS)
+              .fontColor(this.palette.textSecondary)
           }
           .width(this.imageBoxWidth())
           .aspectRatio(this.imageBoxRatio())
           .justifyContent(FlexAlign.Center)
           .backgroundColor(this.palette.surfaceSubtle)
           .borderRadius(DesignConstants.RADIUS.MD)
+          // 失败占位可点：重置失败态触发 Image 重新加载（对齐 Web #456）
+          .onClick(() => { this.imageFailed = false; })
+          .accessibilityText('图片加载失败，点击重试')
         } else {
           Image(ImageUrlUtil.optimized(MediaUrlUtil.normalize(this.msg.content), 720))
             .width('100%')
