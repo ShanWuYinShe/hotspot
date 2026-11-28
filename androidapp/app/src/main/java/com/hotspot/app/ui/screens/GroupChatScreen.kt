@@ -107,6 +107,7 @@ import com.hotspot.app.util.MentionRules
 import com.hotspot.app.util.MessageAction
 import com.hotspot.app.util.MessageActionRules
 import com.hotspot.app.util.RecallWindowRules
+import com.hotspot.app.util.QuoteJumpRules
 import com.hotspot.app.util.ReplyPreviewRules
 import com.hotspot.app.util.toggleThumbReaction
 import com.hotspot.app.util.applyReactionDelta
@@ -124,8 +125,8 @@ import kotlinx.coroutines.launch
  * - 非群成员返回 10200 → 展示设计稿空态文案（加入后才能查看群消息）。
  *
  * WebSocket 实时：新消息/编辑/撤回/已读数增量 + 输入中提示（进入群聊订阅 group 频道，离开取消）；
- * @ 提及：输入 @ 弹出群成员候选，插入「@昵称 」并在发送时提交 mentions（spec group_messages/send）。
- * 登记 TODO：富媒体消息。
+ * @ 提及：输入 @ 弹出群成员候选，插入「@昵称 」并在发送时提交 mentions（spec group_messages/send）；
+ * 富媒体：图片/视频/语音/文件（媒体上传完成后按类型发送）。
  */
 @Composable
 fun GroupChatScreen(
@@ -580,6 +581,15 @@ fun GroupChatScreen(
                                 null
                             },
                             onImageClick = { viewerImageUrl = it },
+                            onJumpToReply = { targetId ->
+                                val index = QuoteJumpRules.messageIndexOf(messages.map { it.messageId }, targetId)
+                                val listIndex = QuoteJumpRules.listIndexFor(index, messages.size, reverseLayout = true)
+                                if (listIndex >= 0) {
+                                    scope.launch { listState.animateScrollToItem(listIndex) }
+                                } else {
+                                    Toast.makeText(context, "原消息不在当前加载范围", Toast.LENGTH_SHORT).show()
+                                }
+                            },
                         )
                     }
                 }
@@ -990,6 +1000,8 @@ private fun GroupMessageRow(
     isMine: Boolean,
     onLongPress: (() -> Unit)? = null,
     onImageClick: ((String) -> Unit)? = null,
+    /** 引用块点击：跳回原消息（由页面计算列表下标并滚动） */
+    onJumpToReply: ((String) -> Unit)? = null,
 ) {
     val colors = HotSpotTheme.colors
     if (message.type == "system" || message.isRecalled) {
@@ -1035,7 +1047,9 @@ private fun GroupMessageRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .widthIn(max = 250.dp)
-                        .padding(bottom = 2.dp),
+                        .padding(bottom = 2.dp)
+                        // 引用块可点：跳回原消息（由页面计算下标并滚动）
+                        .clickable(enabled = onJumpToReply != null) { onJumpToReply?.invoke(brief.messageId) },
                 )
             }
             val imageUrl = message.media?.url
