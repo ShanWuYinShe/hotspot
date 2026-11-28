@@ -43,6 +43,7 @@
 		onEdit,
 		onReport,
 		onReply,
+		onJumpToReply,
 		onImageClick,
 		reactions = [],
 		emojis = resolveReactionEmojis(),
@@ -70,6 +71,8 @@
 		replyTo?: { id: string; senderName: string; preview: string } | null;
 		/** 回复入口（menu ⋮ → 回复）；缺省不渲染 */
 		onReply?: () => void;
+		/** 点击引用块跳回原消息；缺省时引用块不可点 */
+		onJumpToReply?: (id: string) => void;
 		/** 收到的消息可举报（own messages 服务端 10400，不展示入口） */
 		canReport?: boolean;
 		onRecall?: (id: string) => void;
@@ -132,19 +135,35 @@
 	};
 </script>
 
-<div class="group flex flex-col {sent ? 'items-end' : 'items-start'}" use:enterOnce={enter}>
+<div
+	class="group flex flex-col {sent ? 'items-end' : 'items-start'}"
+	data-message-id={messageId}
+	use:enterOnce={enter}
+>
 	{#if !sent && senderName}
 		<p class="mb-1 px-1 text-sm font-medium text-text-secondary">{senderName}</p>
 	{/if}
 	{#if replyTo && !recalled}
 		<!-- 引用原文：小号次色条，贴在气泡上方（自己/对方同款，避免在 accent 底上叠低对比文字） -->
-		<div
-			class="mb-1 max-w-chat-bubble rounded-sm bg-surface-subtle/60 px-2 py-1 text-xs text-text-secondary"
-			aria-label="引用消息"
-		>
-			<span class="font-medium text-text-primary">{replyTo.senderName || '消息'}</span>
-			<span class="ml-1">{replyTo.preview}</span>
-		</div>
+		{#if onJumpToReply}
+			<button
+				type="button"
+				class="mb-1 max-w-chat-bubble rounded-sm bg-surface-subtle/60 px-2 py-1 text-left text-xs text-text-secondary hover:bg-surface-subtle focus-ring"
+				aria-label={`跳转到引用消息：${replyTo.preview}`}
+				onclick={() => onJumpToReply?.(replyTo.id)}
+			>
+				<span class="font-medium text-text-primary">{replyTo.senderName || '消息'}</span>
+				<span class="ml-1">{replyTo.preview}</span>
+			</button>
+		{:else}
+			<div
+				class="mb-1 max-w-chat-bubble rounded-sm bg-surface-subtle/60 px-2 py-1 text-xs text-text-secondary"
+				aria-label="引用消息"
+			>
+				<span class="font-medium text-text-primary">{replyTo.senderName || '消息'}</span>
+				<span class="ml-1">{replyTo.preview}</span>
+			</div>
+		{/if}
 	{/if}
 	<div class="relative max-w-chat-bubble rounded-md {hasMedia && !recalled ? '' : 'px-3 py-1.5 ' + bubbleClass}">
 		{#if videoUrl && !recalled}

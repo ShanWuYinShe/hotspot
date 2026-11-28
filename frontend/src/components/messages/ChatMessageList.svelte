@@ -10,6 +10,7 @@
 	import MessageBubble from '@/components/messages/MessageBubble.svelte';
 	import ChatDatePill from '@/components/messages/ChatDatePill.svelte';
 	import { inRecallWindow, type ChatController, type ChatMessage } from '@/lib/chat.svelte';
+	import { prefersReducedMotion } from '@/lib/motion';
 
 	// ChatMessageList —— 私聊/群聊共享的消息区（加载/错误/空态 + 日期分组气泡）。
 	// 视图差异仅 canRecall 判定（群聊管理员可撤回他人消息），由 props 注入。
@@ -99,6 +100,23 @@
 		knownIds = new Set(ids);
 		if (added.length > 0) freshId = added[added.length - 1];
 	});
+	// 引用块跳转（Round 51）：气泡根节点带 data-message-id，滚到视口中央并短暂高亮；
+	// 目标不在当前已加载分页时给出可读提示（历史在服务端，需要上滑分页后再试）。
+	let jumpError = $state('');
+	let jumpErrorTimer: ReturnType<typeof setTimeout> | null = null;
+	function jumpToMessage(id: string) {
+		const el = document.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(id)}"]`);
+		if (!el) {
+			jumpError = '原消息不在当前加载范围，上滑加载更多后可重试';
+			if (jumpErrorTimer) clearTimeout(jumpErrorTimer);
+			jumpErrorTimer = setTimeout(() => (jumpError = ''), 2600);
+			return;
+		}
+		el.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+		el.classList.add('chat-jump-flash');
+		setTimeout(() => el.classList.remove('chat-jump-flash'), 1600);
+	}
+
 </script>
 
 <ChatColumn class="relative flex min-h-0 flex-1 flex-col">
@@ -158,6 +176,7 @@
 								fileSize={msg.fileSize}
 								replyTo={msg.replyTo}
 								onReply={() => chat.startReply(msg)}
+								onJumpToReply={jumpToMessage}
 								sent={msg.sent}
 								time={msg.time}
 								senderName={showSenderNames ? msg.senderName : ''}
@@ -185,6 +204,14 @@
 
 	<!-- 回到底部（Round 10）：上滑超过 200px 才出现；无新消息时只有箭头，
 	     有新消息时显示「N 条新消息」。点击滚底 + 清计数 + 恢复自动滚动。 -->
+	{#if jumpError}
+		<p
+			class="pointer-events-none absolute bottom-16 left-1/2 z-[var(--cst-z-sticky)] -translate-x-1/2 rounded-full border border-border-default bg-surface-primary px-3 py-1.5 text-xs text-text-primary shadow-raised-md"
+			role="status"
+		>
+			{jumpError}
+		</p>
+	{/if}
 	{#if chat.showScrollDown && !chat.loading}
 		<button
 			type="button"
@@ -204,3 +231,23 @@
 		</button>
 	{/if}
 </ChatColumn>
+
+<style>
+	/* 跳转命中高亮：2px accent 外描边淡出，不改变布局 */
+	:global(.chat-jump-flash) {
+		outline: 2px solid var(--color-accent-default);
+		outline-offset: 2px;
+		border-radius: 18px;
+		animation: chat-jump-pulse 1.6s ease-out;
+	}
+
+	@keyframes chat-jump-pulse {
+		0% {
+			outline-color: var(--color-accent-default);
+		}
+		100% {
+			outline-color: transparent;
+		}
+	}
+</style>
+

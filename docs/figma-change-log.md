@@ -21,6 +21,20 @@
 - 与 Web /me/edit 危险区同信息架构（标题/说明/确认码/危险按钮），鸿蒙实现照此稿。
 
 ---
+## 2026-11-28 · 引用回复状态稿补「跳转高亮」
+
+### 变更内容
+
+1. 状态稿 `1050:34` 增加 `跳转高亮描边 / JumpHighlight`：目标气泡外 2px accent 描边（#2F6BFF），圆角 19，无填充；
+2. 增加说明文字「点击引用块 → 目标消息滚到视口中央 + 2px accent 描边 1.6s 淡出」；
+3. 对应实现：`ChatMessageList` 的 `jumpToMessage()` 给气泡根节点加 `.chat-jump-flash`（2px `--color-accent-default` outline，1.6s ease-out 淡出），滚动采用 `scrollIntoView({block:'center'})`。
+
+### 验证
+
+- 状态稿截图与实现对照：描边落在气泡外侧、不改变布局；
+- reduced motion 下滚动改 `auto`（代码内 `prefersReducedMotion()`）。
+
+---
 ## 2026-11-28 · 新增「私聊 · 引用回复态」状态稿
 
 ### 变更内容
