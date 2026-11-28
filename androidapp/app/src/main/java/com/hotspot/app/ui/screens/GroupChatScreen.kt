@@ -228,11 +228,13 @@ fun GroupChatScreen(
     }
 
     /** 向上加载更早一页：按 id 去重后追加（index 更大=更早），对齐 Web/鸿蒙分页。 */
-    fun loadMoreHistory() {
-        val cursor = nextCursor ?: return
-        if (loadingMore || !hasMoreHistory) return
-        scope.launch {
-            loadingMore = true
+    /** 拉取更早一页并合并；返回是否真的加载了新数据（分页滚动与引用跳转共用）。 */
+    suspend fun loadMoreOnce(): Boolean {
+        val cursor = nextCursor ?: return false
+        if (loadingMore || !hasMoreHistory) return false
+        loadingMore = true
+        var loaded = false
+        try {
             when (val result = chatRepository.groupMessages(groupId, cursor)) {
                 is ApiResult.Ok -> {
                     val existingIds = messages.map { it.messageId }.toSet()
@@ -240,11 +242,18 @@ fun GroupChatScreen(
                     messages = messages + older
                     nextCursor = result.data.nextCursor
                     hasMoreHistory = !nextCursor.isNullOrBlank()
+                    loaded = older.isNotEmpty() || hasMoreHistory
                 }
                 is ApiResult.Err -> error = result.error.userMessage
             }
+        } finally {
             loadingMore = false
         }
+        return loaded
+    }
+
+    fun loadMoreHistory() {
+        scope.launch { loadMoreOnce() }
     }
 
     // 滚动到历史端（reverseLayout 下 index 增大方向）附近时自动补拉更早一页。
@@ -264,6 +273,26 @@ fun GroupChatScreen(
 
     // 发送图片：系统 Photo Picker → chat_image 三步上传 → group_messages/send(type=image, file_id)。
     val context = LocalContext.current
+
+    /** 引用跳转：未命中且还有更早分页时自动补拉（≤10 页），命中后滚动 + 高亮（对齐 Web/鸿蒙）。 */
+    fun jumpToQuotedMessage(targetId: String) {
+        scope.launch {
+            var found = messages.indexOfFirst { it.messageId == targetId }
+            var pages = 0
+            while (HistoryPagingRules.shouldKeepLoadingForJump(found, hasMoreHistory, pages)) {
+                if (!loadMoreOnce()) break
+                found = messages.indexOfFirst { it.messageId == targetId }
+                pages++
+            }
+            val listIndex = QuoteJumpRules.listIndexFor(found, messages.size, reverseLayout = true)
+            if (listIndex >= 0) {
+                highlightMessageId = targetId
+                listState.animateScrollToItem(listIndex)
+            } else {
+                Toast.makeText(context, "原消息不在当前加载范围", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     // 发送文件：系统 DocumentsUI → chat_file 流式三步上传 → group_messages/send(type=file, file_id)。
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -651,16 +680,7 @@ fun GroupChatScreen(
                                 null
                             },
                             onImageClick = { viewerImageUrl = it },
-                            onJumpToReply = { targetId ->
-                                val index = QuoteJumpRules.messageIndexOf(messages.map { it.messageId }, targetId)
-                                val listIndex = QuoteJumpRules.listIndexFor(index, messages.size, reverseLayout = true)
-                                if (listIndex >= 0) {
-                                    highlightMessageId = targetId
-                                    scope.launch { listState.animateScrollToItem(listIndex) }
-                                } else {
-                                    Toast.makeText(context, "原消息不在当前加载范围", Toast.LENGTH_SHORT).show()
-                                }
-                            },
+                            onJumpToReply = { targetId -> jumpToQuotedMessage(targetId) },
                             highlighted = message.messageId == highlightMessageId,
                         )
                     }

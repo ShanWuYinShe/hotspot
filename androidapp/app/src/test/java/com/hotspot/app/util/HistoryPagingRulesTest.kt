@@ -25,4 +25,11 @@ class HistoryPagingRulesTest {
         assertFalse(HistoryPagingRules.shouldLoadMore(lastVisibleIndex = null, itemCount = 20, hasMore = true, loading = false))
         assertFalse(HistoryPagingRules.shouldLoadMore(lastVisibleIndex = 0, itemCount = 0, hasMore = true, loading = false))
     }
+    @Test
+    fun `引用跳转补拉条件：未命中且有更多才继续`() {
+        assertTrue(HistoryPagingRules.shouldKeepLoadingForJump(foundIndex = -1, hasMore = true, pagesLoaded = 0))
+        assertFalse(HistoryPagingRules.shouldKeepLoadingForJump(foundIndex = 3, hasMore = true, pagesLoaded = 0))
+        assertFalse(HistoryPagingRules.shouldKeepLoadingForJump(foundIndex = -1, hasMore = false, pagesLoaded = 0))
+        assertFalse(HistoryPagingRules.shouldKeepLoadingForJump(foundIndex = -1, hasMore = true, pagesLoaded = 10))
+    }
 }
