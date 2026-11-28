@@ -193,11 +193,13 @@ fun ChatScreen(
     }
 
     /** 向上加载更早一页（对齐 Web/鸿蒙 pull 分页）：按 id 去重后追加到消息尾部（index 更大=更早）。 */
-    fun loadMoreHistory() {
-        val cursor = nextCursor ?: return
-        if (loadingMore || !hasMoreHistory) return
-        scope.launch {
-            loadingMore = true
+    /** 拉取更早一页并合并；返回是否真的加载了新数据（分页滚动与引用跳转共用）。 */
+    suspend fun loadMoreOnce(): Boolean {
+        val cursor = nextCursor ?: return false
+        if (loadingMore || !hasMoreHistory) return false
+        loadingMore = true
+        var loaded = false
+        try {
             when (val result = chatRepository.messages(targetUserId, cursor)) {
                 is ApiResult.Ok -> {
                     val existingIds = messages.map { it.messageId }.toSet()
@@ -205,11 +207,18 @@ fun ChatScreen(
                     messages = messages + older
                     nextCursor = result.data.nextCursor
                     hasMoreHistory = !nextCursor.isNullOrBlank()
+                    loaded = older.isNotEmpty() || hasMoreHistory
                 }
                 is ApiResult.Err -> error = result.error.userMessage
             }
+        } finally {
             loadingMore = false
         }
+        return loaded
+    }
+
+    fun loadMoreHistory() {
+        scope.launch { loadMoreOnce() }
     }
 
     // 滚动到历史端（reverseLayout 下 index 增大方向）附近时自动补拉更早一页。
@@ -229,6 +238,26 @@ fun ChatScreen(
 
     // 发送图片/视频：系统 Photo Picker（ImageAndVideo）→ 按 MIME 分流 chat_image / chat_video 三步上传。
     val context = LocalContext.current
+
+    /** 引用跳转：未命中且还有更早分页时自动补拉（≤10 页），命中后滚动 + 高亮（对齐 Web/鸿蒙）。 */
+    fun jumpToQuotedMessage(targetId: String) {
+        scope.launch {
+            var found = messages.indexOfFirst { it.messageId == targetId }
+            var pages = 0
+            while (HistoryPagingRules.shouldKeepLoadingForJump(found, hasMoreHistory, pages)) {
+                if (!loadMoreOnce()) break
+                found = messages.indexOfFirst { it.messageId == targetId }
+                pages++
+            }
+            val listIndex = QuoteJumpRules.listIndexFor(found, messages.size, reverseLayout = true)
+            if (listIndex >= 0) {
+                highlightMessageId = targetId
+                listState.animateScrollToItem(listIndex)
+            } else {
+                Toast.makeText(context, "原消息不在当前加载范围", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
@@ -559,16 +588,7 @@ fun ChatScreen(
                                 null
                             },
                             onImageClick = { viewerImageUrl = it },
-                            onJumpToReply = { targetId ->
-                                val index = QuoteJumpRules.messageIndexOf(messages.map { it.messageId }, targetId)
-                                val listIndex = QuoteJumpRules.listIndexFor(index, messages.size, reverseLayout = true)
-                                if (listIndex >= 0) {
-                                    highlightMessageId = targetId
-                                    scope.launch { listState.animateScrollToItem(listIndex) }
-                                } else {
-                                    Toast.makeText(context, "原消息不在当前加载范围", Toast.LENGTH_SHORT).show()
-                                }
-                            },
+                            onJumpToReply = { targetId -> jumpToQuotedMessage(targetId) },
                             highlighted = message.messageId == highlightMessageId,
                         )
                     }

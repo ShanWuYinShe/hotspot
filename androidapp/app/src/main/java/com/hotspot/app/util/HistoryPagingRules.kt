@@ -11,6 +11,10 @@ object HistoryPagingRules {
     fun mergeOlder(existing: List<String>, older: List<String>): List<String> =
         (existing + older).distinct()
 
+    /** 引用跳转补拉是否继续：目标未命中 + 还有更早消息 + 未到页数上限。 */
+    fun shouldKeepLoadingForJump(foundIndex: Int, hasMore: Boolean, pagesLoaded: Int, maxPages: Int = 10): Boolean =
+        foundIndex < 0 && hasMore && pagesLoaded < maxPages
+
     /** 是否应触发加载更早一页（最后可见 index 距尾 ≤ threshold 且还有更多、未在飞）。 */
     fun shouldLoadMore(
         lastVisibleIndex: Int?,
