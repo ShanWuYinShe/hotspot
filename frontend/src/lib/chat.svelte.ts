@@ -10,7 +10,7 @@
 
 import type { PrivateMessageNewPayload } from '@/lib/ws/types';
 import type { Reaction } from '@/api/types';
-import type { ReplyPreview } from '@/lib/chat-reply';
+import { previewOfMessage, type ReplyPreview } from '@/lib/chat-reply';
 import { applyMyReaction, applyReactionDelta, setMessageReaction } from '@/lib/message-reactions';
 import { wsClient } from '@/lib/ws/client';
 import { prefersReducedMotion } from '@/lib/motion';
@@ -650,7 +650,12 @@ export function useChat(opts: UseChatOptions) {
 		// 引用回复：乐观气泡带原文预览（发送成功后才清空引用态，失败保留便于重试）。
 		const reply = replyingTo;
 		const replyPreview = reply
-			? { id: reply.id, senderName: reply.senderName || (reply.sent ? '我' : '对方'), preview: reply.text.slice(0, 40) || '[消息]' }
+			? {
+					id: reply.id,
+					senderName: reply.senderName || (reply.sent ? '我' : '对方'),
+					// 媒体消息正文为空：用类型占位，否则会统一退化成「[消息]」
+					preview: previewOfMessage(reply)
+				}
 			: null;
 		// Optimistic append so the user sees their message instantly.
 		const tempId = `temp-${Date.now()}`;

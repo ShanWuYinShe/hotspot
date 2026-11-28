@@ -34,6 +34,25 @@ export function buildReplyPreview(brief: WireReplyBrief | null | undefined): Rep
 	};
 }
 
+/** 本地消息（乐观气泡/引用态）的预览：文本截断，媒体按类型占位（避免媒体消息显示「[消息]」）。 */
+export interface ReplySourceMessage {
+	text: string;
+	imageUrl?: string;
+	videoUrl?: string;
+	audioUrl?: string;
+	fileUrl?: string;
+}
+
+export function previewOfMessage(message: ReplySourceMessage): string {
+	const text = (message.text ?? '').trim();
+	if (text) return text.length > 40 ? text.slice(0, 40) + '…' : text;
+	if (message.imageUrl) return mediaPlaceholder('image');
+	if (message.videoUrl) return mediaPlaceholder('video');
+	if (message.audioUrl) return mediaPlaceholder('audio');
+	if (message.fileUrl) return mediaPlaceholder('file');
+	return mediaPlaceholder('text');
+}
+
 export function mediaPlaceholder(type: string): string {
 	switch (type) {
 		case 'image':

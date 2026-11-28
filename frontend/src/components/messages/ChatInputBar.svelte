@@ -6,6 +6,7 @@
 	import { chatUploadPlanOfFile, normalizeChatUploadFile } from '@/lib/chat-media';
 	import { canRecordAudio, formatRecordDuration, startAudioRecording, type AudioRecording } from '@/lib/chat-recorder';
 	import type { ChatController } from '@/lib/chat.svelte';
+import { previewOfMessage } from '@/lib/chat-reply';
 
 	// ChatInputBar —— 私聊/群聊共享的输入栏（发送错误提示 + 输入框 + 发送钮）。
 	// @ 提及（全站复审 s2-08）：仅群聊传入 mentionCandidates 时启用——输入 `@` 触发
@@ -226,7 +227,7 @@
 			<!-- 引用回复：显示原消息发送者与预览，× 取消（发送后由控制器清空） -->
 			<div class="mb-1.5 flex items-center gap-2 rounded-md bg-surface-subtle/60 px-2.5 py-1.5 text-xs text-text-secondary">
 				<span class="shrink-0 font-medium text-text-primary">回复 {chat.replyingTo.senderName || '消息'}</span>
-				<span class="min-w-0 truncate">{chat.replyingTo.text || '[消息]'}</span>
+				<span class="min-w-0 truncate">{previewOfMessage(chat.replyingTo)}</span>
 				<button
 					type="button"
 					class="ml-auto flex size-6 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-interactive-hover focus-ring"
