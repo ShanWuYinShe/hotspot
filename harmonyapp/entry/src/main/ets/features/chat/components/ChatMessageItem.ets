@@ -40,6 +40,8 @@ export interface ChatMessageView extends ChatMessageListItem, TypingMessageSourc
   mediaDuration?: number;
   /** 引用回复预览行（服务端 reply_to → 「昵称：预览」，空串=无引用） */
   replyToText?: string;
+  /** 引用目标消息 id（点击引用行跳回原消息） */
+  replyToId?: string;
   rawData?: Object;
 }
 
@@ -59,6 +61,8 @@ export struct ChatMessageItem {
   onToggleReaction?: (emoji: string, active: boolean) => void;
   /** 气泡点击上抛（唤起消息操作面板） */
   onMessageClick?: (msg: ChatMessageView) => void = undefined;
+  /** 点击引用行：跳回原消息（由页面计算下标并滚动） */
+  onJumpToReply?: (messageId: string) => void = undefined;
 
   /** 图片加载失败标记（加载占位显示） */
   @State imageFailed: boolean = false;
@@ -460,6 +464,14 @@ export struct ChatMessageItem {
                 bottom: DesignConstants.SPACING.XS
               })
               .margin({ bottom: DesignConstants.SPACING.XS, left: DesignConstants.SPACING.XS })
+              // 引用行可点：跳回原消息（对齐 Web/Android）
+              .onClick(() => {
+                const targetId: string = this.msg.replyToId ?? '';
+                if (targetId.length > 0 && this.onJumpToReply) {
+                  this.onJumpToReply(targetId);
+                }
+              })
+              .accessibilityText(`引用消息，点击跳转到原消息：${this.msg.replyToText}`)
           }
 
           if (this.msg.type === 'image') {
