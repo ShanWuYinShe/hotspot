@@ -53,6 +53,24 @@ export function previewOfMessage(message: ReplySourceMessage): string {
 	return mediaPlaceholder('text');
 }
 
+/**
+ * 被引用消息撤回后，引用预览不应再显示原文快照（隐私与一致性）：
+ * 把本地列表里所有指向已撤回消息的 replyTo.preview 换成「消息已撤回」。
+ */
+export function markRecalledReplies<T extends { id: string; recalled?: boolean; replyTo?: ReplyPreview | null }>(messages: T[]): T[] {
+	const recalledIds = new Set(messages.filter((m) => m.recalled).map((m) => m.id));
+	if (recalledIds.size === 0) return messages;
+	let changed = false;
+	const next = messages.map((m) => {
+		if (m.replyTo && recalledIds.has(m.replyTo.id) && m.replyTo.preview !== '消息已撤回') {
+			changed = true;
+			return { ...m, replyTo: { ...m.replyTo, preview: '消息已撤回' } };
+		}
+		return m;
+	});
+	return changed ? next : messages;
+}
+
 export function mediaPlaceholder(type: string): string {
 	switch (type) {
 		case 'image':

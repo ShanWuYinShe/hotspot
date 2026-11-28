@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildReplyPreview, mediaPlaceholder, previewOfMessage } from './chat-reply';
+import { buildReplyPreview, markRecalledReplies, mediaPlaceholder, previewOfMessage } from './chat-reply';
 
 describe('buildReplyPreview', () => {
 	it('文本引用保留发送者与截断正文', () => {
@@ -48,5 +48,30 @@ describe('previewOfMessage', () => {
 
 	it('无内容兜底 [消息]', () => {
 		expect(previewOfMessage({ text: '   ' })).toBe('[消息]');
+	});
+});
+describe('markRecalledReplies', () => {
+	it('被引用消息撤回后，引用预览替换为「消息已撤回」', () => {
+		const list = [
+			{ id: 'm1', recalled: true, replyTo: { id: 'm0', senderName: '阿禾', preview: '原文快照' } },
+			{ id: 'm2', recalled: false, replyTo: { id: 'm1', senderName: '鹿鸣', preview: '引用被撤回的消息' } }
+		];
+		const next = markRecalledReplies(list);
+		// m1 引用的是未撤回的 m0，保留原文；m2 引用了已撤回的 m1 → 预览替换
+		expect(next[0].replyTo?.preview).toBe('原文快照');
+		expect(next[1].replyTo?.preview).toBe('消息已撤回');
+	});
+
+	it('无撤回消息时原样返回（不产生新数组）', () => {
+		const list = [{ id: 'm1', recalled: false, replyTo: { id: 'm0', senderName: '阿禾', preview: '你好' } }];
+		expect(markRecalledReplies(list)).toBe(list);
+	});
+
+	it('无引用或引用已正确时不重复替换', () => {
+		const list = [
+			{ id: 'm1', recalled: true },
+			{ id: 'm2', recalled: true, replyTo: { id: 'm1', senderName: '阿禾', preview: '消息已撤回' } }
+		];
+		expect(markRecalledReplies(list)).toBe(list);
 	});
 });

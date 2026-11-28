@@ -10,7 +10,7 @@
 
 import type { PrivateMessageNewPayload } from '@/lib/ws/types';
 import type { Reaction } from '@/api/types';
-import { previewOfMessage, type ReplyPreview } from '@/lib/chat-reply';
+import { markRecalledReplies, previewOfMessage, type ReplyPreview } from '@/lib/chat-reply';
 import { applyMyReaction, applyReactionDelta, setMessageReaction } from '@/lib/message-reactions';
 import { wsClient } from '@/lib/ws/client';
 import { prefersReducedMotion } from '@/lib/motion';
@@ -332,7 +332,9 @@ export function useChat(opts: UseChatOptions) {
 			if (upd.type === 'edited') {
 				messages = messages.map((m) => (m.id === upd.id ? { ...m, text: upd.content ?? m.text, editedAt: upd.editedAt ?? new Date().toISOString() } : m));
 			} else if (upd.type === 'recalled') {
-				messages = messages.map((m) => (m.id === upd.id ? { ...m, text: '[消息已撤回]', recalled: true } : m));
+				messages = markRecalledReplies(
+					messages.map((m) => (m.id === upd.id ? { ...m, text: '[消息已撤回]', recalled: true } : m))
+				);
 			}
 		};
 
@@ -702,7 +704,9 @@ export function useChat(opts: UseChatOptions) {
 		try {
 			const res = await opts.recallMessage(id);
 			if (res.code === 0) {
-				messages = messages.map((m) => (m.id === id ? { ...m, text: '[消息已撤回]', recalled: true } : m));
+				messages = markRecalledReplies(
+					messages.map((m) => (m.id === id ? { ...m, text: '[消息已撤回]', recalled: true } : m))
+				);
 			} else {
 				sendError = res.error ?? '撤回失败';
 			}

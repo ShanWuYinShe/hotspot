@@ -23,7 +23,7 @@
 	import { presence, watchPresence, seedOnline } from '@/stores/presence.svelte';
 	import { useChat, formatTime, createTypingIndicator, inRecallWindow, type ChatMessage } from '@/lib/chat.svelte';
 	import { mapChatMediaFields } from '@/lib/chat-media';
-	import { buildReplyPreview } from '@/lib/chat-reply';
+	import { buildReplyPreview, markRecalledReplies } from '@/lib/chat-reply';
 	import { chatDraftKey } from '@/lib/chat-draft';
 
 	// ChatView — 私聊窗口（spec: 以对端 user_id 寻址）。
@@ -107,7 +107,8 @@
 					derivedContact = { name: peer.nickname, avatar: peer.avatar_url ?? '', online: false };
 				}
 			}
-			return { messages: mapped, next_cursor: res.data.next_cursor ?? null };
+			// 被引用消息若已撤回，引用预览统一显示「消息已撤回」
+			return { messages: markRecalledReplies(mapped), next_cursor: res.data.next_cursor ?? null };
 		},
 		markRead: () => {
 			// spec: private_messages/mark_read (scope='session') 标记该会话全部已读;
