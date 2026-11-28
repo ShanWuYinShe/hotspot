@@ -8,9 +8,9 @@ import (
 // TargetContext carries the author and display summary of a reaction target,
 // used to address notifications/realtime when a reaction is added.
 type TargetContext struct {
-	// OwnerUserID is the author of the target resource (moment/comment).
-	// Empty for message targets whose owner is resolved per-message by the
-	// chat layer; reactions to such targets skip owner notification.
+	// OwnerUserID is the author of the target resource (moment/comment/message).
+	// For message targets the chat-side provider resolves the message sender;
+	// empty means no resolvable owner and reactions skip owner notification.
 	OwnerUserID string
 	// Summary describes the target moment for notification rendering
 	// (spec MomentSummary); empty when the provider has no summary.

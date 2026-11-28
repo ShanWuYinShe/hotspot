@@ -82,3 +82,53 @@ func TestCommentReactionProviderRejectsSoftDeletedComment(t *testing.T) {
 		t.Fatalf("soft-deleted comment must not resolve: ok=%v err=%v", ok, err)
 	}
 }
+
+// messageExistenceStub 供 messageReactionProvider 用例注入存在性/可见性/发送者。
+type messageExistenceStub struct {
+	found   bool
+	visible bool
+	sender  string
+}
+
+func (s messageExistenceStub) LookupMessage(_ context.Context, _ string) (bool, string, error) {
+	return s.found, s.sender, nil
+}
+
+func (s messageExistenceStub) IsReactionTargetVisible(_ context.Context, _ string) (bool, bool, error) {
+	return s.found, s.visible, nil
+}
+
+// 契约 api_spec_websocket.md：ReactionAdded/ReactionRemoved 推送给被反应资源的作者。
+// 消息目标的作者 = 消息发送者，必须由 provider 解析出来，否则消息点赞不会触发实时帧
+// 与 reaction_added 通知（修复前 OwnerUserID 恒为空，WS 集成用例实测收不到帧）。
+func TestMessageReactionProviderResolvesSenderAsOwner(t *testing.T) {
+	provider := messageReactionProvider{
+		privateMessages: messageExistenceStub{found: true, visible: true, sender: "user_alice"},
+	}
+	got, ok, err := provider.Resolve(context.Background(), "pm_1")
+	if err != nil || !ok {
+		t.Fatalf("visible message must resolve: ok=%v err=%v", ok, err)
+	}
+	if got.OwnerUserID != "user_alice" {
+		t.Fatalf("owner = %q, want user_alice", got.OwnerUserID)
+	}
+}
+
+func TestMessageReactionProviderHidesInvisibleMessage(t *testing.T) {
+	provider := messageReactionProvider{
+		groupMessages: messageExistenceStub{found: true, visible: false, sender: "user_bob"},
+	}
+	if _, ok, err := provider.Resolve(context.Background(), "gm_1"); err != nil || ok {
+		t.Fatalf("invisible message must be treated as not found: ok=%v err=%v", ok, err)
+	}
+}
+
+func TestMessageReactionProviderMissingMessage(t *testing.T) {
+	provider := messageReactionProvider{
+		groupMessages:   messageExistenceStub{found: false},
+		privateMessages: messageExistenceStub{found: false},
+	}
+	if _, ok, err := provider.Resolve(context.Background(), "missing"); err != nil || ok {
+		t.Fatalf("missing message must resolve false: ok=%v err=%v", ok, err)
+	}
+}

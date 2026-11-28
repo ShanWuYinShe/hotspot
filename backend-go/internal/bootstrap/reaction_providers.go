@@ -97,10 +97,11 @@ func (p commentReactionProvider) Resolve(ctx context.Context, commentID string) 
 }
 
 // messageReactionProvider resolves message existence for the 'message'
-// reaction target kind. Owner notification for message reactions is handled
-// by the chat layer (see reactions/deps.go TargetContext doc), so we return
-// an empty OwnerUserID. The provider probes both group and private message
-// backends; a hit on either means the target exists.
+// reaction target kind. Owner = 消息发送者（spec api_spec_websocket.md：ReactionAdded/
+// ReactionRemoved 推送给被反应资源的作者），由 LookupMessage 解出；这样消息点赞
+// 也能产生实时帧与 reaction_added 通知（此前 OwnerUserID 为空导致消息反应无任何推送，
+// 契约（api_spec_reaction.md「WS 推送」）实测不满足）。provider 依次探测群聊/私聊
+// 后端，命中其一即认为目标存在。
 type messageReactionProvider struct {
 	groupMessages   messageExistence
 	privateMessages messageExistence
@@ -119,7 +120,10 @@ func (p messageReactionProvider) Resolve(ctx context.Context, messageID string) 
 			return reactions.TargetContext{}, false, err
 		}
 		if found {
-			return reactions.TargetContext{}, visible, nil
+			if !visible {
+				return reactions.TargetContext{}, false, nil
+			}
+			return reactions.TargetContext{OwnerUserID: messageSenderID(ctx, p.groupMessages, messageID)}, true, nil
 		}
 	}
 	if p.privateMessages != nil {
@@ -128,10 +132,26 @@ func (p messageReactionProvider) Resolve(ctx context.Context, messageID string) 
 			return reactions.TargetContext{}, false, err
 		}
 		if found {
-			return reactions.TargetContext{}, visible, nil
+			if !visible {
+				return reactions.TargetContext{}, false, nil
+			}
+			return reactions.TargetContext{OwnerUserID: messageSenderID(ctx, p.privateMessages, messageID)}, true, nil
 		}
 	}
 	return reactions.TargetContext{}, false, nil
+}
+
+// messageSenderID 返回消息发送者（reaction 通知/实时帧的接收者）；失败时返回空串，
+// 由 reactions.Service 退化为「不通知」而不是让整个点赞失败。
+func messageSenderID(ctx context.Context, backend messageExistence, messageID string) string {
+	if backend == nil {
+		return ""
+	}
+	found, senderID, err := backend.LookupMessage(ctx, messageID)
+	if err != nil || !found {
+		return ""
+	}
+	return senderID
 }
 
 // ── 反向读路径适配：聊天消息 reactions 聚合下发 ─────────────────────────
