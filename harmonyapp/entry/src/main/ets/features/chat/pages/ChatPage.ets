@@ -39,7 +39,7 @@ import { canRecallMessage, canAdminRecallMessage, canEditMessage, hasMessageActi
 import { mapMessageById } from '../components/ChatMessageListUtils';
 import { buildGroupTypingHint } from '../components/ChatTypingRules';
 import { resolveStableBottomInset, isNearBottom as isMessageListNearBottom } from '../components/ChatViewportRules';
-import { ChatMessageListItem, dedupeMessages, mergeMessagesById, buildMessageFingerprint, buildMessageContentSignature, buildReplyLine, buildReplyLineFromMessage, formatMessageTime, formatMutedUntil, getLocalDayKey, getLastSentMessageId, needsDateSeparator } from '../components/ChatMessageListUtils';
+import { ChatMessageListItem, dedupeMessages, mergeMessagesById, buildMessageFingerprint, buildMessageContentSignature, buildReplyLine, buildReplyLineFromMessage, recalledQuoteLine, formatMessageTime, formatMutedUntil, getLocalDayKey, getLastSentMessageId, needsDateSeparator } from '../components/ChatMessageListUtils';
 import type { ChatActionRulesInput } from '../components/ChatMessageRules';
 import { ChatActionsSheet } from '../components/ChatActionsSheet';
 import { MessageActionsSheet } from '../components/MessageActionsSheet';
@@ -580,6 +580,7 @@ export struct ChatPage {
         const newMessages = dedupeMessages(convertedMessages);
         this.messages = newMessages;
         this.messagesDataSource.setData(newMessages);
+        this.markQuotedRecalls();
         this.hasMoreHistory = !!(nextCursor);
         this.historyNextCursor = nextCursor ?? '';
         
@@ -639,6 +640,7 @@ export struct ChatPage {
       const prependedCount = mergedMessages.length - this.messages.length;
       this.messages = mergedMessages;
       this.messagesDataSource.setData(mergedMessages);
+      this.markQuotedRecalls();
       // spec：next_cursor 为 null 表示没有更多数据
       this.hasMoreHistory = !!(nextCursor);
       this.historyNextCursor = nextCursor ?? '';
@@ -2180,6 +2182,29 @@ export struct ChatPage {
   }
 
   /** 本地标记撤回（HTTP 成功后先落本地，WS 回环再幂等覆盖；对齐前端 handleRecall） */
+  /** 被引用消息撤回后，引用预览统一回写「消息已撤回」（对齐 Web/Android）。 */
+  private markQuotedRecalls(): void {
+    const recalledIds: Set<string> = new Set<string>();
+    this.messages.forEach((m: ChatMessage) => {
+      if (m.recalled === true) {
+        recalledIds.add(m.id);
+      }
+    });
+    if (recalledIds.size === 0) return;
+    let changed: boolean = false;
+    this.messages.forEach((m: ChatMessage) => {
+      const replyToId: string = m.replyToId ?? '';
+      const preview: string = m.replyToText ?? '';
+      if (replyToId.length > 0 && recalledIds.has(replyToId) && preview !== '消息已撤回') {
+        m.replyToText = recalledQuoteLine(preview);
+        changed = true;
+      }
+    });
+    if (changed) {
+      this.messagesDataSource.setData(this.messages);
+    }
+  }
+
   private applyRecallLocally(messageId: string): void {
     if (!messageId) {
       return;
@@ -2226,6 +2251,7 @@ export struct ChatPage {
       return next;
     });
     this.messagesDataSource.setData(this.messages);
+    this.markQuotedRecalls();
   }
 
   private async handleRecallMessage(): Promise<void> {

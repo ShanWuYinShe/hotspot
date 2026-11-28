@@ -58,6 +58,14 @@ export function buildReplyLine(brief: MessageBrief | null | undefined): string {
   return name.length > 0 ? `${name}：${preview}` : preview;
 }
 
+/** 引用目标撤回后的一行文案：保留「昵称：」前缀，预览替换为「消息已撤回」。 */
+export function recalledQuoteLine(line: string): string {
+  const text: string = line.trim();
+  if (text.length === 0) return '消息已撤回';
+  const idx: number = text.indexOf('：');
+  return idx >= 0 ? text.substring(0, idx + 1) + '消息已撤回' : '消息已撤回';
+}
+
 /** 本地消息（乐观气泡/操作面板）→ 引用行；媒体消息用类型占位。 */
 export function buildReplyLineFromMessage(senderName: string, type: MessageType, content: string): string {
   const raw: string = content.trim();
