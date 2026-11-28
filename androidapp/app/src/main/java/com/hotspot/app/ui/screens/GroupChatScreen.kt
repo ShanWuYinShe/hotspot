@@ -733,6 +733,7 @@ fun GroupChatScreen(
             type = target.type,
             content = target.content,
             withinRecallWindow = RecallWindowRules.isWithin(target.sentAt, recallWindowSeconds),
+            allowReply = false,
         )
         if (actions.isNotEmpty()) {
             MessageActionSheet(
@@ -759,6 +760,7 @@ fun GroupChatScreen(
                 onAction = { action ->
                     actionTarget = null
                     when (action) {
+                        MessageAction.REPLY -> Unit
                         MessageAction.LIKE -> {
                             val next = !target.reactions.any { it.reactedByMe }
                             val previous = target

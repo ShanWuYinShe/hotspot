@@ -790,7 +790,12 @@ class ChatRepository(private val api: ApiClient) {
         Page.serializer(PrivateMessageItem.serializer()),
     )
 
-    suspend fun sendTextMessage(targetUserId: String, content: String): ApiResult<MessageSentResult> = api.post(
+    suspend fun sendTextMessage(
+        targetUserId: String,
+        content: String,
+        /** 引用回复的原消息 id（spec private_messages.send → reply_to_message_id）。 */
+        replyToMessageId: String? = null,
+    ): ApiResult<MessageSentResult> = api.post(
         ApiEndpoint.PRIVATE_MESSAGES_SEND,
         buildJsonObject {
             put("target_user_id", targetUserId)
@@ -798,7 +803,11 @@ class ChatRepository(private val api: ApiClient) {
             put("content", content)
             put("file_id", JsonNull)
             put("share_code", JsonNull)
-            put("reply_to_message_id", JsonNull)
+            if (replyToMessageId.isNullOrBlank()) {
+                put("reply_to_message_id", JsonNull)
+            } else {
+                put("reply_to_message_id", replyToMessageId)
+            }
         },
         MessageSentResult.serializer(),
         idempotencyKey = UUID.randomUUID().toString(),
