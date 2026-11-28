@@ -18,7 +18,7 @@ object MessageActionRules {
         content: String?,
         /** 是否仍在撤回时间窗内（调用方按 limits.message_recall_window_seconds 计算）。 */
         withinRecallWindow: Boolean = true,
-        /** 是否提供引用回复（群聊端入口尚未实现，先关闭以免菜单出现无效项）。 */
+        /** 是否提供引用回复（端上未接入时传 false，避免菜单出现无效项）。 */
         allowReply: Boolean = true,
     ): List<MessageAction> = buildList {
         if (isRecalled || type == "system") return@buildList

@@ -90,6 +90,7 @@ import com.hotspot.app.util.ChatDrafts
 import com.hotspot.app.util.ChatTypingRules
 import com.hotspot.app.util.MessageAction
 import com.hotspot.app.util.MessageActionRules
+import com.hotspot.app.util.QuoteJumpRules
 import com.hotspot.app.util.ReplyPreviewRules
 import com.hotspot.app.util.RecallWindowRules
 import com.hotspot.app.util.toggleThumbReaction
@@ -487,6 +488,15 @@ fun ChatScreen(
                                 null
                             },
                             onImageClick = { viewerImageUrl = it },
+                            onJumpToReply = { targetId ->
+                                val index = QuoteJumpRules.messageIndexOf(messages.map { it.messageId }, targetId)
+                                val listIndex = QuoteJumpRules.listIndexFor(index, messages.size, reverseLayout = true)
+                                if (listIndex >= 0) {
+                                    scope.launch { listState.animateScrollToItem(listIndex) }
+                                } else {
+                                    Toast.makeText(context, "原消息不在当前加载范围", Toast.LENGTH_SHORT).show()
+                                }
+                            },
                         )
                     }
                 }
@@ -796,6 +806,8 @@ private fun MessageBubble(
     isMine: Boolean,
     onLongPress: (() -> Unit)? = null,
     onImageClick: ((String) -> Unit)? = null,
+    /** 引用块点击：跳回原消息（由页面计算列表下标并滚动） */
+    onJumpToReply: ((String) -> Unit)? = null,
 ) {
     val colors = HotSpotTheme.colors
     Row(
@@ -821,7 +833,9 @@ private fun MessageBubble(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .widthIn(max = 260.dp)
-                        .padding(bottom = 2.dp),
+                        .padding(bottom = 2.dp)
+                        // 引用块可点：跳回原消息（由页面计算下标并滚动）
+                        .clickable(enabled = onJumpToReply != null) { onJumpToReply?.invoke(brief.messageId) },
                 )
             }
             val imageUrl = message.media?.url
