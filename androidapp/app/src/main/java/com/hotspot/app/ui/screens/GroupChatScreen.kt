@@ -108,6 +108,7 @@ import com.hotspot.app.util.MessageAction
 import com.hotspot.app.util.MessageActionRules
 import com.hotspot.app.util.RecallWindowRules
 import com.hotspot.app.util.QuoteJumpRules
+import com.hotspot.app.util.ReplyRecallRules
 import com.hotspot.app.util.ReplyPreviewRules
 import com.hotspot.app.util.toggleThumbReaction
 import com.hotspot.app.util.applyReactionDelta
@@ -128,6 +129,23 @@ import kotlinx.coroutines.launch
  * @ 提及：输入 @ 弹出群成员候选，插入「@昵称 」并在发送时提交 mentions（spec group_messages/send）；
  * 富媒体：图片/视频/语音/文件（媒体上传完成后按类型发送）。
  */
+private fun markQuotedRecalls(list: List<GroupMessageItem>): List<GroupMessageItem> {
+    val recalled = ReplyRecallRules.recalledIds(list.map { it.messageId to it.recalledAt })
+    if (recalled.isEmpty()) return list
+    var changed = false
+    val next = list.map { message ->
+        val replyTo = message.replyTo ?: return@map message
+        val preview = ReplyRecallRules.previewFor(replyTo.messageId, recalled, replyTo.content)
+        if (preview != replyTo.content) {
+            changed = true
+            message.copy(replyTo = replyTo.copy(content = preview))
+        } else {
+            message
+        }
+    }
+    return if (changed) next else list
+}
+
 @Composable
 fun GroupChatScreen(
     onBack: () -> Unit,
@@ -176,7 +194,7 @@ fun GroupChatScreen(
         error = null
         notMember = false
         when (val result = chatRepository.groupMessages(groupId, null)) {
-            is ApiResult.Ok -> messages = result.data.items
+            is ApiResult.Ok -> messages = markQuotedRecalls(result.data.items)
             is ApiResult.Err -> {
                 val business = result.error as? ApiError.Business
                 if (business?.code == 10200) {
@@ -401,13 +419,15 @@ fun GroupChatScreen(
 
                     is RealtimeEvent.GroupMessageRecalled -> {
                         if (event.groupId == groupId) {
-                            messages = messages.map { message ->
-                                if (message.messageId == event.messageId) {
-                                    message.copy(recalledAt = event.recalledAt)
-                                } else {
-                                    message
-                                }
-                            }
+                            messages = markQuotedRecalls(
+                                messages.map { message ->
+                                    if (message.messageId == event.messageId) {
+                                        message.copy(recalledAt = event.recalledAt)
+                                    } else {
+                                        message
+                                    }
+                                },
+                            )
                         }
                     }
 
@@ -843,13 +863,15 @@ fun GroupChatScreen(
                         MessageAction.RECALL -> scope.launch {
                             when (val result = chatRepository.recallGroupMessage(target.messageId)) {
                                 is ApiResult.Ok -> {
-                                    messages = messages.map { message ->
-                                        if (message.messageId == target.messageId) {
-                                            message.copy(recalledAt = Instant.now().toString())
-                                        } else {
-                                            message
-                                        }
-                                    }
+                                    messages = markQuotedRecalls(
+                                        messages.map { message ->
+                                            if (message.messageId == target.messageId) {
+                                                message.copy(recalledAt = Instant.now().toString())
+                                            } else {
+                                                message
+                                            }
+                                        },
+                                    )
                                 }
                                 is ApiResult.Err -> Toast.makeText(context, result.error.userMessage, Toast.LENGTH_SHORT).show()
                             }
