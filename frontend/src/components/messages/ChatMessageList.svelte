@@ -11,6 +11,7 @@
 	import ChatDatePill from '@/components/messages/ChatDatePill.svelte';
 	import { inRecallWindow, type ChatController, type ChatMessage } from '@/lib/chat.svelte';
 	import { prefersReducedMotion } from '@/lib/motion';
+	import { tick } from 'svelte';
 
 	// ChatMessageList —— 私聊/群聊共享的消息区（加载/错误/空态 + 日期分组气泡）。
 	// 视图差异仅 canRecall 判定（群聊管理员可撤回他人消息），由 props 注入。
@@ -104,17 +105,48 @@
 	// 目标不在当前已加载分页时给出可读提示（历史在服务端，需要上滑分页后再试）。
 	let jumpError = $state('');
 	let jumpErrorTimer: ReturnType<typeof setTimeout> | null = null;
-	function jumpToMessage(id: string) {
-		const el = document.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(id)}"]`);
-		if (!el) {
-			jumpError = '原消息不在当前加载范围，上滑加载更多后可重试';
-			if (jumpErrorTimer) clearTimeout(jumpErrorTimer);
-			jumpErrorTimer = setTimeout(() => (jumpError = ''), 2600);
-			return;
+	function findByMessageId(id: string): HTMLElement | null {
+		return document.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(id)}"]`);
+	}
+
+	/**
+	 * 跳转到引用目标：目标可能在更早的分页里——先最多自动补拉 10 页（每页 50），
+	 * 命中后滚到视口中央并高亮；仍找不到再提示（避免用户手动翻几十页）。
+	 */
+	let jumping = $state(false);
+	async function jumpToMessage(id: string) {
+		if (jumping) return;
+		jumping = true;
+		try {
+			let el = findByMessageId(id);
+			let pages = 0;
+			while (!el && chat.hasMore && pages < 10) {
+				await chat.loadMore();
+				await tick();
+				el = findByMessageId(id);
+				pages += 1;
+			}
+			if (!el) {
+				jumpError = '没找到原消息，可能已被删除或不在当前会话';
+				if (jumpErrorTimer) clearTimeout(jumpErrorTimer);
+				jumpErrorTimer = setTimeout(() => (jumpError = ''), 2600);
+				return;
+			}
+			// 远距离（>2 屏）跳转用 instant：跨分页补拉后 smooth 动画会与列表锚定互相打断，
+			// 导致目标停在视口外；近距离仍用 smooth 保留过渡感。
+			const viewport = chat.scrollEl?.getBoundingClientRect();
+			const targetRect = el.getBoundingClientRect();
+			const far = viewport ? Math.abs(targetRect.top - viewport.top) > viewport.height * 2 : false;
+			const behavior: ScrollBehavior = far || prefersReducedMotion() ? 'auto' : 'smooth';
+			// 分页补拉后列表的滚动锚定 effect 可能在本帧末尾回写 scrollTop，单次 scrollIntoView
+			// 会被覆盖；下一帧再补一次，保证目标最终落在视口中央。
+			el.scrollIntoView({ block: 'center', behavior });
+			requestAnimationFrame(() => el.scrollIntoView({ block: 'center', behavior }));
+			el.classList.add('chat-jump-flash');
+			setTimeout(() => el.classList.remove('chat-jump-flash'), 1600);
+		} finally {
+			jumping = false;
 		}
-		el.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-		el.classList.add('chat-jump-flash');
-		setTimeout(() => el.classList.remove('chat-jump-flash'), 1600);
 	}
 
 </script>
