@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -91,6 +92,7 @@ import com.hotspot.app.util.ChatDrafts
 import com.hotspot.app.util.ChatTypingRules
 import com.hotspot.app.util.MessageAction
 import com.hotspot.app.util.MessageActionRules
+import com.hotspot.app.util.HistoryPagingRules
 import com.hotspot.app.util.QuoteJumpRules
 import com.hotspot.app.util.ReplyRecallRules
 import com.hotspot.app.util.ReplyPreviewRules
@@ -99,7 +101,9 @@ import com.hotspot.app.util.toggleThumbReaction
 import com.hotspot.app.util.applyReactionDelta
 import com.hotspot.app.util.TimeFormat
 import java.time.Instant
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -157,6 +161,10 @@ fun ChatScreen(
     var replyTarget by remember { mutableStateOf<PrivateMessageItem?>(null) }
     /** 引用跳转命中高亮（1.6s 后清空，对齐 Web .chat-jump-flash / 鸿蒙 highlightMessageId）。 */
     var highlightMessageId by remember { mutableStateOf<String?>(null) }
+    /** 历史分页：cursor 为 null 表示没有更早消息；loadingMore 防重复请求。 */
+    var nextCursor by remember { mutableStateOf<String?>(null) }
+    var hasMoreHistory by remember { mutableStateOf(false) }
+    var loadingMore by remember { mutableStateOf(false) }
     LaunchedEffect(highlightMessageId) {
         val target = highlightMessageId ?: return@LaunchedEffect
         delay(1600)
@@ -174,10 +182,44 @@ fun ChatScreen(
         loading = messages.isEmpty()
         error = null
         when (val result = chatRepository.messages(targetUserId, null)) {
-            is ApiResult.Ok -> messages = markQuotedRecalls(result.data.items)
+            is ApiResult.Ok -> {
+                messages = markQuotedRecalls(result.data.items)
+                nextCursor = result.data.nextCursor
+                hasMoreHistory = !nextCursor.isNullOrBlank()
+            }
             is ApiResult.Err -> error = result.error.userMessage
         }
         loading = false
+    }
+
+    /** 向上加载更早一页（对齐 Web/鸿蒙 pull 分页）：按 id 去重后追加到消息尾部（index 更大=更早）。 */
+    fun loadMoreHistory() {
+        val cursor = nextCursor ?: return
+        if (loadingMore || !hasMoreHistory) return
+        scope.launch {
+            loadingMore = true
+            when (val result = chatRepository.messages(targetUserId, cursor)) {
+                is ApiResult.Ok -> {
+                    val existingIds = messages.map { it.messageId }.toSet()
+                    val older = markQuotedRecalls(result.data.items).filterNot { it.messageId in existingIds }
+                    messages = messages + older
+                    nextCursor = result.data.nextCursor
+                    hasMoreHistory = !nextCursor.isNullOrBlank()
+                }
+                is ApiResult.Err -> error = result.error.userMessage
+            }
+            loadingMore = false
+        }
+    }
+
+    // 滚动到历史端（reverseLayout 下 index 增大方向）附近时自动补拉更早一页。
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+            .collectLatest { lastIndex ->
+                if (HistoryPagingRules.shouldLoadMore(lastIndex, messages.size, hasMoreHistory, loadingMore)) {
+                    loadMoreHistory()
+                }
+            }
     }
 
     LaunchedEffect(targetUserId) { reload() }
@@ -529,6 +571,22 @@ fun ChatScreen(
                             },
                             highlighted = message.messageId == highlightMessageId,
                         )
+                    }
+                    if (loadingMore) {
+                        item(key = "loading-more-history") {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = Spacing.md),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = colors.accent,
+                                )
+                            }
+                        }
                     }
                 }
             }
