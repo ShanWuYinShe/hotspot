@@ -1,4 +1,4 @@
-import { MessageType } from '../../../core/types/api';
+import { MessageBrief, MessageType } from '../../../core/types/api';
 import { ChatActionRulesInput } from './ChatMessageRules';
 
 /**
@@ -31,6 +31,42 @@ export interface ChatMessageListItem extends ChatActionRulesInput {
   pending?: boolean;
 }
 
+/** 引用回复预览的最大字符数（对齐 Web lib/chat-reply 与 Android ReplyPreviewRules）。 */
+const REPLY_PREVIEW_MAX: number = 40;
+
+/** 媒体消息在引用行里的占位文案（文本消息返回空串）。 */
+export function replyMediaPlaceholder(type: MessageType): string {
+  if (type === 'image') return '[图片]';
+  if (type === 'video') return '[视频]';
+  if (type === 'audio') return '[语音]';
+  if (type === 'file') return '[文件]';
+  if (type === 'share') return '[分享]';
+  return '[消息]';
+}
+
+/** 服务端 reply_to（MessageBrief）→「昵称：预览」一行；无引用返回空串。 */
+export function buildReplyLine(brief: MessageBrief | null | undefined): string {
+  if (!brief) return '';
+  const content: string = (brief.content ?? '').trim();
+  let preview: string = '';
+  if (content.length > 0) {
+    preview = content.length > REPLY_PREVIEW_MAX ? content.substring(0, REPLY_PREVIEW_MAX) + '…' : content;
+  } else {
+    preview = replyMediaPlaceholder(brief.type);
+  }
+  const name: string = (brief.sender?.nickname ?? '').trim();
+  return name.length > 0 ? `${name}：${preview}` : preview;
+}
+
+/** 本地消息（乐观气泡/操作面板）→ 引用行；媒体消息用类型占位。 */
+export function buildReplyLineFromMessage(senderName: string, type: MessageType, content: string): string {
+  const raw: string = content.trim();
+  const preview: string = raw.length > 0
+    ? (raw.length > REPLY_PREVIEW_MAX ? raw.substring(0, REPLY_PREVIEW_MAX) + '…' : raw)
+    : replyMediaPlaceholder(type);
+  const name: string = senderName.trim();
+  return name.length > 0 ? `${name}：${preview}` : preview;
+}
 /** 禁言解除时间展示（MM-DD HH:mm；无效时间戳原样返回） */
 export function formatMutedUntil(isoString: string): string {
   const date = new Date(isoString);

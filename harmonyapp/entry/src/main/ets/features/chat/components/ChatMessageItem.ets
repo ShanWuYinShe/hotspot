@@ -38,6 +38,8 @@ export interface ChatMessageView extends ChatMessageListItem, TypingMessageSourc
   mediaFileName?: string;
   mediaFileSize?: number;
   mediaDuration?: number;
+  /** 引用回复预览行（服务端 reply_to → 「昵称：预览」，空串=无引用） */
+  replyToText?: string;
   rawData?: Object;
 }
 
@@ -438,6 +440,25 @@ export struct ChatMessageItem {
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .fontColor(this.palette.textSecondary)
+              .margin({ bottom: DesignConstants.SPACING.XS, left: DesignConstants.SPACING.XS })
+          }
+
+          // 引用回复：气泡上方一行原文预览（服务端 reply_to 回填；对齐 Web/Android）
+          if (this.msg.replyToText && this.msg.replyToText.length > 0 && !this.msg.recalled) {
+            Text(`回复 ${this.msg.replyToText}`)
+              .fontSize(DesignConstants.FONT.SIZE.XS)
+              .lineHeight(lineHeightFor(DesignConstants.FONT.SIZE.XS, DesignConstants.FONT.LINE_RATIO.CHAT))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .fontColor(this.palette.textSecondary)
+              .backgroundColor(this.palette.surfaceIsland)
+              .borderRadius(DesignConstants.SHAPE.BUTTON)
+              .padding({
+                left: DesignConstants.SPACING.SM,
+                right: DesignConstants.SPACING.SM,
+                top: DesignConstants.SPACING.XS,
+                bottom: DesignConstants.SPACING.XS
+              })
               .margin({ bottom: DesignConstants.SPACING.XS, left: DesignConstants.SPACING.XS })
           }
 

@@ -39,7 +39,7 @@ import { canRecallMessage, canAdminRecallMessage, canEditMessage, hasMessageActi
 import { mapMessageById } from '../components/ChatMessageListUtils';
 import { buildGroupTypingHint } from '../components/ChatTypingRules';
 import { resolveStableBottomInset, isNearBottom as isMessageListNearBottom } from '../components/ChatViewportRules';
-import { ChatMessageListItem, dedupeMessages, mergeMessagesById, buildMessageFingerprint, buildMessageContentSignature, formatMessageTime, formatMutedUntil, getLocalDayKey, getLastSentMessageId, needsDateSeparator } from '../components/ChatMessageListUtils';
+import { ChatMessageListItem, dedupeMessages, mergeMessagesById, buildMessageFingerprint, buildMessageContentSignature, buildReplyLine, buildReplyLineFromMessage, formatMessageTime, formatMutedUntil, getLocalDayKey, getLastSentMessageId, needsDateSeparator } from '../components/ChatMessageListUtils';
 import type { ChatActionRulesInput } from '../components/ChatMessageRules';
 import { ChatActionsSheet } from '../components/ChatActionsSheet';
 import { MessageActionsSheet } from '../components/MessageActionsSheet';
@@ -120,6 +120,9 @@ export struct ChatPage {
     this.lastSentMessageId = getLastSentMessageId(this.messages);
   }
   @State inputText: string = '';
+  /** 引用回复目标：id + 预览行「昵称：内容」；发送成功后清空。 */
+  @State private replyTargetId: string = '';
+  @State private replyTargetText: string = '';
 
   // @ 提及（对齐前端 s2-08：输入 `@` 弹成员浮层，发送时透传 mentions）
   @State private mentionCandidates: MentionCandidate[] = [];
@@ -319,6 +322,7 @@ export struct ChatPage {
       sentAt: payload.sent_at,
       isSelf: payload.sender.user_id === currentUserId,
       isSystem: payload.type === 'system',
+      replyToText: buildReplyLine(payload.reply_to),
       rawData: payload
     };
     this.handleNewMessage(newMessage);
@@ -348,6 +352,7 @@ export struct ChatPage {
       sentAt: payload.sent_at,
       isSelf: payload.sender.user_id === currentUserId,
       isSystem: payload.type === 'system',
+      replyToText: buildReplyLine(payload.reply_to),
       rawData: payload
     };
     this.handleNewMessage(newMessage);
@@ -725,6 +730,8 @@ export struct ChatPage {
       mediaFileName: item.media?.file_name ?? undefined,
       mediaFileSize: item.media?.file_size ?? undefined,
       mediaDuration: item.media?.duration ?? undefined,
+      // 引用回复：服务端 reply_to（MessageBrief）→「昵称：预览」一行
+      replyToText: buildReplyLine(item.reply_to),
       rawData: item
     };
   }
@@ -1156,6 +1163,8 @@ export struct ChatPage {
       sentAt: new Date().toISOString(),
       isSelf: true,
       isSystem: false,
+      // 乐观气泡直接显示引用行；发送成功后由服务端回包/WS 覆写
+      replyToText: this.replyTargetId.length > 0 ? this.replyTargetText : '',
       pending: true
     };
     this.messages.push(pendingMessage);
@@ -1180,6 +1189,9 @@ export struct ChatPage {
           type: 'text',
           content: content
         };
+        if (this.replyTargetId.length > 0) {
+          request.reply_to_message_id = this.replyTargetId;
+        }
         const response = await ApiClient.sendPrivateMessage(request);
         sentResult = response.data ?? null;
       } else {
@@ -1191,6 +1203,9 @@ export struct ChatPage {
           type: 'text',
           content: content
         };
+        if (this.replyTargetId.length > 0) {
+          request.reply_to_message_id = this.replyTargetId;
+        }
         if (mentions.length > 0) {
           request.mentions = mentions;
         }
@@ -1202,6 +1217,8 @@ export struct ChatPage {
       // 即使 WS 未回显也不会一直停在 pending 态。
       this.confirmPendingMessage(pendingId, sentResult);
       this.inputText = '';
+      this.replyTargetId = '';
+      this.replyTargetText = '';
       // 发送成功：丢弃该会话草稿（与 Web/Android 同语义）
       ChatDraftStore.remove(this.draftKeyForChat());
     } catch (error) {
@@ -1764,6 +1781,35 @@ export struct ChatPage {
         this.mentionPanel()
       }
 
+      // 引用回复条：显示「回复 昵称：预览」+ 取消（发送成功后自动清空，对齐 Web/Android）
+      if (this.replyTargetId.length > 0) {
+        Row({ space: DesignConstants.SPACING.SM }) {
+          Text(`回复 ${this.replyTargetText}`)
+            .layoutWeight(1)
+            .fontSize(DesignConstants.FONT.SIZE.XS)
+            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .fontColor(this.getCurrentThemePalette().textSecondary)
+          SystemButton({
+            label: '取消回复',
+            variant: 'ghost',
+            buttonSize: 'small',
+            onPress: () => {
+              this.replyTargetId = '';
+              this.replyTargetText = '';
+            }
+          })
+        }
+        .width('100%')
+        .padding({
+          left: DesignConstants.SPACING.LG,
+          right: DesignConstants.SPACING.LG,
+          bottom: DesignConstants.SPACING.XS
+        })
+        .alignItems(VerticalAlign.Center)
+      }
+
       // 输入条：媒体入口（图片/视频）+ 输入框 + 发送钮。相册选中后按扩展名分流
       // chat_image / chat_video 上传并以 type=image/video 发送（与 Android/Web 对等）。
       Row() {
@@ -2085,6 +2131,15 @@ export struct ChatPage {
     return canEditMessage(msg);
   }
 
+  /** 面板点「回复」：记录引用目标（预览行与 Web/Android 同口径）并收起面板。 */
+  private beginReplyToActionMessage(): void {
+    const target = this.actionMessage;
+    if (!target || target.recalled === true) return;
+    this.replyTargetId = target.id;
+    this.replyTargetText = buildReplyLineFromMessage(target.senderName, target.type, target.content);
+    this.actionMessage = null;
+  }
+
   private isActionMessageRecallable(): boolean {
     const msg = this.actionMessage;
     if (msg === null) {
@@ -2256,6 +2311,8 @@ export struct ChatPage {
       messageContent: this.resolveActionMessageContent(),
       canEdit: this.isActionMessageEditable(),
       canRecall: this.isActionMessageRecallable(),
+      canReply: this.actionMessage !== null && this.actionMessage.recalled !== true,
+      onReply: () => { this.beginReplyToActionMessage(); },
       palette: this.getCurrentThemePalette(),
       surfaceBackground: this.getSurfaceBackground(),
       surfaceBorder: this.getSurfaceBorder(),
