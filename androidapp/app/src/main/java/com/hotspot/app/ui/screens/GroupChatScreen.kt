@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -177,6 +178,13 @@ fun GroupChatScreen(
     var input by remember(draftKey) { mutableStateOf(ChatDrafts.load(draftContext, draftKey)) }
     /** 引用回复目标（长按菜单「回复」设置；发送成功后清空）。 */
     var replyTarget by remember { mutableStateOf<GroupMessageItem?>(null) }
+    /** 引用跳转命中高亮（1.6s 后清空，对齐 Web/鸿蒙）。 */
+    var highlightMessageId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(highlightMessageId) {
+        val target = highlightMessageId ?: return@LaunchedEffect
+        delay(1600)
+        if (highlightMessageId == target) highlightMessageId = null
+    }
     var readMarked by remember { mutableStateOf(false) }
     var members by remember { mutableStateOf<List<GroupMemberItem>>(emptyList()) }
     var selectedMentionIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -605,11 +613,13 @@ fun GroupChatScreen(
                                 val index = QuoteJumpRules.messageIndexOf(messages.map { it.messageId }, targetId)
                                 val listIndex = QuoteJumpRules.listIndexFor(index, messages.size, reverseLayout = true)
                                 if (listIndex >= 0) {
+                                    highlightMessageId = targetId
                                     scope.launch { listState.animateScrollToItem(listIndex) }
                                 } else {
                                     Toast.makeText(context, "原消息不在当前加载范围", Toast.LENGTH_SHORT).show()
                                 }
                             },
+                            highlighted = message.messageId == highlightMessageId,
                         )
                     }
                 }
@@ -1024,6 +1034,8 @@ private fun GroupMessageRow(
     onImageClick: ((String) -> Unit)? = null,
     /** 引用块点击：跳回原消息（由页面计算列表下标并滚动） */
     onJumpToReply: ((String) -> Unit)? = null,
+    /** 引用跳转命中后的临时高亮描边 */
+    highlighted: Boolean = false,
 ) {
     val colors = HotSpotTheme.colors
     if (message.type == "system" || message.isRecalled) {
@@ -1039,7 +1051,17 @@ private fun GroupMessageRow(
         return
     }
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (highlighted) {
+                    Modifier
+                        .border(2.dp, colors.accent, RoundedCornerShape(16.dp))
+                        .padding(2.dp)
+                } else {
+                    Modifier
+                },
+            ),
         horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
     ) {
         if (!isMine) {
