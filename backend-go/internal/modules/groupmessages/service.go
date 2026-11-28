@@ -227,6 +227,18 @@ func (s *Service) Send(ctx context.Context, req SendGroupMessageRequest) (Messag
 			return MessageSentResult{}, ErrInvalidShareCode
 		}
 	}
+	// 引用目标归属校验：reply_to_message_id 必须属于同一个群（对齐私聊侧 chatKey 校验）。
+	// 否则可把群 B / 私聊消息的内容通过 reply_to 摘要泄漏到群 A（WS 帧与历史都会带出）。
+	if req.ReplyToMessageID != "" {
+		targetGroupID, found, err := s.repo.MessageGroupID(ctx, req.ReplyToMessageID)
+		if err != nil {
+			observability.FromContext(ctx).Error("groupmessages.send reply target check failed", "error", err, "group_id", req.GroupID)
+			return MessageSentResult{}, err
+		}
+		if !found || targetGroupID != req.GroupID {
+			return MessageSentResult{}, ErrMessageNotFound
+		}
+	}
 	// 附件归属校验：file_id 必须属于发送者且已完成上传，防止把他人/不存在的
 	// 媒体标识固化进消息行（对齐 moments 图片归属校验，spec 10300）。
 	if req.FileID != "" {
