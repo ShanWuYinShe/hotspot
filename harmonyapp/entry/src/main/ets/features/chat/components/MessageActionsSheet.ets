@@ -33,11 +33,15 @@ export struct MessageActionsSheet {
   @Prop canEdit: boolean = false;
   /** 可撤回（自己的消息时限内 / 群管理员撤回他人） */
   @Prop canRecall: boolean = false;
+  /** 可引用回复（未撤回、非系统消息） */
+  @Prop canReply: boolean = false;
   palette: AppThemePalette | null = null;
   surfaceBackground: string = '';
   surfaceBorder: string | Resource = '';
   onEdit: (content: string) => void = () => {};
   onRecall: () => void = () => {};
+  /** 点「回复」：页面记录引用目标并关闭面板 */
+  onReply: () => void = () => {};
   /** 表情反应（H-03）：传入 emoji，由页面负责乐观更新与失败回滚 */
   onReact: (emoji: string) => void = () => {};
   onClose: () => void = () => {};
@@ -127,6 +131,16 @@ export struct MessageActionsSheet {
         }
         .width('100%')
         .justifyContent(FlexAlign.SpaceBetween)
+
+        if (this.canReply) {
+          SystemButton({
+            label: '回复',
+            variant: 'surface',
+            buttonSize: 'sheet',
+            fullWidth: true,
+            onPress: () => { this.onReply(); }
+          })
+        }
 
         if (this.canEdit) {
           SystemButton({
