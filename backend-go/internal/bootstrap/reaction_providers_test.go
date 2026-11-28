@@ -132,3 +132,18 @@ func TestMessageReactionProviderMissingMessage(t *testing.T) {
 		t.Fatalf("missing message must resolve false: ok=%v err=%v", ok, err)
 	}
 }
+
+// 群聊消息反应走 messageReactionProvider 的 groupMessages 分支：owner 同样必须解析为
+// 消息发送者（#467 修复的私有分支已有用例；这里覆盖群分支，防止只修一半）。
+func TestMessageReactionProviderResolvesGroupSenderAsOwner(t *testing.T) {
+	provider := messageReactionProvider{
+		groupMessages: messageExistenceStub{found: true, visible: true, sender: "user_group_author"},
+	}
+	got, ok, err := provider.Resolve(context.Background(), "gm_1")
+	if err != nil || !ok {
+		t.Fatalf("visible group message must resolve: ok=%v err=%v", ok, err)
+	}
+	if got.OwnerUserID != "user_group_author" {
+		t.Fatalf("owner = %q, want user_group_author", got.OwnerUserID)
+	}
+}
