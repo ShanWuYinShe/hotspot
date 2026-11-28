@@ -957,6 +957,8 @@ class ChatRepository(private val api: ApiClient) {
         groupId: String,
         content: String,
         mentions: List<String> = emptyList(),
+        /** 引用回复的原消息 id（spec group_messages.send → reply_to_message_id）。 */
+        replyToMessageId: String? = null,
     ): ApiResult<MessageSentResult> = api.post(
         ApiEndpoint.GROUP_MESSAGES_SEND,
         buildJsonObject {
@@ -965,7 +967,11 @@ class ChatRepository(private val api: ApiClient) {
             put("content", content)
             put("file_id", JsonNull)
             put("share_code", JsonNull)
-            put("reply_to_message_id", JsonNull)
+            if (replyToMessageId.isNullOrBlank()) {
+                put("reply_to_message_id", JsonNull)
+            } else {
+                put("reply_to_message_id", replyToMessageId)
+            }
             put("mentions", buildJsonArray { mentions.distinct().forEach { add(JsonPrimitive(it)) } })
         },
         MessageSentResult.serializer(),

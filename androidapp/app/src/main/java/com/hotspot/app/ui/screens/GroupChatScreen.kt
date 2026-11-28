@@ -107,6 +107,7 @@ import com.hotspot.app.util.MentionRules
 import com.hotspot.app.util.MessageAction
 import com.hotspot.app.util.MessageActionRules
 import com.hotspot.app.util.RecallWindowRules
+import com.hotspot.app.util.ReplyPreviewRules
 import com.hotspot.app.util.toggleThumbReaction
 import com.hotspot.app.util.applyReactionDelta
 import com.hotspot.app.util.TimeFormat
@@ -155,6 +156,8 @@ fun GroupChatScreen(
     val draftContext = LocalContext.current
     val draftKey = "group_$groupId"
     var input by remember(draftKey) { mutableStateOf(ChatDrafts.load(draftContext, draftKey)) }
+    /** 引用回复目标（长按菜单「回复」设置；发送成功后清空）。 */
+    var replyTarget by remember { mutableStateOf<GroupMessageItem?>(null) }
     var readMarked by remember { mutableStateOf(false) }
     var members by remember { mutableStateOf<List<GroupMemberItem>>(emptyList()) }
     var selectedMentionIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -490,6 +493,7 @@ fun GroupChatScreen(
     fun send() {
         val text = input.trim()
         if (text.isEmpty() || sending) return
+        val replyToId = replyTarget?.messageId
         val mentionIds = MentionRules.activeMentionIds(
             text = text,
             candidates = members.map { it.user.userId to it.user.nickname },
@@ -497,9 +501,10 @@ fun GroupChatScreen(
         )
         scope.launch {
             sending = true
-            when (val result = chatRepository.sendGroupTextMessage(groupId, text, mentionIds)) {
+            when (val result = chatRepository.sendGroupTextMessage(groupId, text, mentionIds, replyToId)) {
                 is ApiResult.Ok -> {
                     input = ""
+                    replyTarget = null
                     ChatDrafts.clear(draftContext, draftKey)
                     selectedMentionIds = emptySet()
                     realtime.sendGroupTyping(groupId, false)
@@ -601,6 +606,39 @@ fun GroupChatScreen(
             )
         }
         Column(Modifier.fillMaxWidth()) {
+            replyTarget?.let { brief ->
+                // 引用回复条：显示「回复 昵称：预览」，× 取消（发送成功后自动清空）
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(colors.surface)
+                        .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = ReplyPreviewRules.quoteLine(brief.sender.nickname, brief.type, brief.content),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .clickable { replyTarget = null },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_close),
+                            contentDescription = "取消回复",
+                            modifier = Modifier.size(Dimens.iconSm),
+                            tint = colors.textSecondary,
+                        )
+                    }
+                }
+            }
             if (gestureHolding) {
                 AudioHoldHintBar(seconds = recordingSeconds, slideCancel = slideCancel)
             }
@@ -733,7 +771,6 @@ fun GroupChatScreen(
             type = target.type,
             content = target.content,
             withinRecallWindow = RecallWindowRules.isWithin(target.sentAt, recallWindowSeconds),
-            allowReply = false,
         )
         if (actions.isNotEmpty()) {
             MessageActionSheet(
@@ -760,7 +797,9 @@ fun GroupChatScreen(
                 onAction = { action ->
                     actionTarget = null
                     when (action) {
-                        MessageAction.REPLY -> Unit
+                        MessageAction.REPLY -> {
+                            replyTarget = target
+                        }
                         MessageAction.LIKE -> {
                             val next = !target.reactions.any { it.reactedByMe }
                             val previous = target
@@ -984,6 +1023,19 @@ private fun GroupMessageRow(
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textSecondary,
                     modifier = Modifier.padding(bottom = 2.dp, start = Spacing.xs),
+                )
+            }
+            // 引用回复：气泡上方一行原文预览（服务端 reply_to 回填）
+            message.replyTo?.let { brief ->
+                Text(
+                    text = ReplyPreviewRules.quoteLine(brief.sender.nickname, brief.type, brief.content),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .widthIn(max = 250.dp)
+                        .padding(bottom = 2.dp),
                 )
             }
             val imageUrl = message.media?.url
