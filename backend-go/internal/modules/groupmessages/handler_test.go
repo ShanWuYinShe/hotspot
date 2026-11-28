@@ -548,3 +548,25 @@ func repeatMentions(n int) []string {
 	}
 	return out
 }
+func TestHandlerSendReplyTargetNotInGroupReturns10300(t *testing.T) {
+	repo := &stubGroupMessageRepo{sendResult: MessageSentResult{MessageID: "m-reply", SentAt: "2026-01-01T00:00:00Z"}}
+	handler := NewHandler(NewServiceWithRepo(repo))
+	req := gmCtx("u1")
+	req.Body = io.NopCloser(strings.NewReader(`{"group_id":"g1","type":"text","content":"hi","reply_to_message_id":"m-other-group"}`))
+	req.Header.Set("Idempotency-Key", "repl1111repl1111repl1111repl1111")
+
+	rr := httptest.NewRecorder()
+	handler.Send(rr, req)
+	gmAssertCode(t, rr, httpx.CodeNotFound)
+
+	var resp struct {
+		Code    httpx.Code `json:"code"`
+		Message string     `json:"message"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if !strings.Contains(resp.Message, "引用的消息") {
+		t.Fatalf("message = %q, want 引用的消息", resp.Message)
+	}
+}
