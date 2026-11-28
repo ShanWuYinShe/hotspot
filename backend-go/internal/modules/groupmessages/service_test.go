@@ -78,7 +78,8 @@ func (r *stubRepo) GetMessageForReply(_ context.Context, _ string) (*MessageBrie
 	return r.replyToResult, r.replyToOk, r.replyToErr
 }
 func (r *stubRepo) MessageGroupID(_ context.Context, _ string) (string, bool, error) {
-	return "", false, r.messageGroupIDErr
+	// 默认视为 g1 内存在的消息（引用归属校验依赖）；需要模拟缺失时置 messageGroupIDErr。
+	return "g1", true, r.messageGroupIDErr
 }
 
 func (r *stubRepo) MessageExists(_ context.Context, _ string) (bool, string, error) {

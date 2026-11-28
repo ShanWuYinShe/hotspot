@@ -61,6 +61,11 @@ func (h *Handler) Send(w http.ResponseWriter, r *http.Request) {
 			if errors.Is(err, ErrFileNotOwned) {
 				return httpx.Business[any](r, "Send", httpx.CodeNotFound, "附件不存在或不属于当前用户")
 			}
+			// reply_to_message_id 不存在或不属于该群 → 10300（避免跨群引用摘要泄漏，
+			// service.Send 已做归属校验，这里给出可读业务错误而不是 500）。
+			if errors.Is(err, ErrMessageNotFound) {
+				return httpx.Business[any](r, "Send", httpx.CodeNotFound, "引用的消息不存在或不属于该群")
+			}
 			observability.LogServerError(r, "Send", err)
 			return httpx.ApiResponse[any]{Code: httpx.CodeInternalUnavailable, Message: "服务暂时不可用"}
 		}
