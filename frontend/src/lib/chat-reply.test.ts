@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildReplyPreview, mediaPlaceholder } from './chat-reply';
+import { buildReplyPreview, mediaPlaceholder, previewOfMessage } from './chat-reply';
 
 describe('buildReplyPreview', () => {
 	it('文本引用保留发送者与截断正文', () => {
@@ -31,5 +31,22 @@ describe('mediaPlaceholder', () => {
 		expect(mediaPlaceholder('audio')).toBe('[语音]');
 		expect(mediaPlaceholder('share')).toBe('[分享]');
 		expect(mediaPlaceholder('unknown')).toBe('[消息]');
+	});
+});
+describe('previewOfMessage', () => {
+	it('文本消息：40 字内原样，超出截断加省略号', () => {
+		expect(previewOfMessage({ text: '收到，明天见！' })).toBe('收到，明天见！');
+		expect(previewOfMessage({ text: '一'.repeat(50) })).toBe('一'.repeat(40) + '…');
+	});
+
+	it('媒体消息按类型占位（不再统一显示 [消息]）', () => {
+		expect(previewOfMessage({ text: '', imageUrl: 'https://x/a.png' })).toBe('[图片]');
+		expect(previewOfMessage({ text: '  ', videoUrl: 'https://x/a.mp4' })).toBe('[视频]');
+		expect(previewOfMessage({ text: '', audioUrl: 'https://x/a.webm' })).toBe('[语音]');
+		expect(previewOfMessage({ text: '', fileUrl: 'https://x/a.pdf' })).toBe('[文件]');
+	});
+
+	it('无内容兜底 [消息]', () => {
+		expect(previewOfMessage({ text: '   ' })).toBe('[消息]');
 	});
 });
