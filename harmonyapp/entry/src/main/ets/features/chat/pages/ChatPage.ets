@@ -125,6 +125,8 @@ export struct ChatPage {
   @State private replyTargetText: string = '';
   /** 引用跳转命中后的短暂高亮（1.6s 后清空，对齐 Web .chat-jump-flash / Android 高亮） */
   @State private highlightMessageId: string = '';
+  /** 引用跳转在飞守卫：自动补拉期间重复点击直接忽略。 */
+  private jumpInFlight: boolean = false;
 
   // @ 提及（对齐前端 s2-08：输入 `@` 弹成员浮层，发送时透传 mentions）
   @State private mentionCandidates: MentionCandidate[] = [];
@@ -1663,7 +1665,7 @@ export struct ChatPage {
                     hasActions: hasMessageActions(msg, this.isAdminRecallContext()),
                     onToggleReaction: (emoji: string, active: boolean) => { void this.toggleMessageReaction(msg.id, emoji, active); },
                     onMessageClick: (view: ChatMessageView) => { this.openMessageActions(view); },
-                    onJumpToReply: (messageId: string) => { this.jumpToQuotedMessage(messageId); },
+                    onJumpToReply: (messageId: string) => { void this.jumpToQuotedMessage(messageId); },
                     palette: this.getCurrentThemePalette(),
                     chatTheme: this.getChatTheme()
                   })
@@ -2146,22 +2148,37 @@ export struct ChatPage {
     return canEditMessage(msg);
   }
 
-  /** 点击引用行：定位原消息并滚动（列表头有 1 个 ListEnd item，需加偏移）。 */
-  private jumpToQuotedMessage(messageId: string): void {
-    const index: number = this.messages.findIndex((m: ChatMessage) => m.id === messageId);
-    if (index < 0) {
-      SystemToast.showWarning('原消息不在当前加载范围', this.getUIContext());
-      return;
-    }
-    const headCount: number = (this.hasMoreHistory ? 0 : 1) + (this.isLoadingMoreHistory ? 1 : 0);
-    this.scroller.scrollToIndex(index + headCount, false);
-    this.highlightMessageId = messageId;
-    const targetId: string = messageId;
-    setTimeout(() => {
-      if (this.highlightMessageId === targetId) {
-        this.highlightMessageId = '';
+  /**
+   * 点击引用行：定位原消息并滚动（列表头有 1 个 ListEnd item，需加偏移）。
+   * 目标可能不在已加载分页：先最多自动补拉 10 页再定位（对齐 Web #441）。
+   */
+  private async jumpToQuotedMessage(messageId: string): Promise<void> {
+    if (this.jumpInFlight) return;
+    this.jumpInFlight = true;
+    try {
+      let index: number = this.messages.findIndex((m: ChatMessage) => m.id === messageId);
+      let pages: number = 0;
+      while (index < 0 && this.hasMoreHistory && pages < 10) {
+        await this.loadMoreHistory();
+        index = this.messages.findIndex((m: ChatMessage) => m.id === messageId);
+        pages += 1;
       }
-    }, 1600);
+      if (index < 0) {
+        SystemToast.showWarning('原消息不在当前加载范围', this.getUIContext());
+        return;
+      }
+      const headCount: number = (this.hasMoreHistory ? 0 : 1) + (this.isLoadingMoreHistory ? 1 : 0);
+      this.scroller.scrollToIndex(index + headCount, false);
+      this.highlightMessageId = messageId;
+      const targetId: string = messageId;
+      setTimeout(() => {
+        if (this.highlightMessageId === targetId) {
+          this.highlightMessageId = '';
+        }
+      }, 1600);
+    } finally {
+      this.jumpInFlight = false;
+    }
   }
 
   /** 面板点「回复」：记录引用目标（预览行与 Web/Android 同口径）并收起面板。 */
