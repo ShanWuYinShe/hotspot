@@ -20,7 +20,7 @@
 	import type { UserInfo } from '@/lib/ws/types';
 	import { useChat, formatTime, createTypingIndicator, inRecallWindow, type ChatMessage } from '@/lib/chat.svelte';
 	import { mapChatMediaFields } from '@/lib/chat-media';
-	import { buildReplyPreview } from '@/lib/chat-reply';
+	import { buildReplyPreview, markRecalledReplies } from '@/lib/chat-reply';
 	import { chatDraftKey } from '@/lib/chat-draft';
 
 	// 服务端推送版输入状态（spec GroupTypingPayload，types.ts 未单独导出）。
@@ -178,7 +178,8 @@
 				reactions: m.reactions ?? [],
 				replyTo: buildReplyPreview(m.reply_to)
 			}));
-			return { messages: mapped, next_cursor: res.data.next_cursor ?? null };
+			// 被引用消息若已撤回，引用预览统一显示「消息已撤回」
+			return { messages: markRecalledReplies(mapped), next_cursor: res.data.next_cursor ?? null };
 		},
 		markRead: () => {
 			// spec: group_messages/mark_read (scope='group') 标记该群全部已读;幂等语义,失败静默。
