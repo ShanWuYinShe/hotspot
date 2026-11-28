@@ -93,12 +93,16 @@
 
 	let menuEl = $state<HTMLElement | null>(null);
 	let menuOpen = $state(false);
-	/** 图片加载失败（对象过期/被清理时兜底为可重试占位）。 */
+	/** 媒体加载失败（对象过期/被清理时兜底为可重试占位）。 */
 	let imageError = $state(false);
+	let videoError = $state(false);
+	let audioError = $state(false);
 	// 切换消息/URL 时重置失败态（组件按 key 复用，不重置会沿用上一条的失败标记）。
 	$effect(() => {
-		const _url = imageUrl;
+		const _urls = [imageUrl, videoUrl, audioUrl];
 		imageError = false;
+		videoError = false;
+		audioError = false;
 	});
 	let editing = $state(false);
 	let draft = $state('');
@@ -175,28 +179,54 @@
 	<div class="relative max-w-chat-bubble rounded-md {hasMedia && !recalled ? '' : 'px-3 py-1.5 ' + bubbleClass}">
 		{#if videoUrl && !recalled}
 			<!-- 视频消息（对齐 Android 播放器：原生 controls，不自动播放） -->
-			<video
-				src={videoUrl}
-				controls
-				preload="metadata"
-				aria-label="视频消息"
-				class="max-h-[320px] w-auto max-w-full rounded-md bg-black object-contain"
-			>
-				<!-- 用户上传视频无字幕轨：保留空 captions 轨满足 a11y 规则，读屏走 aria-label -->
-				<track kind="captions" />
-			</video>
+			{#if videoError}
+				<button
+					type="button"
+					class="flex h-40 w-56 flex-col items-center justify-center gap-1 rounded-md bg-surface-subtle/60 px-3 text-center text-xs text-text-secondary"
+					aria-label="视频加载失败，点击重试"
+					onclick={() => (videoError = false)}
+				>
+					<span class="text-sm text-text-primary">视频加载失败</span>
+					<span>点击重试</span>
+				</button>
+			{:else}
+				<video
+					src={videoUrl}
+					controls
+					preload="metadata"
+					aria-label="视频消息"
+					class="max-h-[320px] w-auto max-w-full rounded-md bg-black object-contain"
+					onerror={() => (videoError = true)}
+				>
+					<!-- 用户上传视频无字幕轨：保留空 captions 轨满足 a11y 规则，读屏走 aria-label -->
+					<track kind="captions" />
+				</video>
+			{/if}
 			<p class="mt-1 flex items-center gap-0.75 text-xs leading-none tabular-nums {sent ? 'justify-end' : 'justify-start'} text-text-secondary">
 				{time}
 			</p>
 		{:else if audioUrl && !recalled}
-			<audio
-				src={audioUrl}
-				controls
-				preload="metadata"
-				aria-label="语音消息"
-				class="w-56 max-w-full"
-				use:probeAudioDuration
-			></audio>
+			{#if audioError}
+				<button
+					type="button"
+					class="flex h-11 w-56 max-w-full items-center justify-center gap-2 rounded-full bg-surface-subtle/60 px-3 text-xs text-text-secondary"
+					aria-label="语音加载失败，点击重试"
+					onclick={() => (audioError = false)}
+				>
+					<span class="text-text-primary">语音加载失败</span>
+					<span>点击重试</span>
+				</button>
+			{:else}
+				<audio
+					src={audioUrl}
+					controls
+					preload="metadata"
+					aria-label="语音消息"
+					class="w-56 max-w-full"
+					onerror={() => (audioError = true)}
+					use:probeAudioDuration
+				></audio>
+			{/if}
 			<p class="mt-1 flex items-center gap-0.75 text-xs leading-none tabular-nums {sent ? 'justify-end' : 'justify-start'} text-text-secondary">
 				{time}
 			</p>
