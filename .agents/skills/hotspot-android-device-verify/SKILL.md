@@ -145,3 +145,18 @@ rm -rf .workwork/android-verify                # 截图 / 布局 dump 属中间�
 ```
 
 真机走查的截图/布局 dump 与模拟器不同尺寸，断言以该设备截图为准；不执行 `adb emu kill`。
+
+## 聊天输入框点击：底部导航区坐标陷阱
+
+聊天页输入栏紧贴系统导航区，`uiautomator dump` 的 `EditText` 边界常落在屏幕最底部
+（例如 1080×2340 设备上为 `[204,2179][840,2232]`）。此时：
+
+- `adb shell input tap` 落在该框下部（y≈2225）可能被系统手势导航区吞掉，表现为「点了输入框但不聚焦、键盘不弹」，
+  **不是客户端 bug**；
+- 先确认前台是 hotspot 且处于聊天页：`dumpsys window | grep mCurrentFocus` 应为
+  `com.hotspot.app/.MainActivity`；坐标走查期间 `keyevent 4` 多次容易退到桌面/短信等系统应用，
+  在错误 App 上点击会得到完全无关的 `EditText`（曾出现 `com.android.mms`），据此判断「输入框坏了」是误判；
+- 可靠做法：按 dump 边界取**顶部 10–20px** 点击（如 y≈2185），或先点输入框再用
+  `uiautomator dump` 查该 `EditText` 的 `focused` 属性；
+- IME 是否弹出以 `dumpsys input_method | grep mInputShown` 为准；焦点与 IME 可见性可能短暂不同步；
+- 用 `input text` 前先确认输入框已聚焦，否则字符会进入其它应用（例如系统短信搜索框）。
