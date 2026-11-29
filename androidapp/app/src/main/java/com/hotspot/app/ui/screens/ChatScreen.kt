@@ -83,6 +83,8 @@ import com.hotspot.app.ui.components.MessageReactionBadge
 import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.ReportDialog
 import com.hotspot.app.ui.components.SystemButton
+import androidx.compose.animation.AnimatedVisibility
+import com.hotspot.app.ui.components.ChatInputActionTray
 import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.components.HoldToTalkMicButton
@@ -155,6 +157,8 @@ fun ChatScreen(
     // 撤回时间窗：spec limits.message_recall_window_seconds（默认 120s，0=禁止）
     var recallWindowSeconds by remember { mutableIntStateOf(RecallWindowRules.FALLBACK_WINDOW_SECONDS) }
     var uploading by remember { mutableStateOf(false) }
+    /** 输入栏动作折叠：默认仅「更多」+ 输入 + 发送；语音/图片/文件在展开面板里选择。 */
+    var showInputActions by remember { mutableStateOf(false) }
     var fileUploading by remember { mutableStateOf(false) }
     val draftContext = LocalContext.current
     val draftKey = "private_$targetUserId"
@@ -704,6 +708,17 @@ fun ChatScreen(
                 )
             }
         } else {
+            AnimatedVisibility(visible = showInputActions) {
+                ChatInputActionTray(
+                    onVoice = { if (micGranted) beginVoiceRecording() else requestMicPermission() },
+                    onMedia = {
+                        if (!uploading) {
+                            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                        }
+                    },
+                    onFile = { if (!fileUploading) filePicker.launch(arrayOf("*/*")) },
+                )
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -713,76 +728,18 @@ fun ChatScreen(
                     .padding(horizontal = Spacing.md, vertical = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (micGranted) {
-                    HoldToTalkMicButton(
-                        enabled = !uploading,
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .clickable { showInputActions = !showInputActions },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_action_plus),
+                        contentDescription = if (showInputActions) "收起更多操作" else "更多操作",
+                        modifier = Modifier.size(Dimens.iconMd),
                         tint = colors.accent,
-                        modifier = Modifier.size(44.dp),
-                        onPressStart = {
-                            gestureHolding = true
-                            slideCancel = false
-                            beginVoiceRecording()
-                        },
-                        onSlideCancelChange = { slideCancel = it },
-                        onRelease = { cancelled ->
-                            gestureHolding = false
-                            slideCancel = false
-                            if (cancelled) {
-                                recorder.cancel()
-                                recording = false
-                                recordingSeconds = 0
-                                Toast.makeText(context, "已取消录音", Toast.LENGTH_SHORT).show()
-                            } else {
-                                sendVoiceRecording()
-                            }
-                        },
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .clickable { requestMicPermission() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_mic),
-                            contentDescription = "按住说话",
-                            modifier = Modifier.size(Dimens.iconMd),
-                            tint = colors.accent,
-                        )
-                    }
-                }
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .clickable(enabled = !uploading) {
-                            imagePicker.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo),
-                            )
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_action_gallery),
-                        contentDescription = if (uploading) "媒体发送中" else "发送图片或视频",
-                        modifier = Modifier.size(Dimens.iconMd),
-                        tint = if (uploading) colors.textSecondary else colors.accent,
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .clickable(enabled = !fileUploading) { filePicker.launch(arrayOf("*/*")) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_action_file),
-                        contentDescription = if (fileUploading) "文件发送中" else "发送文件",
-                        modifier = Modifier.size(Dimens.iconMd),
-                        tint = if (fileUploading) colors.textSecondary else colors.accent,
                     )
                 }
                 SystemInput(

@@ -149,6 +149,8 @@ export struct ChatPage {
   @State private sendErrorText: string = '';
   @State isSendPressed: boolean = false;
   @State isInputFocused: boolean = false;
+  // 输入栏动作折叠：默认只露「更多」+ 输入 + 发送，图片/文件收进展开面板（对齐 Web/Android）。
+  @State private showInputActions: boolean = false;
   @State isOtherUserTyping: boolean = false;
   @State groupTypingUserIds: string[] = [];
   @State title: string = '聊天';
@@ -1830,26 +1832,78 @@ export struct ChatPage {
         .alignItems(VerticalAlign.Center)
       }
 
+      // 输入栏动作折叠：图片/文件收进「更多」面板，点选后自动收起（对齐 Web/Android 输入栏）
+      if (this.showInputActions) {
+        Row({ space: DesignConstants.SPACING.SM }) {
+          Button() {
+            Row({ space: DesignConstants.SPACING.XS }) {
+              LucideIcon({
+                icon: AppIcon.PHOTO,
+                iconSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
+                color: this.getCurrentThemePalette().textSecondary
+              })
+              Text('图片 / 视频')
+                .fontSize(DesignConstants.FONT.SIZE.XS)
+                .fontColor(this.getCurrentThemePalette().textPrimary)
+            }
+          }
+          .type(ButtonType.Capsule)
+          .stateEffect(false)
+          .height(DesignConstants.LAYOUT.MIN_HIT_TARGET)
+          .layoutWeight(1)
+          .backgroundColor(this.getCurrentThemePalette().surfaceSubtle)
+          .enabled(!this.isSending && !this.isUploadingImage)
+          .accessibilityText('发送图片或视频')
+          .onClick(() => {
+            this.showInputActions = false;
+            void this.pickAndSendImage();
+          })
+
+          Button() {
+            Row({ space: DesignConstants.SPACING.XS }) {
+              LucideIcon({
+                icon: AppIcon.CODE,
+                iconSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
+                color: this.getCurrentThemePalette().textSecondary
+              })
+              Text('文件')
+                .fontSize(DesignConstants.FONT.SIZE.XS)
+                .fontColor(this.getCurrentThemePalette().textPrimary)
+            }
+          }
+          .type(ButtonType.Capsule)
+          .stateEffect(false)
+          .height(DesignConstants.LAYOUT.MIN_HIT_TARGET)
+          .layoutWeight(1)
+          .backgroundColor(this.getCurrentThemePalette().surfaceSubtle)
+          .enabled(!this.isSending && !this.isUploadingImage)
+          .accessibilityText('发送文件')
+          .onClick(() => {
+            this.showInputActions = false;
+            void this.pickAndSendFile();
+          })
+        }
+        .width('100%')
+        .padding({
+          left: DesignConstants.SPACING.LG,
+          right: DesignConstants.SPACING.LG,
+          bottom: DesignConstants.SPACING.XS
+        })
+      }
+
       // 输入条：媒体入口（图片/视频）+ 输入框 + 发送钮。相册选中后按扩展名分流
       // chat_image / chat_video 上传并以 type=image/video 发送（与 Android/Web 对等）。
       Row() {
-        // 图片入口：圆形次级钮（与发送钮同档 40、热区 44）；上传中显示 LoadingProgress
+        // 更多：默认折叠图片/文件入口（对齐 Web/Android 输入栏折叠），点开在上方面板选择
         Button() {
-          if (this.isUploadingImage) {
-            LoadingProgress()
-              .width(DesignConstants.COMPONENT.LOADING_ICON_SIZE)
-              .height(DesignConstants.COMPONENT.LOADING_ICON_SIZE)
-              .color(this.getCurrentThemePalette().textSecondary)
-          } else {
-            LucideIcon({
-              icon: AppIcon.PHOTO,
-              iconSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
-              color: this.getCurrentThemePalette().textSecondary
-            })
-          }
+          LucideIcon({
+            icon: this.showInputActions ? AppIcon.CLOSE : AppIcon.ADD,
+            iconSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
+            color: this.getCurrentThemePalette().textSecondary
+          })
         }
         .type(ButtonType.Circle)
-        .accessibilityText(this.isUploadingImage ? '媒体上传中' : '发送图片或视频')
+        .accessibilityText(this.showInputActions ? '收起更多操作' : '更多操作')
         .stateEffect(false)
         .width(DesignConstants.COMPONENT.ACTION_BUTTON_HEIGHT_MD)
         .height(DesignConstants.COMPONENT.ACTION_BUTTON_HEIGHT_MD)
@@ -1862,28 +1916,9 @@ export struct ChatPage {
         .backgroundColor(this.getCurrentThemePalette().surfaceBackground)
         .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getChatTheme().inputBorder })
         .shadow(DesignConstants.SHADOW.SMALL)
-        .enabled(!this.isSending && !this.isUploadingImage)
+        .enabled(!this.isSending)
         .margin({ right: DesignConstants.SPACING.MD2 })
-        .onClick(() => { void this.pickAndSendImage(); })
-
-        // 文件入口：系统文件选择器 → chat_file（与 Web #429 的 type=file 同契约）
-        Button() {
-          Text('文件')
-            .fontSize(DesignConstants.FONT.SIZE.XS)
-            .fontColor(this.getCurrentThemePalette().textSecondary)
-        }
-        .type(ButtonType.Capsule)
-        .stateEffect(false)
-        .height(DesignConstants.COMPONENT.ACTION_BUTTON_HEIGHT_MD)
-        .padding({ left: DesignConstants.SPACING.MD, right: DesignConstants.SPACING.MD })
-        .backgroundColor(this.getCurrentThemePalette().surfaceBackground)
-        .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getChatTheme().inputBorder })
-        .shadow(DesignConstants.SHADOW.SMALL)
-        .enabled(!this.isSending && !this.isUploadingImage)
-        .margin({ right: DesignConstants.SPACING.MD2 })
-        .accessibilityText('发送文件')
-        .onClick(() => { void this.pickAndSendFile(); })
-
+        .onClick(() => { this.showInputActions = !this.showInputActions; })
         TextInput({ text: this.inputText, placeholder: '发送消息…' })
           .layoutWeight(1)
           .maxLength(MESSAGE_CONTENT_MAX)
