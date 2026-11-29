@@ -96,6 +96,8 @@ export struct SearchPage {
   @State discoveryTopics: string[] = [];
   /** 发现态人物推荐（对齐 web SearchDiscovery：users/search 距离排序前 3） */
   @State hotUsers: UserItem[] = [];
+  /** 发现态推荐群组（groups/search popular 前 3，对齐 web SearchDiscovery） */
+  @State private hotGroups: GroupItem[] = [];
   /** 发现态热门动态（复用 moments/search popular 响应，零额外请求） */
   @State hotMoments: MomentItem[] = [];
   /** R6：搜索结果图已加载 URL（onComplete 渐显） */
@@ -344,6 +346,20 @@ export struct SearchPage {
         .slice(0, 3);
     } catch (_) {
       // 人物推荐失败按空隐藏（诚实空态）
+    }
+
+    try {
+      const groupsResp = await ApiClient.searchGroups({
+        radius: 5000,
+        sort_by: 'popular',
+        pagination: { limit: 3 }
+      } as SearchGroupsRequest);
+      if (this.isDestroyed || groupsResp.code !== 0 || !groupsResp.data) {
+        return;
+      }
+      this.hotGroups = (groupsResp.data.items ?? []).filter((g: GroupItem) => !!g.group?.group_id).slice(0, 3);
+    } catch (_) {
+      // 推荐群组失败按空隐藏
     }
   }
 
@@ -1185,6 +1201,70 @@ export struct SearchPage {
     return distance !== undefined && distance !== null ? LocationUtil.formatDistance(distance) : '';
   }
 
+  private getDiscoveryGroupMeta(item: GroupItem): string {
+    const tag = item.tags && item.tags.length > 0 ? item.tags[0].trim() : '';
+    const members = item.group?.members_count ?? 0;
+    const parts: string[] = [];
+    if (tag.length > 0) {
+      parts.push(`#${tag}`);
+    }
+    if (members > 0) {
+      parts.push(`${members} 成员`);
+    }
+    return parts.join(' · ');
+  }
+
+  @Builder
+  private buildDiscoveryGroupRow(item: GroupItem) {
+    Row({ space: DesignConstants.SPACING.MD }) {
+      SystemAvatar({
+        avatarUrl: item.group?.avatar_url ?? '',
+        name: item.group?.name ?? '群组',
+        avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,
+        shape: 'circle'
+      })
+      Column({ space: DesignConstants.SPACING.HALF }) {
+        Text(item.group?.name ?? '未命名群组')
+          .fontSize(DesignConstants.FONT.SIZE.SM)
+          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+          .fontColor(this.getCurrentThemePalette().textPrimary)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        if (this.getDiscoveryGroupMeta(item).length > 0) {
+          Text(this.getDiscoveryGroupMeta(item))
+            .fontSize(DesignConstants.FONT.SIZE.XS)
+            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+            .fontColor(this.getCurrentThemePalette().textSecondary)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+
+      LucideIcon({
+        icon: AppIcon.ARROW_RIGHT,
+        iconSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
+        color: this.getCurrentThemePalette().textSecondary
+      })
+    }
+    .width('100%')
+    .padding({
+      left: DesignConstants.SPACING.LG,
+      right: DesignConstants.SPACING.LG,
+      top: DesignConstants.SPACING.MD2,
+      bottom: DesignConstants.SPACING.MD2
+    })
+    .alignItems(VerticalAlign.Center)
+    .accessibilityText(`查看群组 ${item.group?.name ?? ''}`)
+    .onClick(() => {
+      const params = new GroupDetailRouteParam();
+      params.groupId = item.group?.group_id ?? '';
+      AppRouter.push(PageNames.GROUP_DETAIL, params);
+    })
+  }
+
   @Builder
   private buildDiscoveryUserRow(user: UserItem) {
     Row({ space: DesignConstants.SPACING.MD }) {
@@ -1335,6 +1415,22 @@ export struct SearchPage {
                 // 对齐 web SearchDiscovery：人物推荐卡内行间无分割线
                 this.buildDiscoveryUserRow(user)
               }, (user: UserItem) => `hot-user-${user.user?.user_id ?? ''}`)
+            }
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+        }
+
+        // 推荐群组：groups/search popular 前 3（对齐 web SearchDiscovery 与设计稿）
+        if (this.hotGroups.length > 0) {
+          Column({ space: DesignConstants.PAGE_SHELL.SECTION_INNER_GAP }) {
+            this.buildDiscoverySectionHeadAction(AppIcon.GROUP, '推荐群组', '查看全部', () => {
+              AppRouter.push(PageNames.NEARBY_GROUPS);
+            })
+            ListGroup() {
+              ForEach(this.hotGroups, (item: GroupItem) => {
+                this.buildDiscoveryGroupRow(item)
+              }, (item: GroupItem) => `hot-group-${item.group?.group_id ?? ''}`)
             }
           }
           .width('100%')
