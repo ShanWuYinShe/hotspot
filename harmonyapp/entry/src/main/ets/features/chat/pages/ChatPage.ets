@@ -125,6 +125,9 @@ export struct ChatPage {
   @State private replyTargetText: string = '';
   /** 引用跳转命中后的短暂高亮（1.6s 后清空，对齐 Web .chat-jump-flash / Android 高亮） */
   @State private highlightMessageId: string = '';
+  // 引用跳转 10 页上限仍未命中：保留目标 id，弹窗询问是否继续加载（对齐 Web #470）。
+  @State private jumpMoreVisible: boolean = false;
+  @State private jumpMoreId: string = '';
   /** 引用跳转在飞守卫：自动补拉期间重复点击直接忽略。 */
   private jumpInFlight: boolean = false;
 
@@ -2050,6 +2053,24 @@ export struct ChatPage {
       }
     })
 
+    // 引用跳转达到单页上限：继续加载 = 再补 10 页（对齐 Web #470 toast 操作条）
+    SystemDialog({
+      visible: this.jumpMoreVisible,
+      title: '没找到原消息',
+      description: '目标消息在更早的分页里，继续加载更多历史？',
+      confirmText: '继续加载',
+      cancelText: '关闭',
+      onCancel: () => { this.jumpMoreVisible = false; this.jumpMoreId = ''; },
+      onConfirm: () => {
+        this.jumpMoreVisible = false;
+        const pendingId: string = this.jumpMoreId;
+        this.jumpMoreId = '';
+        if (pendingId.length > 0) {
+          void this.jumpToQuotedMessage(pendingId, 10);
+        }
+      }
+    })
+
     }
     }
     .hideTitleBar(true)
@@ -2152,19 +2173,26 @@ export struct ChatPage {
    * 点击引用行：定位原消息并滚动（列表头有 1 个 ListEnd item，需加偏移）。
    * 目标可能不在已加载分页：先最多自动补拉 10 页再定位（对齐 Web #441）。
    */
-  private async jumpToQuotedMessage(messageId: string): Promise<void> {
+  private async jumpToQuotedMessage(messageId: string, extraPages: number = 0): Promise<void> {
     if (this.jumpInFlight) return;
     this.jumpInFlight = true;
     try {
       let index: number = this.messages.findIndex((m: ChatMessage) => m.id === messageId);
       let pages: number = 0;
-      while (index < 0 && this.hasMoreHistory && pages < 10) {
+      const maxPages: number = 10 + extraPages;
+      while (index < 0 && this.hasMoreHistory && pages < maxPages) {
         await this.loadMoreHistory();
         index = this.messages.findIndex((m: ChatMessage) => m.id === messageId);
         pages += 1;
       }
       if (index < 0) {
-        SystemToast.showWarning('原消息不在当前加载范围', this.getUIContext());
+        if (this.hasMoreHistory) {
+          // 还有更早分页：弹窗由用户决定是否继续（对齐 Web #470 的「继续加载」）。
+          this.jumpMoreId = messageId;
+          this.jumpMoreVisible = true;
+        } else {
+          SystemToast.showWarning('原消息已被删除或不在当前会话', this.getUIContext());
+        }
         return;
       }
       const headCount: number = (this.hasMoreHistory ? 0 : 1) + (this.isLoadingMoreHistory ? 1 : 0);
