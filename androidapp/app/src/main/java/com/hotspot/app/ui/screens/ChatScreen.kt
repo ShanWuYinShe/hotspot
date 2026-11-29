@@ -165,6 +165,8 @@ fun ChatScreen(
     }
     var peerTyping by remember { mutableStateOf(false) }
     var peerTypingAt by remember { mutableStateOf(0L) }
+    /** 对端在线态：null=未知（隐私关闭/加载中/失败），true/false=在线/离线。 */
+    var peerOnline by remember { mutableStateOf<Boolean?>(null) }
     var lastTypingSentAt by remember { mutableStateOf(0L) }
     var readMarked by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
@@ -470,6 +472,16 @@ fun ChatScreen(
     }
 
     // 对端输入中提示：收到 is_typing=true 后 6 秒内无新事件自动清除（防丢包常驻）。
+    LaunchedEffect(targetUserId) {
+        peerOnline = null
+        if (targetUserId.isNotBlank()) {
+            when (val result = AppContainer.profileRepository.openUserDoor(targetUserId, includeRecentMoments = false)) {
+                is ApiResult.Ok -> peerOnline = result.data.user.presenceStatus == "online"
+                is ApiResult.Err -> peerOnline = null
+            }
+        }
+    }
+
     LaunchedEffect(peerTypingAt) {
         if (peerTypingAt > 0L) {
             delay(ChatTypingRules.TYPING_AUTO_CLEAR_MS)
@@ -621,7 +633,17 @@ fun ChatScreen(
     Column(Modifier.fillMaxSize()) {
         PageHeader(
             title = nickname,
-            subtitle = if (peerTyping) "正在输入…" else "私聊",
+            subtitle = when {
+                peerTyping -> "正在输入…"
+                peerOnline == true -> "在线"
+                peerOnline == false -> "离线"
+                else -> "私聊"
+            },
+            subtitleColor = when {
+                peerTyping -> colors.accent
+                peerOnline == true -> colors.online
+                else -> colors.textSecondary
+            },
             onBack = {
                 ChatTarget.clear()
                 onBack()
