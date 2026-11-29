@@ -433,6 +433,14 @@ fun UserProfileScreen(
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
                             text = { Text(if (following) "设置备注" else "设置备注（关注后可设）") },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_edit),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(Dimens.iconXs),
+                                    tint = colors.textSecondary,
+                                )
+                            },
                             enabled = following && !blocked,
                             onClick = {
                                 menuOpen = false
@@ -441,7 +449,20 @@ fun UserProfileScreen(
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text(if (blocked) "解除屏蔽" else "屏蔽用户") },
+                            text = {
+                                Text(
+                                    text = if (blocked) "解除屏蔽" else "屏蔽用户",
+                                    color = colors.danger,
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_block),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(Dimens.iconXs),
+                                    tint = colors.danger,
+                                )
+                            },
                             onClick = {
                                 menuOpen = false
                                 showBlockConfirm = true
@@ -449,6 +470,14 @@ fun UserProfileScreen(
                         )
                         DropdownMenuItem(
                             text = { Text("举报用户") },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_flag),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(Dimens.iconXs),
+                                    tint = colors.textSecondary,
+                                )
+                            },
                             onClick = {
                                 menuOpen = false
                                 showReport = true
