@@ -101,6 +101,8 @@ fun TabPills(
     selectedIndex: Int,
     onSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    minWidth: androidx.compose.ui.unit.Dp = 56.dp,
+    horizontalPadding: androidx.compose.ui.unit.Dp = Spacing.md3,
 ) {
     val colors = HotSpotTheme.colors
     val shape = RoundedCornerShape(percent = 50)
@@ -114,7 +116,7 @@ fun TabPills(
             Box(
                 modifier = Modifier
                     .height(Dimens.tabBar)
-                    .widthIn(min = 56.dp)
+                    .widthIn(min = minWidth)
                     .clip(shape)
                     .background(if (selected) colors.accentSoftBg else colors.subtle, shape)
                     .clickable(
@@ -122,7 +124,7 @@ fun TabPills(
                         indication = null,
                     ) { onSelected(index) }
                     .hotSpotFocusRing(cornerRadius = 17.dp)
-                    .padding(horizontal = Spacing.md3),
+                    .padding(horizontal = horizontalPadding),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
