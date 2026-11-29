@@ -189,7 +189,8 @@ import { previewOfMessage } from '@/lib/chat-reply';
 					})
 					.slice(0, MENTION_MAX)
 	);
-	const mentionOpen = $derived(mentionQuery !== null && mentionList.length > 0);
+	let inputFocused = $state(false);
+	const mentionOpen = $derived(mentionQuery !== null && mentionList.length > 0 && inputFocused);
 
 	/** 从光标前的文本判断是否处于 `@查询` 状态 */
 	const syncMentionQuery = () => {
@@ -432,6 +433,14 @@ import { previewOfMessage } from '@/lib/chat-reply';
 					aria-autocomplete="list"
 					bind:this={inputEl}
 					bind:value={chat.inputVal}
+					onfocus={() => {
+						inputFocused = true;
+						// 草稿以 @ 结尾时，聚焦后再弹出候选（进入会话时不自动弹）
+						syncMentionQuery();
+					}}
+					onblur={() => {
+						inputFocused = false;
+					}}
 					oninput={(e) => {
 						chat.handleInputChange(e);
 						syncMentionQuery();

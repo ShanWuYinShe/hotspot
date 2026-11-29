@@ -198,6 +198,7 @@ fun GroupChatScreen(
     var uploading by remember { mutableStateOf(false) }
     /** 输入栏动作折叠：默认仅「更多」+ 输入 + 发送；语音/图片/文件在展开面板里选择。 */
     var showInputActions by remember { mutableStateOf(false) }
+    var inputFocused by remember { mutableStateOf(false) }
     // 返回键优先收起「更多」面板（对齐 Web 的 Esc/点空白收起；选动作后同样自动收起）
     BackHandler(enabled = showInputActions) { showInputActions = false }
     var fileUploading by remember { mutableStateOf(false) }
@@ -802,7 +803,7 @@ fun GroupChatScreen(
                 modifier = Modifier.padding(horizontal = Spacing.lg),
             )
         }
-        if (mentionCandidates.isNotEmpty() && mentionQuery != null) {
+        if (mentionCandidates.isNotEmpty() && mentionQuery != null && inputFocused) {
             MentionCandidatePanel(
                 query = mentionQuery,
                 candidates = mentionCandidates,
@@ -919,6 +920,7 @@ fun GroupChatScreen(
                     modifier = Modifier.weight(1f),
                     cursorResetToken = cursorResetToken,
                     onFocusChanged = { focusedNow ->
+                        inputFocused = focusedNow
                         // 键盘弹出时收起「更多」面板，避免面板与键盘同时占用底部空间
                         if (focusedNow) showInputActions = false
                     },
