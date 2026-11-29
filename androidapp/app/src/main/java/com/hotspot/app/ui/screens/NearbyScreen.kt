@@ -193,7 +193,7 @@ fun NearbyScreen(
                 )
                 if (nearbyPeople.isEmpty()) {
                     if (peopleState.loaded) {
-                        EmptyState(title = "附近暂时没有人", description = "稍后再来看看")
+                        EmptyState(title = "附近还没有内容", description = "去发布第一条瞬间，或换个位置看看。")
                     }
                 } else {
                     nearbyPeople.take(4).forEach { user ->
