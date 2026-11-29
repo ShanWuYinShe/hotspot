@@ -29,7 +29,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -161,6 +163,8 @@ fun ChatScreen(
     var replyTarget by remember { mutableStateOf<PrivateMessageItem?>(null) }
     /** 引用跳转命中高亮（1.6s 后清空，对齐 Web .chat-jump-flash / 鸿蒙 highlightMessageId）。 */
     var highlightMessageId by remember { mutableStateOf<String?>(null) }
+    /** 引用跳转达到单次 10 页上限仍未命中：保留目标 id，弹窗询问是否继续加载（对齐 Web #470）。 */
+    var jumpMoreId by remember { mutableStateOf<String?>(null) }
     /** 历史分页：cursor 为 null 表示没有更早消息；loadingMore 防重复请求。 */
     var nextCursor by remember { mutableStateOf<String?>(null) }
     var hasMoreHistory by remember { mutableStateOf(false) }
@@ -240,24 +244,48 @@ fun ChatScreen(
     val context = LocalContext.current
 
     /** 引用跳转：未命中且还有更早分页时自动补拉（≤10 页），命中后滚动 + 高亮（对齐 Web/鸿蒙）。 */
-    fun jumpToQuotedMessage(targetId: String) {
+    fun jumpToQuotedMessage(targetId: String, extraPages: Int = 0) {
         scope.launch {
             var found = messages.indexOfFirst { it.messageId == targetId }
             var pages = 0
-            while (HistoryPagingRules.shouldKeepLoadingForJump(found, hasMoreHistory, pages)) {
+            val maxPages = 10 + extraPages
+            while (HistoryPagingRules.shouldKeepLoadingForJump(found, hasMoreHistory, pages, maxPages)) {
                 if (!loadMoreOnce()) break
                 found = messages.indexOfFirst { it.messageId == targetId }
                 pages++
             }
             val listIndex = QuoteJumpRules.listIndexFor(found, messages.size, reverseLayout = true)
             if (listIndex >= 0) {
+                jumpMoreId = null
                 highlightMessageId = targetId
                 listState.animateScrollToItem(listIndex)
+            } else if (hasMoreHistory) {
+                // 还有更早分页：不再假装「找不到」，弹窗让用户决定是否继续（对齐 Web #470）。
+                jumpMoreId = targetId
             } else {
-                Toast.makeText(context, "原消息不在当前加载范围", Toast.LENGTH_SHORT).show()
+                jumpMoreId = null
+                Toast.makeText(context, "原消息已被删除或不在当前会话", Toast.LENGTH_SHORT).show()
             }
         }
     }
+    // 跳转上限弹窗：继续加载 = 再补 10 页；关闭则放弃本次跳转。
+    jumpMoreId?.let { pendingId ->
+        AlertDialog(
+            onDismissRequest = { jumpMoreId = null },
+            title = { Text("没找到原消息") },
+            text = { Text("目标消息在更早的分页里，继续加载更多历史？") },
+            confirmButton = {
+                TextButton(onClick = {
+                    jumpMoreId = null
+                    jumpToQuotedMessage(pendingId, 10)
+                }) { Text("继续加载") }
+            },
+            dismissButton = {
+                TextButton(onClick = { jumpMoreId = null }) { Text("关闭") }
+            },
+        )
+    }
+
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
