@@ -22,6 +22,7 @@ Figma 设计稿云端自动化修改、清洗与同步规程。基于 Figma MCP 
 ### 1. 云端静默执行机制
 - Figma MCP 服务端沙盒直接连接 Figma 文档模型（WebSocket 双向同步）。
 - Agent 提交的 Plugin API 脚本直接在云端沙盒运行并实时广播，无需用户在本地 Figma 客户端开启插件或保持桌面应用处于激活态。
+- **动态页面节点加载（必读）**：文档可能处于 dynamic-page 模式，`page.children` / `findOne` 只返回已加载节点，直接遍历会漏掉状态稿等顶层画板，导致误判“缺稿”并重复新建、坐标压叠。读取/统计前先 `await figma.setCurrentPageAsync(page); await page.loadAsync();`，或直接 `await figma.getNodeByIdAsync(id)`；新建画板前必须用加载后的 `page.children` 计算页面底部与相交检测。
 
 ### 2. 字体安全加载与写属性铁律
 - **禁止向未加载字体的 TEXT 节点写入任何属性**：Figma 服务端沙盒缺失本地字体（如 `PingFang SC`）。对含未加载字体的节点执行任何写操作（包含 `characters`、`fontSize`、`textAlignVertical`、`resize` 等）均会触发运行时致命异常：`Cannot write to node with unloaded font`。
