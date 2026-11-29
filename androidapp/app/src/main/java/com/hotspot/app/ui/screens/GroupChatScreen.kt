@@ -175,7 +175,10 @@ fun GroupChatScreen(
 
     var messages by remember { mutableStateOf<List<GroupMessageItem>>(emptyList()) }
     val lastSentMessageId = remember(messages, myUserId) {
-        messages.lastOrNull { it.sender.userId == myUserId && !it.isRecalled }?.messageId
+        // 列表按 sentAt 倒序（mergeXxxMessage），不能用 lastOrNull；取时间最大的自己消息
+        messages.filter { it.sender.userId == myUserId && !it.isRecalled }
+            .maxByOrNull { it.sentAt }
+            ?.messageId
     }
     var typingUserIds by remember { mutableStateOf<List<String>>(emptyList()) }
     var typingVersion by remember { mutableStateOf(0) }
