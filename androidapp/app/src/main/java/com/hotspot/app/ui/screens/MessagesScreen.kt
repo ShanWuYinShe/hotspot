@@ -2,6 +2,7 @@ package com.hotspot.app.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -460,9 +461,10 @@ private fun ConversationRow(
                 entry.online -> Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .size(12.dp)
+                        .size(10.dp)
                         .clip(CircleShape)
-                        .background(colors.online),
+                        .background(colors.online)
+                        .border(2.dp, colors.surface, CircleShape),
                 )
             }
         }

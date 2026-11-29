@@ -1293,6 +1293,17 @@ Android 此前用胶囊 chips（无图标/箭头、无点击历史行的“重�
 本次对齐：`AsyncImage` 增加 `onState`，`State.Error` 时切文字海报（引号图标 + 描述），与首页线上卡片同口径。
 
 设计稿未定义 404 降级视觉，属实现健壮性修复，**无需改画布**。
+
+## 消息列表：在线点补 surface 描边 · #523
+
+Web `OnlineDot` 为 `10px + border-strong + surface-primary` 圆点，鸿蒙 `ONLINE_DOT_MD=10` 且带 `STRONG` 描边；
+Android 会话列表在线点为 `12dp` 且无描边，压在头像边缘上（深色头像时边界不清）。本次对齐：
+
+- 在线点 12dp → 10dp；
+- 补 `2dp colors.surface` 描边，与 Web/Harmony 的 surface ring 同口径；
+- 群聊角标（16dp 蓝底）保持不变。
+
+设计稿未单独定义该微元素描边，属三端组件口径对齐，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
