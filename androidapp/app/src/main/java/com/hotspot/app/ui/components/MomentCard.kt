@@ -24,7 +24,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
 import com.hotspot.app.R
 import com.hotspot.app.data.model.MomentItem
@@ -65,13 +69,17 @@ fun MomentCard(
 ) {
     val colors = HotSpotTheme.colors
     val imageUrl = MediaUrls.absolute(moment.images.firstOrNull()?.url)
+    // 图片 404/网络失败时与「无图」同口径降级为文字优先海报（对齐 Web MomentCard / 鸿蒙 NearbyImageCard），
+    // 不能因 URL 仍存在而把整卡留成空白渐变 + 压图白字
+    var imageFailed by remember(imageUrl) { mutableStateOf(false) }
     val hasImage = imageUrl != null
+    val showImage = hasImage && !imageFailed
     Box(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(aspectRatio)
             .clip(AppShapes.card)
-            .background(if (hasImage) colors.subtle else colors.island)
+            .background(if (showImage) colors.subtle else colors.island)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -79,12 +87,15 @@ fun MomentCard(
             )
             .hotSpotFocusRing(cornerRadius = 20.dp),
     ) {
-        if (hasImage) {
+        if (showImage) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current).data(imageUrl).crossfade(true).build(),
                 contentDescription = moment.description.ifBlank { "瞬间图片" },
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
+                onState = { state ->
+                    if (state is AsyncImagePainter.State.Error) imageFailed = true
+                },
             )
             // 底部遮罩：承载标题/作者/操作行（压图白字对比度硬约束）
             Box(
@@ -154,13 +165,13 @@ fun MomentCard(
                     text = moment.user.nickname.ifBlank { "未知用户" },
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = colors.contentInverse,
+                    color = if (showImage) colors.contentInverse else colors.textPrimary,
                     maxLines = 1,
                 )
                 Text(
                     text = TimeFormat.relative(moment.createdAt),
                     style = MaterialTheme.typography.labelSmall,
-                    color = colors.contentInverseMuted,
+                    color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
                     maxLines = 1,
                 )
             }
@@ -177,7 +188,7 @@ fun MomentCard(
                 .fillMaxWidth()
                 .padding(Spacing.md),
         ) {
-            if (hasImage) {
+            if (showImage) {
                 Text(
                     text = moment.description.ifBlank { "内容已删除" },
                     style = MaterialTheme.typography.titleMedium,
@@ -192,7 +203,7 @@ fun MomentCard(
                 ActionCount(
                     icon = Icons.Filled.Favorite,
                     count = moment.likeCount,
-                    tint = if (likedByMe) colors.accent else if (hasImage) colors.contentInverse else colors.textSecondary,
+                    tint = if (likedByMe) colors.accent else if (showImage) colors.contentInverse else colors.textSecondary,
                     active = likedByMe,
                     onClick = onToggleLike,
                 )
@@ -200,13 +211,13 @@ fun MomentCard(
                 ActionCount(
                     icon = Icons.Filled.MailOutline,
                     count = moment.commentsCount,
-                    tint = if (hasImage) colors.contentInverse else colors.textSecondary,
+                    tint = if (showImage) colors.contentInverse else colors.textSecondary,
                 )
                 Spacer(Modifier.width(Spacing.lg))
                 ActionCount(
                     icon = Icons.Filled.Share,
                     count = moment.sharesCount,
-                    tint = if (hasImage) colors.contentInverse else colors.textSecondary,
+                    tint = if (showImage) colors.contentInverse else colors.textSecondary,
                 )
             }
         }
