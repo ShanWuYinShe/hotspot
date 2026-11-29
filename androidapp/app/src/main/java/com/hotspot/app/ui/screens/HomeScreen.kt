@@ -170,8 +170,16 @@ fun HomeScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
-                    items(state.items, key = { it.momentId }) { moment ->
-                        MomentCard(
+                    items(state.items.chunked(2), key = { row -> row.first().momentId }) { row ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                        ) {
+                            row.forEach { moment ->
+                                MomentCard(
+                                    compact = true,
+                                    aspectRatio = 3f / 4f,
+                                    modifier = Modifier.weight(1f),
                             moment = moment,
                             onClick = { onOpenMoment(moment.momentId) },
                             onAuthorClick = { onOpenUser(moment.user.userId) },
@@ -210,7 +218,10 @@ fun HomeScreen(
                                     }
                                 }
                             },
-                        )
+                                )
+                            }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
+                        }
                     }
                     item(key = "footer") {
                         when {

@@ -1354,6 +1354,18 @@ Android 此前只有 28px 纯文字「HotSpot」，无品牌图标。本次对�
 - 未选中项、颜色、字重、点击区域不变。
 
 设计稿已有该结构，**无需改画布**。
+
+## 首页信息流：两列 3:4 网格 + 紧凑卡 · #529
+
+设计稿移动端首页为两列 174×232（3:4）卡片；Web 移动 `HomeFeedItem` 为 `aspect-[3/4]`（sm+ 4:5），鸿蒙 `HomePage` 为两列 `aspectRatio(3/4)`。
+Android 此前是单列全宽 `MomentCard`。本次对齐：
+
+- 信息流改为每行两张（`chunked(2)`，间距 `Spacing.md`，奇数列补位）；
+- `MomentCard` 新增 `compact` 档：头像 28→20、昵称 titleSmall→labelSmall、内边距 12→8、文字海报标题降为 labelMedium、操作行间距 12→8；
+- 半宽下位置徽标改为 `· 地点` 文本（最大 84dp、省略号），避免原 MediaBadge 与昵称/时间重叠；
+- 卡片比例 3:4、圆角 20（与设计稿 174×232 / radius 20 一致）。
+
+设计稿已有两列结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

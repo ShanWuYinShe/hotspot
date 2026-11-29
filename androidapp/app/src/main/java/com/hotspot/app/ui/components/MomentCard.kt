@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MailOutline
@@ -66,8 +67,11 @@ fun MomentCard(
     onAuthorClick: (() -> Unit)? = null,
     likedByMe: Boolean = false,
     onToggleLike: (() -> Unit)? = null,
+    /** 半宽网格卡的紧凑档：缩小头像/字号/内边距，隐藏位置徽标，避免 174dp 宽下重叠。 */
+    compact: Boolean = false,
 ) {
     val colors = HotSpotTheme.colors
+    val pad = if (compact) Spacing.sm else Spacing.md
     val imageUrl = MediaUrls.absolute(moment.images.firstOrNull()?.url)
     // 图片 404/网络失败时与「无图」同口径降级为文字优先海报（对齐 Web MomentCard / 鸿蒙 NearbyImageCard），
     // 不能因 URL 仍存在而把整卡留成空白渐变 + 压图白字
@@ -113,7 +117,7 @@ fun MomentCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(72.dp)
+                    .height(if (compact) 48.dp else 72.dp)
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(colors.overlayStrong, Color.Transparent),
@@ -125,21 +129,21 @@ fun MomentCard(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(Spacing.lg2),
+                    .padding(if (compact) Spacing.sm else Spacing.lg2),
                 verticalArrangement = Arrangement.Center,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_quote),
                     contentDescription = null,
-                    modifier = Modifier.size(Dimens.iconSm),
+                    modifier = Modifier.size(if (compact) Dimens.iconXs else Dimens.iconSm),
                     tint = colors.accent,
                 )
                 Text(
                     text = moment.description.ifBlank { "内容已删除" },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium,
                     color = colors.textPrimary,
-                    maxLines = 5,
+                    maxLines = if (compact) 4 else 5,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -150,20 +154,20 @@ fun MomentCard(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .fillMaxWidth()
-                .padding(Spacing.md)
+                .padding(pad)
                 .then(if (onAuthorClick != null) Modifier.clickable { onAuthorClick() } else Modifier),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Avatar(
                 name = moment.user.nickname,
                 imageUrl = moment.user.avatarUrl,
-                size = 28.dp,
+                size = if (compact) 20.dp else 28.dp,
             )
             Spacer(Modifier.width(Spacing.sm))
             Column(Modifier.weight(1f)) {
                 Text(
                     text = moment.user.nickname.ifBlank { "未知用户" },
-                    style = MaterialTheme.typography.titleSmall,
+                    style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = if (showImage) colors.contentInverse else colors.textPrimary,
                     maxLines = 1,
@@ -177,7 +181,18 @@ fun MomentCard(
             }
             val locationName = moment.location?.locationName
             if (!locationName.isNullOrBlank()) {
-                MediaBadge(text = locationName)
+                if (compact) {
+                    Text(
+                        text = "· " + locationName,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 84.dp),
+                    )
+                } else {
+                    MediaBadge(text = locationName)
+                }
             }
         }
 
@@ -186,18 +201,18 @@ fun MomentCard(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .padding(Spacing.md),
+                .padding(pad),
         ) {
             if (showImage) {
                 Text(
                     text = moment.description.ifBlank { "内容已删除" },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = if (compact) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold) else MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.contentInverse,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(Spacing.sm))
+                Spacer(Modifier.height(if (compact) Spacing.xs else Spacing.sm))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ActionCount(
@@ -207,13 +222,13 @@ fun MomentCard(
                     active = likedByMe,
                     onClick = onToggleLike,
                 )
-                Spacer(Modifier.width(Spacing.lg))
+                Spacer(Modifier.width(if (compact) Spacing.sm else Spacing.lg))
                 ActionCount(
                     icon = Icons.Filled.MailOutline,
                     count = moment.commentsCount,
                     tint = if (showImage) colors.contentInverse else colors.textSecondary,
                 )
-                Spacer(Modifier.width(Spacing.lg))
+                Spacer(Modifier.width(if (compact) Spacing.sm else Spacing.lg))
                 ActionCount(
                     icon = Icons.Filled.Share,
                     count = moment.sharesCount,
