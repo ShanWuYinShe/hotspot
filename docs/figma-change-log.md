@@ -1255,6 +1255,17 @@ Android 发现态此前用紧凑 `ListRow`（标题+作者·时间），信息�
 - 最多展示 3 条，间距 `Spacing.md`，与发现态其他区块节奏一致。
 
 移动端设计稿仍无热门动态画板，移动状态稿 `1120:35` 已覆盖该区块，**本轮不改画布**。
+
+## 搜索发现态：最近搜索改为列表行 · #518
+
+设计稿「最近搜索」是带时钟图标的关键词列表（行内：clock + 关键词 + chevron），Web/鸿蒙均为列表；
+Android 此前用胶囊 chips（无图标/箭头、无点击历史行的“重搜”语义）。本次对齐：
+
+- 最近搜索改为 `ListGroup + ListRow`：`ic_discovery_clock`（16dp） + 关键词 + 行尾 chevron；
+- 点击整行重新执行搜索（复用 `rememberSearch`，与 Web `onChoose` 同语义）；
+- 「清除」保留在区块标题右侧，行为不变。
+
+设计稿已有该行结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
