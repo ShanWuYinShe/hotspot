@@ -44,6 +44,27 @@ object TimeFormat {
         return clockFormatter.format(instant)
     }
 
+
+    /** 本地日期 key（yyyy-MM-dd），用于消息日期分组（对齐 Web groupMessagesByDay / 鸿蒙 getLocalDayKey）。 */
+    fun dayKey(iso: String?): String {
+        val instant = parse(iso) ?: return ""
+        return instant.atZone(ZoneId.systemDefault()).toLocalDate().toString()
+    }
+
+    /** 日期分隔标签：今天 / 昨天 / M月D日 / YYYY年M月D日（对齐 Web formatDateLabel）。 */
+    fun dateLabel(iso: String?): String {
+        val instant = parse(iso) ?: return ""
+        val zone = ZoneId.systemDefault()
+        val date = instant.atZone(zone).toLocalDate()
+        val today = java.time.LocalDate.now(zone)
+        return when {
+            date.isEqual(today) -> "今天"
+            date.isEqual(today.minusDays(1)) -> "昨天"
+            date.year == today.year -> "${date.monthValue}月${date.dayOfMonth}日"
+            else -> "${date.year}年${date.monthValue}月${date.dayOfMonth}日"
+        }
+    }
+
     /** 会话列表时间：今天 HH:mm / 昨天 / M月D日 / YYYY年M月D日（对齐 Web formatChatListTime）。 */
     fun chatList(iso: String?): String {
         val instant = parse(iso) ?: return ""

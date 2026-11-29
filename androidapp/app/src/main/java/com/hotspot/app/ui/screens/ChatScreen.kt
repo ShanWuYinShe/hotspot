@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,6 +74,7 @@ import com.hotspot.app.ui.components.ChatFileBubble
 import com.hotspot.app.ui.components.AudioMessageBubble
 import com.hotspot.app.ui.components.AudioHoldHintBar
 import com.hotspot.app.ui.components.AudioRecorderBar
+import com.hotspot.app.ui.components.ChatDateSeparator
 import com.hotspot.app.ui.components.ChatImageBubble
 import com.hotspot.app.ui.components.ChatVideoBubble
 import com.hotspot.app.ui.components.EmptyState
@@ -613,7 +615,13 @@ fun ChatScreen(
                     contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.md),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    items(messages, key = { it.messageId }) { message ->
+                    itemsIndexed(messages, key = { _, message -> message.messageId }) { index, message ->
+                        val isDayEnd = index == messages.lastIndex ||
+                            TimeFormat.dayKey(messages[index + 1].sentAt) != TimeFormat.dayKey(message.sentAt)
+                        Column(Modifier.fillMaxWidth()) {
+                            if (isDayEnd) {
+                                ChatDateSeparator(TimeFormat.dateLabel(message.sentAt))
+                            }
                         MessageBubble(
                             message = message,
                             isMine = message.sender.userId == myUserId,
@@ -626,6 +634,7 @@ fun ChatScreen(
                             onJumpToReply = { targetId -> jumpToQuotedMessage(targetId) },
                             highlighted = message.messageId == highlightMessageId,
                         )
+                            }
                     }
                     if (loadingMore) {
                         item(key = "loading-more-history") {
