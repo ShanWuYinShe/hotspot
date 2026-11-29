@@ -2,9 +2,11 @@ package com.hotspot.app.ui.screens
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -69,6 +72,7 @@ import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
+import com.hotspot.app.util.formatDistanceShort
 import com.hotspot.app.util.collectDiscoveryTopics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -618,14 +622,40 @@ private fun SearchDiscovery(
             Spacer(Modifier.height(Spacing.xs))
             ListGroup {
                 users.forEach { user ->
+                    val tag = user.tags.firstOrNull()?.trim().orEmpty()
+                    val distance = formatDistanceShort(user.location?.distance).orEmpty()
+                    val meta = listOfNotNull(
+                        tag.takeIf { it.isNotEmpty() }?.let { "#" + it },
+                        distance.takeIf { it.isNotEmpty() },
+                    ).joinToString(" · ")
                     ListRow(
                         title = user.user.nickname.ifBlank { "匿名用户" },
-                        subtitle = user.bio ?: "",
+                        subtitle = meta,
                         leading = {
-                            Avatar(
-                                name = user.user.nickname,
-                                imageUrl = user.user.avatarUrl,
-                                size = Dimens.avatarSm,
+                            Box {
+                                Avatar(
+                                    name = user.user.nickname,
+                                    imageUrl = user.user.avatarUrl,
+                                    size = Dimens.avatarSm,
+                                )
+                                if (user.presenceStatus == "online") {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(10.dp)
+                                            .clip(CircleShape)
+                                            .background(colors.online)
+                                            .border(2.dp, colors.surface, CircleShape)
+                                            .align(Alignment.BottomEnd),
+                                    )
+                                }
+                            }
+                        },
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = colors.textSecondary,
+                                modifier = Modifier.size(Dimens.iconSm),
                             )
                         },
                         onClick = { onOpenUser(user.user.userId) },
