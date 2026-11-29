@@ -29,9 +29,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.AppContainer
+import com.hotspot.app.R
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.GroupItem
 import com.hotspot.app.data.model.MomentItem
@@ -187,6 +189,7 @@ fun NearbyScreen(
                 )
                 Spacer(Modifier.height(Spacing.lg))
                 NearbySectionHead(
+                    icon = painterResource(R.drawable.ic_discovery_users),
                     title = "附近的人",
                     count = nearbyPeople.size.takeIf { peopleState.loaded },
                     onSeeAll = onOpenPeople,
@@ -208,6 +211,7 @@ fun NearbyScreen(
                 }
                 Spacer(Modifier.height(Spacing.lg))
                 NearbySectionHead(
+                    icon = painterResource(R.drawable.ic_discovery_image),
                     title = "附近瞬间",
                     count = momentsState.items.size.takeIf { momentsState.loaded },
                     onSeeAll = onOpenMoments,
@@ -219,6 +223,7 @@ fun NearbyScreen(
                 )
                 Spacer(Modifier.height(Spacing.lg))
                 NearbySectionHead(
+                    icon = painterResource(R.drawable.ic_discovery_users_round),
                     title = "附近群组",
                     count = groupsState.items.size.takeIf { groupsState.loaded },
                     onSeeAll = onOpenGroups,
