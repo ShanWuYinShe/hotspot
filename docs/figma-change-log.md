@@ -1463,6 +1463,18 @@ Android 复用 `TabPills`（LazyRow）但因最小宽 56dp + 左右内边距 16d
 - 通知中心传 `minWidth=44dp`、`horizontalPadding=6dp`，6 档在 328dp 内容宽内一屏放齐。
 
 设计稿已有 6 档结构，**无需改画布**。
+
+## 通知中心：公告卡对齐设计稿（徽标/时间/按钮）· #539
+
+设计稿公告卡：徽标在标题左侧、标题右侧时间「11月26日 03:00」、正文、右下「查看详情」；
+Web `AnnouncementCards` 同样为 Badge → 标题 → 时间（formatMomentTime）→ 正文 → 右下 soft 按钮。
+Android 此前：标题左、徽标右、无时间、「查看详情」为左下纯文本。本次对齐：
+
+- 首行改为 Badge → 标题（weight 1 截断）→ 时间（`dateLabel + clock`）；
+- 「查看详情」改为右下 soft 小按钮（SystemButton SOFT/SM）；
+- 卡片整体点击行为保留。
+
+设计稿已有该结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
