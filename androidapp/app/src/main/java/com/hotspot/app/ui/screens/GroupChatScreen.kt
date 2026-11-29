@@ -1111,7 +1111,7 @@ private fun GroupMessageRow(
     highlighted: Boolean = false,
 ) {
     val colors = HotSpotTheme.colors
-    if (message.type == "system" || message.isRecalled) {
+    if (message.type == "system") {
         Text(
             text = if (message.isRecalled) "该消息已撤回" else (message.content ?: ""),
             style = MaterialTheme.typography.labelSmall,
@@ -1154,8 +1154,8 @@ private fun GroupMessageRow(
                     modifier = Modifier.padding(bottom = 2.dp, start = Spacing.xs),
                 )
             }
-            // 引用回复：气泡上方一行原文预览（服务端 reply_to 回填）
-            message.replyTo?.let { brief ->
+            // 引用回复：气泡上方一行原文预览（服务端 reply_to 回填）；撤回态不显示引用块
+            if (!message.isRecalled) message.replyTo?.let { brief ->
                 Text(
                     text = ReplyPreviewRules.quoteLine(brief.sender.nickname, brief.type, brief.content),
                     style = MaterialTheme.typography.labelSmall,
@@ -1189,9 +1189,15 @@ private fun GroupMessageRow(
                             RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 4.dp, bottomEnd = 16.dp)
                         },
                     )
-                    .background(if (isMine) colors.accent else colors.island)
+                    .background(
+                        when {
+                            message.isRecalled -> colors.subtle
+                            isMine -> colors.accent
+                            else -> colors.island
+                        },
+                    )
                     .then(
-                        if (onLongPress != null) {
+                        if (onLongPress != null && !message.isRecalled) {
                             Modifier.combinedClickable(onClick = {}, onLongClick = onLongPress)
                         } else {
                             Modifier
@@ -1220,6 +1226,12 @@ private fun GroupMessageRow(
                         fileUrl = imageUrl,
                         isMine = isMine,
                     )
+                } else if (message.isRecalled) {
+                    Text(
+                        text = "消息已撤回",
+                        style = HotSpotTextStyles.chat,
+                        color = colors.textSecondary,
+                    )
                 } else {
                     Text(
                         text = highlightedMentionText(
@@ -1233,7 +1245,7 @@ private fun GroupMessageRow(
                 }
             }
             }
-            MessageReactionBadge(message.reactions)
+            if (!message.isRecalled) MessageReactionBadge(message.reactions)
             Row(
                 modifier = Modifier.padding(top = 2.dp, start = Spacing.xs, end = Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
