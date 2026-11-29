@@ -1431,6 +1431,17 @@ Android 此前是纯文字 DropdownMenu，无图标、屏蔽项无危险色。�
 - 设置备注禁用态保持灰字 + 图标，点击行为不变。
 
 设计稿未画更多菜单弹层；本次以 Web 菜单语义为准，**无需改画布**。
+
+## 首页两列卡：时间文案改「N周前」并归并到 meta · #536
+
+设计稿卡内时间写作「2周前」，且只在文案下方 meta 行出现一次；
+Android 紧凑卡顶部作者行用绝对时间（10-29 21:59），meta 又重复一份，且加上地点/图集角标后顶部时间被挤成「4周…」。本次对齐：
+
+- 新增 `TimeFormat.feedRelative`：刚刚/N分钟前/N小时前/今天/N天前/N周前（无空格，与 Web `formatRelativeDays` 逐字一致）；
+- 紧凑卡顶部作者行不再渲染时间，时间统一放 meta 行（`#tag · N周前`，无标签时只显示时间）；
+- 全宽卡仍用原有 `TimeFormat.relative`（绝对时间），不受影响。
+
+设计稿已有该结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
