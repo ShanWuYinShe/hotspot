@@ -205,20 +205,27 @@ fun SearchScreen(
                     },
                 )
                 Spacer(Modifier.height(Spacing.xs))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                ) {
+                ListGroup {
                     recent.forEach { term ->
-                        Text(
-                            text = term,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.textSecondary,
-                            modifier = Modifier
-                                .clip(AppShapes.pill)
-                                .background(colors.subtle)
-                                .clickable { rememberSearch(term) }
-                                .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                        ListRow(
+                            title = term,
+                            leading = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_discovery_clock),
+                                    contentDescription = null,
+                                    tint = colors.textSecondary,
+                                    modifier = Modifier.size(Dimens.iconXs),
+                                )
+                            },
+                            trailing = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = colors.textSecondary,
+                                    modifier = Modifier.size(Dimens.iconXs),
+                                )
+                            },
+                            onClick = { rememberSearch(term) },
                         )
                     }
                 }
