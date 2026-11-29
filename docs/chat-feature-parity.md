@@ -15,14 +15,14 @@
 | 视频/语音失败兜底 | Web 有错误占位可重试；Android 视频用缩略图+深色占位、点击走系统播放器，语音 URL 为空时禁用；鸿蒙用原生 Image/Video 占位 | — | — |
 | 引用回复：发送 | `sendMessage(text, mentions, replyToId)` → `reply_to_message_id`（私聊/群聊） | `sendTextMessage(..., replyToMessageId)` / `sendGroupTextMessage(..., replyToMessageId)` | `ChatPage.sendMessage` 按 `replyTargetId` 下发 |
 | 引用回复：展示 | `buildReplyPreview`（40 字截断 + 媒体占位） | `ReplyPreviewRules.quoteLine` | `buildReplyLine` |
-| 引用跳转 | 引用块按钮 → 滚动居中 + `.chat-jump-flash` 1.6s + 自动补拉 ≤10 页 | `QuoteJumpRules` + `highlightMessageId` 1.6s + 补拉 ≤10 页 | `jumpToQuotedMessage` + `highlightMessageId` 1.6s + 补拉 ≤10 页 |
+| 引用跳转 | 引用块按钮 → 滚动居中 + `.chat-jump-flash` 1.6s + 自动补拉 10 页；未命中且仍有更早分页 → 操作条「继续加载 / 关闭」，每次再补 10 页 | `QuoteJumpRules` + `highlightMessageId` 1.6s + 补拉 10 页；未命中弹 `AlertDialog`（继续加载/关闭），每次再补 10 页 | `jumpToQuotedMessage` + `highlightMessageId` 1.6s + 补拉 10 页；未命中弹 `SystemDialog`（继续加载/关闭），每次再补 10 页 |
 | 被引用消息撤回 | `markRecalledReplies`（历史映射/撤回成功/WS 撤回） | `ReplyRecallRules` + `markQuotedRecalls`（reload/WS/撤回成功） | `recalledQuoteLine` + `markQuotedRecalls`（撤回/历史/分页） |
 | 语音时长 | 服务端 `media.duration` + `probeAudioDuration` seek 兜底 | 服务端 duration | `media.duration` |
 
 ## 2. 一致性规则（改动前必读）
 
 1. **引用预览口径**：文本按 40 字符截断并追加 `…`；正文为空时按类型占位 `[图片]/[视频]/[语音]/[文件]/[分享]/[消息]`；预览行形如「昵称：预览」，昵称缺失时回退「消息/对方/我」。三端必须同口径。
-2. **引用跳转**：命中后滚动到视口中央并高亮 1.6s；目标不在已加载分页时自动补拉，上限 10 页（Web `ChatMessageList.jumpToMessage`、Android `HistoryPagingRules.shouldKeepLoadingForJump`、鸿蒙 `jumpToQuotedMessage`）。
+2. **引用跳转**：命中后滚动到视口中央并高亮 1.6s；目标不在已加载分页时自动补拉 10 页（Web `ChatMessageList.jumpToMessage`、Android `HistoryPagingRules.shouldKeepLoadingForJump`、鸿蒙 `jumpToQuotedMessage`）。10 页仍命中不了且服务端还有更早分页时，不报「找不到」，而是给「继续加载 / 关闭」入口（三端同语义），每次继续再补 10 页；仅当确实没有更早分页才提示「已删除/不在会话」。
 3. **撤回语义**：撤回消息正文统一展示「消息已撤回」；所有引用它的气泡必须同步替换引用预览，禁止让快照内容继续可见。
 4. **失败兜底**：媒体对象 404/过期时给「加载失败 / 点击重试」文案（图片三端一致；视频/语音以各端现有控件能力为限），不得留浏览器破图或空白控件。
 5. **契约字段**：`reply_to_message_id`（发送）、`reply_to: MessageBrief`（读取，WS 帧恒带）、`next_cursor`（分页）。禁止客户端字段改名或省略分页参数。
