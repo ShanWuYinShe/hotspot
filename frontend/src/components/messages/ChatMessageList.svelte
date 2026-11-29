@@ -43,6 +43,14 @@
 	// 「没有更多了」只是噪声（用户实测「很怪」）；只有历史确实翻过页、翻到耗尽后，
 	// 收尾提示才有信息量。切换会话（loading / messages 清空）时重置。
 	let everPaginated = $state(false);
+
+	/** 点消息区空白/气泡时收起移动端软键盘（按钮/链接等可交互元素不处理，避免抢事件）。 */
+	function dismissKeyboardOnBlankTap(event: PointerEvent) {
+		const target = event.target as HTMLElement | null;
+		if (target?.closest('button, a, input, textarea, select, [contenteditable="true"], [role="button"]')) return;
+		const active = document.activeElement as HTMLElement | null;
+		if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) active.blur();
+	}
 	$effect(() => {
 		if (chat.loading || chat.messages.length === 0) everPaginated = false;
 		else if (chat.hasMore) everPaginated = true;
@@ -179,6 +187,7 @@
 	<div
 		bind:this={chat.scrollEl}
 		onscroll={chat.handleScroll}
+		onpointerdown={dismissKeyboardOnBlankTap}
 		use:contentFade={chat.loading}
 		class="min-h-0 flex-1 overflow-y-auto no-scrollbar"
 		style="overscroll-behavior:contain;"
