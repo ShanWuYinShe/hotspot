@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Image as ImageIcon, Send, Mic, X } from '@lucide/svelte';
+	import { FileText, Image as ImageIcon, Mic, Plus, Send, X } from '@lucide/svelte';
 	import ChatColumn from '@/components/messages/ChatColumn.svelte';
 	import Button from '@/components/ui/button.svelte';
 	import { uploadMediaFile } from '@/lib/upload';
@@ -29,10 +29,35 @@ import { previewOfMessage } from '@/lib/chat-reply';
 	let inputEl = $state<HTMLInputElement | null>(null);
 	/** 图片入口：隐藏 file input + 上传态（上传中禁用发送与再次选图） */
 	let imageFileEl = $state<HTMLInputElement | null>(null);
+	let fileEl = $state<HTMLInputElement | null>(null);
 	let imageUploading = $state(false);
 	let imageError = $state('');
-	/** 录音态：录音中显示计时条，点击发送=停止并上传 chat_audio */
+	/** 输入栏动作折叠：默认只露「更多」+ 输入 + 发送，需要时展开语音/图片/文件，选完自动收起。 */
+	let actionsOpen = $state(false);
+	let actionsRoot = $state<HTMLDivElement | null>(null);
 	const canRecord = canRecordAudio();
+	const hasMediaEntry = $derived(Boolean(chat.sendImage || chat.sendVideo));
+	const hasFileEntry = $derived(Boolean(chat.sendFile));
+	const hasVoiceEntry = $derived(Boolean(chat.sendAudio && canRecord));
+	const hasHiddenActions = $derived(hasVoiceEntry || hasMediaEntry || hasFileEntry);
+	const mediaAccept = $derived(chat.sendVideo ? 'image/*,video/*' : 'image/*');
+	// 展开时点空白/按 Esc 收起（按钮在输入栏内，避免遮挡消息区）。
+	$effect(() => {
+		if (!actionsOpen) return;
+		const onPointerDown = (e: PointerEvent) => {
+			if (actionsRoot && !actionsRoot.contains(e.target as Node)) actionsOpen = false;
+		};
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.key === 'Escape') actionsOpen = false;
+		};
+		document.addEventListener('pointerdown', onPointerDown);
+		document.addEventListener('keydown', onKeyDown);
+		return () => {
+			document.removeEventListener('pointerdown', onPointerDown);
+			document.removeEventListener('keydown', onKeyDown);
+		};
+	});
+	/** 录音态：录音中显示计时条，点击发送=停止并上传 chat_audio */
 	let recording = $state<AudioRecording | null>(null);
 	let recordElapsed = $state(0);
 	let recordBusy = $state(false);
@@ -96,9 +121,17 @@ import { previewOfMessage } from '@/lib/chat-reply';
 	});
 
 	const pickImage = () => {
-		if ((!chat.sendImage && !chat.sendVideo && !chat.sendFile && !chat.sendAudio) || imageUploading) return;
+		if ((!chat.sendImage && !chat.sendVideo) || imageUploading) return;
+		actionsOpen = false;
 		imageError = '';
 		imageFileEl?.click();
+	};
+
+	const pickFile = () => {
+		if (!chat.sendFile || imageUploading) return;
+		actionsOpen = false;
+		imageError = '';
+		fileEl?.click();
 	};
 
 	const handleImagePicked = async (event: Event) => {
@@ -263,47 +296,103 @@ import { previewOfMessage } from '@/lib/chat-reply';
 				</Button>
 			</div>
 		{/if}
-		<div class="flex items-center gap-2.5">
-			{#if chat.sendAudio && canRecord}
-				<!-- 录音入口：MediaRecorder 采集 → chat_audio 上传 → type=audio 消息 -->
-				<button
-					type="button"
-					class="hover-btn hit-slop scale-btn flex size-10 shrink-0 items-center justify-center rounded-full border border-border-default bg-surface-primary text-text-secondary shadow-raised-sm transition-colors duration-standard focus-ring disabled:opacity-50"
-					onclick={() => void startRecording()}
-					aria-label="录制语音"
-					aria-busy={recordBusy || undefined}
-					disabled={recordBusy || Boolean(recording) || imageUploading || chat.sending}
+		<!-- 输入栏动作折叠：默认只露「更多」主按钮；语音/图片/文件收进展开面板，选完或点空白/Esc 自动收起 -->
+		<div class="flex flex-col gap-2" bind:this={actionsRoot}>
+			{#if actionsOpen && hasHiddenActions}
+				<div
+					id="chat-actions-panel"
+					role="group"
+					aria-label="更多操作"
+					class="flex gap-2 rounded-lg border border-border-default bg-surface-primary p-2 shadow-raised-md"
 				>
-					<Mic class="size-4" strokeWidth={2} />
-				</button>
-			{/if}
-			{#if chat.sendImage || chat.sendVideo || chat.sendFile || chat.sendAudio}
-				<!-- 媒体入口：与 Android 对齐（图片 chat_image / 视频 chat_video 上传 → type=image/video 消息） -->
-				<button
-					type="button"
-					class="hover-btn hit-slop scale-btn flex size-10 shrink-0 items-center justify-center rounded-full border border-border-default bg-surface-primary text-text-secondary shadow-raised-sm transition-colors duration-standard focus-ring disabled:opacity-50"
-					onclick={pickImage}
-					aria-label={chat.sendFile ? '发送图片、视频、音频或文件' : chat.sendVideo ? '发送图片或视频' : '发送图片'}
-					aria-busy={imageUploading || undefined}
-					disabled={imageUploading || chat.sending}
-				>
-					{#if imageUploading}
-						<span class="spinner size-4" aria-hidden="true"></span>
-					{:else}
-						<ImageIcon class="size-4" strokeWidth={2} />
+					{#if hasVoiceEntry}
+						<button
+							type="button"
+							class="hover-btn flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-3 text-sm text-text-primary transition-colors duration-standard focus-ring disabled:opacity-50"
+							onclick={() => {
+								actionsOpen = false;
+								void startRecording();
+							}}
+							disabled={recordBusy || Boolean(recording) || imageUploading || chat.sending}
+							aria-label="录制语音"
+							aria-busy={recordBusy || undefined}
+						>
+							<Mic class="size-4 shrink-0 text-text-secondary" strokeWidth={2} />语音
+						</button>
 					{/if}
-				</button>
-				<input
-					bind:this={imageFileEl}
-					type="file"
-					accept={chat.sendFile ? undefined : chat.sendAudio ? 'image/*,video/*,audio/*' : chat.sendVideo ? 'image/*,video/*' : 'image/*'}
-					class="hidden"
-					aria-hidden="true"
-					tabindex="-1"
-					onchange={handleImagePicked}
-				/>
+					{#if hasMediaEntry}
+						<button
+							type="button"
+							class="hover-btn flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-3 text-sm text-text-primary transition-colors duration-standard focus-ring disabled:opacity-50"
+							onclick={pickImage}
+							disabled={imageUploading || chat.sending}
+							aria-label={chat.sendVideo ? '发送图片或视频' : '发送图片'}
+							aria-busy={imageUploading || undefined}
+						>
+							{#if imageUploading}
+								<span class="spinner size-4" aria-hidden="true"></span>
+							{:else}
+								<ImageIcon class="size-4 shrink-0 text-text-secondary" strokeWidth={2} />
+							{/if}
+							{chat.sendVideo ? '图片 / 视频' : '图片'}
+						</button>
+					{/if}
+					{#if hasFileEntry}
+						<button
+							type="button"
+							class="hover-btn flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-3 text-sm text-text-primary transition-colors duration-standard focus-ring disabled:opacity-50"
+							onclick={pickFile}
+							disabled={imageUploading || chat.sending}
+							aria-label="发送文件"
+						>
+							<FileText class="size-4 shrink-0 text-text-secondary" strokeWidth={2} />文件
+						</button>
+					{/if}
+				</div>
 			{/if}
-			<div class="relative flex h-11 flex-1 items-center rounded-md input-surface px-3.5">
+			<div class="flex items-center gap-2.5">
+				{#if hasHiddenActions}
+					<button
+						type="button"
+						class="hover-btn hit-slop scale-btn flex size-10 shrink-0 items-center justify-center rounded-full border border-border-default bg-surface-primary text-text-secondary shadow-raised-sm transition-colors duration-standard focus-ring disabled:opacity-50"
+						onclick={() => (actionsOpen = !actionsOpen)}
+						aria-label={actionsOpen ? '收起更多操作' : '更多操作'}
+						aria-expanded={actionsOpen}
+						aria-controls={actionsOpen ? 'chat-actions-panel' : undefined}
+						aria-busy={imageUploading || undefined}
+					>
+						{#if imageUploading}
+							<span class="spinner size-4" aria-hidden="true"></span>
+						{:else}
+							<Plus
+								class="size-4 transition-transform duration-standard {actionsOpen ? 'rotate-45' : ''}"
+								strokeWidth={2}
+							/>
+						{/if}
+					</button>
+					<!-- 媒体入口：图片 chat_image / 视频 chat_video 上传 → type=image/video 消息 -->
+					<input
+						bind:this={imageFileEl}
+						type="file"
+						accept={mediaAccept}
+						class="hidden"
+						aria-hidden="true"
+						tabindex="-1"
+						onchange={handleImagePicked}
+					/>
+					{#if hasFileEntry}
+						<!-- 文件入口：任意文件走 chat_file；同一处理器按 MIME 路由 -->
+						<input
+							bind:this={fileEl}
+							type="file"
+							class="hidden"
+							aria-hidden="true"
+							tabindex="-1"
+							onchange={handleImagePicked}
+						/>
+					{/if}
+				{/if}
+				<div class="relative flex h-11 flex-1 items-center rounded-md input-surface px-3.5">
 				{#if mentionOpen}
 					<!-- 提及选择浮层：贴在输入框上方（输入栏在底部），键盘 ↑↓ 选择、Enter 确认、Esc 关闭 -->
 					<div
@@ -396,6 +485,7 @@ import { previewOfMessage } from '@/lib/chat-reply';
 					<Send class="size-4 translate-x-px {chat.inputVal.trim() ? '' : 'text-text-secondary'}" strokeWidth={2} />
 				{/if}
 			</button>
+			</div>
 		</div>
 	</ChatColumn>
 </div>
