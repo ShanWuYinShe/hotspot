@@ -37,9 +37,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.AppContainer
+import com.hotspot.app.R
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.GroupItem
 import com.hotspot.app.data.model.MomentItem
@@ -77,6 +80,7 @@ fun SearchScreen(
     onBack: () -> Unit,
     onOpenGroup: (String) -> Unit,
     onOpenGroups: () -> Unit,
+    onOpenUsers: () -> Unit,
     onOpenUser: (String) -> Unit,
     onOpenMoment: (String) -> Unit,
 ) {
@@ -172,29 +176,15 @@ fun SearchScreen(
             )
             if (query.isBlank() && recent.isNotEmpty()) {
                 Spacer(Modifier.height(Spacing.sm))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "最近搜索",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.textSecondary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = "清空",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.accent,
-                        modifier = Modifier
-                            .clip(AppShapes.pill)
-                            .clickable {
-                                recent = emptyList()
-                                prefs.edit().remove("queries").apply()
-                            }
-                            .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
-                    )
-                }
+                DiscoverySectionHead(
+                    icon = painterResource(R.drawable.ic_discovery_clock),
+                    title = "最近搜索",
+                    action = "清除",
+                    onAction = {
+                        recent = emptyList()
+                        prefs.edit().remove("queries").apply()
+                    },
+                )
                 Spacer(Modifier.height(Spacing.xs))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -276,6 +266,7 @@ fun SearchScreen(
                 onOpenMoment = onOpenMoment,
                 onOpenGroup = onOpenGroup,
                 onSeeAllGroups = onOpenGroups,
+                onSeeAllUsers = onOpenUsers,
             )
         } else when (tabIndex) {
             0 -> UserResults(query = submitted, onOpenUser = onOpenUser)
@@ -456,6 +447,47 @@ private fun SearchResultContainer(
     }
 }
 
+/** 发现态区块标题：16dp 图标 + 标题 + 可选动作（对齐设计稿 SectionHeader 与 Web SearchDiscovery）。 */
+@Composable
+private fun DiscoverySectionHead(
+    icon: Painter,
+    title: String,
+    modifier: Modifier = Modifier,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    val colors = HotSpotTheme.colors
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = icon,
+            contentDescription = null,
+            tint = colors.textSecondary,
+            modifier = Modifier.size(Dimens.iconXs),
+        )
+        Spacer(Modifier.size(Spacing.sm))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textSecondary,
+            modifier = Modifier.weight(1f),
+        )
+        if (action != null && onAction != null) {
+            Text(
+                text = action,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.accent,
+                modifier = Modifier
+                    .clip(AppShapes.pill)
+                    .clickable(onClick = onAction)
+                    .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+            )
+        }
+    }
+}
+
 /** 空查询发现态：最近搜索之外的热门话题 / 人物推荐 / 热门动态（对齐 Web SearchDiscovery 与设计稿）。 */
 @Composable
 private fun SearchDiscovery(
@@ -468,6 +500,7 @@ private fun SearchDiscovery(
     onOpenMoment: (String) -> Unit,
     onOpenGroup: (String) -> Unit,
     onSeeAllGroups: () -> Unit,
+    onSeeAllUsers: () -> Unit,
 ) {
     val colors = HotSpotTheme.colors
     Column(
@@ -477,10 +510,9 @@ private fun SearchDiscovery(
             .padding(horizontal = Spacing.lg),
     ) {
         if (topics.isNotEmpty()) {
-            Text(
-                text = "热门话题",
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.textSecondary,
+            DiscoverySectionHead(
+                icon = painterResource(R.drawable.ic_discovery_flame),
+                title = "热门话题",
                 modifier = Modifier.padding(top = Spacing.sm),
             )
             Spacer(Modifier.height(Spacing.xs))
@@ -504,10 +536,11 @@ private fun SearchDiscovery(
         }
         if (users.isNotEmpty()) {
             Spacer(Modifier.height(Spacing.md))
-            Text(
-                text = "人物推荐",
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.textSecondary,
+            DiscoverySectionHead(
+                icon = painterResource(R.drawable.ic_discovery_users),
+                title = "人物推荐",
+                action = "查看全部",
+                onAction = onSeeAllUsers,
             )
             Spacer(Modifier.height(Spacing.xs))
             ListGroup {
@@ -529,23 +562,12 @@ private fun SearchDiscovery(
         }
         if (groups.isNotEmpty()) {
             Spacer(Modifier.height(Spacing.md))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "推荐群组",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.textSecondary,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = "查看全部",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.accent,
-                    modifier = Modifier
-                        .clip(AppShapes.pill)
-                        .clickable(onClick = onSeeAllGroups)
-                        .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
-                )
-            }
+            DiscoverySectionHead(
+                icon = painterResource(R.drawable.ic_discovery_users_round),
+                title = "推荐群组",
+                action = "查看全部",
+                onAction = onSeeAllGroups,
+            )
             Spacer(Modifier.height(Spacing.xs))
             ListGroup {
                 groups.forEach { item ->
@@ -579,10 +601,9 @@ private fun SearchDiscovery(
         }
         if (moments.isNotEmpty()) {
             Spacer(Modifier.height(Spacing.md))
-            Text(
-                text = "热门动态",
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.textSecondary,
+            DiscoverySectionHead(
+                icon = painterResource(R.drawable.ic_discovery_trending_up),
+                title = "热门动态",
             )
             Spacer(Modifier.height(Spacing.xs))
             ListGroup {
