@@ -745,6 +745,8 @@ fun GroupChatScreen(
                             detectTapGestures(onTap = {
                                 keyboard?.hide()
                                 focusManager.clearFocus()
+                                // 「更多」面板也一并收起（与 Web 点空白 / 返回键行为一致）
+                                showInputActions = false
                             })
                         },
                     contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.md),

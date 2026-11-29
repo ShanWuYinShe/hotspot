@@ -264,6 +264,10 @@ export struct ChatPage {
   }
 
   private dismissKeyboardOnOutsideTap(): void {
+    // 「更多」面板展开时，点空白同样收起（与 Web 外点 / 返回键一致）
+    if (this.showInputActions) {
+      this.showInputActions = false;
+    }
     if (!this.isInputFocused) {
       return;
     }
