@@ -463,6 +463,8 @@ private fun AnnouncementCard(announcement: SystemAnnouncementItem) {
         modifier = if (actionUrl.isNotBlank()) Modifier.clickable { openAction() } else Modifier,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            Badge(text = label, tone = tone)
+            Spacer(Modifier.width(Spacing.sm))
             Text(
                 text = announcement.title,
                 style = MaterialTheme.typography.titleSmall,
@@ -472,8 +474,18 @@ private fun AnnouncementCard(announcement: SystemAnnouncementItem) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.width(Spacing.sm))
-            Badge(text = label, tone = tone)
+            val time = listOf(TimeFormat.dateLabel(announcement.createdAt), TimeFormat.clock(announcement.createdAt))
+                .filter { it.isNotBlank() }
+                .joinToString(" ")
+            if (time.isNotBlank()) {
+                Spacer(Modifier.width(Spacing.sm))
+                Text(
+                    text = time,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                )
+            }
         }
         Spacer(Modifier.height(Spacing.xs))
         Text(
@@ -484,13 +496,18 @@ private fun AnnouncementCard(announcement: SystemAnnouncementItem) {
             overflow = TextOverflow.Ellipsis,
         )
         if (actionUrl.isNotBlank()) {
-            Spacer(Modifier.height(Spacing.xs))
-            Text(
-                text = "查看详情",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Medium,
-                color = colors.accent,
-            )
+            Spacer(Modifier.height(Spacing.sm))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                SystemButton(
+                    text = "查看详情",
+                    onClick = { openAction() },
+                    variant = ButtonVariant.SOFT,
+                    size = ButtonSize.SM,
+                )
+            }
         }
     }
 }
