@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -192,6 +193,7 @@ private fun NearbyStatItem(value: String, label: String, tint: Color, modifier: 
 /** 分区头（设计稿：标题 + 计数 + 右侧「查看全部 ›」）。 */
 @Composable
 fun NearbySectionHead(
+    icon: Painter,
     title: String,
     count: Int?,
     onSeeAll: (() -> Unit)? = null,
@@ -202,6 +204,13 @@ fun NearbySectionHead(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Icon(
+            painter = icon,
+            contentDescription = null,
+            tint = colors.textSecondary,
+            modifier = Modifier.size(16.dp),
+        )
+        Spacer(Modifier.width(Spacing.sm))
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
@@ -209,7 +218,7 @@ fun NearbySectionHead(
             color = colors.textPrimary,
         )
         if (count != null) {
-            Spacer(Modifier.width(Spacing.xs))
+            Spacer(Modifier.width(Spacing.sm))
             Text(
                 text = count.toString(),
                 style = MaterialTheme.typography.labelSmall,
