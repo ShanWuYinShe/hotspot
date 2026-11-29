@@ -1204,6 +1204,23 @@ inset：移动端 47px、平板 24px、桌面 0。
 
 设计稿节点：移动端搜索画板 `搜索 · /search` 的 SectionHeader 结构（图标 16、文本 x24、动作右对齐），本次实现逐项对齐，
 **无需修改画布**。
+
+## 搜索发现态：标题字号/字重与动作箭头 · #514
+
+基线复核（Android 真机 uiautomator + 设计稿节点对比）：
+
+| 项 | 设计稿 / Web / 鸿蒙 | Android 改前 |
+|---|---|---|
+| 标题字号 | 14 | 11（labelSmall） |
+| 标题字重 | 14px（Web/鸿蒙 600） | 500 |
+| 标题颜色 | text-primary | text-secondary |
+| 动作箭头 | 12px chevron | 无 |
+
+改动：Android `DiscoverySectionHead` 标题改 14/SemiBold/text-primary，动作补 12dp 箭头；Figma 三端搜索画板 14 个
+SectionHeader 标题字重由 Regular 统一为 Medium（当前 Figma 可用 Noto Sans SC 字重无 SemiBold，取最接近档），
+与三端实现的 SemiBold 视觉近似。
+
+鸿蒙动作箭头（同样缺 12px chevron）留待下轮：真机已锁屏、需用户解锁后补截图再改。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
