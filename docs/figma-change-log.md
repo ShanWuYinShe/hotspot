@@ -1376,6 +1376,17 @@ Android 此前是单列全宽 `MomentCard`。本次对齐：
 - 操作行保持原位，卡片高度仍由 3:4 比例约束。
 
 设计稿已有该 meta 结构，**无需改画布**。
+
+## 首页两列卡：补图集角标 1/N · #531
+
+设计稿首页卡右上角有 `1/2` 图集角标；Web `HomeFeedItem` 在 `images.length > 1` 时渲染 `1/{imageCount}` + Images 图标。
+Android 紧凑卡此前不显示图集数量。本次补齐：
+
+- compact 且 `moment.images.size > 1` 时，在作者行末尾渲染 `1/N` MediaBadge；
+- 有角标时地点文本最大宽度 84→52dp，优先保证角标不被挤掉；
+- 全宽卡不变（详情页已有图集浏览语义）。
+
+设计稿已有该角标结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

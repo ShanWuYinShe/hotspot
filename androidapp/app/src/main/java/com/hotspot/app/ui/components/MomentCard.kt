@@ -180,6 +180,7 @@ fun MomentCard(
                 )
             }
             val locationName = moment.location?.locationName
+            val imageCount = moment.images.size
             if (!locationName.isNullOrBlank()) {
                 if (compact) {
                     Text(
@@ -188,11 +189,15 @@ fun MomentCard(
                         color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 84.dp),
+                        modifier = Modifier.widthIn(max = if (compact && imageCount > 1) 52.dp else 84.dp),
                     )
                 } else {
                     MediaBadge(text = locationName)
                 }
+            }
+            if (compact && imageCount > 1) {
+                Spacer(Modifier.width(Spacing.xs))
+                MediaBadge(text = "1/$imageCount")
             }
         }
 
