@@ -1387,6 +1387,17 @@ Android 紧凑卡此前不显示图集数量。本次补齐：
 - 全宽卡不变（详情页已有图集浏览语义）。
 
 设计稿已有该角标结构，**无需改画布**。
+
+## 私聊页：头部副标题改在线/离线 · #532
+
+Web `ChatView` 与鸿蒙 `MessagePage` 私聊头部第二行显示对端状态：`正在输入…` → `在线` → `活跃于…`/`离线`；
+Android 此前固定「私聊」。本次对齐：
+
+- `ChatScreen` 进入会话时调 `openUserDoor` 取 `presence_status`（不拉最近瞬间）；
+- 副标题优先级：正在输入…（accent）→ 在线（online 绿）→ 离线（次色）→ 未知（私聊）；
+- `PageHeader` 新增可选 `subtitleColor`，其他页面默认不变。
+
+设计稿移动端无独立聊天页画板，本次以 Web/鸿蒙既有契约为准；**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
