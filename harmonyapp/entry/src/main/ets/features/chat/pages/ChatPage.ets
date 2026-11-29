@@ -1046,7 +1046,7 @@ export struct ChatPage {
     const m = /(?:^|\s)@([^\s@]*)$/.exec(value);
     if (m) {
       this.mentionQuery = m[1];
-      this.mentionOpen = this.filteredMentionCandidates().length > 0;
+      this.mentionOpen = this.isInputFocused && this.filteredMentionCandidates().length > 0;
     } else {
       this.mentionQuery = '';
       this.mentionOpen = false;
@@ -1963,9 +1963,12 @@ export struct ChatPage {
             if (this.showInputActions) {
               this.showInputActions = false;
             }
+            // 聚焦时按当前草稿重新同步 @ 浮层（草稿以 @ 结尾时此时才弹出）
+            this.syncMention(this.inputText);
           })
           .onBlur(() => {
             this.isInputFocused = false;
+            this.mentionOpen = false;
             this.stopTyping();
             KeyboardDismissManager.getInstance().dismiss();
           })
