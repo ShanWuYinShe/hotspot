@@ -1366,6 +1366,16 @@ Android 此前是单列全宽 `MomentCard`。本次对齐：
 - 卡片比例 3:4、圆角 20（与设计稿 174×232 / radius 20 一致）。
 
 设计稿已有两列结构，**无需改画布**。
+
+## 首页两列卡：补「#标签 · 时间」meta · #530
+
+设计稿首页卡在文案下方有 `#标签 · 2周前` meta 行；Android 紧凑卡此前只有文案与操作行，缺标签语义。本次补齐：
+
+- compact 卡在文案与操作行之间渲染 `#tag · 相对时间`（仅当有标签时）；
+- 颜色压图用 contentInverse / contentInverseMuted，文字卡用同一路径；无标签时不渲染，避免空行；
+- 操作行保持原位，卡片高度仍由 3:4 比例约束。
+
+设计稿已有该 meta 结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

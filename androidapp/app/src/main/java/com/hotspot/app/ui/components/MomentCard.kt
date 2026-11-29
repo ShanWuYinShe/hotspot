@@ -213,6 +213,34 @@ fun MomentCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(if (compact) Spacing.xs else Spacing.sm))
+                if (compact) {
+                    val tag = moment.tags.firstOrNull()?.trim().orEmpty()
+                    if (tag.isNotEmpty()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "#" + tag,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.contentInverse,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.width(Spacing.xs))
+                            Text(
+                                text = "·",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.contentInverseMuted,
+                            )
+                            Spacer(Modifier.width(Spacing.xs))
+                            Text(
+                                text = TimeFormat.relative(moment.createdAt),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.contentInverseMuted,
+                                maxLines = 1,
+                            )
+                        }
+                        Spacer(Modifier.height(Spacing.xs))
+                    }
+                }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ActionCount(
