@@ -150,6 +150,9 @@ fun ChatScreen(
     val listState = rememberLazyListState()
 
     var messages by remember { mutableStateOf<List<PrivateMessageItem>>(emptyList()) }
+    val lastSentMessageId = remember(messages, myUserId) {
+        messages.lastOrNull { it.sender.userId == myUserId && !it.isRecalled }?.messageId
+    }
     var peerTyping by remember { mutableStateOf(false) }
     var peerTypingAt by remember { mutableStateOf(0L) }
     var lastTypingSentAt by remember { mutableStateOf(0L) }
@@ -633,6 +636,7 @@ fun ChatScreen(
                             onImageClick = { viewerImageUrl = it },
                             onJumpToReply = { targetId -> jumpToQuotedMessage(targetId) },
                             highlighted = message.messageId == highlightMessageId,
+                            showReadCheck = message.messageId == lastSentMessageId,
                         )
                             }
                     }
@@ -925,6 +929,8 @@ private fun MessageBubble(
     onJumpToReply: ((String) -> Unit)? = null,
     /** 引用跳转命中后的临时高亮描边 */
     highlighted: Boolean = false,
+    /** 最后一条自己发送且未撤回的消息显示已读回执 */
+    showReadCheck: Boolean = false,
 ) {
     val colors = HotSpotTheme.colors
     Row(
@@ -1054,6 +1060,16 @@ private fun MessageBubble(
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.textSecondary,
                         modifier = Modifier.padding(start = 2.dp),
+                    )
+                }
+                if (showReadCheck) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_done_all),
+                        contentDescription = "已读",
+                        tint = colors.textSecondary,
+                        modifier = Modifier
+                            .padding(start = 2.dp)
+                            .size(14.dp),
                     )
                 }
             }
