@@ -1152,6 +1152,14 @@ inset：移动端 47px、平板 24px、桌面 0。
 - **Figma**：新增三端「搜索发现态」状态稿 `1120:35`（移动 390×220）、`1120:44`（平板 834×220）、`1120:53`（桌面 960×220）。
 - **验证**：`assembleDebug` 57s、`SearchDiscoveryRulesTest` 通过。
 
+## 三端 @ 提及候选统一（排除自己、≤6 条） · #502
+
+- **Web**（`GroupChatView.svelte`）：提及候选改走 `selectMentionCandidates(items, meId)`，排除当前用户；新增 `frontend/src/lib/messages/__tests__/mention.test.ts` 覆盖「排除自己 + 昵称为空回退 user_id」。
+- **鸿蒙**（`ChatPage.ets`）：群成员候选按 `AuthAccountManager.getCurrentUserId()` 过滤自己。
+- **Android**（`GroupChatScreen.kt`）：`MENTION_CANDIDATE_LIMIT` 5 → 6，与 Web/鸿蒙/设计稿「≤6 条」一致（此前 Android 少一条）。
+- **Figma**：`1102:39`（移动）/ `1102:72`（平板）/ `1102:105`（桌面）提及规则文案改为「输入 @ 弹出浮层（≤6 条，排除自己，名称+ID）…」。
+- **验证**：Android `assembleDebug` 1m5s、鸿蒙 `assembleApp` 42s；真机前后对比 5→6 条且不含自己；Web 单测由 CI `Frontend (SvelteKit)` 执行。
+
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

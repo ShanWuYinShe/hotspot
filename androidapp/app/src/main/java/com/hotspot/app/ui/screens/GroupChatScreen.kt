@@ -1388,7 +1388,7 @@ private fun mergeGroupMessage(
 ): List<GroupMessageItem> = (current.filterNot { it.messageId == incoming.messageId } + incoming)
     .sortedByDescending { it.sentAt }
 
-private const val MENTION_CANDIDATE_LIMIT = 5
+private const val MENTION_CANDIDATE_LIMIT = 6
 
 /** 首版只渲染文本；其余类型给占位文案（媒体/分享渲染为后续迭代）。 */
 private fun messageText(message: GroupMessageItem): String = when (message.type) {

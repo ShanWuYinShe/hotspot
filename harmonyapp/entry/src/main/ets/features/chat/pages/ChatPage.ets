@@ -571,7 +571,10 @@ export struct ChatPage {
                 pagination: { limit: 100 }
               });
               if (memResp.code === 0 && memResp.data?.items) {
-                this.mentionCandidates = memResp.data.items.map((m: GroupMemberItem) => {
+                const currentUserId = await AuthAccountManager.getCurrentUserId();
+                this.mentionCandidates = memResp.data.items
+                  .filter((m: GroupMemberItem) => m.user.user_id !== currentUserId)
+                  .map((m: GroupMemberItem) => {
                   const cand: MentionCandidate = {
                     id: m.user.user_id,
                     name: m.user.nickname && m.user.nickname.length > 0 ? m.user.nickname : m.user.user_id
