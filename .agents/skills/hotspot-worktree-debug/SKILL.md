@@ -159,3 +159,18 @@ dev 的 backend 容器把**主工作树**目录挂进容器（`docker inspect ho
   再 `docker compose restart backend nginx` 并验证（重建容器后 nginx 上游 DNS 可能过期，502 时一并重启 nginx）；
 - 或者在本 worktree 起独立 compose（见上文端口重映射），但注意 dev 端口会与主环境冲突；
 - 判断"容器看的是哪份源码"：`docker inspect <backend container> --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'`。
+
+## 媒体对象缺失（图片 403/404）的判定与修复
+
+dev 环境若 SeaweedFS 数据卷被重建、而 Postgres 仍引用旧 storage key，会表现为三端图片全部加载失败
+（首页空白渐变、聊天「图片加载失败」）。
+
+- **判定**（宿主）：取一张瞬间图的 presigned URL，
+  `curl -s -o /dev/null -w '%{http_code}' "<url>"` 返回 404（签名有效但对象不存在）；
+  头像代理 `curl -sL -o /dev/null -w '%{http_code}' "http://localhost:8888/public/v1/media/avatars/<file_id>"`
+  返回 404。注意 URL 需按 JSON 解析后使用，直接 grep 会把 `\u0026` 当字面量导致误判 403。
+- **修复**：仓库根执行 `./scripts/seed-dev.sh`（默认 `--if-missing`）。数据库行已存在时它仍会重传
+  38 个 seed 媒体对象，且不删除业务数据；只有 `--reset` 才会清空 seed 数据重建。
+- **验证**：同一 presigned URL 变为 200、seed 头像代理 200；重启 App 后 seed 内容图片恢复。
+- **局限**：手工上传对象（`published/...` 或非 seed 前缀）丢失后不会恢复，只能重新上传；
+  对应卡片会保留失败占位。
