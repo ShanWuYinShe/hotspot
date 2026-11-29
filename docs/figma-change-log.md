@@ -1244,6 +1244,17 @@ Web/鸿蒙已按稿实现，Android 此前只显示昵称（`bio` 为空时整�
 - 行点击/头像/昵称保持不变。
 
 设计稿已有该行结构，**无需改画布**。
+
+## 搜索发现态：热门动态改用 4:5 动态卡 · #517
+
+设计稿平板/桌面搜索画板的「热门动态」为 385×481（4:5）大图卡；Web/鸿蒙均已用卡片实现。
+Android 发现态此前用紧凑 `ListRow`（标题+作者·时间），信息与视觉都低于设计稿。本次对齐：
+
+- 复用首页 `MomentCard`（4:5、图片/文字优先降级、作者与地点叠层、互动行），`onClick` 进详情、`onAuthorClick` 进主页；
+- `likedByMe` 取 `moment.reactions.any { reactedByMe }`，与首页一致；
+- 最多展示 3 条，间距 `Spacing.md`，与发现态其他区块节奏一致。
+
+移动端设计稿仍无热门动态画板，移动状态稿 `1120:35` 已覆盖该区块，**本轮不改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
