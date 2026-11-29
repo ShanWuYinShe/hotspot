@@ -1420,6 +1420,17 @@ Android 主页标题只有文字。同时上一轮把「最近瞬间」前移后
 - 画廊分页 footer 移到列表末尾（集合区块之后），只在整页到底时显示。
 
 设计稿区块标题本身是「标题 + 数量」结构，**无需改画布**。
+
+## 他人主页：更多菜单补图标与危险色 · #535
+
+Web 他人主页「更多」为底部弹层：设置备注（PencilLine）、屏蔽用户（UserX，danger ghost）、举报用户（Flag）；
+Android 此前是纯文字 DropdownMenu，无图标、屏蔽项无危险色。本次对齐语义：
+
+- 三项补 16dp 前置图标（ic_edit / ic_block / ic_flag）；
+- 屏蔽用户/解除屏蔽文案与图标用 `colors.danger`；
+- 设置备注禁用态保持灰字 + 图标，点击行为不变。
+
+设计稿未画更多菜单弹层；本次以 Web 菜单语义为准，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
