@@ -63,6 +63,7 @@ import com.hotspot.app.ui.components.EmptyStateIconTone
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.ListGroup
 import com.hotspot.app.ui.components.ListRow
+import com.hotspot.app.ui.components.MomentCard
 import com.hotspot.app.ui.components.LoadingState
 import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.SystemInput
@@ -709,20 +710,13 @@ private fun SearchDiscovery(
                 title = "热门动态",
             )
             Spacer(Modifier.height(Spacing.xs))
-            ListGroup {
-                moments.forEach { moment ->
-                    ListRow(
-                        title = moment.description.ifBlank { "无描述" },
-                        subtitle = moment.user.nickname.ifBlank { "匿名用户" } + " · " + TimeFormat.relative(moment.createdAt),
-                        leading = {
-                            Avatar(
-                                name = moment.user.nickname,
-                                imageUrl = moment.images.firstOrNull()?.url ?: moment.user.avatarUrl,
-                                size = Dimens.avatarSm,
-                                shape = AppShapes.compact,
-                            )
-                        },
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                moments.take(3).forEach { moment ->
+                    MomentCard(
+                        moment = moment,
                         onClick = { onOpenMoment(moment.momentId) },
+                        onAuthorClick = { onOpenUser(moment.user.userId) },
+                        likedByMe = moment.reactions.any { it.reactedByMe },
                     )
                 }
             }
