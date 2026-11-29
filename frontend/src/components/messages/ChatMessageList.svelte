@@ -105,6 +105,9 @@
 	// 目标不在当前已加载分页时给出可读提示（历史在服务端，需要上滑分页后再试）。
 	let jumpError = $state('');
 	let jumpErrorTimer: ReturnType<typeof setTimeout> | null = null;
+	// 自动补拉达到单次上限仍没命中时记住目标 id：toast 升级为「继续加载」入口，
+	// 由用户决定是否再补 10 页（超长历史不无限拉取，避免一次点击拉几百页）。
+	let jumpMoreId = $state('');
 	function findByMessageId(id: string): HTMLElement | null {
 		return document.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(id)}"]`);
 	}
@@ -114,24 +117,33 @@
 	 * 命中后滚到视口中央并高亮；仍找不到再提示（避免用户手动翻几十页）。
 	 */
 	let jumping = $state(false);
-	async function jumpToMessage(id: string) {
+	async function jumpToMessage(id: string, extraPages = 0) {
 		if (jumping) return;
 		jumping = true;
+		jumpMoreId = '';
 		try {
 			let el = findByMessageId(id);
 			let pages = 0;
-			while (!el && chat.hasMore && pages < 10) {
+			const maxPages = 10 + extraPages;
+			while (!el && chat.hasMore && pages < maxPages) {
 				await chat.loadMore();
 				await tick();
 				el = findByMessageId(id);
 				pages += 1;
 			}
 			if (!el) {
-				jumpError = '没找到原消息，可能已被删除或不在当前会话';
 				if (jumpErrorTimer) clearTimeout(jumpErrorTimer);
-				jumpErrorTimer = setTimeout(() => (jumpError = ''), 2600);
+				if (chat.hasMore) {
+					jumpMoreId = id;
+					jumpError = '目标消息在更早的分页里';
+				} else {
+					jumpMoreId = '';
+					jumpError = '没找到原消息，可能已被删除或不在当前会话';
+					jumpErrorTimer = setTimeout(() => (jumpError = ''), 2600);
+				}
 				return;
 			}
+			jumpMoreId = '';
 			// 远距离（>2 屏）跳转用 instant：跨分页补拉后 smooth 动画会与列表锚定互相打断，
 			// 导致目标停在视口外；近距离仍用 smooth 保留过渡感。
 			const viewport = chat.scrollEl?.getBoundingClientRect();
@@ -147,6 +159,15 @@
 		} finally {
 			jumping = false;
 		}
+	}
+
+	/** 用户确认继续：再补 10 页（重复点击可继续），命中后滚动并高亮。 */
+	function continueJump() {
+		const id = jumpMoreId;
+		if (!id) return;
+		jumpMoreId = '';
+		jumpError = '';
+		void jumpToMessage(id, 10);
 	}
 
 </script>
@@ -236,7 +257,33 @@
 
 	<!-- 回到底部（Round 10）：上滑超过 200px 才出现；无新消息时只有箭头，
 	     有新消息时显示「N 条新消息」。点击滚底 + 清计数 + 恢复自动滚动。 -->
-	{#if jumpError}
+	{#if jumpError && jumpMoreId}
+		<div
+			class="absolute bottom-16 left-1/2 z-[var(--cst-z-sticky)] flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-border-default bg-surface-primary py-1 pr-1 pl-3 text-xs text-text-primary shadow-raised-md"
+			role="status"
+		>
+			<span>{jumpError}</span>
+			<button
+				type="button"
+				class="rounded-full px-2 py-1 font-medium text-accent-default focus-ring disabled:opacity-60"
+				disabled={jumping}
+				onclick={() => continueJump()}
+			>
+				{jumping ? '加载中…' : '继续加载'}
+			</button>
+			<button
+				type="button"
+				class="rounded-full px-2 py-1 text-text-secondary focus-ring"
+				aria-label="关闭提示"
+				onclick={() => {
+					jumpMoreId = '';
+					jumpError = '';
+				}}
+			>
+				关闭
+			</button>
+		</div>
+	{:else if jumpError}
 		<p
 			class="pointer-events-none absolute bottom-16 left-1/2 z-[var(--cst-z-sticky)] -translate-x-1/2 rounded-full border border-border-default bg-surface-primary px-3 py-1.5 text-xs text-text-primary shadow-raised-md"
 			role="status"
