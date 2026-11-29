@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -54,6 +56,7 @@ import com.hotspot.app.ui.components.Avatar
 import com.hotspot.app.ui.components.Badge
 import com.hotspot.app.ui.components.BadgeTone
 import com.hotspot.app.ui.components.EmptyState
+import com.hotspot.app.ui.components.EmptyStateIconTone
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.ListGroup
 import com.hotspot.app.ui.components.ListRow
@@ -144,6 +147,16 @@ fun SearchScreen(
         query = term
         submitted = term
     }
+
+    val pickTopic: (String) -> Unit = { topic ->
+        rememberSearch(topic)
+        query = topic
+        submitted = topic
+        tagFilter = topic
+        tabIndex = 1
+        keyboard?.hide()
+    }
+
 
     LaunchedEffect(query) {
         val prefix = query.trim()
@@ -270,15 +283,15 @@ fun SearchScreen(
                 onSeeAllUsers = onOpenUsers,
             )
         } else when (tabIndex) {
-            0 -> UserResults(query = submitted, onOpenUser = onOpenUser)
-            1 -> MomentResults(query = submitted, tag = tagFilter, onOpenMoment = onOpenMoment)
-            else -> GroupResults(query = submitted, onOpenGroup = onOpenGroup)
+            0 -> UserResults(query = submitted, topics = discoveryTopics, onPickTopic = pickTopic, onOpenUser = onOpenUser)
+            1 -> MomentResults(query = submitted, tag = tagFilter, topics = discoveryTopics, onPickTopic = pickTopic, onOpenMoment = onOpenMoment)
+            else -> GroupResults(query = submitted, topics = discoveryTopics, onPickTopic = pickTopic, onOpenGroup = onOpenGroup)
         }
     }
 }
 
 @Composable
-private fun UserResults(query: String, onOpenUser: (String) -> Unit) {
+private fun UserResults(query: String, topics: List<String>, onPickTopic: (String) -> Unit, onOpenUser: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     val state = rememberSingleLoadState<UserItem>()
     var retryKey by remember { mutableIntStateOf(0) }
@@ -300,6 +313,8 @@ private fun UserResults(query: String, onOpenUser: (String) -> Unit) {
         error = state.error,
         empty = state.items.isEmpty(),
         emptyTitle = "没有找到“" + query + "”",
+        topics = topics,
+        onPickTopic = onPickTopic,
         onRetry = { retryKey++ },
     ) {
         ListGroup {
@@ -327,7 +342,7 @@ private fun UserResults(query: String, onOpenUser: (String) -> Unit) {
 }
 
 @Composable
-private fun MomentResults(query: String, tag: String?, onOpenMoment: (String) -> Unit) {
+private fun MomentResults(query: String, tag: String?, topics: List<String>, onPickTopic: (String) -> Unit, onOpenMoment: (String) -> Unit) {
     val state = rememberSingleLoadState<MomentItem>()
     var retryKey by remember { mutableIntStateOf(0) }
     LaunchedEffect(query, tag, retryKey) {
@@ -352,6 +367,8 @@ private fun MomentResults(query: String, tag: String?, onOpenMoment: (String) ->
         error = state.error,
         empty = state.items.isEmpty(),
         emptyTitle = "没有找到“" + query + "”",
+        topics = topics,
+        onPickTopic = onPickTopic,
         onRetry = { retryKey++ },
     ) {
         ListGroup {
@@ -377,6 +394,8 @@ private fun MomentResults(query: String, tag: String?, onOpenMoment: (String) ->
 @Composable
 private fun GroupResults(
     query: String,
+    topics: List<String>,
+    onPickTopic: (String) -> Unit,
     onOpenGroup: (String) -> Unit,
 ) {
     val state = rememberSingleLoadState<GroupItem>()
@@ -399,6 +418,8 @@ private fun GroupResults(
         error = state.error,
         empty = state.items.isEmpty(),
         emptyTitle = "没有找到“" + query + "”",
+        topics = topics,
+        onPickTopic = onPickTopic,
         onRetry = { retryKey++ },
     ) {
         ListGroup {
@@ -421,6 +442,7 @@ private fun GroupResults(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SearchResultContainer(
     query: String,
@@ -428,6 +450,8 @@ private fun SearchResultContainer(
     error: String?,
     empty: Boolean,
     emptyTitle: String,
+    topics: List<String>,
+    onPickTopic: (String) -> Unit,
     onRetry: () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -439,7 +463,44 @@ private fun SearchResultContainer(
         )
         loading -> LoadingState()
         error != null -> ErrorState(message = error, onRetry = onRetry)
-        empty -> EmptyState(title = emptyTitle, description = "换个关键词再试试。")
+        empty -> {
+            val chips: (@Composable () -> Unit)? = if (topics.isEmpty()) null else {
+                {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        topics.take(6).forEach { topic ->
+                            Text(
+                                text = "#" + topic,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textPrimary,
+                                modifier = Modifier
+                                    .clip(AppShapes.pill)
+                                    .background(colors.subtle)
+                                    .clickable { onPickTopic(topic) }
+                                    .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                            )
+                        }
+                    }
+                }
+            }
+            EmptyState(
+                title = emptyTitle,
+                description = "换个关键词再试试。",
+                iconTone = EmptyStateIconTone.ACCENT_SOFT,
+                iconContent = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_search),
+                        contentDescription = null,
+                        tint = HotSpotTheme.colors.accent,
+                        modifier = Modifier.size(Dimens.iconMd),
+                    )
+                },
+                extra = chips,
+            )
+        }
         else -> Column(Modifier.padding(horizontal = Spacing.lg)) {
             LazyColumn(Modifier.fillMaxSize()) {
                 item { content() }

@@ -1384,3 +1384,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - 标题字号自 11 提升到 14、字重 SemiBold、颜色 text-primary，与 Web/鸿蒙一致；
 - 动作补 12dp chevron（设计 12px），右缘 1032px = 344dp，距屏右 16dp；
 - 鸿蒙动作箭头待解锁后补；Figma 14 个标题节点字重已统一为 Medium（无 SemiBold 档）。
+
+### 搜索空态（Android 已完成）
+
+- 图标由默认 Refresh 改为搜索图标（accent 软底），与设计稿/Web 一致；
+- 补热门话题 chips（FlowRow 居中、最多 6 个），点击可发起对应话题搜索；
+- 文案/描述与 Web 完全一致；鸿蒙空态同样缺 chips 与搜索图标，待真机解锁后对齐。

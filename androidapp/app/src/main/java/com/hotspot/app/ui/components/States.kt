@@ -75,6 +75,8 @@ fun EmptyState(
     iconTone: EmptyStateIconTone = EmptyStateIconTone.SUBTLE,
     /** 自定义图标槽（矢量资源等 ImageVector 之外的图标）；提供时覆盖 [icon]。 */
     iconContent: (@Composable () -> Unit)? = null,
+    /** 描述下方的附加内容槽（如热门话题 chips）。 */
+    extra: (@Composable () -> Unit)? = null,
 ) {
     val colors = HotSpotTheme.colors
     val accentSoftTone = iconTone == EmptyStateIconTone.ACCENT_SOFT
@@ -121,6 +123,10 @@ fun EmptyState(
                 color = colors.textSecondary,
                 textAlign = TextAlign.Center,
             )
+        }
+        if (extra != null) {
+            Spacer(Modifier.height(Spacing.md))
+            extra()
         }
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(Spacing.lg))
