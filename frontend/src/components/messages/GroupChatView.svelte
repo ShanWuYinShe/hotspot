@@ -6,6 +6,7 @@
 	import GroupChatBadge from './GroupChatBadge.svelte';
 	import ChatMessageList from '@/components/messages/ChatMessageList.svelte';
 	import ChatInputBar from '@/components/messages/ChatInputBar.svelte';
+	import { selectMentionCandidates } from '@/lib/messages/mention';
 	import ChatColumn from '@/components/messages/ChatColumn.svelte';
 	import ActionIconButton from '@/components/navigation/ActionIconButton.svelte';
 	import NeedsAuthNotice from '@/components/auth/NeedsAuthNotice.svelte';
@@ -92,10 +93,7 @@
 		getGroupMembers(gid, { limit: 100 })
 			.then((res) => {
 				if (cancelled || res.code !== 0 || !res.data) return;
-				mentionCandidates = (res.data.items ?? []).map((m) => ({
-					id: m.user.user_id,
-					name: m.user.nickname || m.user.user_id
-				}));
+				mentionCandidates = selectMentionCandidates(res.data.items ?? [], meId);
 			})
 			.catch(() => {});
 		return () => {
