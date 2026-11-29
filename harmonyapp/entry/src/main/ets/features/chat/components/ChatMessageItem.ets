@@ -499,29 +499,6 @@ export struct ChatMessageItem {
                 .fontStyle(this.msg.recalled === true ? FontStyle.Italic : FontStyle.Normal)
                 .maxLines(200)
 
-              // 气泡内底行：时间（11，mt-1）+ 已编辑 + 已读勾，颜色不叠 opacity
-              Row({ space: DesignConstants.SPACING.XS }) {
-                Text(this.timeText)
-                  .fontSize(DesignConstants.FONT.SIZE.XS)
-                  .fontColor(this.getMetaColor())
-                if (this.msg.edited && !this.msg.recalled) {
-                  Text('· 已编辑')
-                    .fontSize(DesignConstants.FONT.SIZE.XS)
-                    .fontColor(this.getMetaColor())
-                }
-                if (this.msg.isSelf && this.isLastSent && !this.msg.recalled) {
-                  LucideIcon({
-                      icon: AppIcon.CHECK_ALL,
-                      iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
-                      color: this.getMetaColor()
-                    })
-                    .opacity(DesignConstants.OPACITY.EMPHASIZED)
-                }
-              }
-              .justifyContent(this.msg.isSelf ? FlexAlign.End : FlexAlign.Start)
-              // 不能写 width('100%')：气泡宽度由内容决定，百分比子节点会把气泡撑到 maxWidth，
-              // 短消息变成整条长条（时间/已读行只需随内容并靠齐）
-              .margin({ top: DesignConstants.SPACING.XS })
             }
             .constraintSize({ maxWidth: DesignConstants.CHAT.BUBBLE_MAX_WIDTH })
             .alignItems(this.msg.isSelf ? HorizontalAlign.End : HorizontalAlign.Start)
@@ -543,6 +520,28 @@ export struct ChatMessageItem {
               }
             })
           }
+          // 时间/已编辑/已读勾在气泡外底行（对齐 Web MessageBubble 与设计稿）
+          Row({ space: DesignConstants.SPACING.XS }) {
+            Text(this.timeText)
+              .fontSize(DesignConstants.FONT.SIZE.XS)
+              .fontColor(this.palette.textSecondary)
+            if (this.msg.edited && !this.msg.recalled) {
+              Text('· 已编辑')
+                .fontSize(DesignConstants.FONT.SIZE.XS)
+                .fontColor(this.palette.textSecondary)
+            }
+            if (this.msg.isSelf && this.isLastSent && !this.msg.recalled) {
+              LucideIcon({
+                  icon: AppIcon.CHECK_ALL,
+                  iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
+                  color: this.palette.textSecondary
+                })
+                .opacity(DesignConstants.OPACITY.EMPHASIZED)
+            }
+          }
+          .justifyContent(this.msg.isSelf ? FlexAlign.End : FlexAlign.Start)
+          .margin({ top: DesignConstants.SPACING.XS, left: DesignConstants.SPACING.XS, right: DesignConstants.SPACING.XS })
+
           if (!this.msg.recalled) {
             ForEach((this.msg.reactions ?? []).filter((r: Reaction) => r.count > 0), (r: Reaction) => {
               Row({ space: DesignConstants.SPACING.HALF }) {
