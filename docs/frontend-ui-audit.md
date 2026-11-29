@@ -1475,3 +1475,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - 搜索/通知按钮与未读红点不变；
 - **另发现**：Android 首页信息流为单列全宽卡（LazyColumn），设计稿/Web/鸿蒙为两列 3:4 卡片；属布局架构差异，
   需产品确认是否改为两列后再动，本次未改。
+
+### 分段栏勾选位置（Android 已完成）
+
+- 选中项 ✓ 由文字左侧移到右侧，与设计稿 StreamSegmentBar、鸿蒙 TabsPillGroup 一致；
+- 间距 4dp、图标 12dp，颜色 textOnAccent；
+- 真机前后对比：改前「✓ 为你推荐」，改后「为你推荐 ✓」。
