@@ -886,12 +886,12 @@ class ChatRepository(private val api: ApiClient) {
     )
 
     /** 消息点赞/取消（reactions/set target_type=message，👍 白名单）。 */
-    suspend fun setMessageReaction(messageId: String, active: Boolean): ApiResult<Unit> = api.postVoid(
+    suspend fun setMessageReaction(messageId: String, active: Boolean, emoji: String = "👍"): ApiResult<Unit> = api.postVoid(
         ApiEndpoint.REACTIONS_SET,
         buildJsonObject {
             put("target_type", "message")
             put("target_id", messageId)
-            put("emoji", "👍")
+            put("emoji", emoji)
             put("active", active)
         },
     )

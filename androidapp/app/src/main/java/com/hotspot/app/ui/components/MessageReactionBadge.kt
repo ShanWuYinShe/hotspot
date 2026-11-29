@@ -1,6 +1,7 @@
 package com.hotspot.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -17,7 +18,12 @@ import com.hotspot.app.ui.theme.Spacing
 
 /** 消息反应胶囊：展示非零表情计数（最多 4 个）。 */
 @Composable
-fun MessageReactionBadge(reactions: List<Reaction>, modifier: Modifier = Modifier) {
+fun MessageReactionBadge(
+    reactions: List<Reaction>,
+    modifier: Modifier = Modifier,
+    /** 点击胶囊切换该 emoji（Web/鸿蒙均支持；未注入时只读） */
+    onToggle: ((String) -> Unit)? = null,
+) {
     val visible = reactions.filter { it.count > 0 }.take(4)
     if (visible.isEmpty()) return
     val colors = HotSpotTheme.colors
@@ -33,6 +39,7 @@ fun MessageReactionBadge(reactions: List<Reaction>, modifier: Modifier = Modifie
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .background(colors.subtle)
+                    .then(if (onToggle != null) Modifier.clickable { onToggle.invoke(reaction.emoji) } else Modifier)
                     .padding(horizontal = Spacing.sm, vertical = 2.dp),
             )
         }

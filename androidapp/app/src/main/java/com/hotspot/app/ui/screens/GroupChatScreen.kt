@@ -120,6 +120,7 @@ import com.hotspot.app.util.HistoryPagingRules
 import com.hotspot.app.util.QuoteJumpRules
 import com.hotspot.app.util.ReplyRecallRules
 import com.hotspot.app.util.ReplyPreviewRules
+import com.hotspot.app.util.toggleReaction
 import com.hotspot.app.util.toggleThumbReaction
 import com.hotspot.app.util.applyReactionDelta
 import com.hotspot.app.util.TimeFormat
@@ -289,6 +290,28 @@ fun GroupChatScreen(
 
     // 发送图片：系统 Photo Picker → chat_image 三步上传 → group_messages/send(type=image, file_id)。
     val context = LocalContext.current
+    val onReactionToggle: (String, String) -> Unit = { messageId, emoji ->
+        val target = messages.firstOrNull { it.messageId == messageId }
+        if (target != null) {
+            val current = target.reactions.firstOrNull { it.emoji == emoji }?.reactedByMe ?: false
+            val next = !current
+            val previous = target.reactions
+            messages = messages.map { m ->
+                if (m.messageId == messageId) m.copy(reactions = toggleReaction(m.reactions, emoji, next)) else m
+            }
+            scope.launch {
+                when (val result = chatRepository.setMessageReaction(messageId, next, emoji)) {
+                    is ApiResult.Ok -> Unit
+                    is ApiResult.Err -> {
+                        messages = messages.map { m ->
+                            if (m.messageId == messageId) m.copy(reactions = previous) else m
+                        }
+                        Toast.makeText(context, result.error.userMessage, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    }
 
     /** 引用跳转：未命中且还有更早分页时自动补拉（≤10 页），命中后滚动 + 高亮（对齐 Web/鸿蒙）。 */
     fun jumpToQuotedMessage(targetId: String, extraPages: Int = 0) {
@@ -729,6 +752,7 @@ fun GroupChatScreen(
                             onJumpToReply = { targetId -> jumpToQuotedMessage(targetId) },
                             highlighted = message.messageId == highlightMessageId,
                             showReadCheck = message.messageId == lastSentMessageId,
+                            onToggleReaction = { emoji -> onReactionToggle(message.messageId, emoji) },
                         )
                             }
                     }
@@ -1124,6 +1148,8 @@ private fun GroupMessageRow(
     highlighted: Boolean = false,
     /** 最后一条自己发送且未撤回的消息显示已读回执 */
     showReadCheck: Boolean = false,
+    /** 点击反应胶囊切换 emoji（对齐 Web/鸿蒙） */
+    onToggleReaction: ((String) -> Unit)? = null,
 ) {
     val colors = HotSpotTheme.colors
     if (message.type == "system") {
@@ -1260,7 +1286,7 @@ private fun GroupMessageRow(
                 }
             }
             }
-            if (!message.isRecalled) MessageReactionBadge(message.reactions)
+            if (!message.isRecalled) MessageReactionBadge(message.reactions, onToggle = onToggleReaction)
             Row(
                 modifier = Modifier.padding(top = 2.dp, start = Spacing.xs, end = Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
