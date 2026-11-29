@@ -267,7 +267,7 @@ export struct NearbyPage {
               EmptyState({
                 bare: true,
                 title: '附近还没有内容',
-                message: '去发布第一条动态，或到附近的人认识新朋友。',
+                message: '去发布第一条瞬间，或换个位置看看。',
                 actionLabel: '去发瞬间',
                 onAction: () => AppRouter.push(PageNames.CREATE_MOMENT)
               })
