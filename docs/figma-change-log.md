@@ -1127,6 +1127,12 @@ inset：移动端 47px、平板 24px、桌面 0。
 - Figma 新增三端「通知空态」状态稿 `1111:35`（移动 390×170）、`1111:42`（平板 834×170）、`1111:49`（桌面 960×170），含初始/分类/未读/搜索四种空态说明；
 - 验证：Android assembleDebug、鸿蒙 hvigor assembleApp 均通过。
 
+## 搜索空态三端文案统一 + 补稿 · #497
+
+- **Android**（`SearchScreen.kt`）：用户/瞬间/群组三个结果页的空态标题由「没有找到相关用户/瞬间/群组」改为 `没有找到“{query}”`，描述统一为「换个关键词再试试。」，与 Web `SearchResults` / 鸿蒙 `SearchPage` 一致。
+- **Figma**：新增三端「搜索空态」状态稿 `1114:35`（移动 390×170）、`1114:42`（平板 834×170）、`1114:49`（桌面 960×170），含标题/描述、分类无结果与空关键词发现态说明。
+- **验证**：Android `assembleDebug` → BUILD SUCCESSFUL in 56s；设计稿 MCP 截图复核。
+
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

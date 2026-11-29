@@ -247,7 +247,7 @@ private fun UserResults(query: String, onOpenUser: (String) -> Unit) {
         loading = state.loading,
         error = state.error,
         empty = state.items.isEmpty(),
-        emptyTitle = "没有找到相关用户",
+        emptyTitle = "没有找到“" + query + "”",
         onRetry = { retryKey++ },
     ) {
         ListGroup {
@@ -299,7 +299,7 @@ private fun MomentResults(query: String, tag: String?, onOpenMoment: (String) ->
         loading = state.loading,
         error = state.error,
         empty = state.items.isEmpty(),
-        emptyTitle = if (tag.isNullOrBlank()) "没有找到相关瞬间" else "该标签下暂时没有瞬间",
+        emptyTitle = "没有找到“" + query + "”",
         onRetry = { retryKey++ },
     ) {
         ListGroup {
@@ -346,7 +346,7 @@ private fun GroupResults(
         loading = state.loading,
         error = state.error,
         empty = state.items.isEmpty(),
-        emptyTitle = "没有找到相关群组",
+        emptyTitle = "没有找到“" + query + "”",
         onRetry = { retryKey++ },
     ) {
         ListGroup {
@@ -387,7 +387,7 @@ private fun SearchResultContainer(
         )
         loading -> LoadingState()
         error != null -> ErrorState(message = error, onRetry = onRetry)
-        empty -> EmptyState(title = emptyTitle, description = "换个关键字试试")
+        empty -> EmptyState(title = emptyTitle, description = "换个关键词再试试。")
         else -> Column(Modifier.padding(horizontal = Spacing.lg)) {
             LazyColumn(Modifier.fillMaxSize()) {
                 item { content() }
