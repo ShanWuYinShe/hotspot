@@ -352,22 +352,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                         )
                     },
                 )
-                if (!isRegister) {
-                    Spacer(Modifier.height(Spacing.xs))
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        AuthLink(text = "忘记密码？", enabled = idle) {
-                            resetLoginId = loginId.trim()
-                            resetStep = 1
-                            resetCode = ""
-                            resetPassword = ""
-                            resetConfirm = ""
-                            resetError = null
-                            resetNotice = null
-                            showReset = true
-                        }
-                    }
-                }
-                Spacer(Modifier.height(Spacing.xxl))
+                Spacer(Modifier.height(Spacing.lg2))
 
                 // 协议行：无对应页面 → 两词用 accent 纯文本（不做假跳转）
                 Text(
@@ -400,6 +385,16 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                         AuthLink(text = "注册新账号", enabled = idle) {
                             mode = AuthMode.REGISTER
                             error = null
+                        }
+                        AuthLink(text = "忘记密码？", enabled = idle) {
+                            resetLoginId = loginId.trim()
+                            resetStep = 1
+                            resetCode = ""
+                            resetPassword = ""
+                            resetConfirm = ""
+                            resetError = null
+                            resetNotice = null
+                            showReset = true
                         }
                     }
                     AuthLink(
