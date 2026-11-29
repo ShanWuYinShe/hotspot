@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.AppContainer
@@ -470,20 +471,31 @@ private fun DiscoverySectionHead(
         Spacer(Modifier.size(Spacing.sm))
         Text(
             text = title,
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.textSecondary,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.textPrimary,
             modifier = Modifier.weight(1f),
         )
         if (action != null && onAction != null) {
-            Text(
-                text = action,
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.accent,
+            Row(
                 modifier = Modifier
                     .clip(AppShapes.pill)
                     .clickable(onClick = onAction)
                     .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = action,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.accent,
+                )
+                Spacer(Modifier.size(2.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = colors.accent,
+                    modifier = Modifier.size(12.dp),
+                )
+            }
         }
     }
 }
