@@ -283,21 +283,21 @@ fun NotifyScreen(
             )
             items.isEmpty() -> if (announcements.isEmpty()) {
                 EmptyState(
-                    title = "暂时没有通知",
-                    description = "互动、关注与系统消息都会出现在这里",
+                    title = "暂无通知",
+                    description = "收到的点赞、评论与关注会出现在这里。",
                 )
             }
             searchLoadingAll && filteredItems.isEmpty() -> LoadingState(message = "正在加载全部通知用于搜索…")
             filteredItems.isEmpty() -> EmptyState(
                 title = when {
                     unreadOnly && query.isBlank() -> "没有未读通知"
-                    filterId != "all" && query.isBlank() -> "该分类下没有通知"
+                    filterId != "all" && query.isBlank() -> "该分类下暂无通知"
                     else -> "没有匹配的通知"
                 },
                 description = when {
-                    unreadOnly && query.isBlank() -> "全部通知都已读，切回「全部」查看历史"
-                    filterId != "all" && query.isBlank() -> "换个分类看看，或切回「全部」"
-                    else -> "换个通知内容、用户 ID 或类型关键词试试"
+                    unreadOnly && query.isBlank() -> "所有通知都已读完，新的互动会第一时间出现在这里。"
+                    filterId != "all" && query.isBlank() -> "换个分类看看，或切回「全部」。"
+                    else -> "换个通知内容/用户 ID/类型关键词试试，或清空搜索词。"
                 },
             )
             else -> LazyColumn(
