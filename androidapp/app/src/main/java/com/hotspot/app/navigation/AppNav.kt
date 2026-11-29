@@ -215,6 +215,7 @@ private fun MainScaffold() {
                     SearchScreen(
                         onBack = { navController.popBackStack() },
                         onOpenGroup = { groupId -> navController.navigate(Routes.group(groupId)) },
+                        onOpenGroups = { navController.navigate(Routes.NEARBY_GROUPS) },
                         onOpenUser = { userId -> openUser(userId) },
                         onOpenMoment = { momentId -> navController.navigate(Routes.moment(momentId)) },
                     )

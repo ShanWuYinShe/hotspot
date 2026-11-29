@@ -12,12 +12,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,6 +76,7 @@ private val SEARCH_TABS = listOf("用户", "瞬间", "群组")
 fun SearchScreen(
     onBack: () -> Unit,
     onOpenGroup: (String) -> Unit,
+    onOpenGroups: () -> Unit,
     onOpenUser: (String) -> Unit,
     onOpenMoment: (String) -> Unit,
 ) {
@@ -91,6 +96,7 @@ fun SearchScreen(
     var suggestions by remember { mutableStateOf<List<SearchSuggestion>>(emptyList()) }
     var discoveryTopics by remember { mutableStateOf<List<String>>(emptyList()) }
     var hotMoments by remember { mutableStateOf<List<MomentItem>>(emptyList()) }
+    var hotGroups by remember { mutableStateOf<List<GroupItem>>(emptyList()) }
     var hotUsers by remember { mutableStateOf<List<UserItem>>(emptyList()) }
 
     LaunchedEffect(Unit) {
@@ -112,6 +118,14 @@ fun SearchScreen(
                 val myId = AppContainer.tokenStore.session.value?.userId
                 hotUsers = result.data.items.filter { it.user.userId != myId }.take(3)
             }
+            is ApiResult.Err -> Unit
+        }
+        when (val result = AppContainer.nearbyRepository.nearbyGroups(
+            cursor = null,
+            sortBy = "popular",
+            referencePoint = AppContainer.defaultLocation()?.point,
+        )) {
+            is ApiResult.Ok -> hotGroups = result.data.items.take(3)
             is ApiResult.Err -> Unit
         }
     }
@@ -251,6 +265,7 @@ fun SearchScreen(
                 topics = discoveryTopics,
                 users = hotUsers,
                 moments = hotMoments,
+                groups = hotGroups,
                 onTopic = { topic ->
                     rememberSearch(topic)
                     tagFilter = topic
@@ -259,6 +274,8 @@ fun SearchScreen(
                 },
                 onOpenUser = onOpenUser,
                 onOpenMoment = onOpenMoment,
+                onOpenGroup = onOpenGroup,
+                onSeeAllGroups = onOpenGroups,
             )
         } else when (tabIndex) {
             0 -> UserResults(query = submitted, onOpenUser = onOpenUser)
@@ -444,10 +461,13 @@ private fun SearchResultContainer(
 private fun SearchDiscovery(
     topics: List<String>,
     users: List<UserItem>,
+    groups: List<GroupItem>,
     moments: List<MomentItem>,
     onTopic: (String) -> Unit,
     onOpenUser: (String) -> Unit,
     onOpenMoment: (String) -> Unit,
+    onOpenGroup: (String) -> Unit,
+    onSeeAllGroups: () -> Unit,
 ) {
     val colors = HotSpotTheme.colors
     Column(
@@ -503,6 +523,56 @@ private fun SearchDiscovery(
                             )
                         },
                         onClick = { onOpenUser(user.user.userId) },
+                    )
+                }
+            }
+        }
+        if (groups.isNotEmpty()) {
+            Spacer(Modifier.height(Spacing.md))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "推荐群组",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "查看全部",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.accent,
+                    modifier = Modifier
+                        .clip(AppShapes.pill)
+                        .clickable(onClick = onSeeAllGroups)
+                        .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                )
+            }
+            Spacer(Modifier.height(Spacing.xs))
+            ListGroup {
+                groups.forEach { item ->
+                    val meta = listOfNotNull(
+                        item.tags.firstOrNull()?.takeIf { it.isNotBlank() }?.let { "#" + it },
+                        item.group.membersCount.takeIf { it > 0 }?.let { it.toString() + " 成员" },
+                    ).joinToString(" · ")
+                    ListRow(
+                        title = item.group.name.ifBlank { "未命名群组" },
+                        subtitle = meta,
+                        leading = {
+                            Avatar(
+                                name = item.group.name.ifBlank { "群" },
+                                imageUrl = item.group.avatarUrl,
+                                size = Dimens.avatarSm,
+                                shape = AppShapes.compact,
+                            )
+                        },
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = colors.textSecondary,
+                                modifier = Modifier.size(Dimens.iconSm),
+                            )
+                        },
+                        onClick = { onOpenGroup(item.group.groupId) },
                     )
                 }
             }

@@ -1175,6 +1175,22 @@ inset：移动端 47px、平板 24px、桌面 0。
 - 新增分区标题 `1127:34`「10 · 引用回复态」；其后分区整体下移 366px 并重新编号（撤回 11 / 输入辅助 12 / 已读 13 / 通知 14 / 搜索空态 15 / 附近 16 / 搜索发现 17）；
 - 复核：移动端 50 个画板 0 重叠，分区标题与平板/桌面顺序完全一致。
 
+
+## 搜索发现态：推荐群组补齐（Android / 鸿蒙）· #512
+
+按设计稿给 Android、鸿蒙搜索空查询发现态补「推荐群组」区块，Web 已有，三端区块集合与顺序一致：
+
+| 端 | 实现位置 | 状态 |
+|---|---|---|
+| Web | `src/routes/(app)/search/shared/SearchDiscovery.svelte` | 已有，无需改动 |
+| 鸿蒙 | `SearchPage.ets` `DiscoveryView` / `buildDiscoveryGroupRow` | 新增 |
+| Android | `SearchScreen.kt` `SearchDiscovery` | 新增 |
+
+- 数据：`groups/search`，`radius=5000`、`sort_by=popular`、前 3；
+- 行样式对齐设计稿：群头像 + 群名 + `#标签 · N 成员` + 右侧 chevron；`查看全部` 进附近群组列表；
+- 顺序：人物推荐 → **推荐群组** → 热门动态（平板/桌面稿顺序）；
+- 设计稿复核：移动/平板/桌面搜索画板均已有「推荐群组」节点（`87:4821` / `87:9833` / `87:17126`），本次**不改画布**；
+  移动端「热门动态」在平板/桌面画板与移动状态稿 `1120:35` 已覆盖，主搜索画板为视口截取，不额外叠加第五区块。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
