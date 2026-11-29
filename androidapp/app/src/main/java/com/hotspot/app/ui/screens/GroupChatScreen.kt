@@ -173,6 +173,9 @@ fun GroupChatScreen(
     val listState = rememberLazyListState()
 
     var messages by remember { mutableStateOf<List<GroupMessageItem>>(emptyList()) }
+    val lastSentMessageId = remember(messages, myUserId) {
+        messages.lastOrNull { it.sender.userId == myUserId && !it.isRecalled }?.messageId
+    }
     var typingUserIds by remember { mutableStateOf<List<String>>(emptyList()) }
     var typingVersion by remember { mutableStateOf(0) }
     var lastTypingSentAt by remember { mutableStateOf(0L) }
@@ -725,6 +728,7 @@ fun GroupChatScreen(
                             onImageClick = { viewerImageUrl = it },
                             onJumpToReply = { targetId -> jumpToQuotedMessage(targetId) },
                             highlighted = message.messageId == highlightMessageId,
+                            showReadCheck = message.messageId == lastSentMessageId,
                         )
                             }
                     }
@@ -1118,6 +1122,8 @@ private fun GroupMessageRow(
     onJumpToReply: ((String) -> Unit)? = null,
     /** 引用跳转命中后的临时高亮描边 */
     highlighted: Boolean = false,
+    /** 最后一条自己发送且未撤回的消息显示已读回执 */
+    showReadCheck: Boolean = false,
 ) {
     val colors = HotSpotTheme.colors
     if (message.type == "system") {
@@ -1270,6 +1276,16 @@ private fun GroupMessageRow(
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.textSecondary,
                         modifier = Modifier.padding(start = 2.dp),
+                    )
+                }
+                if (showReadCheck) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_done_all),
+                        contentDescription = "已读",
+                        tint = colors.textSecondary,
+                        modifier = Modifier
+                            .padding(start = 2.dp)
+                            .size(14.dp),
                     )
                 }
             }

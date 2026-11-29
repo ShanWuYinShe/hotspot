@@ -1106,6 +1106,12 @@ inset：移动端 47px、平板 24px、桌面 0。
 - **Android 群聊**：`GroupChatScreen.kt` 撤回消息不再走居中系统文案（原「该消息已撤回」），改为中性气泡（`colors.subtle`）+ 灰色「消息已撤回」，同时隐藏引用块、反应条与长按菜单；与 Android 私聊 `ChatScreen`、Web `MessageBubble`、鸿蒙 `ChatMessageItem` 三端一致。
 - **验证**：`./gradlew --no-daemon :app:assembleDebug` 通过；设计稿 MCP 截图复核；无 Android 设备/模拟器，未做真机截图。
 
+## 已读回执三端对齐 · #493
+
+- **Android 补齐**：`ChatScreen.kt` / `GroupChatScreen.kt` 在消息 meta 行新增双勾图标（`ic_done_all.xml`），仅对「最后一条自己发送且未撤回」的消息显示，颜色 `textSecondary`；此前 Web/鸿蒙已有、Android 缺失。
+- **Figma 补稿**：新增三端「已读回执」状态稿 `1108:35`（移动 390×220）、`1108:45`（平板 834×220）、`1108:55`（桌面 960×220），展示最后一条自己发送消息的时间 + ✓✓，并注明撤回/编辑后不显示、状态来自 WS read 增量与 read_count。
+- **验证**：Android `assembleDebug` 通过；设计稿 MCP 截图复核；无 Android 设备，未做真机截图。
+
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
