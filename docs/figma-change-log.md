@@ -1140,6 +1140,18 @@ inset：移动端 47px、平板 24px、桌面 0。
 - **Figma**：新增三端「附近空态」状态稿 `1117:35`（移动 390×220）、`1117:44`（平板 834×220）、`1117:53`（桌面 960×220），含枢纽/人/群组/瞬间四类文案说明。
 - **验证**：Android `assembleDebug` 49s、鸿蒙 `assembleApp` 37s 均通过。
 
+## Android 搜索发现态补齐 + 设计稿 · #499
+
+- **实现**：`SearchScreen.kt` 空关键词态新增发现区，与 Web `SearchDiscovery` / 鸿蒙 `SearchPage` / 设计稿对齐：
+  - 最近搜索（原有，最多 5 条，可清空）；
+  - 热门话题（`moments/search sort_by=popular` 的 tags 聚合，去重 / ≤12 字 / 最多 10 个；点击 = 标签语义搜索并切到「瞬间」Tab）；
+  - 人物推荐（附近 5km 按距离，排除自己，最多 3 人）；
+  - 热门动态（popular 前 4 条，点击进入瞬间详情）；
+  - 空关键词时隐藏分类 Tab，与结果区互斥。
+- **规则抽取**：`SearchDiscoveryRules.collectDiscoveryTopics`，新增 `SearchDiscoveryRulesTest` 2 项断言。
+- **Figma**：新增三端「搜索发现态」状态稿 `1120:35`（移动 390×220）、`1120:44`（平板 834×220）、`1120:53`（桌面 960×220）。
+- **验证**：`assembleDebug` 57s、`SearchDiscoveryRulesTest` 通过。
+
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

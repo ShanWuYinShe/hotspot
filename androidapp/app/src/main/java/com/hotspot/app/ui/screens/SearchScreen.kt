@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +58,7 @@ import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
+import com.hotspot.app.util.collectDiscoveryTopics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -87,6 +89,32 @@ fun SearchScreen(
     var tagFilter by remember { mutableStateOf<String?>(null) }
     var tabIndex by remember { mutableIntStateOf(0) }
     var suggestions by remember { mutableStateOf<List<SearchSuggestion>>(emptyList()) }
+    var discoveryTopics by remember { mutableStateOf<List<String>>(emptyList()) }
+    var hotMoments by remember { mutableStateOf<List<MomentItem>>(emptyList()) }
+    var hotUsers by remember { mutableStateOf<List<UserItem>>(emptyList()) }
+
+    LaunchedEffect(Unit) {
+        when (val result = AppContainer.feedRepository.recommended(null)) {
+            is ApiResult.Ok -> {
+                val items = result.data.items
+                hotMoments = items.take(4)
+                discoveryTopics = collectDiscoveryTopics(items.map { it.tags })
+            }
+            is ApiResult.Err -> Unit
+        }
+        when (val result = AppContainer.nearbyRepository.nearbyPeople(
+            cursor = null,
+            tag = null,
+            sortBy = "distance",
+            referencePoint = AppContainer.defaultLocation()?.point,
+        )) {
+            is ApiResult.Ok -> {
+                val myId = AppContainer.tokenStore.session.value?.userId
+                hotUsers = result.data.items.filter { it.user.userId != myId }.take(3)
+            }
+            is ApiResult.Err -> Unit
+        }
+    }
 
     fun rememberSearch(value: String) {
         val term = value.trim()
@@ -209,15 +237,30 @@ fun SearchScreen(
                 }
             }
             Spacer(Modifier.height(Spacing.md))
-            TabPills(
-                options = SEARCH_TABS,
-                selectedIndex = tabIndex,
-                onSelected = { tabIndex = it },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(Spacing.md))
+            if (query.isNotBlank()) {
+                TabPills(
+                    options = SEARCH_TABS,
+                    selectedIndex = tabIndex,
+                    onSelected = { tabIndex = it },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
-        when (tabIndex) {
+        if (query.isBlank()) {
+            SearchDiscovery(
+                topics = discoveryTopics,
+                users = hotUsers,
+                moments = hotMoments,
+                onTopic = { topic ->
+                    rememberSearch(topic)
+                    tagFilter = topic
+                    tabIndex = 1
+                    keyboard?.hide()
+                },
+                onOpenUser = onOpenUser,
+                onOpenMoment = onOpenMoment,
+            )
+        } else when (tabIndex) {
             0 -> UserResults(query = submitted, onOpenUser = onOpenUser)
             1 -> MomentResults(query = submitted, tag = tagFilter, onOpenMoment = onOpenMoment)
             else -> GroupResults(query = submitted, onOpenGroup = onOpenGroup)
@@ -393,5 +436,103 @@ private fun SearchResultContainer(
                 item { content() }
             }
         }
+    }
+}
+
+/** 空查询发现态：最近搜索之外的热门话题 / 人物推荐 / 热门动态（对齐 Web SearchDiscovery 与设计稿）。 */
+@Composable
+private fun SearchDiscovery(
+    topics: List<String>,
+    users: List<UserItem>,
+    moments: List<MomentItem>,
+    onTopic: (String) -> Unit,
+    onOpenUser: (String) -> Unit,
+    onOpenMoment: (String) -> Unit,
+) {
+    val colors = HotSpotTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.lg),
+    ) {
+        if (topics.isNotEmpty()) {
+            Text(
+                text = "热门话题",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textSecondary,
+                modifier = Modifier.padding(top = Spacing.sm),
+            )
+            Spacer(Modifier.height(Spacing.xs))
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                topics.forEach { topic ->
+                    Text(
+                        text = topic,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textPrimary,
+                        modifier = Modifier
+                            .clip(AppShapes.pill)
+                            .background(colors.subtle)
+                            .clickable { onTopic(topic) }
+                            .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                    )
+                }
+            }
+        }
+        if (users.isNotEmpty()) {
+            Spacer(Modifier.height(Spacing.md))
+            Text(
+                text = "人物推荐",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textSecondary,
+            )
+            Spacer(Modifier.height(Spacing.xs))
+            ListGroup {
+                users.forEach { user ->
+                    ListRow(
+                        title = user.user.nickname.ifBlank { "匿名用户" },
+                        subtitle = user.bio ?: "",
+                        leading = {
+                            Avatar(
+                                name = user.user.nickname,
+                                imageUrl = user.user.avatarUrl,
+                                size = Dimens.avatarSm,
+                            )
+                        },
+                        onClick = { onOpenUser(user.user.userId) },
+                    )
+                }
+            }
+        }
+        if (moments.isNotEmpty()) {
+            Spacer(Modifier.height(Spacing.md))
+            Text(
+                text = "热门动态",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textSecondary,
+            )
+            Spacer(Modifier.height(Spacing.xs))
+            ListGroup {
+                moments.forEach { moment ->
+                    ListRow(
+                        title = moment.description.ifBlank { "无描述" },
+                        subtitle = moment.user.nickname.ifBlank { "匿名用户" } + " · " + TimeFormat.relative(moment.createdAt),
+                        leading = {
+                            Avatar(
+                                name = moment.user.nickname,
+                                imageUrl = moment.images.firstOrNull()?.url ?: moment.user.avatarUrl,
+                                size = Dimens.avatarSm,
+                                shape = AppShapes.compact,
+                            )
+                        },
+                        onClick = { onOpenMoment(moment.momentId) },
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(Spacing.xl))
     }
 }
