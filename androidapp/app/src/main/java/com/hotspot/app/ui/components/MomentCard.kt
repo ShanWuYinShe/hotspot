@@ -172,12 +172,14 @@ fun MomentCard(
                     color = if (showImage) colors.contentInverse else colors.textPrimary,
                     maxLines = 1,
                 )
-                Text(
-                    text = TimeFormat.relative(moment.createdAt),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
-                    maxLines = 1,
-                )
+                if (!compact) {
+                    Text(
+                        text = TimeFormat.relative(moment.createdAt),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
+                        maxLines = 1,
+                    )
+                }
             }
             val locationName = moment.location?.locationName
             val imageCount = moment.images.size
@@ -218,34 +220,34 @@ fun MomentCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(if (compact) Spacing.xs else Spacing.sm))
-                if (compact) {
-                    val tag = moment.tags.firstOrNull()?.trim().orEmpty()
+            }
+            if (compact) {
+                val tag = moment.tags.firstOrNull()?.trim().orEmpty()
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     if (tag.isNotEmpty()) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "#" + tag,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.contentInverse,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Spacer(Modifier.width(Spacing.xs))
-                            Text(
-                                text = "·",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.contentInverseMuted,
-                            )
-                            Spacer(Modifier.width(Spacing.xs))
-                            Text(
-                                text = TimeFormat.relative(moment.createdAt),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.contentInverseMuted,
-                                maxLines = 1,
-                            )
-                        }
-                        Spacer(Modifier.height(Spacing.xs))
+                        Text(
+                            text = "#" + tag,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (showImage) colors.contentInverse else colors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.width(Spacing.xs))
+                        Text(
+                            text = "·",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
+                        )
+                        Spacer(Modifier.width(Spacing.xs))
                     }
+                    Text(
+                        text = TimeFormat.feedRelative(moment.createdAt),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
+                        maxLines = 1,
+                    )
                 }
+                Spacer(Modifier.height(Spacing.xs))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ActionCount(

@@ -38,6 +38,30 @@ object TimeFormat {
     }
 
 
+    /**
+     * 信息流卡片相对时间（对齐 Web HomeFeedItem relativeTime：
+     * 今天/分钟/小时 → 天前（≤7）→ N周前，与设计稿卡内「2周前」口径一致）。
+     */
+    fun feedRelative(iso: String?): String {
+        val instant = parse(iso) ?: return ""
+        val now = Instant.now()
+        val minutes = ChronoUnit.MINUTES.between(instant, now)
+        return when {
+            minutes < 1 -> "刚刚"
+            minutes < 60 -> minutes.toString() + "分钟前"
+            minutes < 60 * 24 -> (minutes / 60).toString() + "小时前"
+            else -> {
+                val days = ChronoUnit.DAYS.between(instant.atZone(ZoneId.systemDefault()).toLocalDate(), now.atZone(ZoneId.systemDefault()).toLocalDate())
+                when {
+                    days <= 1 -> "今天"
+                    days <= 7 -> days.toString() + "天前"
+                    else -> (days / 7).toString() + "周前"
+                }
+            }
+        }
+    }
+
+
     /** 聊天气泡时间：HH:mm（对齐 Web formatTime / 鸿蒙 formatMessageTime）。 */
     fun clock(iso: String?): String {
         val instant = parse(iso) ?: return ""
