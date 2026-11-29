@@ -841,12 +841,11 @@ export struct MessagePage {
           // 空会话态（r48/r77）：不再悬挂「最近」标；「没有找到会话」是搜索无结果
           // 语义，误用于初始空列表——改「暂无消息」+「去附近看看」CTA 破冰
           // （对齐前端 bare 空态契约：裸图标 + muted 文案 + 主按钮）
+          // 与 Web ChatListBody / Android MessagesScreen / 设计稿同文案；不再放「去附近看看」CTA
           EmptyState({
             icon: AppIcon.MESSAGE,
-            title: '暂无消息',
-            message: '到附近认识新朋友，开始你们的第一个会话吧',
-            actionLabel: '去附近看看',
-            onAction: () => AppRouter.push(PageNames.NEARBY),
+            title: '还没有会话',
+            message: '和附近的人打个招呼，会话就会出现在这里。',
             bare: true
           })
         }
@@ -864,7 +863,7 @@ export struct MessagePage {
             // 过滤结果为空（对齐前端：无匹配会话空态）
             if (this.filteredChatItems.length === 0) {
               ListItem() {
-                EmptyState({ icon: AppIcon.SEARCH, message: '没有找到会话', bare: true })
+                EmptyState({ icon: AppIcon.SEARCH, title: '没有找到会话', message: '换个关键词试试，或发起一个新会话。', bare: true })
                   .margin({ top: DesignConstants.SPACING.XXL })
               }
             }
