@@ -255,6 +255,53 @@ fun UserProfileScreen(
                             },
                         )
                     }
+                    item {
+                        Spacer(Modifier.height(Spacing.xl))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_action_gallery),
+                                contentDescription = null,
+                                modifier = Modifier.size(Dimens.iconSm),
+                                tint = colors.textPrimary,
+                            )
+                            Spacer(Modifier.width(Spacing.sm))
+                            Text(
+                                text = "最近瞬间",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.textPrimary,
+                            )
+                        }
+                        Spacer(Modifier.height(Spacing.sm))
+                    }
+                    if (gallery.isEmpty()) {
+                        item { GalleryEmpty() }
+                    } else {
+                        items((gallery.size + 1) / 2) { rowIndex ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                                for (column in 0..1) {
+                                    val index = rowIndex * 2 + column
+                                    if (index < gallery.size) {
+                                        GalleryTile(
+                                            moment = gallery[index],
+                                            modifier = Modifier.weight(1f),
+                                            onClick = { onOpenMoment(gallery[index].momentId) },
+                                        )
+                                    } else {
+                                        Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(Spacing.sm))
+                        }
+                    }
+                    item {
+                        when {
+                            loadingMore -> InlineLoading()
+                            endReached && gallery.isNotEmpty() -> ListEnd()
+                            else -> Box(Modifier.height(1.dp))
+                        }
+                    }
                     if (groups.isNotEmpty()) {
                         item {
                             Spacer(Modifier.height(Spacing.xl))
@@ -335,53 +382,6 @@ fun UserProfileScreen(
                     }
                     if (reactedHidden) {
                         item { CollectionNote("对方未公开反应记录。") }
-                    }
-                    item {
-                        Spacer(Modifier.height(Spacing.xl))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_action_gallery),
-                                contentDescription = null,
-                                modifier = Modifier.size(Dimens.iconSm),
-                                tint = colors.textPrimary,
-                            )
-                            Spacer(Modifier.width(Spacing.sm))
-                            Text(
-                                text = "最近瞬间",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.textPrimary,
-                            )
-                        }
-                        Spacer(Modifier.height(Spacing.sm))
-                    }
-                    if (gallery.isEmpty()) {
-                        item { GalleryEmpty() }
-                    } else {
-                        items((gallery.size + 1) / 2) { rowIndex ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                                for (column in 0..1) {
-                                    val index = rowIndex * 2 + column
-                                    if (index < gallery.size) {
-                                        GalleryTile(
-                                            moment = gallery[index],
-                                            modifier = Modifier.weight(1f),
-                                            onClick = { onOpenMoment(gallery[index].momentId) },
-                                        )
-                                    } else {
-                                        Spacer(Modifier.weight(1f))
-                                    }
-                                }
-                            }
-                            Spacer(Modifier.height(Spacing.sm))
-                        }
-                    }
-                    item {
-                        when {
-                            loadingMore -> InlineLoading()
-                            endReached && gallery.isNotEmpty() -> ListEnd()
-                            else -> Box(Modifier.height(1.dp))
-                        }
                     }
                 }
             }
