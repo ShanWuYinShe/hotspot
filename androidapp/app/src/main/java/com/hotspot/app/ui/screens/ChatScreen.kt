@@ -2,6 +2,7 @@ package com.hotspot.app.ui.screens
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.core.content.ContextCompat
 import androidx.activity.result.PickVisualMediaRequest
@@ -159,6 +160,8 @@ fun ChatScreen(
     var uploading by remember { mutableStateOf(false) }
     /** 输入栏动作折叠：默认仅「更多」+ 输入 + 发送；语音/图片/文件在展开面板里选择。 */
     var showInputActions by remember { mutableStateOf(false) }
+    // 返回键优先收起「更多」面板（对齐 Web 的 Esc/点空白收起；选动作后同样自动收起）
+    BackHandler(enabled = showInputActions) { showInputActions = false }
     var fileUploading by remember { mutableStateOf(false) }
     val draftContext = LocalContext.current
     val draftKey = "private_$targetUserId"
@@ -710,13 +713,20 @@ fun ChatScreen(
         } else {
             AnimatedVisibility(visible = showInputActions) {
                 ChatInputActionTray(
-                    onVoice = { if (micGranted) beginVoiceRecording() else requestMicPermission() },
+                    onVoice = {
+                        showInputActions = false
+                        if (micGranted) beginVoiceRecording() else requestMicPermission()
+                    },
                     onMedia = {
+                        showInputActions = false
                         if (!uploading) {
                             imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
                         }
                     },
-                    onFile = { if (!fileUploading) filePicker.launch(arrayOf("*/*")) },
+                    onFile = {
+                        showInputActions = false
+                        if (!fileUploading) filePicker.launch(arrayOf("*/*"))
+                    },
                 )
             }
             Row(

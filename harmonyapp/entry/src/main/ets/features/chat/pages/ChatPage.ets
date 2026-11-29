@@ -274,6 +274,11 @@ export struct ChatPage {
   }
 
   private handleBackNavigation(): boolean {
+    // 「更多」面板展开时，返回键优先收起（对齐 Web 的 Esc/点空白收起）
+    if (this.showInputActions) {
+      this.showInputActions = false;
+      return true;
+    }
     if (this.isInputFocused) {
       this.dismissKeyboardOnOutsideTap();
       return true;
