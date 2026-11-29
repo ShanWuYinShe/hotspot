@@ -1344,6 +1344,16 @@ Android 此前只有 28px 纯文字「HotSpot」，无品牌图标。本次对�
 - 搜索/通知按钮与未读红点保持不变。
 
 设计稿已有 BrandLogo 结构，**无需改画布**。
+
+## 分段栏：选中勾选移到文字右侧 · #528
+
+设计稿首页流切换分段栏（`流切换分段栏 / StreamSegmentBar`）：选中项为「文字 + 6px 间距 + 14px ✓」，勾在文字右侧；
+鸿蒙 `TabsPillGroup` 同样在 label 之后渲染 CHECK。Android `SegmentedTabs` 此前把 ✓ 放在文字**左侧**。本次对齐：
+
+- 选中项渲染顺序改为「Text → Spacer(4dp) → Check(12dp)」；
+- 未选中项、颜色、字重、点击区域不变。
+
+设计稿已有该结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

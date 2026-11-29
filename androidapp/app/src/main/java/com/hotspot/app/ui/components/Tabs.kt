@@ -72,15 +72,6 @@ fun SegmentedTabs(
                 contentAlignment = Alignment.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (selected) {
-                        Icon(
-                            imageVector = Icons.Filled.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(12.dp),
-                            tint = colors.textOnAccent,
-                        )
-                        Spacer(Modifier.width(Spacing.xs))
-                    }
                     Text(
                         text = label,
                         style = MaterialTheme.typography.titleSmall,
@@ -88,6 +79,15 @@ fun SegmentedTabs(
                         color = if (selected) colors.textOnAccent else colors.textSecondary,
                         maxLines = 1,
                     )
+                    if (selected) {
+                        Spacer(Modifier.width(Spacing.xs))
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp),
+                            tint = colors.textOnAccent,
+                        )
+                    }
                 }
             }
         }
