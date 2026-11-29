@@ -1959,6 +1959,10 @@ export struct ChatPage {
           })
           .onFocus(() => {
             this.isInputFocused = true;
+            // 键盘弹出时收起「更多」面板，避免面板与键盘同时占用底部空间
+            if (this.showInputActions) {
+              this.showInputActions = false;
+            }
           })
           .onBlur(() => {
             this.isInputFocused = false;

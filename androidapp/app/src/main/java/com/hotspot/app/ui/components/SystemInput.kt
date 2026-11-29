@@ -57,6 +57,8 @@ fun SystemInput(
     trailing: (@Composable () -> Unit)? = null,
     /** 外部程序化重写文本后（如插入 @提及），用递增 token 将光标移到末尾。 */
     cursorResetToken: Int = 0,
+    /** 焦点变化回调：聊天页用它收起「更多」面板等伴随 UI。 */
+    onFocusChanged: ((Boolean) -> Unit)? = null,
 ) {
     val colors = HotSpotTheme.colors
     var focused by remember { mutableStateOf(false) }
@@ -112,7 +114,10 @@ fun SystemInput(
                 },
                 modifier = Modifier
                     .weight(1f)
-                    .onFocusChanged { focused = it.isFocused },
+                    .onFocusChanged {
+                        focused = it.isFocused
+                        onFocusChanged?.invoke(it.isFocused)
+                    },
                 enabled = enabled,
                 singleLine = singleLine,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.textPrimary),
