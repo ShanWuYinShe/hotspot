@@ -813,6 +813,10 @@ fun ChatScreen(
                     onValueChange = { onInputChange(it) },
                     placeholder = "发消息…",
                     modifier = Modifier.weight(1f),
+                    onFocusChanged = { focusedNow ->
+                        // 键盘弹出时收起「更多」面板，避免面板与键盘同时占用底部空间
+                        if (focusedNow) showInputActions = false
+                    },
                 )
                 Spacer(Modifier.width(Spacing.sm))
                 SystemButton(
