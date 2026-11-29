@@ -22,6 +22,7 @@ object MediaUrls {
 /** 时间展示：API 统一返回 UTC ISO 8601；列表展示相对时间，详情展示本地时间。 */
 object TimeFormat {
     private val formatter = DateTimeFormatter.ofPattern("MM-dd HH:mm").withZone(ZoneId.systemDefault())
+    private val clockFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
 
     fun relative(iso: String?): String {
         val instant = parse(iso) ?: return ""
@@ -33,6 +34,28 @@ object TimeFormat {
             minutes < 60 * 24 -> (minutes / 60).toString() + " 小时前"
             minutes < 60 * 24 * 7 -> (minutes / (60 * 24)).toString() + " 天前"
             else -> formatter.format(instant)
+        }
+    }
+
+
+    /** 聊天气泡时间：HH:mm（对齐 Web formatTime / 鸿蒙 formatMessageTime）。 */
+    fun clock(iso: String?): String {
+        val instant = parse(iso) ?: return ""
+        return clockFormatter.format(instant)
+    }
+
+    /** 会话列表时间：今天 HH:mm / 昨天 / M月D日 / YYYY年M月D日（对齐 Web formatChatListTime）。 */
+    fun chatList(iso: String?): String {
+        val instant = parse(iso) ?: return ""
+        val zone = ZoneId.systemDefault()
+        val date = instant.atZone(zone).toLocalDate()
+        val today = java.time.LocalDate.now(zone)
+        val dayDiff = ChronoUnit.DAYS.between(date, today)
+        return when {
+            dayDiff == 0L -> clock(iso)
+            dayDiff == 1L -> "昨天"
+            date.year == today.year -> "${date.monthValue}月${date.dayOfMonth}日"
+            else -> "${date.year}年${date.monthValue}月${date.dayOfMonth}日"
         }
     }
 
