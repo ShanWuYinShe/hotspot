@@ -152,7 +152,10 @@ fun ChatScreen(
 
     var messages by remember { mutableStateOf<List<PrivateMessageItem>>(emptyList()) }
     val lastSentMessageId = remember(messages, myUserId) {
-        messages.lastOrNull { it.sender.userId == myUserId && !it.isRecalled }?.messageId
+        // 列表按 sentAt 倒序（mergeXxxMessage），不能用 lastOrNull；取时间最大的自己消息
+        messages.filter { it.sender.userId == myUserId && !it.isRecalled }
+            .maxByOrNull { it.sentAt }
+            ?.messageId
     }
     var peerTyping by remember { mutableStateOf(false) }
     var peerTypingAt by remember { mutableStateOf(0L) }
@@ -983,7 +986,7 @@ private fun MessageBubble(
                 )
             }
             // 引用回复：气泡上方一行原文预览（服务端 reply_to 回填）
-            message.replyTo?.let { brief ->
+            if (!message.isRecalled) message.replyTo?.let { brief ->
                 Text(
                     text = ReplyPreviewRules.quoteLine(brief.sender.nickname, brief.type, brief.content),
                     style = MaterialTheme.typography.labelSmall,
@@ -1017,7 +1020,13 @@ private fun MessageBubble(
                             RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 4.dp, bottomEnd = 16.dp)
                         },
                     )
-                    .background(if (isMine) colors.accent else colors.island)
+                    .background(
+                        when {
+                            message.isRecalled -> colors.subtle
+                            isMine -> colors.accent
+                            else -> colors.island
+                        },
+                    )
                     .then(
                         if (onLongPress != null) {
                             Modifier.combinedClickable(onClick = {}, onLongClick = onLongPress)
@@ -1065,12 +1074,16 @@ private fun MessageBubble(
                         text = text,
                         style = HotSpotTextStyles.chat,
                         fontWeight = FontWeight.Normal,
-                        color = if (isMine) colors.textOnAccent else colors.textPrimary,
+                        color = when {
+                            message.isRecalled -> colors.textSecondary
+                            isMine -> colors.textOnAccent
+                            else -> colors.textPrimary
+                        },
                     )
                 }
             }
             }
-            MessageReactionBadge(message.reactions, onToggle = onToggleReaction)
+            if (!message.isRecalled) MessageReactionBadge(message.reactions, onToggle = onToggleReaction)
             Row(
                 modifier = Modifier.padding(top = 2.dp, start = Spacing.xs, end = Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
