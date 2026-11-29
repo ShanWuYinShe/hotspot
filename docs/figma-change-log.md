@@ -1409,6 +1409,17 @@ Android 此前为 身份卡 → 群组 → 反应过的瞬间 → 最近瞬间�
 - 分页 footer（加载中/没有更多了）跟随最近瞬间区块。
 
 设计稿当前画板仅画到「最近瞬间」；集合区块在折叠区未画，本次不改画布，**顺序以设计稿最近瞬间在前的结构为准**。
+
+## 他人主页：区块标题补计数 + 分页 footer 归位 · #534
+
+Web `UserGalleryGrid` / `UserCollections` 与鸿蒙 `buildSectionHeader(icon, title, count)` 的区块标题都带数量；
+Android 主页标题只有文字。同时上一轮把「最近瞬间」前移后，画廊分页 footer「没有更多了」夹在集合区块之前。本次对齐：
+
+- 「最近瞬间」「群组」「反应过的瞬间」标题后补数量（labelSmall / textSecondary / 8dp 间距）；
+- 区块标题文案对齐 Web/鸿蒙：`TA 的群组` → `群组`，`TA 反应过的瞬间` → `反应过的瞬间`；
+- 画廊分页 footer 移到列表末尾（集合区块之后），只在整页到底时显示。
+
+设计稿区块标题本身是「标题 + 数量」结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

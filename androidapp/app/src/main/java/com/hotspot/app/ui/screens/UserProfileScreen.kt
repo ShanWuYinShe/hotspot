@@ -271,6 +271,12 @@ fun UserProfileScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.textPrimary,
                             )
+                            Spacer(Modifier.width(Spacing.sm))
+                            Text(
+                                text = gallery.size.toString(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textSecondary,
+                            )
                         }
                         Spacer(Modifier.height(Spacing.sm))
                     }
@@ -295,13 +301,6 @@ fun UserProfileScreen(
                             Spacer(Modifier.height(Spacing.sm))
                         }
                     }
-                    item {
-                        when {
-                            loadingMore -> InlineLoading()
-                            endReached && gallery.isNotEmpty() -> ListEnd()
-                            else -> Box(Modifier.height(1.dp))
-                        }
-                    }
                     if (groups.isNotEmpty()) {
                         item {
                             Spacer(Modifier.height(Spacing.xl))
@@ -314,10 +313,16 @@ fun UserProfileScreen(
                                 )
                                 Spacer(Modifier.width(Spacing.sm))
                                 Text(
-                                    text = "TA 的群组",
+                                    text = "群组",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = colors.textPrimary,
+                                )
+                                Spacer(Modifier.width(Spacing.sm))
+                                Text(
+                                    text = groups.size.toString(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.textSecondary,
                                 )
                             }
                             Spacer(Modifier.height(Spacing.sm))
@@ -353,10 +358,16 @@ fun UserProfileScreen(
                                 )
                                 Spacer(Modifier.width(Spacing.sm))
                                 Text(
-                                    text = "TA 反应过的瞬间",
+                                    text = "反应过的瞬间",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = colors.textPrimary,
+                                )
+                                Spacer(Modifier.width(Spacing.sm))
+                                Text(
+                                    text = reactedMoments.size.toString(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.textSecondary,
                                 )
                             }
                             Spacer(Modifier.height(Spacing.sm))
@@ -382,6 +393,13 @@ fun UserProfileScreen(
                     }
                     if (reactedHidden) {
                         item { CollectionNote("对方未公开反应记录。") }
+                    }
+                    item {
+                        when {
+                            loadingMore -> InlineLoading()
+                            endReached && gallery.isNotEmpty() -> ListEnd()
+                            else -> Box(Modifier.height(1.dp))
+                        }
                     }
                 }
             }
