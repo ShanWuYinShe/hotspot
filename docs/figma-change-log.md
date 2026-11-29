@@ -1221,6 +1221,18 @@ SectionHeader 标题字重由 Regular 统一为 Medium（当前 Figma 可用 Not
 与三端实现的 SemiBold 视觉近似。
 
 鸿蒙动作箭头（同样缺 12px chevron）留待下轮：真机已锁屏、需用户解锁后补截图再改。
+
+## 搜索空态：补搜索图标与热门话题 chips · #515
+
+设计稿「搜索空态（没有找到查询词）」= EmptyState（搜索图标 + 标题 + 描述 + 热门话题 chips），Web 已按稿实现；
+Android 此前为空态默认 **Refresh 图标**、无 chips，且只显示标题+描述。本次对齐：
+
+- `EmptyState` 新增可选 `extra` 槽（描述下方自定义内容），保持原组件其他调用零变化；
+- 搜索空态传入 `iconContent = ic_search` + `ACCENT_SOFT` 软底，chips 用 `FlowRow` 居中换行（最多 6 个）；
+- chips 点击复用发现态逻辑：填入关键词、切「瞬间」Tab、发起搜索、收键盘；
+- 空态文案与 Web/设计稿一致：`没有找到“X”` / `换个关键词再试试。`
+
+设计稿已有该空态结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
