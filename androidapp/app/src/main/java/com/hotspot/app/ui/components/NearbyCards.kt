@@ -1,6 +1,10 @@
 package com.hotspot.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -45,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
 import com.hotspot.app.R
 import com.hotspot.app.data.model.GroupItem
@@ -595,6 +600,8 @@ fun NearbyMomentCard(
 ) {
     val colors = HotSpotTheme.colors
     val imageUrl = MediaUrls.absolute(moment.images.firstOrNull()?.url)
+    var imageFailed by remember(imageUrl) { mutableStateOf(false) }
+    val showImage = imageUrl != null && !imageFailed
     Box(
         modifier = modifier
             .shadow(1.dp, AppShapes.card, ambientColor = colors.shadowDark, spotColor = colors.shadowDark)
@@ -607,14 +614,17 @@ fun NearbyMomentCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(4f / 5f)
-                    .background(if (imageUrl != null) colors.subtle else colors.island),
+                    .background(if (showImage) colors.subtle else colors.island),
             ) {
-                if (imageUrl != null) {
+                if (showImage) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current).data(imageUrl).crossfade(true).build(),
                         contentDescription = moment.description.ifBlank { "瞬间图片" },
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
+                        onState = { state ->
+                            if (state is AsyncImagePainter.State.Error) imageFailed = true
+                        },
                     )
                 } else {
                     Column(
