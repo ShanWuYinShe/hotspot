@@ -471,15 +471,38 @@ private fun ConversationRow(
         Spacer(Modifier.width(Spacing.md))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = entry.name.ifBlank { "匿名用户" },
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Row(
                     modifier = Modifier.weight(1f),
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = entry.name.ifBlank { "匿名用户" },
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (entry.pinned) {
+                        Spacer(Modifier.width(Spacing.xs))
+                        Icon(
+                            painter = painterResource(R.drawable.ic_pin),
+                            contentDescription = "已置顶",
+                            tint = colors.accent,
+                            modifier = Modifier.size(12.dp),
+                        )
+                    }
+                    if (entry.muted) {
+                        Spacer(Modifier.width(Spacing.xs))
+                        Icon(
+                            painter = painterResource(R.drawable.ic_bell_off),
+                            contentDescription = "消息免打扰",
+                            tint = colors.textSecondary,
+                            modifier = Modifier.size(12.dp),
+                        )
+                    }
+                }
                 Text(
                     text = entry.timeLabel,
                     style = MaterialTheme.typography.labelSmall,
@@ -496,10 +519,6 @@ private fun ConversationRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                if (entry.pinned) {
-                    Spacer(Modifier.width(Spacing.sm))
-                    Badge(text = "置顶", tone = BadgeTone.NEUTRAL, size = BadgeSize.SM)
-                }
                 if (entry.unread > 0) {
                     Spacer(Modifier.width(Spacing.sm))
                     Badge(

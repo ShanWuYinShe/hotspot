@@ -1304,6 +1304,17 @@ Android 会话列表在线点为 `12dp` 且无描边，压在头像边缘上（�
 - 群聊角标（16dp 蓝底）保持不变。
 
 设计稿未单独定义该微元素描边，属三端组件口径对齐，**无需改画布**。
+
+## 消息列表：置顶/免打扰改为昵称旁图标 · #524
+
+Web `ChatListItem` 与鸿蒙 `MessagePage` 均把置顶/免打扰作为**昵称旁 12px 静态图标**（Pin 蓝色、BellOff 灰色）；
+Android 此前用「置顶」文字徽标（第二行右端），没有免打扰标识，且与两端口径不一致。本次对齐：
+
+- 置顶由文字 Badge 改为昵称旁 12dp Pin 图标（accent），带 accessibilityText「已置顶」；
+- 新增免打扰 12dp BellOff 图标（textSecondary），随 `entry.muted` 显示；
+- 未读徽标、时间、预览文案不变。
+
+设计稿移动端消息画板为空态，无会话行图层；设计稿 `PinBadge` 属于公告卡片而非会话行，故**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

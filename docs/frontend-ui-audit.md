@@ -1450,3 +1450,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - 12dp 无描边 → 10dp + 2dp surface 描边，与 Web `OnlineDot`、鸿蒙 `ONLINE_DOT_MD + STRONG` 一致；
 - 群聊角标保持 16dp 蓝底；
 - 真机前后对比：改前贴边、改后有贴合卡面的白色间隔。
+
+### 消息列表置顶/免打扰（Android 已完成）
+
+- 置顶从第二行文字徽标改为昵称旁 12dp Pin 图标，与 Web/鸿蒙一致；
+- 新增免打扰 BellOff 图标（此前 Android 无静音标识）；
+- 设计稿 PinBadge 仅用于公告卡片，会话行无需改稿。
