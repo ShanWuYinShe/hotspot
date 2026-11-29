@@ -223,31 +223,16 @@ fun MomentCard(
             }
             if (compact) {
                 val tag = moment.tags.firstOrNull()?.trim().orEmpty()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (tag.isNotEmpty()) {
-                        Text(
-                            text = "#" + tag,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (showImage) colors.contentInverse else colors.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Spacer(Modifier.width(Spacing.xs))
-                        Text(
-                            text = "·",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
-                        )
-                        Spacer(Modifier.width(Spacing.xs))
-                    }
+                if (tag.isNotEmpty()) {
                     Text(
-                        text = TimeFormat.feedRelative(moment.createdAt),
+                        text = "#" + tag,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
+                        color = if (showImage) colors.contentInverse else colors.textPrimary,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                    Spacer(Modifier.height(Spacing.xs))
                 }
-                Spacer(Modifier.height(Spacing.xs))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ActionCount(
@@ -257,18 +242,28 @@ fun MomentCard(
                     active = likedByMe,
                     onClick = onToggleLike,
                 )
-                Spacer(Modifier.width(if (compact) Spacing.sm else Spacing.lg))
+                Spacer(Modifier.width(if (compact) Spacing.md else Spacing.lg))
                 ActionCount(
                     icon = Icons.Filled.MailOutline,
                     count = moment.commentsCount,
                     tint = if (showImage) colors.contentInverse else colors.textSecondary,
                 )
-                Spacer(Modifier.width(if (compact) Spacing.sm else Spacing.lg))
-                ActionCount(
-                    icon = Icons.Filled.Share,
-                    count = moment.sharesCount,
-                    tint = if (showImage) colors.contentInverse else colors.textSecondary,
-                )
+                if (compact) {
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = TimeFormat.feedRelative(moment.createdAt),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
+                        maxLines = 1,
+                    )
+                } else {
+                    Spacer(Modifier.width(Spacing.lg))
+                    ActionCount(
+                        icon = Icons.Filled.Share,
+                        count = moment.sharesCount,
+                        tint = if (showImage) colors.contentInverse else colors.textSecondary,
+                    )
+                }
             }
         }
     }
