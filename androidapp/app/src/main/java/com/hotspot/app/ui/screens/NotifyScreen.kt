@@ -256,6 +256,8 @@ fun NotifyScreen(
                 selectedIndex = notifyTabs.indexOfFirst { it.first == filterId }.coerceAtLeast(0),
                 onSelected = { index -> filterId = notifyTabs.getOrNull(index)?.first ?: "all" },
                 modifier = Modifier.fillMaxWidth(),
+                minWidth = 44.dp,
+                horizontalPadding = Spacing.sm2,
             )
             Spacer(Modifier.height(Spacing.sm))
         }

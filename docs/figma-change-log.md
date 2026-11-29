@@ -1453,6 +1453,16 @@ Android 紧凑卡此前是「心/评论/分享」三动作左排、时间在 met
 - meta 行只保留「#标签」，时间不再重复；动作组间距对齐设计稿（约 12dp）。
 
 设计稿已有该结构，**无需改画布**。
+
+## 通知中心：六个筛选胶囊一屏可见 · #538
+
+设计稿通知中心筛选行共 6 档：全部/点赞/关注/评论/附近/未读；Web 与鸿蒙均为 6 档可横滚。
+Android 复用 `TabPills`（LazyRow）但因最小宽 56dp + 左右内边距 16dp，360dp 宽下第 6 档「附近」被挤出首屏，无横滚提示。本次调整：
+
+- `TabPills` 增加可选 `minWidth` / `horizontalPadding` 参数（默认值不变，其他调用方零影响）；
+- 通知中心传 `minWidth=44dp`、`horizontalPadding=6dp`，6 档在 328dp 内容宽内一屏放齐。
+
+设计稿已有 6 档结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
