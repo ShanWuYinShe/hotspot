@@ -335,3 +335,15 @@ python3 ~/work/hotspot/.agents/skills/hotspot-harmony-device-verify/scripts/walk
 ## references
 
 - `references/coords-baselines.md`：登录/顶栏/定位弹窗实测坐标、免登录与需登录页面清单、换算基线。
+
+## 真机接入补充（BRA-AL00 / API 26 实测）
+
+- **图片必须 rport**：真机 API 走宿主局域网 IP，但封面/媒体是后端持久化的 S3 预签名 URL，host 恒为
+  `127.0.0.1:8888`。未执行 `hdc -t <target> rport tcp:8888 tcp:8888` 时 feed/搜索封面全部空白；
+  转发后恢复。判据：`hdc -t <target> fport ls` 出现 `tcp:8888 tcp:8888 [Reverse]`；
+  转发不随设备重启恢复，装机/重连后先补。
+- **`uitest screenCap` 输出 PNG**：即使文件名写 `.jpeg`，实际字节是 PNG；按扩展名读取会被图片工具拒绝，
+  `cp xx.jpeg xx.png` 后再查看/上传。
+- **密码框的系统「密码保险箱」**：真机点密码框可能弹出系统密码保险箱/生物识别安全层
+  （dump 可见「密码保险箱」「未识别成功」，该窗口受保护、截图全黑），此时 `uitest uiInput text` 写不进去。
+  邮箱/账号字段可直接用 `uitest uiInput text` 注入；密码需人工在设备上输入，或先关闭密码保险箱自动填充。
