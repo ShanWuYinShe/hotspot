@@ -1333,6 +1333,17 @@ Android 此前把「忘记密码？」单独放在登录按钮下方，协议说
 Android 此前为「忘记密码？」和句号结尾。本次按稿去掉问号与句号，三端文案一致。
 
 设计稿已有该文案，**无需改画布**。
+
+## 首页：品牌标志对齐 BrandLogo · #527
+
+设计稿首页头部为 `品牌标志 / BrandLogo`：26×26 品牌图标 + 8px 间距 + 14px SemiBold「HotSpot」；
+Android 此前只有 28px 纯文字「HotSpot」，无品牌图标。本次对齐：
+
+- 加 26dp `hotspot_logo` 图标 + 8dp 间距；
+- 文字改为 14sp SemiBold（titleSmall），与设计稿一致；
+- 搜索/通知按钮与未读红点保持不变。
+
+设计稿已有 BrandLogo 结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
