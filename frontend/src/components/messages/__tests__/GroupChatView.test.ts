@@ -126,6 +126,8 @@ describe('GroupChatView', () => {
 		// 等群成员加载完成（提及候选来自 getGroupMembers 的异步返回）
 		await waitFor(() => expect(mocks.getGroupMembers).toHaveBeenCalled());
 		const input = screen.getByLabelText('消息输入框') as HTMLInputElement;
+		// 真实使用里输入前必然聚焦；提及浮层仅在聚焦时展示（jsdom 不会自动聚焦）
+		await fireEvent.focus(input);
 		// 模拟真实键入：先落值再把光标放到末尾（jsdom 不会随程序化赋值移动光标）
 		input.value = '@';
 		input.setSelectionRange(1, 1);
