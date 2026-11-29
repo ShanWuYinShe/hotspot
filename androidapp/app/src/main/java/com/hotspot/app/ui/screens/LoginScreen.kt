@@ -361,7 +361,6 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                         withStyle(SpanStyle(color = colors.accent)) { append("服务条款") }
                         append(" 与 ")
                         withStyle(SpanStyle(color = colors.accent)) { append("隐私政策") }
-                        append("。")
                     },
                     style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
@@ -386,7 +385,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                             mode = AuthMode.REGISTER
                             error = null
                         }
-                        AuthLink(text = "忘记密码？", enabled = idle) {
+                        AuthLink(text = "忘记密码", enabled = idle) {
                             resetLoginId = loginId.trim()
                             resetStep = 1
                             resetCode = ""
