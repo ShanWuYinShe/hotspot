@@ -1035,7 +1035,7 @@ private fun MessageBubble(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = TimeFormat.relative(message.sentAt),
+                    text = TimeFormat.clock(message.sentAt),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textSecondary,
                 )
