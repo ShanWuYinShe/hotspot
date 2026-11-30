@@ -40,6 +40,7 @@ import com.hotspot.app.R
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.MomentItem
 import com.hotspot.app.data.model.Page
+import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.components.EmptyState
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.HeaderIconButton
@@ -68,6 +69,7 @@ fun NearbyMomentsScreen(
     onOpenMoment: (String) -> Unit,
     onOpenUser: (String) -> Unit,
     onOpenMap: () -> Unit,
+    onPublish: () -> Unit,
 ) {
     val colors = HotSpotTheme.colors
     val context = LocalContext.current
@@ -91,6 +93,7 @@ fun NearbyMomentsScreen(
             onFilterSelected = { filterIndex = it },
             onOpenMoment = onOpenMoment,
             onOpenUser = onOpenUser,
+            onPublish = onPublish,
         )
     }
 }
@@ -101,6 +104,7 @@ private fun NearbyMomentsContent(
     onFilterSelected: (Int) -> Unit,
     onOpenMoment: (String) -> Unit,
     onOpenUser: (String) -> Unit,
+    onPublish: () -> Unit,
 ) {
     val colors = HotSpotTheme.colors
     val scope = rememberCoroutineScope()
@@ -148,7 +152,13 @@ private fun NearbyMomentsContent(
                 message = state.error ?: "加载失败",
                 onRetry = { scope.launch { state.initialLoad(loader) } },
             )
-            visible.isEmpty() -> EmptyState(title = "附近还没有瞬间", description = "去全景地图看看身边正在发生什么，或者发布属于你的第一条瞬间。")
+            visible.isEmpty() -> EmptyState(
+                title = "附近还没有瞬间",
+                description = "去全景地图看看身边正在发生什么，或者发布属于你的第一条瞬间。",
+                actionLabel = if (filterIndex == 0) "发布第一条瞬间" else null,
+                onAction = if (filterIndex == 0) onPublish else null,
+                actionVariant = ButtonVariant.PRIMARY,
+            )
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 state = gridState,

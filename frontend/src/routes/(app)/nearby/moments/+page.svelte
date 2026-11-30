@@ -15,6 +15,8 @@
 	import StandardPageLayout from '@/components/layout/page/StandardPageLayout.svelte';
 	import TabBar from '@/components/navigation/TabBar.svelte';
 	import MomentCard from '@/components/moments/MomentCard.svelte';
+	import Button from '@/components/ui/button.svelte';
+	import { openComposer } from '@/stores/composer.svelte';
 	import { ROUTES } from '@/lib/routes';
 	import { contentFade } from '@/lib/motion';
 	import { useNearbyMomentsData } from './shared/useNearbyMomentsData.svelte';
@@ -160,6 +162,11 @@
 			>
 				{#snippet icon()}
 					<Sparkles class="size-7" strokeWidth={1.5} />
+				{/snippet}
+				{#snippet action()}
+					{#if !data.activeTag}
+						<Button type="button" size="md" onclick={openComposer}>发布第一条瞬间</Button>
+					{/if}
 				{/snippet}
 			</EmptyState>
 		{/if}
