@@ -1576,6 +1576,18 @@ Web `ChatListItem` 未读/选中会话标题为 `font-semibold`，未读为 medi
 - 头像/徽标/时间不变。
 
 设计稿消息画板为空态，无会话行图层；本次以 Web 契约为准，**无需改画布**。
+
+## 聊天输入栏：发送按钮改 40dp 圆形图标 · #549
+
+Web `ChatInputBar` 发送钮为 40px 圆形图标：空输入=surface 底 + border + 次色 Send 图标且 disabled；有内容=accent 底 + 白图标 + shadow；发送中=spinner。
+Android 此前用文字「发送」SystemButton（SM PRIMARY），禁用态是灰字按钮，与 Web 形态不一致。本次对齐：
+
+- 40dp 圆形按钮：空输入 surface + 1dp border + 次色纸飞机；
+- 有内容 accent 底 + 白图标；
+- 发送中 16dp spinner；
+- 新增 `ic_send` 矢量（lucide send）。
+
+设计稿移动端无独立聊天页画板；本次以 Web ChatInputBar 为准，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
