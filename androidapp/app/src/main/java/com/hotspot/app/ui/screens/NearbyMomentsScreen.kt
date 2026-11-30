@@ -148,7 +148,7 @@ private fun NearbyMomentsContent(
                 message = state.error ?: "加载失败",
                 onRetry = { scope.launch { state.initialLoad(loader) } },
             )
-            visible.isEmpty() -> EmptyState(title = "附近暂时没有瞬间", description = "换个筛选或稍后再来看看")
+            visible.isEmpty() -> EmptyState(title = "附近还没有瞬间", description = "去全景地图看看身边正在发生什么，或者发布属于你的第一条瞬间。")
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 state = gridState,
