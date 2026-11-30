@@ -1672,6 +1672,16 @@ Android 上一轮移除错误的“在线点”后头像右下为空，本次按
 - 标题/成员数/返回钮不变。
 
 设计稿 87:3529 头像即 40，**无需改画布**；Web 36 与设计稿差异记入后续对齐项。
+
+## 个人中心：「我的内容」分组图标改网格 · #557
+
+设计稿「个人中心 87:3393」的分组头图标是 **2×2 网格**（LayoutGrid），Web `SectionHead` 也用 `LayoutGrid`；
+Android 此前用 `ic_row_groups`（双人图标），把“内容与关系资产”分组误画成社交关系语义。本次对齐：
+
+- 新增 `ic_grid`（lucide layout-grid 四宫格描边）；
+- 分组头图标改为 `ic_grid`；标题/副标题/行内容不变。
+
+设计稿 87:3393 已是网格图标，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
