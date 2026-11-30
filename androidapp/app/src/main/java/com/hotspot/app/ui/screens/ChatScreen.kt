@@ -841,14 +841,35 @@ fun ChatScreen(
                     },
                 )
                 Spacer(Modifier.width(Spacing.sm))
-                SystemButton(
-                    text = "发送",
-                    onClick = { send() },
-                    variant = ButtonVariant.PRIMARY,
-                    size = ButtonSize.SM,
-                    enabled = input.isNotBlank(),
-                    loading = sending,
-                )
+                val canSend = input.isNotBlank() && !sending
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(if (canSend) colors.accent else colors.surface)
+                        .border(
+                            1.dp,
+                            if (canSend) androidx.compose.ui.graphics.Color.Transparent else colors.border,
+                            CircleShape,
+                        )
+                        .clickable(enabled = canSend) { send() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (sending) {
+                        androidx.compose.material3.CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = colors.accent,
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_send),
+                            contentDescription = "发送",
+                            modifier = Modifier.size(18.dp),
+                            tint = if (canSend) colors.textOnAccent else colors.textSecondary,
+                        )
+                    }
+                }
             }
         }
     }
