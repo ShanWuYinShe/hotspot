@@ -60,6 +60,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -1250,6 +1251,7 @@ private fun MessageBubble(
                         text = text,
                         style = HotSpotTextStyles.chat,
                         fontWeight = FontWeight.Normal,
+                        fontStyle = if (message.isRecalled) FontStyle.Italic else FontStyle.Normal,
                         color = when {
                             message.isRecalled -> colors.textSecondary
                             isMine -> colors.textOnAccent

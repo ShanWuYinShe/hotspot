@@ -1864,6 +1864,15 @@ Android 此前用定位针（Place）表示地图入口，与设计稿/附近群
   按小时 PV/UV 柱状 + 热门页面表；复用管理后台既有侧栏/顶栏与卡片规范。
 - **管理后台概览保持 9 卡 3×3**：流量入口位于管理后台模块导航（Tab），不新增概览卡，避免破坏 900 高画板分页；
 - 采集与统计契约见 `spec/api_spec_public.md`「流量采集」与 `spec/api_spec_admin.md`「流量统计」。
+
+## 聊天撤回态样式与操作面板可达性 · #575
+
+Web `MessageBubble` 的撤回文案为中性斜体「消息已撤回」；Android 私聊/群聊此前仅次级色、非斜体，三端样式不一致。
+同时真机发现：消息操作面板 5 项（点赞/回复/复制/编辑/撤回）时最后一项「撤回」被裁出屏幕，无法点击。
+
+- 撤回文案补 `FontStyle.Italic`（私聊 `ChatScreen`、群聊 `GroupChatScreen`），颜色/字号不变；
+- 操作面板内容改为可滚动（`verticalScroll`），5 项在 1080×2340 上完整可见；
+- 设计稿聊天画板未绘制撤回态，本次以 Web 样式为准，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
