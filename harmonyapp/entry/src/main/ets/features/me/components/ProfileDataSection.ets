@@ -110,7 +110,7 @@ export struct ProfileDataSection {
           color: this.getPalette().textSecondary
         })
         Column({ space: DesignConstants.SPACING.HALF }) {
-          Text('个人数据')
+          Text('我的内容')
             .fontSize(DesignConstants.FONT.SIZE.MD)
             .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.MD))
             .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
