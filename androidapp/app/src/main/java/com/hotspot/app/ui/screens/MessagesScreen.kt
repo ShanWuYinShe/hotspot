@@ -478,7 +478,7 @@ private fun ConversationRow(
                     Text(
                         text = entry.name.ifBlank { "匿名用户" },
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = if (entry.unread > 0) FontWeight.Bold else FontWeight.Medium,
                         color = colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

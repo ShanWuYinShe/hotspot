@@ -1565,6 +1565,17 @@ Web 移动端 `ChatListItem` 头像为 40（compact）/44（宽屏）；Android 
 - 行内文字/时间/未读徽标不变。
 
 设计稿消息画板为空态，无会话行图层；本次以 Web 契约为准，**无需改画布**。
+
+## 消息列表：未读会话标题加粗 · #548
+
+Web `ChatListItem` 未读/选中会话标题为 `font-semibold`，未读为 medium；Android 此前标题固定 Medium，
+只有未读徽标提示。本次对齐：
+
+- 未读会话标题用 `FontWeight.Bold`（700）。**迭代记录**：先试 SemiBold(600)，Android 系统字体映射后与 Medium 无可见差异（截图逐像素一致），改为 Bold 以获得可辨的未读强调；
+- 已读会话保持 Medium；
+- 头像/徽标/时间不变。
+
+设计稿消息画板为空态，无会话行图层；本次以 Web 契约为准，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
