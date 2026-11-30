@@ -1611,6 +1611,16 @@ Android 私聊/群聊此前昵称 11sp 常规、引用为纯文本无底；群�
 - 时间/已编辑/已读勾不变（后续再统一字号）。
 
 设计稿移动端无聊天页画板；本次以 Web 为准，**无需改画布**。
+
+## 聊天：气泡时间与日期分隔统一 12sp · #552
+
+Web `MessageBubble` 时间 `text-xs`(12)、`ChatDatePill` 日期 `text-xs`(12)；Android 私聊/群聊时间与 `ChatDateSeparator` 均为 `labelSmall`(11)。本次统一：
+
+- 私聊/群聊气泡下时间与「· 已编辑」改为 `HotSpotTextStyles.caption`(12)；
+- `ChatDateSeparator` 同步 12sp；
+- 已读勾 14dp、位置与颜色不变。
+
+设计稿移动端无聊天页画板；本次以 Web 为准，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
