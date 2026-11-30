@@ -48,6 +48,7 @@ import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.components.EmptyState
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.InlineLoading
+import com.hotspot.app.ui.components.ListEnd
 import com.hotspot.app.ui.components.ListGroup
 import com.hotspot.app.ui.components.LoadingState
 import com.hotspot.app.ui.components.PageHeader
@@ -223,7 +224,16 @@ fun NotifyScreen(
             title = "通知",
             onBack = onBack,
             actions = {
-                if (items.any { !it.isRead }) {
+                val unreadCount = items.count { !it.isRead }
+                if (unreadCount > 0) {
+                    Text(
+                        text = "$unreadCount 条未读",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = HotSpotTheme.colors.textSecondary,
+                    )
+                    Spacer(Modifier.width(Spacing.sm))
+                }
+                if (unreadCount > 0) {
                     SystemButton(
                         text = if (marking) "处理中…" else "全部已读",
                         onClick = {
@@ -275,6 +285,9 @@ fun NotifyScreen(
                     AnnouncementCard(announcement)
                     Spacer(Modifier.height(Spacing.sm))
                 }
+                if (items.isEmpty()) {
+                    ListEnd()
+                }
             }
         }
         when {
@@ -322,6 +335,8 @@ fun NotifyScreen(
                 }
                 if (searchLoadingAll) {
                     item { InlineLoading(text = "正在加载全部通知用于搜索…") }
+                } else if (query.isBlank() && cursor == null && filteredItems.isNotEmpty()) {
+                    item { ListEnd() }
                 } else if (query.isBlank() && cursor != null) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg)) {
