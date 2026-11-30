@@ -1346,13 +1346,13 @@ private fun GroupMessageRow(
             ) {
                 Text(
                     text = TimeFormat.clock(message.sentAt),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
                 if (!message.isRecalled && !message.editedAt.isNullOrBlank()) {
                     Text(
                         text = "· 已编辑",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                         modifier = Modifier.padding(start = 2.dp),
                     )
