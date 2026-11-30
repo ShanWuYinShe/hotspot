@@ -1531,6 +1531,18 @@ Android 此前只有一行「共 N 条」后平铺全部通知。本次对齐：
 - 分组头仅在该组非空时出现；分页/搜索/筛选逻辑不变。
 
 设计稿已有分组结构，**无需改画布**。
+
+## 通知中心：头像右下补类型角标 · #545
+
+Web `NotifyRow` 在头像右下叠类型图标角标（点赞/评论/关注/群），一眼区分通知类型；
+Android 上一轮只补了头像/铃铛块。本次对齐：
+
+- 有 actor 时按 type 叠 16dp 角标（白圈 2dp + accent 底 + 9dp 图标）：
+  reaction→心、comment/reply/mention→气泡、follow→关注、group→群组；
+- 无匹配类型的 actor 通知不叠角标；系统通知继续用铃铛块；
+- 未读点仍在头像右上，与右下角标不冲突。
+
+设计稿通知行未细化类型角标；本次对齐 Web 语义，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
