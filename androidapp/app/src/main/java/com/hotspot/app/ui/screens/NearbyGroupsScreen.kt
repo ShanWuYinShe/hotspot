@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.AppContainer
@@ -48,6 +50,7 @@ import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.GroupItem
 import com.hotspot.app.data.model.Page
 import com.hotspot.app.ui.components.EmptyState
+import com.hotspot.app.ui.components.EmptyStateIconTone
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.HeaderIconButton
 import com.hotspot.app.ui.components.InlineLoading
@@ -58,6 +61,7 @@ import com.hotspot.app.ui.components.NearbyGroupListCard
 import com.hotspot.app.ui.components.NearbyLocationChip
 import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.theme.HotSpotTheme
+import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
@@ -228,7 +232,19 @@ private fun NearbyGroupsContent(
                 message = state.error ?: "加载失败",
                 onRetry = { scope.launch { state.initialLoad(loader) } },
             )
-            state.items.isEmpty() -> EmptyState(title = "附近暂时没有群组", description = "换个分类或稍后再来看看")
+            state.items.isEmpty() -> EmptyState(
+                title = "没有找到相关群组",
+                description = "换个分类看看，或去全景地图发现身边的圈子。",
+                iconTone = EmptyStateIconTone.ACCENT_SOFT,
+                iconContent = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_discovery_users),
+                        contentDescription = null,
+                        modifier = Modifier.size(Dimens.iconLg),
+                        tint = colors.accent,
+                    )
+                },
+            )
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 state = gridState,
