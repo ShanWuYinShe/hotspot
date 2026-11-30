@@ -1897,6 +1897,14 @@ Figma `通知空态`（`1111:35`）约定「图标 + 标题 + 描述，无 CTA�
 
 - 移除 Web `EmptyState` 的 `extra` CTA 片段；标题、描述、图标保持不变；
 - 三端空态统一为无 CTA；搜索框自身的「清空搜索」输入辅助保留。
+
+## Android 搜索框补清空按钮 · 输入件一致性
+
+Web `SearchInput` 在有内容时显示 32px 视觉 / 44px 命中的「清空搜索」按钮（含 `aria-label`、点击后焦点回到输入框、Esc 清空）；Android `SearchInput` 无清空入口，长关键词只能逐字删除。
+
+- Android 搜索框补右侧清空按钮（`ic_close`，48dp 命中，`contentDescription=清空搜索`），仅 `value` 非空时显示；
+- 点击清空并保持输入框焦点；输入框高度、圆角、聚焦描边不变；
+- Figma 搜索框为静态空态，清空按钮属于输入件交互态，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
