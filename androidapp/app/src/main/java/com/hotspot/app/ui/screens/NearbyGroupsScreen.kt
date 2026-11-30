@@ -38,9 +38,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.AppContainer
+import com.hotspot.app.R
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.GroupItem
 import com.hotspot.app.data.model.Page
@@ -78,16 +81,34 @@ fun NearbyGroupsScreen(
     val context = LocalContext.current
     var filterIndex by remember { mutableIntStateOf(0) }
     var sortIndex by remember { mutableIntStateOf(0) }
+    var onlineMembers by remember { mutableIntStateOf(0) }
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(
             title = "附近群组",
             onBack = onBack,
             actions = {
-                HeaderIconButton(icon = Icons.Filled.Add, contentDescription = "创建群组", onClick = onCreateGroup)
+                // 在线人数（设计稿 87:3798：标题右侧「● N 人在线」）
+                if (onlineMembers > 0) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier
+                                .size(6.dp)
+                                .clip(androidx.compose.foundation.shape.CircleShape)
+                                .background(colors.online),
+                        )
+                        Spacer(Modifier.width(Spacing.xs))
+                        Text(
+                            text = onlineMembers.toString() + " 人在线",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.online,
+                        )
+                    }
+                    Spacer(Modifier.width(Spacing.xs))
+                }
                 HeaderIconButton(icon = Icons.Filled.Search, contentDescription = "搜索", onClick = onOpenSearch)
                 HeaderIconButton(
-                    icon = Icons.Filled.Place,
+                    icon = ImageVector.vectorResource(R.drawable.ic_map),
                     contentDescription = "附近地图",
                     onClick = onOpenMap,
                 )
@@ -103,6 +124,7 @@ fun NearbyGroupsScreen(
                 onFilterSelected = { filterIndex = it },
                 onSortSelected = { sortIndex = it },
                 onOpenGroup = onOpenGroup,
+                onOnlineChanged = { onlineMembers = it },
             )
         }
     }
@@ -117,6 +139,7 @@ private fun NearbyGroupsContent(
     onFilterSelected: (Int) -> Unit,
     onSortSelected: (Int) -> Unit,
     onOpenGroup: (String) -> Unit,
+    onOnlineChanged: (Int) -> Unit,
 ) {
     val colors = HotSpotTheme.colors
     val context = LocalContext.current
@@ -159,7 +182,8 @@ private fun NearbyGroupsContent(
         }
     }
 
-    val onlineCount = state.items.count { (it.onlineMembersCount ?: 0) > 0 }
+    val onlineMembers = state.items.sumOf { it.onlineMembersCount ?: 0 }
+    LaunchedEffect(onlineMembers) { onOnlineChanged(onlineMembers) }
 
     Column(
         modifier = Modifier
@@ -174,23 +198,6 @@ private fun NearbyGroupsContent(
         ) {
             val countText = if (state.items.isNotEmpty()) " · " + state.items.size + " 个群" else ""
             NearbyLocationChip(locationLabel + countText)
-            Spacer(Modifier.weight(1f))
-            if (onlineCount > 0) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(6.dp)
-                            .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(colors.online),
-                    )
-                    Spacer(Modifier.width(Spacing.xs))
-                    Text(
-                        text = onlineCount.toString() + " 个群在线",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.online,
-                    )
-                }
-            }
         }
         Spacer(Modifier.height(Spacing.sm))
         NearbyFilterChips(
