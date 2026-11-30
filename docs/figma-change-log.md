@@ -1905,6 +1905,14 @@ Web `SearchInput` 在有内容时显示 32px 视觉 / 44px 命中的「清空搜
 - Android 搜索框补右侧清空按钮（`ic_close`，48dp 命中，`contentDescription=清空搜索`），仅 `value` 非空时显示；
 - 点击清空并保持输入框焦点；输入框高度、圆角、聚焦描边不变；
 - Figma 搜索框为静态空态，清空按钮属于输入件交互态，**无需改画布**。
+
+## Android 通知分类过滤修复 · 分类语义映射
+
+Android 通知页把契约原始 `type` 直接与分类档 id 比较（`reaction_added == reaction` 恒 false），导致「点赞/关注/评论/附近」始终空态；Web 已通过 `normalizeNotifType` 归一，故仅 Android 复现。
+
+- `NotifyFilter.kt` 增加 `notifyCategoryOf` 映射（reaction_added→reaction、new_follower/mutual_follow→follow、moment_commented/comment_reply/mentioned/group_mentioned→comment、nearby_new_moment→nearby）；
+- 单测 fixture 从归一后的 type 改为契约原始 type，并补映射用例；
+- 设计稿分类档定义不变，无需改画布。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

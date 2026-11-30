@@ -2,9 +2,28 @@ package com.hotspot.app.util
 
 import com.hotspot.app.data.model.NotifyItem
 
-/** 通知分类档是否命中（与 Web /notify FILTER_TABS 同口径：all/unread 不过滤 type）。 */
+/** 通知分类档 id（与 Web /notify FILTER_TABS 同口径）。 */
+private val NOTIFY_CATEGORY_IDS = setOf("reaction", "follow", "comment", "nearby")
+
+/** 契约通知 type → 分类档（与 Web normalizeNotifType 映射一致）。 */
+private val NOTIFY_TYPE_TO_CATEGORY = mapOf(
+    "reaction_added" to "reaction",
+    "new_follower" to "follow",
+    "mutual_follow" to "follow",
+    "moment_commented" to "comment",
+    "comment_reply" to "comment",
+    "mentioned" to "comment",
+    "group_mentioned" to "comment",
+    "nearby_new_moment" to "nearby",
+)
+
+/** 把契约 type 归一为分类档；已是分类 id 的测试/兼容值原样保留，其余归 event。 */
+fun notifyCategoryOf(type: String): String =
+    NOTIFY_TYPE_TO_CATEGORY[type] ?: if (type in NOTIFY_CATEGORY_IDS) type else "event"
+
+/** 通知分类档是否命中（all/unread 不过滤 type，其余按语义分类匹配）。 */
 fun notifyCategoryMatches(type: String, filterId: String): Boolean =
-    filterId == "all" || filterId == "unread" || type == filterId
+    filterId == "all" || filterId == "unread" || notifyCategoryOf(type) == filterId
 
 /**
  * 通知列表过滤：分类优先，其次关键词（内容 / 用户 ID / 类型）。
