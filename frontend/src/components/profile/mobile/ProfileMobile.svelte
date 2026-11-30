@@ -246,7 +246,7 @@
 
 		<!-- 个人数据 5 行链接：唯一分组软岛 ListContainer bordered -->
 		<section aria-label="个人数据">
-			<SectionHead title="个人数据" subtitle="内容与关系资产" icon={LayoutGrid} />
+			<SectionHead title="我的内容" subtitle="内容与关系资产" icon={LayoutGrid} />
 			<ListContainer bordered>
 				{#each DATA_ITEMS as item (item.id)}
 					<ListItem
