@@ -318,7 +318,7 @@ private fun MeContentSection(
     val colors = HotSpotTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            painter = painterResource(R.drawable.ic_row_groups),
+            painter = painterResource(R.drawable.ic_grid),
             contentDescription = null,
             modifier = Modifier.size(Dimens.iconSm),
             tint = colors.textSecondary,
