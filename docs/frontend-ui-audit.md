@@ -1562,3 +1562,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - 公告-only 视图补「没有更多了」；
 - 通知列表 cursor==null 时补 ListEnd，仍有下一页时显示加载更多；
 - 真机前后对比：游客公告列表末尾新增「没有更多了」；未读数为登录态，游客截图不体现。
+
+### 通知中心平台公告区块头（Android 已完成）
+
+- 区块头补 megaphone 图标与公告数量；
+- 图标 16dp、文字 titleSmall SemiBold、数量 labelSmall 次色，间距 8dp；
+- 真机前后对比：改前纯文字，改后有图标 + 计数 3。

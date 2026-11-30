@@ -57,6 +57,10 @@ import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.util.filterNotifyItems
 import com.hotspot.app.ui.components.SystemButton
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import com.hotspot.app.R
+import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
@@ -274,12 +278,27 @@ fun NotifyScreen(
         // 平台公告：搜索态隐藏（公告不是通知，不参与关键词匹配），分类档仍展示
         if (announcements.isNotEmpty() && query.isBlank()) {
             Column(Modifier.padding(horizontal = Spacing.lg)) {
-                Text(
-                    text = "平台公告",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = HotSpotTheme.colors.textPrimary,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_megaphone),
+                        contentDescription = null,
+                        modifier = Modifier.size(Dimens.iconXs),
+                        tint = HotSpotTheme.colors.textPrimary,
+                    )
+                    Spacer(Modifier.width(Spacing.sm))
+                    Text(
+                        text = "平台公告",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = HotSpotTheme.colors.textPrimary,
+                    )
+                    Spacer(Modifier.width(Spacing.sm))
+                    Text(
+                        text = announcements.size.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = HotSpotTheme.colors.textSecondary,
+                    )
+                }
                 Spacer(Modifier.height(Spacing.sm))
                 announcements.take(3).forEach { announcement ->
                     AnnouncementCard(announcement)
