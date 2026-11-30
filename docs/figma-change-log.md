@@ -1496,6 +1496,18 @@ Android 此前只有纯文字「平台公告」。本次对齐：
 - 数量取当前公告列表长度。
 
 设计稿已有该结构，**无需改画布**。
+
+## 通知中心：个人通知行补头像/类型图标 · #542
+
+Web `NotifyRow` 每行左侧为 actor 头像（无头像时用类型图标）并在右下叠加类型角标；
+Android 此前只有 8dp 未读圆点，无 actor 身份，点赞/评论/关注通知无法一眼看出是谁。本次对齐：
+
+- 有 actor 时渲染 40dp 圆形头像（payload.actor.nickname / avatar_url）；
+- 无 actor 的系统通知渲染 40dp 圆角类型块 + 铃铛图标（accent-soft 底）；
+- 未读圆点移到头像/类型块右上角（10dp，accent）；
+- 标题/正文/时间/未读底色不变。
+
+设计稿通知行有头像/图标位；本次以 Web NotifyRow 为准，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
