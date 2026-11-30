@@ -1,6 +1,7 @@
 package com.hotspot.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -45,8 +46,16 @@ fun ChatInputActionTray(
             .fillMaxWidth()
             .background(colors.surface)
             .padding(horizontal = Spacing.md, vertical = Spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.surface)
+                .border(1.dp, colors.borderSubtle, RoundedCornerShape(12.dp))
+                .padding(Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
         ChatInputTrayAction(
             iconRes = R.drawable.ic_mic,
             label = "语音",
@@ -68,6 +77,7 @@ fun ChatInputActionTray(
             enabled = fileEnabled,
             onClick = onFile,
         )
+        }
     }
 }
 
@@ -82,9 +92,8 @@ private fun ChatInputTrayAction(
     val colors = HotSpotTheme.colors
     Row(
         modifier = modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.subtle)
+            .heightIn(min = 44.dp)
+            .clip(RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = Spacing.sm),
         horizontalArrangement = Arrangement.Center,
@@ -93,7 +102,7 @@ private fun ChatInputTrayAction(
         Icon(
             painter = painterResource(iconRes),
             contentDescription = null,
-            modifier = Modifier.size(Dimens.iconSm),
+            modifier = Modifier.size(Dimens.iconXs),
             tint = colors.textSecondary,
         )
         Spacer(Modifier.width(Spacing.xs))
