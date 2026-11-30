@@ -1632,6 +1632,18 @@ Android 在 `onlineCount > 0` 时给群头像叠了一个蓝点，容易被误�
 - 群成员个人在线态仍在成员列表/私聊中表达，群头像不再承载该语义。
 
 设计稿 87:3529 无在线点，**无需改画布**。
+
+## 私聊页头：补对端头像与在线点 · #554
+
+Web `ChatView` 移动端页头：返回 → 36px 头像（在线时右下 OnlineDot）→ 昵称（text-lg semibold）+ 在线/离线状态；
+Android 私聊页头此前是 `PageHeader`（只有昵称+副标题，无头像），与群聊页头（头像+名称+成员数）结构不一致。本次对齐：
+
+- 新增 `PrivateChatHeader`：返回钮（与群聊同款）+ 32dp 对端头像（在线点仅在线时显示）+ 昵称/状态；
+- 头像尺寸用 `avatarXs`(32) 与群聊页头一致，避免两块页头跳档；
+- 在线点用 online 色、白圈 2dp；离线/未知不显示点；
+- 昵称+状态区域仍可点击进主页（沿用原 onTitleClick）。
+
+设计稿移动端无独立私聊画板；本次对齐 Web，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

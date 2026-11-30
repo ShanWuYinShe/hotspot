@@ -9,6 +9,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -32,6 +34,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
@@ -50,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -91,7 +96,9 @@ import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.ReportDialog
 import com.hotspot.app.ui.components.SystemButton
 import androidx.compose.animation.AnimatedVisibility
+import com.hotspot.app.ui.components.Avatar
 import com.hotspot.app.ui.components.ChatInputActionTray
+import com.hotspot.app.ui.components.hotSpotFocusRing
 import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.components.HoldToTalkMicButton
@@ -167,6 +174,7 @@ fun ChatScreen(
     var peerTypingAt by remember { mutableStateOf(0L) }
     /** 对端在线态：null=未知（隐私关闭/加载中/失败），true/false=在线/离线。 */
     var peerOnline by remember { mutableStateOf<Boolean?>(null) }
+    var peerAvatarUrl by remember { mutableStateOf<String?>(null) }
     var lastTypingSentAt by remember { mutableStateOf(0L) }
     var readMarked by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
@@ -476,7 +484,10 @@ fun ChatScreen(
         peerOnline = null
         if (targetUserId.isNotBlank()) {
             when (val result = AppContainer.profileRepository.openUserDoor(targetUserId, includeRecentMoments = false)) {
-                is ApiResult.Ok -> peerOnline = result.data.user.presenceStatus == "online"
+                is ApiResult.Ok -> {
+                    peerOnline = result.data.user.presenceStatus == "online"
+                    peerAvatarUrl = result.data.user.user.avatarUrl
+                }
                 is ApiResult.Err -> peerOnline = null
             }
         }
@@ -631,8 +642,9 @@ fun ChatScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-        PageHeader(
-            title = nickname,
+        PrivateChatHeader(
+            name = nickname,
+            avatarUrl = peerAvatarUrl,
             subtitle = when {
                 peerTyping -> "正在输入…"
                 peerOnline == true -> "在线"
@@ -644,6 +656,7 @@ fun ChatScreen(
                 peerOnline == true -> colors.online
                 else -> colors.textSecondary
             },
+            online = peerOnline == true,
             onBack = {
                 ChatTarget.clear()
                 onBack()
@@ -1009,6 +1022,99 @@ private fun mergePrivateMessage(
 ): List<PrivateMessageItem> = (current.filterNot { it.messageId == incoming.messageId } + incoming)
     .sortedByDescending { it.sentAt }
 
+
+/** 私聊页头：返回钮 + 对端头像（在线点）+ 昵称/状态（对齐 Web ChatView 移动端结构）。 */
+@Composable
+private fun PrivateChatHeader(
+    name: String,
+    avatarUrl: String?,
+    subtitle: String,
+    subtitleColor: androidx.compose.ui.graphics.Color,
+    online: Boolean,
+    onBack: () -> Unit,
+    onTitleClick: (() -> Unit)? = null,
+) {
+    val colors = HotSpotTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(Dimens.backButton + Spacing.md2)
+            .padding(horizontal = Spacing.lg),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(Dimens.minTouchTarget)
+                .clip(CircleShape)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onBack,
+                )
+                .hotSpotFocusRing(cornerRadius = 22.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(Dimens.backButton)
+                    .shadow(
+                        elevation = 1.dp,
+                        shape = CircleShape,
+                        ambientColor = colors.shadowDark,
+                        spotColor = colors.shadowDark,
+                    )
+                    .clip(CircleShape)
+                    .background(colors.surface),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "返回",
+                    modifier = Modifier.size(Dimens.iconSm),
+                    tint = colors.textPrimary,
+                )
+            }
+        }
+        Spacer(Modifier.width(Spacing.sm))
+        Box {
+            Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarXs)
+            if (online) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(Spacing.md2)
+                        .clip(CircleShape)
+                        .background(colors.surface)
+                        .padding(2.dp)
+                        .clip(CircleShape)
+                        .background(colors.online),
+                )
+            }
+        }
+        Spacer(Modifier.width(Spacing.sm))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .then(if (onTitleClick != null) Modifier.clickable(onClick = onTitleClick) else Modifier),
+        ) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = subtitleColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
 @Composable
 private fun MessageBubble(
     message: PrivateMessageItem,
