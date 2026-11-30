@@ -311,7 +311,7 @@ fun NotifyScreen(
                 },
                 description = when {
                     unreadOnly && query.isBlank() -> "所有通知都已读完，新的互动会第一时间出现在这里。"
-                    filterId != "all" && query.isBlank() -> "换个分类看看，或切回「全部」。"
+                    filterId != "all" && query.isBlank() -> "换个分类看看，或去附近逛逛。"
                     else -> "换个通知内容/用户 ID/类型关键词试试，或清空搜索词。"
                 },
             )
