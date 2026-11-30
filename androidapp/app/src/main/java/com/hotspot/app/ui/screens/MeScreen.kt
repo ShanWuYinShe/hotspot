@@ -181,10 +181,6 @@ private fun MeProfileCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (account.presenceStatus == "online") {
-                        Spacer(Modifier.width(Spacing.sm))
-                        Badge(text = "在线", tone = BadgeTone.ONLINE)
-                    }
                     if (account.userType == "temp") {
                         Spacer(Modifier.width(Spacing.xs))
                         Badge(text = "访客", tone = BadgeTone.WARNING)
