@@ -347,6 +347,30 @@ fun SettingsScreen(
                 )
             }
             Spacer(Modifier.height(Spacing.xl))
+            SettingsSectionTitle(title = "通知偏好", subtitle = "管理新消息、互动提及与关注流的系统提醒方式")
+            Spacer(Modifier.height(Spacing.sm))
+            SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+                Text(
+                    text = "附近新瞬间通知",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textPrimary,
+                )
+                Spacer(Modifier.height(Spacing.xs))
+                Text(
+                    text = if (nearbyMomentNotify) "附近出现新瞬间时会通知你" else "不会收到附近新瞬间通知",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textSecondary,
+                )
+                Spacer(Modifier.height(Spacing.sm))
+                SegmentedTabs(
+                    options = listOf("开启", "关闭"),
+                    selectedIndex = if (nearbyMomentNotify) 0 else 1,
+                    onSelected = { index -> updatePrivacy(nearbyNotify = index == 0) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Spacer(Modifier.height(Spacing.xl))
             SettingsSectionTitle(title = "隐私与安全", subtitle = "控制个人主页可见性、位置共享与账号保护")
             Spacer(Modifier.height(Spacing.sm))
             SystemCard(contentPadding = PaddingValues(Spacing.md)) {
@@ -395,26 +419,6 @@ fun SettingsScreen(
                     options = listOf("共享", "隐藏"),
                     selectedIndex = if (locationVisible) 0 else 1,
                     onSelected = { index -> updatePrivacy(location = index == 0) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(Spacing.lg))
-                Text(
-                    text = "附近新瞬间通知",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.textPrimary,
-                )
-                Spacer(Modifier.height(Spacing.xs))
-                Text(
-                    text = if (nearbyMomentNotify) "附近出现新瞬间时会通知你" else "不会收到附近新瞬间通知",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.textSecondary,
-                )
-                Spacer(Modifier.height(Spacing.sm))
-                SegmentedTabs(
-                    options = listOf("开启", "关闭"),
-                    selectedIndex = if (nearbyMomentNotify) 0 else 1,
-                    onSelected = { index -> updatePrivacy(nearbyNotify = index == 0) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
