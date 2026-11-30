@@ -1831,3 +1831,8 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - `SearchScreen` 关键字框有内容时显示清空按钮，清空后重置分类与提交态并保持焦点；
 - 真机 YAL-AL50：搜索 R2 改前无清空入口、改后有 ×，点击后输入为空；
 - 与 `SearchInput`（消息/通知/群组）行为一致。
+
+### Web 桌面聊天页头头像（已对齐 40）
+
+- `ChatView` 会话头头像由 compact 36 / 普通 40 统一为 40；
+- 桌面 1280 深色实测 DOM：2.25rem → 2.5rem；与 Android `avatarSm=40dp`、Figma 移动端 40 一致。

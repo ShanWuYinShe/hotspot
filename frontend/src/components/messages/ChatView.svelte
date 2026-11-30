@@ -328,7 +328,7 @@
 				src={contact?.avatar}
 				name={peerName}
 				decorative
-				size={compact ? 36 : 40}
+				size={40}
 				class="border-regular border-border-default shadow-raised-sm"
 			>
 				{#snippet badge()}
