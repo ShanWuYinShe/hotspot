@@ -1599,6 +1599,18 @@ Android 此前是三个独立的 subtle 底胶囊按钮（48dp 高、20dp 图标
 - 间距与文案不变。
 
 设计稿移动端无聊天页画板；本次以 Web ChatInputBar 为准，**无需改画布**。
+
+## 聊天气泡：发送者名与引用块对齐 Web · #551
+
+Web `MessageBubble`：对方昵称 `text-sm font-medium`（14），引用原文为 `text-xs` 的 subtle 底小胶囊（px-2 py-1 rounded-sm）；
+Android 私聊/群聊此前昵称 11sp 常规、引用为纯文本无底；群聊发送钮仍是文字「发送」。本次两处一起对齐：
+
+- 对方昵称 → `labelMedium`(14) + Medium；
+- 引用块 → subtle 底 6dp 圆角 + 8×4 内边距，文字 `caption`(12)，仍可点击跳回原消息；
+- 群聊发送钮同步改为 40dp 圆形图标（与私聊/Web 一致）；
+- 时间/已编辑/已读勾不变（后续再统一字号）。
+
+设计稿移动端无聊天页画板；本次以 Web 为准，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

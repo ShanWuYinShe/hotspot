@@ -1043,25 +1043,32 @@ private fun MessageBubble(
             if (!isMine) {
                 Text(
                     text = message.sender.nickname.ifBlank { "对方" },
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
                     color = colors.textSecondary,
                     modifier = Modifier.padding(bottom = 2.dp, start = Spacing.xs),
                 )
             }
             // 引用回复：气泡上方一行原文预览（服务端 reply_to 回填）
             if (!message.isRecalled) message.replyTo?.let { brief ->
-                Text(
-                    text = ReplyPreviewRules.quoteLine(brief.sender.nickname, brief.type, brief.content),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Box(
                     modifier = Modifier
-                        .widthIn(max = 260.dp)
                         .padding(bottom = 2.dp)
+                        .widthIn(max = 260.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(colors.subtle)
                         // 引用块可点：跳回原消息（由页面计算下标并滚动）
-                        .clickable(enabled = onJumpToReply != null) { onJumpToReply?.invoke(brief.messageId) },
-                )
+                        .clickable(enabled = onJumpToReply != null) { onJumpToReply?.invoke(brief.messageId) }
+                        .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                ) {
+                    Text(
+                        text = ReplyPreviewRules.quoteLine(brief.sender.nickname, brief.type, brief.content),
+                        style = HotSpotTextStyles.caption,
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             val imageUrl = message.media?.url
             if (!message.isRecalled && message.type == "image" && !imageUrl.isNullOrBlank()) {

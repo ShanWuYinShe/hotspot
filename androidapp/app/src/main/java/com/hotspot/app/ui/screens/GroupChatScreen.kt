@@ -926,14 +926,35 @@ fun GroupChatScreen(
                     },
                 )
                 Spacer(Modifier.width(Spacing.sm))
-                SystemButton(
-                    text = "发送",
-                    onClick = { send() },
-                    variant = ButtonVariant.PRIMARY,
-                    size = ButtonSize.SM,
-                    enabled = input.isNotBlank(),
-                    loading = sending,
-                )
+                val canSend = input.isNotBlank() && !sending
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(if (canSend) colors.accent else colors.surface)
+                        .border(
+                            1.dp,
+                            if (canSend) androidx.compose.ui.graphics.Color.Transparent else colors.border,
+                            CircleShape,
+                        )
+                        .clickable(enabled = canSend) { send() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (sending) {
+                        androidx.compose.material3.CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = colors.accent,
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_send),
+                            contentDescription = "发送",
+                            modifier = Modifier.size(18.dp),
+                            tint = if (canSend) colors.textOnAccent else colors.textSecondary,
+                        )
+                    }
+                }
             }
         }
     }
@@ -1215,25 +1236,32 @@ private fun GroupMessageRow(
             if (!isMine) {
                 Text(
                     text = message.sender.nickname.ifBlank { "群友" },
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
                     color = colors.textSecondary,
                     modifier = Modifier.padding(bottom = 2.dp, start = Spacing.xs),
                 )
             }
             // 引用回复：气泡上方一行原文预览（服务端 reply_to 回填）；撤回态不显示引用块
             if (!message.isRecalled) message.replyTo?.let { brief ->
-                Text(
-                    text = ReplyPreviewRules.quoteLine(brief.sender.nickname, brief.type, brief.content),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Box(
                     modifier = Modifier
-                        .widthIn(max = 250.dp)
                         .padding(bottom = 2.dp)
+                        .widthIn(max = 250.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(colors.subtle)
                         // 引用块可点：跳回原消息（由页面计算下标并滚动）
-                        .clickable(enabled = onJumpToReply != null) { onJumpToReply?.invoke(brief.messageId) },
-                )
+                        .clickable(enabled = onJumpToReply != null) { onJumpToReply?.invoke(brief.messageId) }
+                        .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                ) {
+                    Text(
+                        text = ReplyPreviewRules.quoteLine(brief.sender.nickname, brief.type, brief.content),
+                        style = HotSpotTextStyles.caption,
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             val imageUrl = message.media?.url
             if (!message.isRecalled && message.type == "image" && !imageUrl.isNullOrBlank()) {
