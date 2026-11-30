@@ -278,40 +278,6 @@ fun NotifyScreen(
             )
             Spacer(Modifier.height(Spacing.sm))
         }
-        // 平台公告：搜索态隐藏（公告不是通知，不参与关键词匹配），分类档仍展示
-        if (announcements.isNotEmpty() && query.isBlank()) {
-            Column(Modifier.padding(horizontal = Spacing.lg)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_megaphone),
-                        contentDescription = null,
-                        modifier = Modifier.size(Dimens.iconXs),
-                        tint = HotSpotTheme.colors.textPrimary,
-                    )
-                    Spacer(Modifier.width(Spacing.sm))
-                    Text(
-                        text = "平台公告",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = HotSpotTheme.colors.textPrimary,
-                    )
-                    Spacer(Modifier.width(Spacing.sm))
-                    Text(
-                        text = announcements.size.toString(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = HotSpotTheme.colors.textSecondary,
-                    )
-                }
-                Spacer(Modifier.height(Spacing.sm))
-                announcements.take(3).forEach { announcement ->
-                    AnnouncementCard(announcement)
-                    Spacer(Modifier.height(Spacing.sm))
-                }
-                if (items.isEmpty()) {
-                    ListEnd()
-                }
-            }
-        }
         when {
             loading -> LoadingState(message = "正在加载通知…")
             error != null && items.isEmpty() -> ErrorState(
@@ -323,6 +289,18 @@ fun NotifyScreen(
                     title = "暂无通知",
                     description = "收到的点赞、评论与关注会出现在这里。",
                 )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        horizontal = Spacing.lg,
+                        vertical = Spacing.sm,
+                    ),
+                ) {
+                    item {
+                        AnnouncementsSection(announcements, showFooter = true)
+                    }
+                }
             }
             searchLoadingAll && filteredItems.isEmpty() -> LoadingState(message = "正在加载全部通知用于搜索…")
             filteredItems.isEmpty() -> EmptyState(
@@ -345,6 +323,11 @@ fun NotifyScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
+                if (announcements.isNotEmpty() && query.isBlank()) {
+                    item(key = "announcements") {
+                        AnnouncementsSection(announcements, showFooter = false)
+                    }
+                }
                 item {
                     Text(
                         text = "共 " + items.size + " 条" + if (query.isNotBlank()) " · 匹配 " + filteredItems.size + " 条" else "",
@@ -501,6 +484,39 @@ private fun notifyBody(item: NotifyItem): String {
         ?: payloadString(item, "emoji")
     return listOfNotNull(actor, preview).joinToString("：")
 }
+@Composable
+private fun AnnouncementsSection(announcements: List<SystemAnnouncementItem>, showFooter: Boolean) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painter = painterResource(R.drawable.ic_megaphone),
+                contentDescription = null,
+                modifier = Modifier.size(Dimens.iconXs),
+                tint = HotSpotTheme.colors.textPrimary,
+            )
+            Spacer(Modifier.width(Spacing.sm))
+            Text(
+                text = "平台公告",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = HotSpotTheme.colors.textPrimary,
+            )
+            Spacer(Modifier.width(Spacing.sm))
+            Text(
+                text = announcements.size.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = HotSpotTheme.colors.textSecondary,
+            )
+        }
+        Spacer(Modifier.height(Spacing.sm))
+        announcements.take(3).forEach { announcement ->
+            AnnouncementCard(announcement)
+            Spacer(Modifier.height(Spacing.sm))
+        }
+        if (showFooter) ListEnd()
+    }
+}
+
 @Composable
 private fun AnnouncementCard(announcement: SystemAnnouncementItem) {
     val colors = HotSpotTheme.colors
