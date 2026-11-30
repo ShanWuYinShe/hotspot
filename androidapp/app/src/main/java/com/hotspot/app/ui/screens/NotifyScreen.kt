@@ -328,15 +328,19 @@ fun NotifyScreen(
                         AnnouncementsSection(announcements, showFooter = false)
                     }
                 }
-                item {
-                    Text(
-                        text = "共 " + items.size + " 条" + if (query.isNotBlank()) " · 匹配 " + filteredItems.size + " 条" else "",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = HotSpotTheme.colors.textSecondary,
-                    )
+                val unreadItems = filteredItems.filter { !it.isRead }
+                val readItems = filteredItems.filter { it.isRead }
+                if (unreadItems.isNotEmpty()) {
+                    item { NotifyGroupHeader("新消息", unreadItems.size, showBell = true) }
+                    items(unreadItems, key = { "u-" + it.notifyId }) { item ->
+                        NotificationRow(item, onClick = { openNotification(item) })
+                    }
                 }
-                items(filteredItems, key = { it.notifyId }) { item ->
-                    NotificationRow(item, onClick = { openNotification(item) })
+                if (readItems.isNotEmpty()) {
+                    item { NotifyGroupHeader("已读", readItems.size, showBell = false) }
+                    items(readItems, key = { "r-" + it.notifyId }) { item ->
+                        NotificationRow(item, onClick = { openNotification(item) })
+                    }
                 }
                 if (searchLoadingAll) {
                     item { InlineLoading(text = "正在加载全部通知用于搜索…") }
@@ -484,6 +488,34 @@ private fun notifyBody(item: NotifyItem): String {
         ?: payloadString(item, "emoji")
     return listOfNotNull(actor, preview).joinToString("：")
 }
+@Composable
+private fun NotifyGroupHeader(title: String, count: Int, showBell: Boolean) {
+    val colors = HotSpotTheme.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (showBell) {
+            Icon(
+                imageVector = Icons.Filled.Notifications,
+                contentDescription = null,
+                modifier = Modifier.size(Dimens.iconXs),
+                tint = colors.textPrimary,
+            )
+            Spacer(Modifier.width(Spacing.sm))
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.textPrimary,
+        )
+        Spacer(Modifier.width(Spacing.sm))
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textSecondary,
+        )
+    }
+}
+
 @Composable
 private fun AnnouncementsSection(announcements: List<SystemAnnouncementItem>, showFooter: Boolean) {
     Column {
