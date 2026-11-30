@@ -1873,6 +1873,15 @@ Web `MessageBubble` 的撤回文案为中性斜体「消息已撤回」；Androi
 - 撤回文案补 `FontStyle.Italic`（私聊 `ChatScreen`、群聊 `GroupChatScreen`），颜色/字号不变；
 - 操作面板内容改为可滚动（`verticalScroll`），5 项在 1080×2340 上完整可见；
 - 设计稿聊天画板未绘制撤回态，本次以 Web 样式为准，**无需改画布**。
+
+## 通知中心画板对齐 Web/Android 实现 · 通知同步
+
+实现侧（Web `/notify` 与 Android 通知中心）已包含搜索框、平台公告卡、新消息卡（图标 + 未读点 + 标题/时间 + 摘要）；Figma `通知中心 · /notify`（`87:4613`）仍是旧结构（无搜索、新消息为紧凑行）。
+
+- 补搜索框（`y=112`，圆角 18，占位「搜索通知内容 / 用户 ID / 类型…」）；
+- 内容整体下移 46，平台公告卡与新消息区保持原间距；
+- 新消息区改为两张 358×72 卡片（图标圆 + 未读蓝点 + 标题/时间 + 摘要），与 Web/Android 一致；
+- 「全部」计数更新为 6，补「没有更多了」收尾。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
