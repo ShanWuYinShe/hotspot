@@ -1922,13 +1922,14 @@ Android 通知页把契约原始 `type` 直接与分类档 id 比较（`reaction
 - 清空同时重置 `tagFilter` 与 `submitted`，避免清空后仍停留在上次分类/结果；
 - Figma 搜索页为静态空态，清空属输入件交互态，无需改画布。
 
-## Web 桌面聊天页头头像对齐 40 · 会话头
+## Web 聊天页头头像恢复响应式 36/40 · 会话头
 
-Android 会话头头像为 `Dimens.avatarSm = 40dp`，Figma 移动端私聊页头头像为 40×40（node `934:101`）；Web 桌面分栏 `compact` 分支用 36，三端不一致。
+复核 Figma：桌面私聊画板会话头头像为 **36×36**（`87:15288`），移动端私聊画板为 **40×40**（`934:101`），设计稿本身是响应式双档；Web `size={compact ? 36 : 40}` 原本正确。上一版「统一 40」属误判。
 
-- `ChatView` 会话头头像统一 `size={40}`（桌面/移动一致）；
-- DOM 实测：改前 `width: 2.25rem`（36）→ 改后 `width: 2.5rem`（40）；
-- Figma 桌面画板此前未绘制会话头头像，本次以移动端 40 规格与 Android 为准；桌面画板补头像另立任务。
+- 恢复 `compact` 桌面 36 / 移动与普通页头 40；
+- DOM 实测：桌面 `2.25rem`（36），与桌面画板一致；
+- 无需改画布。
+
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
