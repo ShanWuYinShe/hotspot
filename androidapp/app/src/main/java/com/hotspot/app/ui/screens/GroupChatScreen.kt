@@ -1139,7 +1139,27 @@ private fun GroupChatHeader(
             }
         }
         Spacer(Modifier.width(Spacing.sm))
-        Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarXs)
+        Box {
+            Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarXs)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(colors.surface)
+                    .padding(2.dp)
+                    .clip(CircleShape)
+                    .background(colors.accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_discovery_users),
+                    contentDescription = null,
+                    modifier = Modifier.size(9.dp),
+                    tint = colors.textOnAccent,
+                )
+            }
+        }
         Spacer(Modifier.width(Spacing.sm))
         Column(
             Modifier
