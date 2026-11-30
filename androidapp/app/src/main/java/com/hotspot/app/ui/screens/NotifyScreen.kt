@@ -109,8 +109,10 @@ fun NotifyScreen(
     var cursor by remember { mutableStateOf<String?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
     var searchLoadingAll by remember { mutableStateOf(false) }
+    var categoryLoadingAll by remember { mutableStateOf(false) }
     // 分类档对齐 Web /notify FILTER_TABS（全部/未读/点赞/关注/评论/附近）：
-    // 「未读」走服务端 is_read=false；其余分类在已加载页内按 type 过滤（契约单 type 筛选）。
+    // 「未读」走服务端 is_read=false；其余分类语义映射后本地过滤，
+    // 但必须先把分页补齐，否则更早的分类通知会因不在首屏而被误判为空。
     var filterId by remember { mutableStateOf("all") }
     val unreadOnly = filterId == "unread"
 
@@ -181,6 +183,30 @@ fun NotifyScreen(
             pages += 1
         }
         searchLoadingAll = false
+    }
+
+    // 分类档（点赞/关注/评论/附近）可能落在后续分页：切档时补全剩余分页再本地过滤。
+    LaunchedEffect(filterId, retryKey, loading) {
+        val isCategory = filterId != "all" && filterId != "unread"
+        if (!isCategory || loading) {
+            categoryLoadingAll = false
+            return@LaunchedEffect
+        }
+        var next: String? = cursor ?: return@LaunchedEffect
+        categoryLoadingAll = true
+        var pages = 0
+        while (next != null && pages < 10) {
+            when (val result = AppContainer.notifyRepository.fetch(next, if (unreadOnly) false else null)) {
+                is ApiResult.Ok -> {
+                    items = (items + result.data.items).distinctBy { it.notifyId }
+                    cursor = result.data.nextCursor
+                    next = result.data.nextCursor
+                }
+                is ApiResult.Err -> break
+            }
+            pages += 1
+        }
+        categoryLoadingAll = false
     }
 
     val filteredItems = remember(items, query, filterId) { filterNotifyItems(items, query, filterId) }
@@ -302,7 +328,7 @@ fun NotifyScreen(
                     }
                 }
             }
-            searchLoadingAll && filteredItems.isEmpty() -> LoadingState(message = "正在加载全部通知用于搜索…")
+            (searchLoadingAll || categoryLoadingAll) && filteredItems.isEmpty() -> LoadingState(message = "正在加载通知…")
             filteredItems.isEmpty() -> EmptyState(
                 title = when {
                     unreadOnly && query.isBlank() -> "没有未读通知"
