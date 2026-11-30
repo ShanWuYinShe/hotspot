@@ -1486,6 +1486,16 @@ Android 此前页头只有「全部已读」按钮（无未读数），且公告
 - 通知列表已有 cursor 分页：cursor == null 时展示 ListEnd，仍有下一页时保留「加载更多」。
 
 设计稿已有该结构，**无需改画布**。
+
+## 通知中心：平台公告区块头补图标与计数 · #541
+
+设计稿「平台公告」为 SectionHead（Megaphone 图标 + 标题 + 数量 3）；Web `SectionHead variant=eyebrow icon={Megaphone} count` 同结构。
+Android 此前只有纯文字「平台公告」。本次对齐：
+
+- 复用 `ic_megaphone` 16dp 图标 + 8dp 间距 + 标题 + 8dp + 数量；
+- 数量取当前公告列表长度。
+
+设计稿已有该结构，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
