@@ -1736,6 +1736,17 @@ Android 此前把副标题塞进一个孤立的白色胶囊 `SettingsSubtitleChi
 - 删除账号为 Android 端侧入口，保留原文案。
 
 设计稿 87:4864 移动端首屏未绘制该区（在 891 视口下方），本次为文案对齐，**无需改画布**。
+
+## 附近页：页头第二个动作改地图图标 · #564
+
+设计稿「附近枢纽 87:4409」页头右侧是「搜索 + 地图」；Web `PageHeader` 动作为 Search + `MapIcon`（label 地图浏览 → /map）。
+Android 此前用 `Icons.Filled.Place`（实心定位针）作为“附近地图”按钮，语义偏“定位”而非“地图”，与稿件/Web 图标不一致。本次对齐：
+
+- 新增 `ic_map`（lucide map 折页描边）；
+- 页头第二个 HeaderIconButton 改用该图标，contentDescription/跳转不变；
+- 搜索按钮、定位胶囊、统计卡与列表均不变。
+
+设计稿 87:4409 已是地图图标，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
