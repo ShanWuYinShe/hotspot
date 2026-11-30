@@ -41,6 +41,11 @@ import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.MomentItem
 import com.hotspot.app.data.model.Page
 import com.hotspot.app.ui.components.ButtonVariant
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
+import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.components.EmptyStateIconTone
 import com.hotspot.app.ui.components.EmptyState
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.HeaderIconButton
@@ -158,6 +163,15 @@ private fun NearbyMomentsContent(
                 actionLabel = if (filterIndex == 0) "发布第一条瞬间" else null,
                 onAction = if (filterIndex == 0) onPublish else null,
                 actionVariant = ButtonVariant.PRIMARY,
+                iconTone = EmptyStateIconTone.ACCENT_SOFT,
+                iconContent = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_discovery_image),
+                        contentDescription = null,
+                        modifier = Modifier.size(Dimens.iconLg),
+                        tint = colors.accent,
+                    )
+                },
             )
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(2),

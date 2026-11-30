@@ -46,6 +46,7 @@ import com.hotspot.app.R
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.Page
 import com.hotspot.app.data.model.UserItem
+import com.hotspot.app.ui.components.EmptyStateIconTone
 import com.hotspot.app.ui.components.EmptyState
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.HeaderIconButton
@@ -56,6 +57,7 @@ import com.hotspot.app.ui.components.NearbyFilterChips
 import com.hotspot.app.ui.components.NearbyLocationChip
 import com.hotspot.app.ui.components.NearbyUserCard
 import com.hotspot.app.ui.components.PageHeader
+import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -204,7 +206,19 @@ private fun NearbyPeopleContent(
                 onRetry = { scope.launch { state.initialLoad(loader) } },
             )
             state.items.count { it.user.userId != selfId } == 0 ->
-                EmptyState(title = "附近暂时没有匹配的用户", description = "换个兴趣或稍后再来看看")
+                EmptyState(
+                    title = "附近暂时没有匹配的用户",
+                    description = "换个兴趣或稍后再来看看",
+                    iconTone = EmptyStateIconTone.ACCENT_SOFT,
+                    iconContent = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_discovery_users),
+                            contentDescription = null,
+                            modifier = Modifier.size(Dimens.iconLg),
+                            tint = colors.accent,
+                        )
+                    },
+                )
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 state = gridState,

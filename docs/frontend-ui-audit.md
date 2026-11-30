@@ -1867,3 +1867,8 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - Web/Android 空态增加「发布第一条瞬间」主按钮，分别接发布浮层与 Routes.PUBLISH；
 - 仅默认档显示，标签筛选空态不诱导发布；
 - Web 390×844 北京锚点、Android 北京锚点同条件改前/改后截图；主按钮为 accent 实心。
+
+### 附近空态图标语义化
+
+- Android 附近瞬间/附近的人空态由默认 Refresh 改为 image/users 语义图标（accent 软底）；
+- 北京锚点同条件改前/改后截图；与 Web 空态图标语义一致。

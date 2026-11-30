@@ -1975,6 +1975,14 @@ Figma 空态规范 `1117:35` 要求「图标 + 标题 + 描述 + 主按钮」；
 - Android `NearbyMomentsScreen` 增加同文案主按钮并接 `Routes.PUBLISH`；仅默认「全部」档显示，标签筛选空态不显示；
 - `EmptyState` 新增 `actionVariant` 可选参数（默认 SECONDARY 不变），本页显式 PRIMARY 对齐规范；
 - 鸿蒙无附近瞬间子页，本轮不改；画板无需修改。
+
+## 附近空态图标语义化 · 附近瞬间/附近的人
+
+Android 两处空态沿用 `EmptyState` 默认 Refresh 图标，看起来像「重试/加载」；Web 对应空态分别用 Sparkles/Users。
+
+- 附近瞬间空态改 `ic_discovery_image`（accent 软底）；
+- 附近的人空态改 `ic_discovery_users`（accent 软底）；
+- 图标容器与附近群组空态一致；无画布变更。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
