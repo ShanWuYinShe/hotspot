@@ -63,6 +63,8 @@ services:
       #   RATE_LIMIT_BYPASS=0 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --force-recreate backend
       # 生产 compose 不注入该变量，始终启用限流；关闭时后端会打一条一次性 Warn 便于发现误配。
       RATE_LIMIT_BYPASS: ${RATE_LIMIT_BYPASS:-1}
+      # 本地走查便利：access token 8h（生产默认 15m，不在此文件）
+      AUTH_ACCESS_TTL_SECONDS: ${AUTH_ACCESS_TTL_SECONDS:-28800}
     # 覆盖 base healthcheck：air 首次全量编译较慢，放宽启动窗口。
     # 就绪探针 /readyz：DB 不可达返回 503；Redis 故障仅 degraded（仍 200）。
     healthcheck:
