@@ -1747,6 +1747,17 @@ Android 此前用 `Icons.Filled.Place`（实心定位针）作为“附近地图
 - 搜索按钮、定位胶囊、统计卡与列表均不变。
 
 设计稿 87:4409 已是地图图标，**无需改画布**。
+
+## 附近页：附近的人预览包软岛卡 · #565
+
+设计稿「附近枢纽 87:4409」中「附近的人」四行位于一张白色圆角卡内；Web 移动端 `NearbyUserRows` 用 `ListContainer bordered` 承载。
+Android 此前四行直接铺在页面上（无卡片容器），与稿件/Web 结构不一致，行与页背景边界不清。本次对齐：
+
+- 四行包进 `SystemCard`（vertical xs、horizontal md 内边距）；
+- 行内间距/头像/距离/关注按钮不变；
+- 空态仍为空态，不渲染空卡。
+
+设计稿 87:4409 已是卡内行，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
