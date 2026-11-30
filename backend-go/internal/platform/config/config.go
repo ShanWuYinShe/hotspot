@@ -24,13 +24,16 @@ const (
 )
 
 type Config struct {
-	AppName                string
-	AppEnv                 string
-	LogLevel               string
-	Host                   string
-	Port                   string
-	PostgresDSN            string
-	AuthTokenSecret        string
+	AppName         string
+	AppEnv          string
+	LogLevel        string
+	Host            string
+	Port            string
+	PostgresDSN     string
+	AuthTokenSecret string
+	// AuthAccessTTLSeconds 是 access token 有效期（AUTH_ACCESS_TTL_SECONDS，默认 900=15m）。
+	// 仅用于本地调试可调大；生产保持 15m，由 refresh token 续期。
+	AuthAccessTTLSeconds   int
 	SupportEmail           string
 	PrivacyPolicyURL       string
 	TermsOfServiceURL      string
@@ -107,6 +110,7 @@ func Load() Config {
 		Port:                   envOrDefault("APP_PORT", "8081"),
 		PostgresDSN:            os.Getenv("POSTGRES_DSN"),
 		AuthTokenSecret:        envOrDefault("AUTH_TOKEN_SECRET", devDefaultAuthTokenSecret),
+		AuthAccessTTLSeconds:   envIntOrDefault("AUTH_ACCESS_TTL_SECONDS", 900),
 		SupportEmail:           envOrDefault("APP_SUPPORT_EMAIL", "support@example.com"),
 		PrivacyPolicyURL:       envOrDefault("APP_PRIVACY_POLICY_URL", ""),
 		TermsOfServiceURL:      envOrDefault("APP_TERMS_OF_SERVICE_URL", ""),
