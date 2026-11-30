@@ -1140,7 +1140,7 @@ private fun GroupChatHeader(
         }
         Spacer(Modifier.width(Spacing.sm))
         Box {
-            Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarXs)
+            Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarSm)
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)

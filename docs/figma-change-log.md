@@ -1655,6 +1655,23 @@ Android 上一轮移除错误的“在线点”后头像右下为空，本次按
 - 文案/成员数/返回钮不变。
 
 设计稿 87:3529 已有该位置角标，本次只补图标语义，**无需改画布**。
+
+## 聊天页头：头像统一 40dp · #556
+
+三端/设计稿现状：
+
+- 设计稿「群聊会话 87:3529」页头头像 40；
+- Harmony `ChatPageHeader` 用 `AVATAR_SIZE.SMALL=40`；
+- Web 移动端 ChatView/GroupChatView 为 36；
+- Android 私聊/群聊页头此前 32（avatarXs）。
+
+按设计稿与鸿蒙口径统一到 40（`Dimens.avatarSm`）：
+
+- 私聊 `PrivateChatHeader`、群聊 `GroupChatHeader` 头像 32→40；
+- 群徽标/在线点仍贴头像右下；
+- 标题/成员数/返回钮不变。
+
+设计稿 87:3529 头像即 40，**无需改画布**；Web 36 与设计稿差异记入后续对齐项。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
