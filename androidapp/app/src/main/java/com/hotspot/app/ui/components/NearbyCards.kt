@@ -278,7 +278,7 @@ fun NearbyFilterChips(
                     .background(if (selected) colors.accent else colors.island)
                     .border(1.dp, if (selected) Color.Transparent else colors.borderSubtle, AppShapes.pill)
                     .clickable { onSelected(index) }
-                    .padding(horizontal = Spacing.md, vertical = Spacing.xs)
+                    .padding(horizontal = Spacing.sm2, vertical = Spacing.xs)
                     .heightIn(min = 28.dp),
                 contentAlignment = Alignment.Center,
             ) {
