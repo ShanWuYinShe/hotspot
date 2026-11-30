@@ -169,6 +169,11 @@ export function pick(apiEndpoint: string, publicEndpoint: string): string {
   return authenticated ? apiEndpoint : publicEndpoint;
 }
 
+/** 当前 API 基地址（同源时为 location.origin；供旁路上报等非 client 请求复用）。 */
+export function getApiBaseUrl(): string {
+  return baseUrl;
+}
+
 export function setApiBaseUrl(url: string) {
   baseUrl = url.replace(/\/$/, '');
 }

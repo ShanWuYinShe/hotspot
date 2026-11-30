@@ -123,6 +123,11 @@
     },
     {
       "method": "POST",
+      "path": "/admin/api/v1/stats/traffic",
+      "auth": "admin"
+    },
+    {
+      "method": "POST",
       "path": "/admin/api/v1/tags/search",
       "auth": "admin"
     },
@@ -809,6 +814,11 @@
     {
       "method": "POST",
       "path": "/public/v1/system/meta",
+      "auth": "anonymous"
+    },
+    {
+      "method": "POST",
+      "path": "/public/v1/traffic/collect",
       "auth": "anonymous"
     },
     {

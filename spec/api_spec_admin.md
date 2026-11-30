@@ -58,6 +58,7 @@
 | `POST /admin/api/v1/announcements/delete` | 删除系统公告 | admin.announcements.write |
 | `POST /admin/api/v1/stats/geo` | 地理统计（全站存量 + 区域/热门地点排名 + 每日新增趋势） | admin.stats.read |
 | `POST /admin/api/v1/stats/geo/drilldown` | 区域下钻（网格桶内实体明细，keyset 分页） | admin.stats.read |
+| `POST /admin/api/v1/stats/traffic` | 流量统计（分时段 PV/UV + 热门页面） | admin.stats.read |
 
 ## 类型定义
 
@@ -1116,3 +1117,39 @@ interface AdminGeoDrilldownPage {
 **参数校验**（不合法返回 `10000`，隐含码）：cell_token 非法 / level 与 token 不一致 / entity_type 非法 / 时间窗倒置 / 时间格式非法 / limit 为负 / cursor 非法
 
 **错误码**: `10200`
+
+### POST /admin/api/v1/stats/traffic
+
+流量统计聚合快照：分时段 PV/UV + 热门页面。供平台管理端掌握站点受欢迎程度。
+
+- **权限**: `admin.stats.read`
+- **统计口径（契约级）**:
+  - `pv` = `traffic_events` 事件数；`uv` = 时间桶内 `visitor_hash` 去重数
+  - 分桶时区固定 `Asia/Shanghai`；`24h` 按小时（含当前小时共 24 桶），`7d`/`30d` 按天（含今天共 7/30 桶）
+  - `series` 补齐空桶（连续坐标轴），无数据桶 `pv=0, uv=0`
+  - `top_pages` 按 `pv` 降序、`path` 升序，最多 10 条
+  - 一致性级别为弱一致（实时聚合快照）
+
+**Request**: `AdminTrafficStatsRequest`
+```typescript
+interface AdminTrafficStatsRequest {
+  range?: '24h' | '7d' | '30d';  // 缺省 = '24h'
+  bucket?: 'hour' | 'day';        // 缺省按 range 推导：24h→hour，7d/30d→day
+}
+```
+
+**Response**: `ApiResponse<AdminTrafficStatsResponse>`
+```typescript
+interface AdminTrafficStatsResponse {
+  generated_at: string;           // UTC ISO 8601
+  range: '24h' | '7d' | '30d';
+  bucket: 'hour' | 'day';
+  start: string;                  // 时间窗起点（RFC3339，+08:00）
+  end: string;                    // 时间窗终点（RFC3339，+08:00）
+  totals: { pv: number; uv: number };
+  series: { bucket: string; pv: number; uv: number }[];  // bucket 为 RFC3339（+08:00）
+  top_pages: { path: string; pv: number; uv: number }[];
+}
+```
+
+**参数校验**（不合法返回 `10000`）：range 非枚举值、bucket 非枚举值。

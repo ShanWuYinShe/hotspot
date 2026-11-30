@@ -247,3 +247,14 @@ func (r *InMemoryRepository) StatsGeoDrilldown(_ context.Context, query geoDrill
 	}
 	return page, nil
 }
+
+// StatsTraffic 内存实现：测试仅需契约形状（真库 SQL 聚合由集成测试覆盖）。
+func (r *InMemoryRepository) StatsTraffic(_ context.Context, query trafficStatsQuery) (AdminTrafficStatsResponse, error) {
+	return AdminTrafficStatsResponse{
+		Range:    query.RangeKey,
+		Bucket:   query.Bucket,
+		Totals:   AdminTrafficStatsTotals{},
+		Series:   []AdminTrafficSeriesPoint{},
+		TopPages: []AdminTrafficTopPage{},
+	}, nil
+}

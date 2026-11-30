@@ -44,6 +44,10 @@ func (r covStatsErrRepo) StatsGeoDrilldown(context.Context, geoDrilldownQuery) (
 	return geoDrilldownPage{}, errCovAdmin
 }
 
+func (r covStatsErrRepo) StatsTraffic(context.Context, trafficStatsQuery) (AdminTrafficStatsResponse, error) {
+	return AdminTrafficStatsResponse{}, errCovAdmin
+}
+
 func covTestProvider() Provider {
 	return NewAppConfigProvider(appconfig.NewStaticSource(config.Load()))
 }

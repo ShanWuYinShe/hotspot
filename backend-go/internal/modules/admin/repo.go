@@ -43,4 +43,6 @@ type Repository interface {
 	StatsGeo(context.Context, geoStatsQuery) (AdminGeoStatsResponse, error)
 	// StatsGeoDrilldown 区域下钻明细（keyset 分页），见 service_stats.go。
 	StatsGeoDrilldown(context.Context, geoDrilldownQuery) (geoDrilldownPage, error)
+	// StatsTraffic 流量聚合（PV/UV 分桶 + 热门页面），见 service_traffic.go。
+	StatsTraffic(context.Context, trafficStatsQuery) (AdminTrafficStatsResponse, error)
 }

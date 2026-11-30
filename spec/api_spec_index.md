@@ -54,7 +54,7 @@
 
 | 文件 | 说明 |
 |-----|------|
-| [api_spec_admin.md](api_spec_admin.md) | 平台管理节点 /admin/api/v1（RBAC 权限管理、审计日志、服务端配置、内容审核、地理统计分析） |
+| [api_spec_admin.md](api_spec_admin.md) | 平台管理节点 /admin/api/v1（RBAC 权限管理、审计日志、服务端配置、内容审核、地理统计与流量统计） |
 
 ## 权威边界与冲突处理
 
@@ -110,6 +110,7 @@ v1 重设计对端点集做过一次完整存废审查，后续端点增删沿�
 | /public/v1/share/ | api_spec_public.md |
 | /public/v1/reactions/ | api_spec_public.md |
 | /public/v1/system/ | api_spec_public.md |
+| /public/v1/traffic/ | api_spec_public.md |
 | /api/v1/auth/ | api_spec_auth.md |
 | /api/v1/users/ | api_spec_user.md |
 | /api/v1/moments/ | api_spec_moment.md |

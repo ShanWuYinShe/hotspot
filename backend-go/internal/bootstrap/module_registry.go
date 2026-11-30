@@ -23,6 +23,7 @@ import (
 	"hotspot/backend-go/internal/modules/search"
 	"hotspot/backend-go/internal/modules/share"
 	"hotspot/backend-go/internal/modules/system"
+	"hotspot/backend-go/internal/modules/traffic"
 	"hotspot/backend-go/internal/modules/users"
 	"hotspot/backend-go/internal/platform/appconfig"
 	platformauth "hotspot/backend-go/internal/platform/auth"
@@ -335,6 +336,7 @@ func BuildModulesWithRedisPinger(ctx context.Context, cfg config.Config, factory
 		searchModule,
 		shareModule,
 		systemModule,
+		traffic.NewModule(factory),
 		usersModule,
 	}, adminModule.Repo
 }
