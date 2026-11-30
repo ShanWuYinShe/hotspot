@@ -44,6 +44,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -192,6 +194,31 @@ fun SearchScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { rememberSearch(query) }),
                 modifier = Modifier.fillMaxWidth(),
+                trailing = if (query.isBlank()) {
+                    null
+                } else {
+                    {
+                        Box(
+                            modifier = Modifier
+                                .size(Dimens.minTouchTarget)
+                                .clip(CircleShape)
+                                .clickable {
+                                    query = ""
+                                    tagFilter = null
+                                    submitted = ""
+                                }
+                                .semantics { contentDescription = "清空搜索" },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = null,
+                                modifier = Modifier.size(Dimens.iconXs),
+                                tint = colors.textSecondary,
+                            )
+                        }
+                    }
+                },
             )
             if (query.isBlank() && recent.isNotEmpty()) {
                 Spacer(Modifier.height(Spacing.sm))
