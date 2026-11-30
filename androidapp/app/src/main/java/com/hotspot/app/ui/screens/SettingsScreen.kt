@@ -304,7 +304,7 @@ fun SettingsScreen(
                 }
             }
             Spacer(Modifier.height(Spacing.xl))
-            SettingsSectionTitle(title = "账号安全", subtitle = "修改密码或注销账号，操作立即生效")
+            SettingsSectionTitle(title = "账号与安全", subtitle = "修改登录密码、管理活跃设备登录态。")
             Spacer(Modifier.height(Spacing.sm))
             SystemCard(contentPadding = PaddingValues(vertical = Spacing.xs)) {
                 if (account?.userType == "temp") {
@@ -322,7 +322,7 @@ fun SettingsScreen(
                 }
                 ListRow(
                     title = "修改密码",
-                    subtitle = "验证当前密码后设置新密码，其他设备会自动退出",
+                    subtitle = "定期更换密码，保护账号安全",
                     onClick = {
                         oldPassword = ""
                         newPassword = ""
@@ -333,7 +333,7 @@ fun SettingsScreen(
                 )
                 ListRow(
                     title = "登录设备",
-                    subtitle = "查看活跃设备，退出其他设备",
+                    subtitle = "查看活跃会话并下线陌生设备",
                     onClick = onOpenSessions,
                 )
                 ListRow(
