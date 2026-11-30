@@ -1838,3 +1838,7 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - `ChatView` 恢复 `compact ? 36 : 40`，桌面 1280 实测 DOM `2.25rem`，与桌面画板一致；
 - 上一版「统一 40」属误判，已回退。
 
+### Figma 头像图层命名（已规范）
+
+- 桌面会话头头像重命名为 `头像照片 / AvatarPhoto`、`头像圆底 / AvatarInner`、`头像内容 / AvatarContent`；
+- 视觉与 36×36 尺寸不变，巡检脚本可按语义名识别，避免再次误判「无头像」。
