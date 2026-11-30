@@ -1792,3 +1792,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - 采集：Web 路由切换 `afterNavigate` 上报 pathname（keepalive、失败静默）；
 - 隐私：只存匿名 visitor_hash（按天哈希）、path、referrer_host，不存 IP/UA/账号；
 - 已验：桌面 1280 深色（真实数据 9 PV / 3 UV）、空数据态；浅色与移动端视口待补走查。
+
+### 聊天撤回态与操作面板（Android 已完成）
+
+- 撤回文案补斜体，对齐 Web MessageBubble；
+- 操作面板改可滚动，5 项（含撤回）完整可见；
+- 真机：YAL-AL50 / Android 10 / WQCDU20414003234，改前撤回非斜体、面板缺撤回；改后斜体且撤回可见。

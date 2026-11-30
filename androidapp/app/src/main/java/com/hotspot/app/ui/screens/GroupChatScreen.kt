@@ -64,6 +64,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -1328,6 +1329,7 @@ private fun GroupMessageRow(
                     Text(
                         text = "消息已撤回",
                         style = HotSpotTextStyles.chat,
+                        fontStyle = FontStyle.Italic,
                         color = colors.textSecondary,
                     )
                 } else {
