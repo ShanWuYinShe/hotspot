@@ -1508,6 +1508,18 @@ Android 此前只有 8dp 未读圆点，无 actor 身份，点赞/评论/关注�
 - 标题/正文/时间/未读底色不变。
 
 设计稿通知行有头像/图标位；本次以 Web NotifyRow 为准，**无需改画布**。
+
+## 通知中心：平台公告并入滚动列表 · #543
+
+Web `/notify` 中平台公告与「新消息/已读」列表同处滚动内容；设计稿也是整页滚动。
+Android 此前把公告 Column 放在 LazyColumn 之外，滚动通知时公告始终占据顶部，列表可用高度被压缩。本次对齐：
+
+- 抽出 `AnnouncementsSection(announcements, showFooter)`；
+- 登录态：作为通知 LazyColumn 的第一个 item（随列表滚动）；
+- 游客态（只有公告）：用独立 LazyColumn 承载，末尾保留「没有更多了」；
+- 搜索态仍隐藏公告（公告不参与关键词匹配）。
+
+设计稿为整页滚动，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
