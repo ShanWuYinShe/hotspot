@@ -1588,6 +1588,17 @@ Android 此前用文字「发送」SystemButton（SM PRIMARY），禁用态是�
 - 新增 `ic_send` 矢量（lucide send）。
 
 设计稿移动端无独立聊天页画板；本次以 Web ChatInputBar 为准，**无需改画布**。
+
+## 聊天输入栏：更多操作面板改为单容器 · #550
+
+Web `ChatInputBar` 展开面板是一个 `rounded-lg border surface p-2 shadow` 容器，内部三个 flat 按钮（语音/图片·视频/文件），图标 16 次色；
+Android 此前是三个独立的 subtle 底胶囊按钮（48dp 高、20dp 图标），与 Web 的“一个面板 + 三个 flat 操作”结构不一致。本次对齐：
+
+- 外层加 1dp borderSubtle + surface 的 12dp 圆角容器；
+- 内部按钮去底、圆角 8dp、最小高 44dp、图标 16dp 次色；
+- 间距与文案不变。
+
+设计稿移动端无聊天页画板；本次以 Web ChatInputBar 为准，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
