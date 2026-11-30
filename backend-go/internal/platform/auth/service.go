@@ -153,12 +153,19 @@ func NewService(cfg config.Config) *Service {
 	escrow, _ := NewTokenEscrow(cfg.AuthTokenSecret)
 	return &Service{
 		tokens:     NewTokenManager(cfg.AuthTokenSecret),
-		accessTTL:  15 * time.Minute,
+		accessTTL:  accessTTL(cfg),
 		refreshTTL: 30 * 24 * time.Hour,
 		refreshes:  NewInMemoryRefreshStore(),
 		sessions:   NewInMemorySessionStore(),
 		escrow:     escrow,
 	}
+}
+
+func accessTTL(cfg config.Config) time.Duration {
+	if cfg.AuthAccessTTLSeconds > 0 {
+		return time.Duration(cfg.AuthAccessTTLSeconds) * time.Second
+	}
+	return 15 * time.Minute
 }
 
 func NewServiceWithStores(cfg config.Config, sessions SessionStore, refreshes RefreshTokenStore) *Service {
@@ -171,7 +178,7 @@ func NewServiceWithStores(cfg config.Config, sessions SessionStore, refreshes Re
 	escrow, _ := NewTokenEscrow(cfg.AuthTokenSecret)
 	return &Service{
 		tokens:     NewTokenManager(cfg.AuthTokenSecret),
-		accessTTL:  15 * time.Minute,
+		accessTTL:  accessTTL(cfg),
 		refreshTTL: 30 * 24 * time.Hour,
 		refreshes:  refreshes,
 		sessions:   sessions,

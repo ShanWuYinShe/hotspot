@@ -104,6 +104,8 @@ services:
       APP_PORT: "8081"
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       AUTH_TOKEN_SECRET: ${AUTH_TOKEN_SECRET:-dev-secret-change-me}
+      # 本地走查便利：access token 8h（生产默认 15m，不在此文件）
+      AUTH_ACCESS_TTL_SECONDS: ${AUTH_ACCESS_TTL_SECONDS:-28800}
       APP_NAME: hotspot-backend-go
       TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
       S3_ENDPOINT: http://seaweedfs:8333
