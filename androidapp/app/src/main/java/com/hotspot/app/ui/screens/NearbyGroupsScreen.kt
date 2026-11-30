@@ -51,7 +51,7 @@ import com.hotspot.app.ui.components.InlineLoading
 import com.hotspot.app.ui.components.ListEnd
 import com.hotspot.app.ui.components.CardGridSkeleton
 import com.hotspot.app.ui.components.NearbyFilterChips
-import com.hotspot.app.ui.components.NearbyGroupCard
+import com.hotspot.app.ui.components.NearbyGroupListCard
 import com.hotspot.app.ui.components.NearbyLocationChip
 import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -231,7 +231,7 @@ private fun NearbyGroupsContent(
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 itemsIndexed(state.items, key = { _, group -> group.group.groupId }) { _, group ->
-                    NearbyGroupCard(
+                    NearbyGroupListCard(
                         group = group,
                         joined = joinedStates[group.group.groupId] ?: (group.viewerState != null),
                         pending = pendingStates[group.group.groupId] == true,
