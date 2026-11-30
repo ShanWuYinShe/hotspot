@@ -1554,6 +1554,17 @@ Android 通知行用 `TimeFormat.relative`，同一屏出现「2 天前」「11-
 - 相对时间仍保留在信息流卡片（feedRelative），互不影响。
 
 设计稿已有该时间格式，**无需改画布**。
+
+## 消息列表：头像 48→40 对齐 Web 移动端 · #547
+
+Web 移动端 `ChatListItem` 头像为 40（compact）/44（宽屏）；Android 消息列表用 `Dimens.avatarMd=48`，
+与站内其它列表行（搜索用户/通知行 40）以及 Web 均不一致。本次对齐：
+
+- 会话行头像改用 `Dimens.avatarSm=40`；
+- 在线点/群聊角标仍贴头像右下，位置随尺寸自动调整；
+- 行内文字/时间/未读徽标不变。
+
+设计稿消息画板为空态，无会话行图层；本次以 Web 契约为准，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
