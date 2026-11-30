@@ -709,7 +709,6 @@ fun GroupChatScreen(
             name = target.name.ifBlank { "群聊" },
             avatarUrl = target.avatarUrl,
             membersCount = target.membersCount,
-            onlineCount = target.onlineCount,
             typingHint = typingHint,
             onBack = {
                 GroupChatTarget.clear()
@@ -1088,13 +1087,12 @@ fun GroupChatScreen(
     }
 }
 
-/** 群聊头部：返回钮 + 群头像（在线点）+ 群名 + 成员数（设计稿 87:3529）。 */
+/** 群聊头部：返回钮 + 群头像 + 群名 + 成员数（设计稿 87:3529；群组无在线态，不加在线点）。 */
 @Composable
 private fun GroupChatHeader(
     name: String,
     avatarUrl: String?,
     membersCount: Int,
-    onlineCount: Int,
     typingHint: String = "",
     onBack: () -> Unit,
     onTitleClick: (() -> Unit)? = null,
@@ -1141,21 +1139,7 @@ private fun GroupChatHeader(
             }
         }
         Spacer(Modifier.width(Spacing.sm))
-        Box {
-            Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarXs)
-            if (onlineCount > 0) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .size(Spacing.md2)
-                        .clip(CircleShape)
-                        .background(colors.surface)
-                        .padding(2.dp)
-                        .clip(CircleShape)
-                        .background(colors.accent),
-                )
-            }
-        }
+        Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarXs)
         Spacer(Modifier.width(Spacing.sm))
         Column(
             Modifier
