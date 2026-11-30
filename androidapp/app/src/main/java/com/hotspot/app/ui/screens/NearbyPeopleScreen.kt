@@ -204,7 +204,7 @@ private fun NearbyPeopleContent(
                 onRetry = { scope.launch { state.initialLoad(loader) } },
             )
             state.items.count { it.user.userId != selfId } == 0 ->
-                EmptyState(title = "附近暂时没有人", description = "换个兴趣或稍后再来看看")
+                EmptyState(title = "附近暂时没有匹配的用户", description = "换个兴趣或稍后再来看看")
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 state = gridState,

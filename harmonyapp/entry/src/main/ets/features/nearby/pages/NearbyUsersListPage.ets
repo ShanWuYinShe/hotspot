@@ -395,7 +395,7 @@ export struct NearbyUsersListPage {
           EmptyState({
             bare: true,
             icon: AppIcon.COMPASS,
-            title: '附近暂无其他用户',
+            title: '附近暂时没有匹配的用户',
             message: '可稍后再来，或发布一条动态让附近的人发现你',
             fillMode: true
           })
