@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,6 +50,7 @@ import com.hotspot.app.ui.components.NearbyLocationChip
 import com.hotspot.app.ui.components.NearbyMomentCard
 import com.hotspot.app.ui.components.NearbySectionHead
 import com.hotspot.app.ui.components.NearbyStatsCard
+import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.NearbyUserRow
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
@@ -201,14 +203,20 @@ fun NearbyScreen(
                         EmptyState(title = "附近还没有内容", description = "去发布第一条瞬间，或换个位置看看。")
                     }
                 } else {
-                    nearbyPeople.take(4).forEach { user ->
-                        NearbyUserRow(
-                            user = user,
-                            following = followStates[user.user.userId] ?: (user.relation?.isFollowing ?: false),
-                            followBusy = followBusy[user.user.userId] == true,
-                            onToggleFollow = { toggleFollow(user) },
-                            onClick = { onOpenUser(user.user.userId) },
-                        )
+                    // 附近的人预览包一张软岛卡（对齐设计稿 87:4409 / Web ListContainer bordered），
+                    // 行内不再自带横向留白，由卡片 contentPadding 统一。
+                    SystemCard(contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.xs)) {
+                        Column {
+                            nearbyPeople.take(4).forEach { user ->
+                                NearbyUserRow(
+                                    user = user,
+                                    following = followStates[user.user.userId] ?: (user.relation?.isFollowing ?: false),
+                                    followBusy = followBusy[user.user.userId] == true,
+                                    onToggleFollow = { toggleFollow(user) },
+                                    onClick = { onOpenUser(user.user.userId) },
+                                )
+                            }
+                        }
                     }
                 }
                 Spacer(Modifier.height(Spacing.lg))
