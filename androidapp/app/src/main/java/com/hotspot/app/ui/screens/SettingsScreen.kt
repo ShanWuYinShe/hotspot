@@ -304,49 +304,6 @@ fun SettingsScreen(
                 }
             }
             Spacer(Modifier.height(Spacing.xl))
-            SettingsSectionTitle(title = "账号与安全", subtitle = "修改登录密码、管理活跃设备登录态。")
-            Spacer(Modifier.height(Spacing.sm))
-            SystemCard(contentPadding = PaddingValues(vertical = Spacing.xs)) {
-                if (account?.userType == "temp") {
-                    ListRow(
-                        title = "升级为正式账号",
-                        subtitle = "设置用户名与密码，保留访客期间的内容",
-                        onClick = {
-                            upgradeLoginId = ""
-                            upgradePassword = ""
-                            upgradeConfirm = ""
-                            upgradeError = null
-                            showUpgrade = true
-                        },
-                    )
-                }
-                ListRow(
-                    title = "修改密码",
-                    subtitle = "定期更换密码，保护账号安全",
-                    onClick = {
-                        oldPassword = ""
-                        newPassword = ""
-                        confirmPassword = ""
-                        passwordError = null
-                        showChangePassword = true
-                    },
-                )
-                ListRow(
-                    title = "登录设备",
-                    subtitle = "查看活跃会话并下线陌生设备",
-                    onClick = onOpenSessions,
-                )
-                ListRow(
-                    title = "删除账号",
-                    subtitle = "永久注销账号，公开内容将匿名化保留",
-                    onClick = {
-                        deleteConfirmation = ""
-                        deleteError = null
-                        showDeleteAccount = true
-                    },
-                )
-            }
-            Spacer(Modifier.height(Spacing.xl))
             SettingsSectionTitle(title = "通知偏好", subtitle = "管理新消息、互动提及与关注流的系统提醒方式")
             Spacer(Modifier.height(Spacing.sm))
             SystemCard(contentPadding = PaddingValues(Spacing.md)) {
@@ -523,6 +480,49 @@ fun SettingsScreen(
                     description = if (statsVisible) "他人可查看你的瞬间/粉丝/关注统计" else "你的统计数据对他人隐藏",
                     visible = statsVisible,
                     onSelected = { index -> updatePrivacy(statsValue = index == 0) },
+                )
+            }
+            Spacer(Modifier.height(Spacing.xl))
+            SettingsSectionTitle(title = "账号与安全", subtitle = "修改登录密码、管理活跃设备登录态。")
+            Spacer(Modifier.height(Spacing.sm))
+            SystemCard(contentPadding = PaddingValues(vertical = Spacing.xs)) {
+                if (account?.userType == "temp") {
+                    ListRow(
+                        title = "升级为正式账号",
+                        subtitle = "设置用户名与密码，保留访客期间的内容",
+                        onClick = {
+                            upgradeLoginId = ""
+                            upgradePassword = ""
+                            upgradeConfirm = ""
+                            upgradeError = null
+                            showUpgrade = true
+                        },
+                    )
+                }
+                ListRow(
+                    title = "修改密码",
+                    subtitle = "定期更换密码，保护账号安全",
+                    onClick = {
+                        oldPassword = ""
+                        newPassword = ""
+                        confirmPassword = ""
+                        passwordError = null
+                        showChangePassword = true
+                    },
+                )
+                ListRow(
+                    title = "登录设备",
+                    subtitle = "查看活跃会话并下线陌生设备",
+                    onClick = onOpenSessions,
+                )
+                ListRow(
+                    title = "删除账号",
+                    subtitle = "永久注销账号，公开内容将匿名化保留",
+                    onClick = {
+                        deleteConfirmation = ""
+                        deleteError = null
+                        showDeleteAccount = true
+                    },
                 )
             }
             Spacer(Modifier.height(Spacing.xl))
