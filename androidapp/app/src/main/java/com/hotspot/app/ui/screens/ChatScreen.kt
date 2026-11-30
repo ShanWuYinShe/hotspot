@@ -1077,7 +1077,7 @@ private fun PrivateChatHeader(
         }
         Spacer(Modifier.width(Spacing.sm))
         Box {
-            Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarXs)
+            Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarSm)
             if (online) {
                 Box(
                     modifier = Modifier
