@@ -13,6 +13,7 @@ import type {
 	AuditLogItem,
 	AdminGeoStatsResponse,
 	AdminGeoDrilldownPage,
+	AdminTrafficStatsResponse,
 	StatsTimeRange,
 	AppConfig,
 	UpdateAppConfigRequest,
@@ -67,6 +68,12 @@ export async function adminStatsGeoDrilldown(params: {
 	time_range?: StatsTimeRange | null;
 	pagination?: { limit?: number; cursor?: string };
 }) { return request<AdminGeoDrilldownPage>(Endpoints.Admin.Stats.Drilldown, params); }
+
+// 流量统计（分时段 PV/UV + 热门页面）
+export async function adminStatsTraffic(params?: {
+	range?: '24h' | '7d' | '30d';
+	bucket?: 'hour' | 'day';
+}) { return request<AdminTrafficStatsResponse>(Endpoints.Admin.Stats.Traffic, params ?? {}); }
 
 // 应用配置
 export async function adminGetAppConfig()                { return request<AppConfig>(Endpoints.Admin.AppConfig.Get); }

@@ -1389,6 +1389,34 @@ export interface AdminGeoStatsResponse {
 	trends: AdminGeoStatsTrendPoint[];
 }
 
+export interface AdminTrafficStatsTotals {
+	pv: number;
+	uv: number;
+}
+
+export interface AdminTrafficSeriesPoint {
+	bucket: string;
+	pv: number;
+	uv: number;
+}
+
+export interface AdminTrafficTopPage {
+	path: string;
+	pv: number;
+	uv: number;
+}
+
+export interface AdminTrafficStatsResponse {
+	generated_at: string;
+	range: '24h' | '7d' | '30d';
+	bucket: 'hour' | 'day';
+	start: string;
+	end: string;
+	totals: AdminTrafficStatsTotals;
+	series: AdminTrafficSeriesPoint[];
+	top_pages: AdminTrafficTopPage[];
+}
+
 export interface AdminGeoDrilldownItem {
 	object_id: string;
 	title: string;

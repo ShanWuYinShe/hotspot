@@ -1243,3 +1243,36 @@ interface PublicBootstrapRequest {
 **Response**: `ApiResponse<PublicBootstrapData>`
 
 **说明**：这是**聚合端点**，不引入新数据，仅合并现有端点的响应；各字段语义与原端点完全一致。客户端应优先调用此端点；各原子端点（`meta`/`client_config` 等）仍保留，供需要单项刷新的场景。
+
+---
+
+## 流量采集（traffic）
+
+### POST /public/v1/traffic/collect
+
+匿名页面访问上报，用于站点流量统计（PV/UV 分时段聚合）。Web 端每次路由切换上报一次 `pathname`。
+
+- **认证**: 无（本节点纯匿名；不解析 Token）
+- **限流**: 按 IP 维度（`api_spec_base.md`「限流策略」）
+- **隐私口径（契约级）**: 服务端只存 `visitor_hash = sha256(visitor_id + "|" + Asia/Shanghai 日期)`、`path`、`referrer_host`、`occurred_at`；**不存 IP、User-Agent、账号身份**；管理端只返回聚合结果。
+- **路径过滤**: `/api/`、`/public/`、`/_app/` 前缀不上报（服务端静默忽略）
+
+**Request**: `CollectTrafficRequest`
+```typescript
+interface CollectTrafficRequest {
+  visitor_id: string;   // 客户端匿名标识（localStorage UUID，8-128 字符；非账号身份）
+  path: string;         // 页面 pathname（不含 query/hash，1-512 字符）
+  referrer?: string;    // 完整 referrer URL（可选；服务端只保留 http(s) host）
+}
+```
+
+**Response**: `ApiResponse<TrafficCollectResult>`
+```typescript
+interface TrafficCollectResult {
+  ok: boolean;
+}
+```
+
+**参数校验**（不合法返回 `10000`）：visitor_id 长度/控制字符非法、path 不以 `/` 开头或超长、path 含 query/hash 之外的空白/控制字符。
+
+**说明**：写入失败不影响页面；客户端上报必须 `keepalive` 且忽略错误（流量统计为旁路能力）。

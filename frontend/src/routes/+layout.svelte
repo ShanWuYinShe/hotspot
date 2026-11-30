@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import '../styles/index.css';
+	import { afterNavigate } from '$app/navigation';
 	import { setApiBaseUrl } from '@/api';
 	import { auth, initAuth } from '@/stores/auth.svelte';
 	import { initWs } from '@/stores/ws.svelte';
@@ -10,6 +11,7 @@
 	import { initMapSource } from '@/stores/mapSource.svelte';
 	import { initPlatform, platform } from '@/stores/platform.svelte';
 	import { loadShell, shellKindFor } from '@/lib/shell-loader';
+	import { trackPageView } from '@/lib/traffic';
 	import AuthGate from '@/components/auth/AuthGate.svelte';
 	import BootSplash from '@/components/shared/BootSplash.svelte';
 	import AmbientBackdrop from '@/components/layout/ambient/AmbientBackdrop.svelte';
@@ -26,6 +28,10 @@
 	// 地图源偏好（高德/OSM）持久化初值，设置页与地图页共享。
 	initMapSource();
 	void initPlatform();
+	// 匿名流量上报：路由切换后上报 pathname（keepalive，失败静默）。
+	afterNavigate((nav) => {
+		if (nav.to) trackPageView(nav.to.url.pathname);
+	});
 	// 启动阶段（BootSplash 等待 auth/session 期间）预取当前端外壳 chunk：与 auth
 	// 请求并行，避免 BootSplash 结束后才开始下载外壳（慢网下等于多一个串行 RTT）。
 	void loadShell(shellKindFor(platform.platform, platform.orientation)).catch(() => {});

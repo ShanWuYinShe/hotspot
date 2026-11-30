@@ -50,7 +50,8 @@
 		{ id: 'announcements', label: '公告', href: `${ROUTES.admin}/announcements` },
 		{ id: 'rbac', label: '角色权限', href: `${ROUTES.admin}/rbac` },
 		{ id: 'audit', label: '审计日志', href: `${ROUTES.admin}/audit` },
-		{ id: 'config', label: '系统配置', href: `${ROUTES.admin}/config` }
+		{ id: 'config', label: '系统配置', href: `${ROUTES.admin}/config` },
+		{ id: 'traffic', label: '流量统计', href: `${ROUTES.admin}/traffic` }
 	];
 
 	const pathname = $derived(page.url.pathname);
@@ -63,6 +64,7 @@
 	const MODULE_HEADINGS: Record<string, string> = {
 		overview: '管理后台',
 		stats: '地理统计',
+		traffic: '流量统计',
 		users: '用户管理',
 		groups: '群组管理',
 		reports: '举报裁决',

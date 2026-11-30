@@ -85,7 +85,7 @@
 | `admin.groups.write` | 解散群组 |
 | `admin.audit.read` | 查看审计日志（不含 ip_address） |
 | `admin.audit.read_ip` | 查看审计日志 IP 地址（需同时具备 admin.audit.read） |
-| `admin.stats.read` | 查看平台统计分析（地理聚合排名） |
+| `admin.stats.read` | 查看平台统计分析（地理聚合排名、流量统计） |
 
 **角色模型**：
 - **superadmin**：`permissions=['*']`，拥有全部权限键；仅 PII 键（`read_ip` ×2）要求显式持有
