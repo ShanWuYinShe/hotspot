@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +43,7 @@ import com.hotspot.app.AppContainer
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.NotifyItem
 import com.hotspot.app.data.model.SystemAnnouncementItem
+import com.hotspot.app.ui.components.Avatar
 import com.hotspot.app.ui.components.Badge
 import com.hotspot.app.ui.components.BadgeTone
 import com.hotspot.app.ui.components.ButtonSize
@@ -378,6 +381,9 @@ fun NotifyScreen(
 @Composable
 private fun NotificationRow(item: NotifyItem, onClick: () -> Unit) {
     val colors = HotSpotTheme.colors
+    val actor = payloadObject(item)?.get("actor")?.jsonObject
+    val actorName = actor?.get("nickname")?.jsonPrimitive?.contentOrNull.orEmpty()
+    val actorAvatar = actor?.get("avatar_url")?.jsonPrimitive?.contentOrNull
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -387,14 +393,40 @@ private fun NotificationRow(item: NotifyItem, onClick: () -> Unit) {
             .padding(horizontal = Spacing.md, vertical = Spacing.md2),
         verticalAlignment = Alignment.Top,
     ) {
-        Box(
-            modifier = Modifier
-                .padding(top = 6.dp)
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(if (item.isRead) androidx.compose.ui.graphics.Color.Transparent else colors.accent),
-        )
-        Spacer(Modifier.width(Spacing.sm))
+        Box {
+            if (actorName.isNotBlank()) {
+                Avatar(
+                    name = actorName,
+                    imageUrl = actorAvatar,
+                    size = 40.dp,
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                        .background(colors.accentSoftBg),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Notifications,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = colors.textAccentOnSoft,
+                    )
+                }
+            }
+            if (!item.isRead) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(colors.accent),
+                )
+            }
+        }
+        Spacer(Modifier.width(Spacing.md))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
