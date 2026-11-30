@@ -1819,3 +1819,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 
 - 通知/消息/群组等复用 `SearchInput` 的搜索框，有内容时右侧显示清空按钮；
 - 48dp 命中、`contentDescription=清空搜索`、点击后焦点保持；真机 YAL-AL50 改前/改后同条件截图。
+
+### Android 通知分类过滤（已修复）
+
+- 根因：原始 type（reaction_added 等）与分类 id（reaction 等）直接比较；
+- 修复：按 Web 同口径归一后比较，点赞/关注/评论/附近均有数据；
+- 真机 YAL-AL50：点赞档改前空态、改后有「有人回应了你的内容 · 👍」；单测通过。

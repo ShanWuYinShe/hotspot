@@ -9,10 +9,10 @@ import org.junit.Test
 
 class NotifyFilterTest {
     private val items = listOf(
-        NotifyItem(notifyId = "n1", type = "reaction", isRead = false),
-        NotifyItem(notifyId = "n2", type = "follow", isRead = true),
-        NotifyItem(notifyId = "n3", type = "comment", isRead = false, payload = buildJsonObject { put("text", "云龙湖") }),
-        NotifyItem(notifyId = "n4", type = "nearby", isRead = true, payload = JsonNull),
+        NotifyItem(notifyId = "n1", type = "reaction_added", isRead = false),
+        NotifyItem(notifyId = "n2", type = "new_follower", isRead = true),
+        NotifyItem(notifyId = "n3", type = "moment_commented", isRead = false, payload = buildJsonObject { put("text", "云龙湖") }),
+        NotifyItem(notifyId = "n4", type = "nearby_new_moment", isRead = true, payload = JsonNull),
     )
 
     @Test
