@@ -1693,6 +1693,17 @@ Android 个人中心此前在 `presenceStatus == "online"` 时给昵称叠「在
 - 昵称/handle/简介/所在地/统计/按钮/列表均不变。
 
 设计稿 87:3393 无该徽标，**无需改画布**。
+
+## 设置页：副标题回归 PageHeader · #559
+
+Web 设置页用 `PageHeader title="设置" subtitle="管理你的账号偏好、主题外观与系统选项"`，副标题是标题下方普通文字；
+Android 此前把副标题塞进一个孤立的白色胶囊 `SettingsSubtitleChip`，悬在页头下方、与标题左对齐错位，也和其它页面的页头副标题口径不一致。本次对齐：
+
+- 副标题传给 `PageHeader`，删除 `SettingsSubtitleChip`；
+- 内容顶距保留 `Spacing.lg`；
+- 其余分区/设置项不变。
+
+设置页无独立画板；本次统一 PageHeader 组件口径，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
