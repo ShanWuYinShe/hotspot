@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -591,6 +592,130 @@ fun NearbyGroupCard(
 }
 
 /** 附近瞬间 · 网格卡（设计稿 87:3995：日期胶囊 + 图/文 + 作者 + 互动计数）。 */
+
+/** 附近群组叶子页 · 列表卡（设计稿 87:3798）：圆形首字头像 + 分类/状态角标 + 成员/距离 + 小号加入按钮。
+ *  与枢纽页的封面卡（NearbyGroupCard）区分：叶子页信息更紧凑，加入按钮右对齐而非通栏。 */
+@Composable
+fun NearbyGroupListCard(
+    group: GroupItem,
+    joined: Boolean,
+    pending: Boolean,
+    busy: Boolean,
+    onClick: () -> Unit,
+    onJoin: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = HotSpotTheme.colors
+    Box(
+        modifier = modifier
+            .shadow(1.dp, AppShapes.card, ambientColor = colors.shadowDark, spotColor = colors.shadowDark)
+            .clip(AppShapes.card)
+            .background(colors.island)
+            .clickable(onClick = onClick),
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(104.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .size(64.dp)
+                        .clip(CircleShape)
+                        .background(colors.accentSoftBg),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = group.group.name.trim().take(1).ifEmpty { "群" },
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.accent,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(Spacing.sm)
+                        .clip(AppShapes.pill)
+                        .background(colors.textPrimary)
+                        .padding(horizontal = Spacing.sm2, vertical = 2.dp),
+                ) {
+                    Text(
+                        text = group.tags.firstOrNull() ?: "其他",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.island,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(Spacing.sm)
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(if (joined) colors.online else colors.textPrimary.copy(alpha = 0.35f)),
+                )
+            }
+            Column(Modifier.padding(Spacing.md)) {
+                Text(
+                    text = group.group.name.ifBlank { "未命名群组" },
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(Spacing.xs))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = group.group.membersCount.toString() + " 人",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.textSecondary,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    val distance = nearbyDistanceLabel(group.location?.distance)
+                    if (distance != null) {
+                        Icon(
+                            imageVector = Icons.Filled.Place,
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp),
+                            tint = colors.textSecondary,
+                        )
+                        Spacer(Modifier.width(2.dp))
+                        Text(
+                            text = distance,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textSecondary,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(Spacing.sm))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Box(
+                        modifier = Modifier
+                            .widthIn(min = 72.dp)
+                            .clip(AppShapes.pill)
+                            .background(if (joined) colors.subtle else colors.accentSoftBg)
+                            .clickable(enabled = !joined && !pending && !busy, onClick = onJoin)
+                            .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = when {
+                                joined -> "已加入"
+                                pending -> "已申请"
+                                else -> "加入"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (joined) colors.textSecondary else colors.accent,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
 @Composable
 fun NearbyMomentCard(
     moment: MomentItem,
