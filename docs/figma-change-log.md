@@ -1913,6 +1913,14 @@ Android 通知页把契约原始 `type` 直接与分类档 id 比较（`reaction
 - `NotifyFilter.kt` 增加 `notifyCategoryOf` 映射（reaction_added→reaction、new_follower/mutual_follow→follow、moment_commented/comment_reply/mentioned/group_mentioned→comment、nearby_new_moment→nearby）；
 - 单测 fixture 从归一后的 type 改为契约原始 type，并补映射用例；
 - 设计稿分类档定义不变，无需改画布。
+
+## Android 搜索页补清空按钮 · 输入件一致性
+
+上一轮给共用 `SearchInput` 补了清空按钮；全局搜索页 `SearchScreen` 使用 `SystemInput` 自绘关键字框，仍未接清空入口，有内容时只能逐字删除。
+
+- `SearchScreen` 关键字框补 `trailing` 清空按钮（`ic_close`，48dp 命中，`contentDescription=清空搜索`），仅非空时显示；
+- 清空同时重置 `tagFilter` 与 `submitted`，避免清空后仍停留在上次分类/结果；
+- Figma 搜索页为静态空态，清空属输入件交互态，无需改画布。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
