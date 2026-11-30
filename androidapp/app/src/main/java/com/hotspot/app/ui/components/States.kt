@@ -71,6 +71,7 @@ fun EmptyState(
     description: String? = null,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    actionVariant: ButtonVariant = ButtonVariant.SECONDARY,
     icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.Refresh,
     iconTone: EmptyStateIconTone = EmptyStateIconTone.SUBTLE,
     /** 自定义图标槽（矢量资源等 ImageVector 之外的图标）；提供时覆盖 [icon]。 */
@@ -130,7 +131,7 @@ fun EmptyState(
         }
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(Spacing.lg))
-            SystemButton(text = actionLabel, onClick = onAction, variant = ButtonVariant.SECONDARY, size = ButtonSize.SM)
+            SystemButton(text = actionLabel, onClick = onAction, variant = actionVariant, size = ButtonSize.SM)
         }
     }
 }

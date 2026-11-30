@@ -135,6 +135,7 @@ private fun MainScaffold() {
                         onOpenMoment = { momentId -> navController.navigate(Routes.moment(momentId)) },
                         onOpenUser = { userId -> openUser(userId) },
                         onOpenMap = { navController.navigate(Routes.NEARBY_MAP) },
+                        onPublish = { navController.navigate(Routes.PUBLISH) },
                     )
                 }
                 composable(Routes.NEARBY_MAP) {

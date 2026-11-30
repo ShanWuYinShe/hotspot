@@ -1966,6 +1966,15 @@ Figma 移动端个人中心区块标题字符为「我的内容」（`564:21`，
 - Android 附近的人：「附近暂时没有人」→「附近暂时没有匹配的用户」；
 - Harmony 附近的人：「附近暂无其他用户」→「附近暂时没有匹配的用户」；
 - Web 已符合规范，不改；无视觉样式变化，画板本身无需修改。
+
+## 附近瞬间空态补主按钮 · 1117:35
+
+Figma 空态规范 `1117:35` 要求「图标 + 标题 + 描述 + 主按钮」；Web/Android 此前只有文案。
+
+- Web `EmptyState` 增加「发布第一条瞬间」主按钮，打开发布浮层；标签筛选空态不显示发布按钮；
+- Android `NearbyMomentsScreen` 增加同文案主按钮并接 `Routes.PUBLISH`；仅默认「全部」档显示，标签筛选空态不显示；
+- `EmptyState` 新增 `actionVariant` 可选参数（默认 SECONDARY 不变），本页显式 PRIMARY 对齐规范；
+- 鸿蒙无附近瞬间子页，本轮不改；画板无需修改。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
