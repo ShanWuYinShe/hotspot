@@ -295,24 +295,6 @@
 					{#snippet icon()}
 						<Bell class="size-7" strokeWidth={1.5} aria-hidden="true" />
 					{/snippet}
-					{#snippet extra()}
-						<div class="mt-1 flex flex-wrap items-center justify-center gap-2">
-							<Button
-								type="button"
-								variant="soft"
-								size="sm"
-								onclick={() => void goto(ROUTES.nearbyPeople)}
-								class="hit-slop"
-							>去附近看看</Button>
-							<Button
-								type="button"
-								variant="soft"
-								size="sm"
-								onclick={() => void goto(ROUTES.nearbyMoments)}
-								class="hit-slop"
-							>逛逛热门瞬间</Button>
-						</div>
-					{/snippet}
 				</EmptyState>
 			{/if}
 		</div>

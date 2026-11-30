@@ -1890,6 +1890,13 @@ Figma `通知空态`（`1111:35`）与 Web `/notify` 的分类空态描述为「
 - Android `NotifyScreen` 分类空态描述改为「换个分类看看，或去附近逛逛。」；
 - 标题「该分类下暂无通知」、图标与无 CTA 约定不变；
 - 设计稿本身无画布变更（文案已与 Web 一致），仅实现对齐。
+
+## Web 通知空态去除额外 CTA · 通知空态
+
+Figma `通知空态`（`1111:35`）约定「图标 + 标题 + 描述，无 CTA」，Android 已按此实现；Web `/notify` 在未读/分类/搜索空态额外渲染「去附近看看 / 逛逛热门瞬间」按钮，与设计稿、Android 不一致。
+
+- 移除 Web `EmptyState` 的 `extra` CTA 片段；标题、描述、图标保持不变；
+- 三端空态统一为无 CTA；搜索框自身的「清空搜索」输入辅助保留。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
