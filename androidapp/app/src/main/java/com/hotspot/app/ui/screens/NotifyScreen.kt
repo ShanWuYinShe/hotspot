@@ -387,6 +387,33 @@ private fun NotificationRow(item: NotifyItem, onClick: () -> Unit) {
                     imageUrl = actorAvatar,
                     size = 40.dp,
                 )
+                val badgeRes = when {
+                    item.type.contains("reaction") || item.type.contains("like") -> R.drawable.ic_heart
+                    item.type.contains("comment") || item.type.contains("reply") || item.type.contains("mention") -> R.drawable.ic_nav_messages
+                    item.type.contains("follow") -> R.drawable.ic_row_following
+                    item.type.contains("group") -> R.drawable.ic_discovery_users
+                    else -> null
+                }
+                if (badgeRes != null) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(16.dp)
+                            .clip(CircleShape)
+                            .background(colors.surface)
+                            .padding(2.dp)
+                            .clip(CircleShape)
+                            .background(colors.accent),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(badgeRes),
+                            contentDescription = null,
+                            modifier = Modifier.size(9.dp),
+                            tint = colors.textOnAccent,
+                        )
+                    }
+                }
             } else {
                 Box(
                     modifier = Modifier
