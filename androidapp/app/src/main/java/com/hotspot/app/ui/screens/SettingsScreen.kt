@@ -82,7 +82,7 @@ import kotlinx.coroutines.launch
 
 /**
  * 设置（设计稿 87:4864）：账号信息（编辑资料入口）/ 外观与显示（三主题 + 明暗三档）/
- * 系统与关于（版本、我的举报、退出登录）。
+ * 系统与关于（版本、检查更新、屏蔽名单、退出登录）。
  * 主题偏好持久化在 ThemeController（SharedPreferences），切换即时生效。
  * 「地图与位置」展示当前浏览锚点（/map 选点页写入；未设置时回退默认位置），可跳转地图选点或恢复默认。
  */
@@ -481,6 +481,17 @@ fun SettingsScreen(
                     visible = statsVisible,
                     onSelected = { index -> updatePrivacy(statsValue = index == 0) },
                 )
+                Spacer(Modifier.height(Spacing.md))
+                ListRow(
+                    title = "我的举报",
+                    subtitle = "查看举报处理进度与结果",
+                    onClick = onOpenReports,
+                )
+                ListRow(
+                    title = "我的分享",
+                    subtitle = "管理已创建的分享链接与撤销记录",
+                    onClick = onOpenShares,
+                )
             }
             Spacer(Modifier.height(Spacing.xl))
             SettingsSectionTitle(title = "账号与安全", subtitle = "修改登录密码、管理活跃设备登录态。")
@@ -710,16 +721,6 @@ fun SettingsScreen(
                             }
                         }
                     },
-                )
-                ListRow(
-                    title = "我的分享",
-                    subtitle = "管理已创建的分享链接与撤销记录",
-                    onClick = onOpenShares,
-                )
-                ListRow(
-                    title = "我的举报",
-                    subtitle = "查看举报处理进度与结果",
-                    onClick = onOpenReports,
                 )
                 ListRow(
                     title = "屏蔽名单",
