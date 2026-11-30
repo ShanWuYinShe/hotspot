@@ -1543,6 +1543,17 @@ Android 上一轮只补了头像/铃铛块。本次对齐：
 - 未读点仍在头像右上，与右下角标不冲突。
 
 设计稿通知行未细化类型角标；本次对齐 Web 语义，**无需改画布**。
+
+## 通知中心：时间统一为「M月D日 HH:mm」· #546
+
+设计稿通知行时间写作「10月27日 22:00」；Web `formatMomentTime` 也输出「昨天 HH:mm / M月D日 HH:mm / 跨年 YYYY年M月D日 HH:mm」。
+Android 通知行用 `TimeFormat.relative`，同一屏出现「2 天前」「11-23 00:06」「11-10 09:50」三种粒度。本次对齐：
+
+- 新增 `notifyTimeText`：`dateLabel + clock` 组合（今天/昨天走 dateLabel 文案）；
+- 通知行与公告卡统一使用该函数；
+- 相对时间仍保留在信息流卡片（feedRelative），互不影响。
+
+设计稿已有该时间格式，**无需改画布**。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

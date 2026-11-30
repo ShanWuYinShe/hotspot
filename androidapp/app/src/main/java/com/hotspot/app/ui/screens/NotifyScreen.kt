@@ -451,7 +451,7 @@ private fun NotificationRow(item: NotifyItem, onClick: () -> Unit) {
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = TimeFormat.relative(item.createdAt),
+                    text = notifyTimeText(item.createdAt),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textSecondary,
                 )
@@ -470,6 +470,12 @@ private fun NotificationRow(item: NotifyItem, onClick: () -> Unit) {
         }
     }
 }
+
+/** 通知时间：与公告卡一致，M月D日 HH:mm（今天/昨天走 dateLabel 文案）。 */
+private fun notifyTimeText(iso: String): String =
+    listOf(TimeFormat.dateLabel(iso), TimeFormat.clock(iso))
+        .filter { it.isNotBlank() }
+        .joinToString(" ")
 
 private fun payloadObject(item: NotifyItem): JsonObject? = try {
     item.payload as? JsonObject
@@ -615,9 +621,7 @@ private fun AnnouncementCard(announcement: SystemAnnouncementItem) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val time = listOf(TimeFormat.dateLabel(announcement.createdAt), TimeFormat.clock(announcement.createdAt))
-                .filter { it.isNotBlank() }
-                .joinToString(" ")
+            val time = notifyTimeText(announcement.createdAt)
             if (time.isNotBlank()) {
                 Spacer(Modifier.width(Spacing.sm))
                 Text(
