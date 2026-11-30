@@ -1921,6 +1921,14 @@ Android 通知页把契约原始 `type` 直接与分类档 id 比较（`reaction
 - `SearchScreen` 关键字框补 `trailing` 清空按钮（`ic_close`，48dp 命中，`contentDescription=清空搜索`），仅非空时显示；
 - 清空同时重置 `tagFilter` 与 `submitted`，避免清空后仍停留在上次分类/结果；
 - Figma 搜索页为静态空态，清空属输入件交互态，无需改画布。
+
+## Web 桌面聊天页头头像对齐 40 · 会话头
+
+Android 会话头头像为 `Dimens.avatarSm = 40dp`，Figma 移动端私聊页头头像为 40×40（node `934:101`）；Web 桌面分栏 `compact` 分支用 36，三端不一致。
+
+- `ChatView` 会话头头像统一 `size={40}`（桌面/移动一致）；
+- DOM 实测：改前 `width: 2.25rem`（36）→ 改后 `width: 2.5rem`（40）；
+- Figma 桌面画板此前未绘制会话头头像，本次以移动端 40 规格与 Android 为准；桌面画板补头像另立任务。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
