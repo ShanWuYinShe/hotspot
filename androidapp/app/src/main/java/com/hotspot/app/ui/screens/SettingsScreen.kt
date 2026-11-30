@@ -233,14 +233,17 @@ fun SettingsScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-        PageHeader(title = "设置", onBack = onBack)
+        PageHeader(
+            title = "设置",
+            subtitle = "管理你的账号偏好、主题外观与系统选项",
+            onBack = onBack,
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Spacing.lg),
         ) {
-            SettingsSubtitleChip("管理你的账号偏好、主题外观与系统选项")
             Spacer(Modifier.height(Spacing.lg))
             SettingsSectionTitle(title = "账号信息", subtitle = "当前登录的账号信息与个人主页入口")
             Spacer(Modifier.height(Spacing.sm))
@@ -1078,24 +1081,6 @@ private fun releaseHighlights(notes: String): String {
 
 private fun formatAnchorCoordinates(anchor: BrowseAnchor): String =
     String.format(java.util.Locale.US, "%.4f, %.4f", anchor.latitude, anchor.longitude)
-
-@Composable
-private fun SettingsSubtitleChip(text: String) {
-    val colors = HotSpotTheme.colors
-    Box(
-        modifier = Modifier
-            .clip(AppShapes.pill)
-            .background(colors.island)
-            .border(1.dp, colors.borderSubtle, AppShapes.pill)
-            .padding(horizontal = Spacing.md2, vertical = Spacing.xs),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.textSecondary,
-        )
-    }
-}
 
 @Composable
 private fun VisibilityToggle(
