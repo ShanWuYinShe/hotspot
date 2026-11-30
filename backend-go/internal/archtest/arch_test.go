@@ -81,6 +81,7 @@ var tableOwners = map[string]string{
 	"reports":                          "reports",
 	"shares":                           "share",
 	"system_announcements":             "system",
+	"traffic_events":                   "traffic",
 	"user_profile_tags":                "users",
 	"user_relations":                   "users",
 	"user_settings":                    "users",
