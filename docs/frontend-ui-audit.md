@@ -1938,3 +1938,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 
 - 通知/公告空态图标改为铃铛，与 Web/Android 一致；
 - 真机离线，仅 CompileArkTS 验证。
+
+### 通知筛选按压反馈与公告搜索
+
+- Android tab 去掉矩形 ripple，仅保留选中下划线；
+- 公告档保留搜索框，本地过滤公告标题/内容；
+- Web/Android 改前（无搜索）与改后（搜索 + 过滤空态）截图。

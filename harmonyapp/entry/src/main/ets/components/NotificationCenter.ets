@@ -156,11 +156,12 @@ export struct NotificationCenter {
       }
     }
     if (this.selectedFilter === 'announcement') {
-      return this.announcements.length > 0 ? [{
+      const visible = this.visibleAnnouncements();
+      return visible.length > 0 ? [{
         key: `announcement-${this.listVersion}`,
         kind: 'announcements',
         label: '平台公告',
-        count: this.announcements.length,
+        count: visible.length,
         showBell: false,
         items: []
       }] : [];
@@ -184,6 +185,17 @@ export struct NotificationCenter {
     }
 
     return entries;
+  }
+
+  /** 公告档本地过滤：公告不参与通知搜索接口，复用搜索框做标题/内容匹配。 */
+  private visibleAnnouncements(): SystemAnnouncementItem[] {
+    const keyword = this.searchKeyword.trim().toLowerCase();
+    if (!keyword) {
+      return this.announcements;
+    }
+    return this.announcements.filter((item: SystemAnnouncementItem) =>
+      item.title.toLowerCase().includes(keyword) || item.content.toLowerCase().includes(keyword)
+    );
   }
 
   private getPalette() {
@@ -642,7 +654,7 @@ export struct NotificationCenter {
       .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG })
 
       // 搜索框（通知数量多时快速定位；契约无 keyword：加载全部分页后本地筛选）
-      if (this.isLoggedIn && this.selectedFilter !== 'announcement' && (this.visibleNotifications.length > 0 || this.searchKeyword.trim().length > 0)) {
+      if (this.isLoggedIn && (this.visibleNotifications.length > 0 || this.searchKeyword.trim().length > 0)) {
         SystemInput({
           value: this.searchKeyword,
           placeholder: '搜索通知内容 / 用户 / 类型…',
@@ -832,7 +844,7 @@ export struct NotificationCenter {
         .width('100%')
         .layoutWeight(1)
         .justifyContent(FlexAlign.Center)
-      } else if (this.selectedFilter === 'announcement' ? this.announcements.length === 0 : this.visibleNotifications.length === 0) {
+      } else if (this.selectedFilter === 'announcement' ? this.visibleAnnouncements().length === 0 : this.visibleNotifications.length === 0) {
         Refresh({ refreshing: $$this.isRefreshing, builder: RefreshIndicator }) {
           Column({ space: DesignConstants.SPACING.MD }) {
             SystemIcon({
@@ -984,10 +996,10 @@ export struct NotificationCenter {
   @Builder
   private buildAnnouncementsSection() {
     Column({ space: DesignConstants.SPACING.SM }) {
-      this.buildGroupHeader('平台公告', this.announcements.length, false)
+      this.buildGroupHeader('平台公告', this.visibleAnnouncements().length, false)
 
       Column({ space: DesignConstants.SPACING.SM }) {
-        ForEach(this.announcements, (item: SystemAnnouncementItem) => {
+        ForEach(this.visibleAnnouncements(), (item: SystemAnnouncementItem) => {
           Column({ space: DesignConstants.SPACING.XS }) {
             Row({ space: DesignConstants.SPACING.SM }) {
               Text(this.announcementSeverityLabel(item.severity))
