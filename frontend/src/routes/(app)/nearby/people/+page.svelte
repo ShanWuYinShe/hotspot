@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { smartBack } from '@/lib/smart-back';
 	import { ArrowUp, Map as MapIcon, MapPin, Search, Users } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { platform } from '@/stores/platform.svelte';
@@ -35,6 +36,7 @@
 <StandardPageLayout contentClassName="pt-3 lg:pt-4 pb-6">
 	{#snippet header()}
 		<PageHeader
+			onBack={() => smartBack()}
 			variant="integrated"
 			title="附近的人"
 			subtitle={data.pageSubtitle}

@@ -1157,6 +1157,13 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - 页面性能纪律：内容页 `getAnimations()`=0、will-change 0、longtask 0、滚动 60fps；
   `main` computed `scroll-behavior:auto`。
 
+### 21.12.1 移动端返回键（强制）
+
+- 仅底部导航一级页（首页 / 附近 / 消息 / 我的等）可以没有页内返回钮；
+- 凡不在底部导航中的页面，移动端必须提供返回钮（Web `PageHeader onBack`、Android `PageHeader onBack`、Harmony `SurfaceIconButton`）；
+- 返回钮占用标题左缘时，标题让位右移；标题与定位/副标题无法同行时，副标题另起一行，不得截断；
+- 新增非一级页时一并检查返回钮与设计稿，避免只靠系统返回。
+
 ### 21.13 宽屏填充与列表轴（强制）
 
 > 背景：页头与正文轴漂移、宽屏填充率低、BSP 瓦片墙左缘偏移，根因都是「页面自设窄列但页头

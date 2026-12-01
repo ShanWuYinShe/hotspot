@@ -19,6 +19,7 @@
 	import { openComposer } from '@/stores/composer.svelte';
 	import { ROUTES } from '@/lib/routes';
 	import { contentFade } from '@/lib/motion';
+	import { smartBack } from '@/lib/smart-back';
 	import { useNearbyMomentsData } from './shared/useNearbyMomentsData.svelte';
 
 	// 附近瞬间（/nearby/moments）：纯地理轴页面（按距离排序的 nearby feed）。
@@ -34,6 +35,7 @@
 <StandardPageLayout contentClassName="pt-3 lg:pt-4 pb-6">
 	{#snippet header()}
 		<PageHeader
+			onBack={() => smartBack()}
 			variant="integrated"
 			title="附近瞬间"
 			subtitle={data.pageSubtitle}
