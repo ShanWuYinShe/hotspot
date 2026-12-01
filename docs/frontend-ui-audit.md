@@ -1884,3 +1884,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - Web `TabBar` 新增 `activeTone`，附近三页用 solid：accent 实底 + 反色字；
 - Harmony `TabsPillGroup` 新增 `filterSolid`，附近的人页启用；
 - Web 390×900 同页改前/改后截图；Harmony CompileArkTS 通过（真机仍离线，无法截图）。
+
+### 通知中心筛选 tab（三端文字型）
+
+- 按 87:4613 由胶囊改为纯文字：选中深字 semibold + accent 未读徽标，未选中灰字；
+- Web TabBar 新增 text 变体；Android 替换 TabPills；Harmony TabsPillGroup 新增 text 变体；
+- Web 390×900 与 Android 真机改前/改后截图；Harmony CompileArkTS 通过。

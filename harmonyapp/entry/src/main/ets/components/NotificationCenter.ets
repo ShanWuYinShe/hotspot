@@ -648,8 +648,11 @@ export struct NotificationCenter {
       // 过滤器标签（游客态隐藏，对齐 web 通知访客引导无筛选行）
       if (this.isLoggedIn) {
         TabsPillGroup({
-          variant: 'pills',
-          tabs: this.filterOptions.map((filter: NotificationFilterOption) => ({ label: filter.label } as TabItem)),
+          variant: 'text',
+          tabs: this.filterOptions.map((filter: NotificationFilterOption) => ({
+            label: filter.label,
+            count: filter.key === 'all' ? this.getUnreadCount() : undefined
+          } as TabItem)),
           activeIndex: this.filterOptions.findIndex((filter: NotificationFilterOption) => filter.key === this.selectedFilter),
           actions: {
             onChange: (index: number) => {
