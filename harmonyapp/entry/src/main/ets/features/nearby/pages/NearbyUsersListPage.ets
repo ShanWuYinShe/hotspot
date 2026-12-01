@@ -285,31 +285,13 @@ export struct NearbyUsersListPage {
           // 附近域页头标题对齐 web 18px/600（audit §2.3 页头分档）
           titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
           titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
-          // 对齐 web 移动端 /nearby/people：底栏仍在，页头不显示返回钮（标题左对齐）
-          showBackButton: false,
+          // 二级页：必须显示返回钮（移动端非底部导航页返回规则）
+          showBackButton: true,
+          onBack: () => { AppRouter.pop(); },
           backgroundVariant: 'transparent',
           hasBelowContent: true,
           showDivider: false
         }) {
-          // trailing：搜索/地图两个页面级工具入口（对齐 web 移动端 /nearby/people 页头
-          // trailing —— 内页统一 surface 浅底圆钮、gap 8；此前误用 ghost，与 web 内页不一致）。
-          // 计数（N 人）前端移动端不在 header 尾部，是正文里的统计；此处不再挤占标题行。
-          Row({ space: DesignConstants.SPACING.SM }) {
-            SurfaceIconButton({
-              icon: AppIcon.SEARCH,
-              accessibilityLabel: '搜索',
-              kind: 'neutral',
-              buttonSize: DesignConstants.LAYOUT.ICON_BUTTON_SIZE,
-              onPress: () => AppRouter.push(PageNames.SEARCH)
-            })
-            SurfaceIconButton({
-              icon: AppIcon.MAP,
-              accessibilityLabel: '地图浏览',
-              kind: 'neutral',
-              buttonSize: DesignConstants.LAYOUT.ICON_BUTTON_SIZE,
-              onPress: () => AppRouter.push(PageNames.LOCATION_PICKER)
-            })
-          }
         }
 
         // 筛选区（对齐 web nearby/people 移动端 below）：分类胶囊占整行，排序在其下方右对齐

@@ -2110,6 +2110,14 @@ Android 通知空态沿用 `EmptyState` 默认 Refresh 图标；Web/Figma 空态
 - Web `isSubPagePath` 纳入附近 people/groups/moments；
 - Android `bottomBarRoutes` 收敛为 tabRoutes，附近子页不再显示底栏；
 - 定位胶囊与标题间距修正为 148，避免重叠。
+
+## 鸿蒙附近二级页补返回并去导航入口
+
+鸿蒙 `NearbyUsersListPage` / `NearbyGroupsListPage` 此前 `showBackButton: false`，页头仍有搜索/地图圆钮，违反「非底部导航页必须有返回」「导航级入口不进二级页」两条规则。
+
+- 两页改为 `showBackButton: true` + `onBack: AppRouter.pop()`；
+- 删除搜索/地图按钮，群组页保留在线人数；
+- 设计稿 `87:3995` 已为返回 + 无导航图标，无需再改。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

@@ -213,8 +213,9 @@ export struct NearbyGroupsListPage {
           // 附近域页头标题对齐 web 18px/600（audit §2.3 页头分档）
           titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
           titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
-          // 对齐 web 移动端 /nearby/groups：底栏仍在，页头不显示返回钮
-          showBackButton: false,
+          // 二级页：必须显示返回钮（移动端非底部导航页返回规则）
+          showBackButton: true,
+          onBack: () => { AppRouter.pop(); },
           backgroundVariant: 'transparent',
           hasBelowContent: true,
           showDivider: false
@@ -238,20 +239,6 @@ export struct NearbyGroupsListPage {
               }
               .alignItems(VerticalAlign.Center)
             }
-            SurfaceIconButton({
-              icon: AppIcon.SEARCH,
-              accessibilityLabel: '搜索',
-              kind: 'neutral',
-              buttonSize: DesignConstants.LAYOUT.ICON_BUTTON_SIZE,
-              onPress: () => AppRouter.push(PageNames.SEARCH)
-            })
-            SurfaceIconButton({
-              icon: AppIcon.MAP,
-              accessibilityLabel: '地图浏览',
-              kind: 'neutral',
-              buttonSize: DesignConstants.LAYOUT.ICON_BUTTON_SIZE,
-              onPress: () => AppRouter.push(PageNames.LOCATION_PICKER)
-            })
           }
         }
 
