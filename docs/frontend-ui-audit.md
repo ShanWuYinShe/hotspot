@@ -1928,3 +1928,8 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - 新增「公告」筛选：平台公告只在公告档展示，默认全部不再常驻；
 - 文字 tab 选中态增加 2px accent 下划线（Web/Android/Harmony）；
 - Web 390×900 与 Android 真机改前/改后截图；Figma 87:4613 已同步。
+
+### 鸿蒙公告档空态
+
+- 公告档按 announcements 判空，文案改为「暂无平台公告」；
+- 真机离线，仅 CompileArkTS 验证。
