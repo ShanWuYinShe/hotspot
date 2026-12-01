@@ -2101,6 +2101,15 @@ Android 通知空态沿用 `EmptyState` 默认 Refresh 图标；Web/Figma 空态
 - Android 三页移除 PageHeader 的 `HeaderIconButton`；
 - Figma 87:3995 删除两个图标节点，定位胶囊恢复标题同行（无图标后空间足够）；
 - Android 因 PageHeader 无行内副标题槽，定位仍在其下；Web 与设计稿为同行。
+
+## 二级页隐藏底部导航 · 87:3995
+
+规则：只有底部导航一级页显示底栏；二级页隐藏底栏，只保留返回。
+
+- Figma 87:3995 删除「底部导航」节点（522:9）；
+- Web `isSubPagePath` 纳入附近 people/groups/moments；
+- Android `bottomBarRoutes` 收敛为 tabRoutes，附近子页不再显示底栏；
+- 定位胶囊与标题间距修正为 148，避免重叠。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

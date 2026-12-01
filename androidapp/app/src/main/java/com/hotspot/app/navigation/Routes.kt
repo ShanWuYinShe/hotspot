@@ -59,11 +59,11 @@ object Routes {
     /** 底部导航 5 tab 的路由集合（仅这些路由显示底栏）。 */
     val tabRoutes: Set<String> = setOf(HOME, NEARBY, PUBLISH, MESSAGES, ME)
 
-    /** 附近子页：仍显示底栏（设计稿子页保留悬浮岛导航），且「附近」tab 保持选中态。 */
+    /** 附近子页：仅用于「附近」tab 选中态，不再显示底栏（二级页隐藏底部导航）。 */
     val nearbyRoutes: Set<String> = setOf(NEARBY, NEARBY_PEOPLE, NEARBY_GROUPS, NEARBY_MOMENTS)
 
-    /** 显示底栏的全部路由。 */
-    val bottomBarRoutes: Set<String> = tabRoutes + nearbyRoutes
+    /** 显示底栏的全部路由：仅底部导航一级页。 */
+    val bottomBarRoutes: Set<String> = tabRoutes
 
     /** 某 tab 在当前路由下是否处于选中态（附近子页归属「附近」tab）。 */
     fun isTabActive(route: String, currentRoute: String?): Boolean =
