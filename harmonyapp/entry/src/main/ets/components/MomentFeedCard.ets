@@ -242,8 +242,8 @@ export struct MomentFeedCard {
     return this.getMomentState()?.is_favorited ?? this.moment.is_favorited;
   }
 
-  private overlayActionLabel(count: number, zeroLabel: string): string {
-    return count > 0 ? this.formatCount(count) : zeroLabel;
+  private overlayActionLabel(count: number): string {
+    return this.formatCount(count);
   }
 
   @Builder
@@ -270,6 +270,17 @@ export struct MomentFeedCard {
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .flexShrink(1)
               .onClick(() => this.openUserProfile(this.moment.user))
+
+            // 对齐 Android/Figma：双列卡作者行内联「· 地点」，底栏不再重复
+            if (this.dense && this.getOverlayLocationText().length > 0) {
+              Text('· ' + this.getOverlayLocationText())
+                .fontSize(DesignConstants.FONT.SIZE.XS)
+                .fontColor(this.getOverlayMetaColor())
+                .opacity(this.isOverlayFallback() ? 1 : DesignConstants.OPACITY.SUBTLE)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .flexShrink(1)
+            }
 
             // 对齐 web 移动端 HomeFeedItem：关注/推荐 chip 在 <sm 隐藏；双列卡不显示
             if (!this.dense && this.moment.author_relation?.is_following) {
@@ -353,7 +364,7 @@ export struct MomentFeedCard {
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         }
-        if (this.getOverlayLocationText().length > 0) {
+        if (!this.dense && this.getOverlayLocationText().length > 0) {
           if (this.moment.tags && this.moment.tags.length > 0) {
             Text('·')
               .fontSize(this.getMetaFontSize())
@@ -372,18 +383,6 @@ export struct MomentFeedCard {
             // 地点可压缩，保证右侧相对时间不被挤出卡片
             .layoutWeight(1)
         }
-        if (formatFeedRelativeTime(this.moment.created_at).length > 0) {
-          if ((this.moment.tags && this.moment.tags.length > 0) || this.getOverlayLocationText().length > 0) {
-            Text('·')
-              .fontSize(this.getMetaFontSize())
-              .fontColor(this.getOverlayMetaColor())
-          }
-          Text(formatFeedRelativeTime(this.moment.created_at))
-            .fontSize(this.getMetaFontSize())
-            .fontColor(this.getOverlayMetaColor())
-            .flexShrink(0)
-            .maxLines(1)
-        }
       }
       .width('100%')
       .alignItems(VerticalAlign.Center)
@@ -394,7 +393,7 @@ export struct MomentFeedCard {
           MediaActionButton({
             // 压图红态：填充形状本身即非颜色线索（Symbol 不支持白描边，登记平台适配）
             icon: this.isLikedByMe() ? AppIcon.HEART_FILL : AppIcon.HEART,
-            label: this.overlayActionLabel(this.getOverlayLikeCount(), '赞'),
+            label: this.overlayActionLabel(this.getOverlayLikeCount()),
             active: this.isLikedByMe(),
             activeColor: this.getPalette().error,
             onMedia: !this.isOverlayFallback(),
@@ -403,7 +402,7 @@ export struct MomentFeedCard {
           })
           MediaActionButton({
             icon: AppIcon.MESSAGE,
-            label: this.overlayActionLabel(this.getOverlayCommentCount(), '评论'),
+            label: this.overlayActionLabel(this.getOverlayCommentCount()),
             onMedia: !this.isOverlayFallback(),
             accessibilityLabel: '评论',
             onPress: () => this.openMomentDetail(this.moment)
@@ -424,6 +423,15 @@ export struct MomentFeedCard {
         .alignItems(VerticalAlign.Center)
 
         Blank()
+
+        // 对齐 Android/Figma：相对时间固定在操作行最右
+        if (formatFeedRelativeTime(this.moment.created_at).length > 0) {
+          Text(formatFeedRelativeTime(this.moment.created_at))
+            .fontSize(this.getMetaFontSize())
+            .fontColor(this.getOverlayMetaColor())
+            .opacity(this.isOverlayFallback() ? 1 : DesignConstants.OPACITY.SUBTLE)
+            .maxLines(1)
+        }
 
         if (!this.dense) {
           MediaActionButton({
