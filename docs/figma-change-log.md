@@ -2010,6 +2010,14 @@ Figma `87:4613` 通知中心筛选为**纯文字**：选中「全部」深字 + 
 - Android 通知页改为文字行（选中 semibold 深字 + accent 徽标），替掉 `TabPills`；
 - Harmony `TabsPillGroup` 新增 `text` 变体（透明底 + 深字 + accent 徽标），NotificationCenter 启用；
 - 无画布修改。
+
+## 通知文字 tab 触控热区 · 44dp
+
+`87:4613` 文字型 tab 视觉高度约 20，Android 仅约 28dp、Web 仅文字高度，低于移动端 44/48 热区。
+
+- Android 每个 tab `heightIn(min=44.dp)`，文字视觉不变；
+- Web text 变体补 `hit-slop-y-44`，不改变视觉；
+- Harmony 原 TabsPillGroup 已有 MIN_HIT_TARGET responseRegion，无需改。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
