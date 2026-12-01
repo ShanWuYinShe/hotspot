@@ -2001,6 +2001,15 @@ Figma `87:3995/87:4192` 选中分类为 accent 实底 + 白字；Android 已按�
 - Web `TabBar` 新增 `activeTone='solid'`（默认 soft 不变），附近瞬间/的人/群组三页传入；
 - Harmony `TabsPillGroup` 新增 `filterSolid` 变体（accent 实底 + accentText 反色），附近的人页启用；
 - 未选中保持透明纯文字；无画布修改。
+
+## 通知中心筛选 tab 改文字型 · 87:4613
+
+Figma `87:4613` 通知中心筛选为**纯文字**：选中「全部」深字 + accent 数字徽标，其余灰字；Web/Android/Harmony 此前都是胶囊按钮，其中 Android 还带白底。
+
+- Web `TabBar` 新增 `variant='text'`，通知页使用并给「全部」传未读数；
+- Android 通知页改为文字行（选中 semibold 深字 + accent 徽标），替掉 `TabPills`；
+- Harmony `TabsPillGroup` 新增 `text` 变体（透明底 + 深字 + accent 徽标），NotificationCenter 启用；
+- 无画布修改。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

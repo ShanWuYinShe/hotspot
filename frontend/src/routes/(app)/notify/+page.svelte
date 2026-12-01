@@ -112,7 +112,8 @@
 					{#if !data.needsAuth}
 						<div class="w-full overflow-x-auto no-scrollbar py-0.5">
 							<TabBar
-								items={FILTER_TABS.map((t) => ({ id: t.id, label: t.label }))}
+								variant="text"
+								items={FILTER_TABS.map((t) => ({ id: t.id, label: t.label, count: t.id === 'all' ? data.totalUnread : undefined }))}
 								value={data.filter}
 								onChange={(id) => (data.filter = id)}
 							/>
@@ -149,7 +150,8 @@
 					<div class="flex items-center justify-between gap-3">
 						<div class="min-w-0 flex-1">
 							<TabBar
-								items={FILTER_TABS.map((t) => ({ id: t.id, label: t.label }))}
+								variant="text"
+								items={FILTER_TABS.map((t) => ({ id: t.id, label: t.label, count: t.id === 'all' ? data.totalUnread : undefined }))}
 								value={data.filter}
 								onChange={(id) => (data.filter = id)}
 							/>

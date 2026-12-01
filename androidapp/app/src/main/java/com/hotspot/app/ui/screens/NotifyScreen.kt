@@ -2,6 +2,8 @@ package com.hotspot.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -210,6 +212,8 @@ fun NotifyScreen(
     }
 
     val filteredItems = remember(items, query, filterId) { filterNotifyItems(items, query, filterId) }
+    val tabUnread = items.count { !it.isRead }
+    val colors = HotSpotTheme.colors
 
     /** 点击通知：先标记已读，再按 payload 跳到对应页面（无可跳转目标时只标已读）。 */
     fun openNotification(item: NotifyItem) {
@@ -294,14 +298,46 @@ fun NotifyScreen(
                 placeholder = "搜索通知内容 / 用户 ID / 类型…",
             )
             Spacer(Modifier.height(Spacing.sm))
-            TabPills(
-                options = notifyTabs.map { it.second },
-                selectedIndex = notifyTabs.indexOfFirst { it.first == filterId }.coerceAtLeast(0),
-                onSelected = { index -> filterId = notifyTabs.getOrNull(index)?.first ?: "all" },
-                modifier = Modifier.fillMaxWidth(),
-                minWidth = 44.dp,
-                horizontalPadding = Spacing.sm2,
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                notifyTabs.forEach { (id, label) ->
+                    val selected = id == filterId
+                    Row(
+                        modifier = Modifier
+                            .clickable { filterId = id }
+                            .padding(vertical = Spacing.xs),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (selected) colors.textPrimary else colors.textSecondary,
+                        )
+                        if (id == "all" && tabUnread > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(colors.accent)
+                                    .padding(horizontal = 5.dp, vertical = 1.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = tabUnread.toString(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.textOnAccent,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(Spacing.sm))
         }
         when {

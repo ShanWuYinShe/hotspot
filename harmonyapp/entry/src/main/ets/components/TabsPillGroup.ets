@@ -88,12 +88,19 @@ export struct TabsPillGroup {
     return this.variant === 'filterSolid';
   }
 
+  private isText(): boolean {
+    return this.variant === 'text';
+  }
+
   private isNewStyle(): boolean {
-    return this.variant === 'segmented' || this.variant === 'pills' || this.variant === 'underline' || this.isFilterSolid();
+    return this.variant === 'segmented' || this.variant === 'pills' || this.variant === 'underline' || this.isFilterSolid() || this.isText();
   }
 
   private getPillBackground(index: number, isActiveTab: boolean): ResourceColor {
     const palette = this.getPalette();
+    if (this.isText()) {
+      return DesignConstants.COLOR.TRANSPARENT;
+    }
     if (isActiveTab) {
       // segmented：accent 实底；pills：accentMuted 淡底；underline：无底
       if (this.isSegmented() || this.isFilterSolid()) {
@@ -120,6 +127,9 @@ export struct TabsPillGroup {
    */
   private getPillForeground(index: number, isActiveTab: boolean): ResourceColor {
     const palette = this.getPalette();
+    if (this.isText()) {
+      return isActiveTab ? palette.textPrimary : palette.tabBarInactive;
+    }
     if (isActiveTab) {
       if (this.isSegmented() || this.isFilterSolid()) {
         // segmented/filterSolid 是 accent 实底 → 必须用 accentText（反色前景）；accentMuted 淡底才配
@@ -175,10 +185,19 @@ export struct TabsPillGroup {
         }
 
         if (tab.count !== undefined && tab.count > 0) {
-          Text(`${tab.count}`)
-            .fontSize(DesignConstants.FONT.SIZE.XS2)
-            .fontColor(this.getPillForeground(index, this.isActive(index)))
-            .opacity(this.isActive(index) ? DesignConstants.OPACITY.SUBTLE : DesignConstants.OPACITY.EMPHASIZED)
+          if (this.isText()) {
+            Text(`${tab.count}`)
+              .fontSize(DesignConstants.FONT.SIZE.XS2)
+              .fontColor(this.getPalette().accentText)
+              .backgroundColor(this.getPalette().accentBackground)
+              .borderRadius(DesignConstants.RADIUS.FULL)
+              .padding({ left: 5, right: 5, top: 1, bottom: 1 })
+          } else {
+            Text(`${tab.count}`)
+              .fontSize(DesignConstants.FONT.SIZE.XS2)
+              .fontColor(this.getPillForeground(index, this.isActive(index)))
+              .opacity(this.isActive(index) ? DesignConstants.OPACITY.SUBTLE : DesignConstants.OPACITY.EMPHASIZED)
+          }
         }
       }
       .justifyContent(FlexAlign.Center)

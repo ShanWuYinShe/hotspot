@@ -37,7 +37,7 @@
 		items: TabItem[];
 		value: string;
 		onChange: (id: string) => void;
-		variant?: 'pills' | 'segmented' | 'underline';
+		variant?: 'pills' | 'segmented' | 'underline' | 'text';
 		/** pills 选中底色：soft（默认 accent-soft）/ solid（accent 实底 + 反色字，用于附近筛选）。 */
 		activeTone?: 'soft' | 'solid';
 		size?: 'sm' | 'md';
@@ -130,6 +130,30 @@
 					<!-- 计数继承选项文字色：旧实现叠 opacity-emphasis(0.8) 使未激活计数
 					     只有 3.60:1（10px 小字需 4.5），去掉折半后同色达 5.2:1 -->
 					<span class="text-xxs shrink-0 whitespace-nowrap min-w-[14px] text-center inline-block">{tab.count}</span>
+				{/if}
+			</button>
+		{/each}
+	</div>
+{:else if variant === 'text'}
+	<div
+		data-tab-bar
+		use:scrollFade
+		class="no-scrollbar flex items-center gap-4 overflow-x-auto py-1 {className}"
+	>
+		{#each items as tab}
+			{@const isActive = value === tab.id}
+			<button
+				type="button"
+				disabled={disabled}
+				onclick={() => onChange(tab.id)}
+				aria-pressed={isActive}
+				class="flex shrink-0 items-center gap-1 text-sm focus-ring transition-colors duration-standard disabled:cursor-not-allowed disabled:opacity-dim {isActive
+					? 'font-semibold text-text-primary'
+					: 'font-normal text-text-secondary hover:text-text-primary'}"
+			>
+				{tab.label}
+				{#if tab.count !== undefined}
+					<span class="rounded-full bg-accent-default px-1.5 text-[10px] leading-4 text-text-on-accent">{tab.count}</span>
 				{/if}
 			</button>
 		{/each}
