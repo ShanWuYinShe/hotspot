@@ -2035,6 +2035,10 @@ Figma `87:4613` 顺序为：标题 → 搜索框 → 筛选 tab → 平台公告
 - 移除 PageHeader below 的 TabBar；
 - 将筛选 tab 移入正文，紧跟 SearchInput 之后、公告之前；
 - 桌面/平板复用同一顺序；无画布修改。
+
+## 鸿蒙通知页搜索与筛选顺序 · 87:4613
+
+Figma `87:4613` 顺序为标题 → 搜索框 → 筛选 tab；鸿蒙此前把 `TabsPillGroup` 放在搜索框之前。本次仅调整顺序，组件样式与未读徽标不变。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

@@ -640,6 +640,24 @@ export struct NotificationCenter {
       .alignItems(VerticalAlign.Center)
       .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG })
 
+      // 搜索框（通知数量多时快速定位；契约无 keyword：加载全部分页后本地筛选）
+      if (this.isLoggedIn && (this.visibleNotifications.length > 0 || this.searchKeyword.trim().length > 0)) {
+        SystemInput({
+          value: this.searchKeyword,
+          placeholder: '搜索通知内容 / 用户 / 类型…',
+          prefixIcon: AppIcon.SEARCH,
+          showPrefixIcon: true,
+          showClearButton: true,
+          inputHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
+          onChange: (value: string) => { this.onSearchChange(value); }
+        })
+          .margin({
+            left: DesignConstants.SPACING.LG,
+            right: DesignConstants.SPACING.LG,
+            bottom: DesignConstants.SPACING.MD
+          })
+      }
+
       // 过滤器标签（游客态隐藏，对齐 web 通知访客引导无筛选行）
       if (this.isLoggedIn) {
         TabsPillGroup({
@@ -659,24 +677,6 @@ export struct NotificationCenter {
           }
         })
           .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG, bottom: DesignConstants.SPACING.SM })
-      }
-
-      // 搜索框（通知数量多时快速定位；契约无 keyword：加载全部分页后本地筛选）
-      if (this.isLoggedIn && (this.visibleNotifications.length > 0 || this.searchKeyword.trim().length > 0)) {
-        SystemInput({
-          value: this.searchKeyword,
-          placeholder: '搜索通知内容 / 用户 / 类型…',
-          prefixIcon: AppIcon.SEARCH,
-          showPrefixIcon: true,
-          showClearButton: true,
-          inputHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
-          onChange: (value: string) => { this.onSearchChange(value); }
-        })
-          .margin({
-            left: DesignConstants.SPACING.LG,
-            right: DesignConstants.SPACING.LG,
-            bottom: DesignConstants.SPACING.MD
-          })
       }
 
       // 内容区域
