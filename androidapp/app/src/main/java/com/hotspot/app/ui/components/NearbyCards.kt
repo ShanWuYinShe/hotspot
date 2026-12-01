@@ -267,19 +267,18 @@ fun NearbyFilterChips(
     val colors = HotSpotTheme.colors
     LazyRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm2),
         contentPadding = PaddingValues(horizontal = 2.dp),
     ) {
         itemsIndexed(options) { index, label ->
             val selected = index == selectedIndex
             Box(
                 modifier = Modifier
+                    .height(28.dp)
                     .clip(AppShapes.pill)
-                    .background(if (selected) colors.accent else colors.island)
-                    .border(1.dp, if (selected) Color.Transparent else colors.borderSubtle, AppShapes.pill)
+                    .background(if (selected) colors.accent else Color.Transparent)
                     .clickable { onSelected(index) }
-                    .padding(horizontal = Spacing.sm2, vertical = Spacing.xs)
-                    .heightIn(min = 28.dp),
+                    .padding(horizontal = if (selected) 12.dp else Spacing.sm2),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -304,11 +303,11 @@ fun NearbyFollowButton(
     val colors = HotSpotTheme.colors
     Row(
         modifier = modifier
+            .height(28.dp)
             .clip(AppShapes.pill)
             .background(if (following) colors.subtle else colors.accentSoftBg)
             .clickable(enabled = !busy, onClick = onClick)
-            .padding(horizontal = Spacing.md, vertical = Spacing.xs)
-            .heightIn(min = 28.dp),
+            .padding(horizontal = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!following) {

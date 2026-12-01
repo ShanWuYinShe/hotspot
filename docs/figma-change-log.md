@@ -1983,6 +1983,16 @@ Android 两处空态沿用 `EmptyState` 默认 Refresh 图标，看起来像「�
 - 附近瞬间空态改 `ic_discovery_image`（accent 软底）；
 - 附近的人空态改 `ic_discovery_users`（accent 软底）；
 - 图标容器与附近群组空态一致；无画布变更。
+
+## 附近筛选胶囊形状修正 · 全部/分类
+
+Android `NearbyFilterChips` 的 `padding` 写在 `heightIn` 外层，2 字标签被撑成近正方形，视觉上成了圆点；Figma `87:3995/87:4192` 为：
+
+- 选中：accent 实底胶囊 46×26.7（2 字），白字 semibold；
+- 未选中：**纯文字**，无白底/描边；
+- 分类之间约 8px 间距。
+
+修复：胶囊固定高 28dp、选中水平内距 12dp，未选中透明底；附近瞬间/附近的人/附近群组共用该组件，三页同时生效。顺带把 `NearbyFollowButton` 的 padding/heightIn 顺序修正为固定 28dp 高。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
