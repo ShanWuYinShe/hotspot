@@ -1933,3 +1933,8 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 
 - 公告档按 announcements 判空，文案改为「暂无平台公告」；
 - 真机离线，仅 CompileArkTS 验证。
+
+### 鸿蒙通知空态图标
+
+- 通知/公告空态图标改为铃铛，与 Web/Android 一致；
+- 真机离线，仅 CompileArkTS 验证。
