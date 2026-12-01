@@ -1922,3 +1922,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 
 - 两处空态由默认 Refresh 改为 Bell + accent 软底；
 - 搜索 zzz 同条件改前/改后截图。
+
+### 通知平台公告筛选与选中下划线
+
+- 新增「公告」筛选：平台公告只在公告档展示，默认全部不再常驻；
+- 文字 tab 选中态增加 2px accent 下划线（Web/Android/Harmony）；
+- Web 390×900 与 Android 真机改前/改后截图；Figma 87:4613 已同步。

@@ -147,13 +147,16 @@
 				disabled={disabled}
 				onclick={() => onChange(tab.id)}
 				aria-pressed={isActive}
-				class="hit-slop-y-44 flex shrink-0 items-center gap-1 text-sm focus-ring transition-colors duration-standard disabled:cursor-not-allowed disabled:opacity-dim {isActive
+				class="hit-slop-y-44 relative flex shrink-0 items-center gap-1 pb-1.5 text-sm focus-ring transition-colors duration-standard disabled:cursor-not-allowed disabled:opacity-dim {isActive
 					? 'font-semibold text-text-primary'
 					: 'font-normal text-text-secondary hover:text-text-primary'}"
 			>
 				{tab.label}
 				{#if tab.count !== undefined}
 					<span class="rounded-full bg-accent-default px-1.5 text-[10px] leading-4 text-text-on-accent">{tab.count}</span>
+				{/if}
+				{#if isActive}
+					<span class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent-default" aria-hidden="true"></span>
 				{/if}
 			</button>
 		{/each}
