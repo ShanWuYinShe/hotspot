@@ -836,7 +836,7 @@ export struct NotificationCenter {
         Refresh({ refreshing: $$this.isRefreshing, builder: RefreshIndicator }) {
           Column({ space: DesignConstants.SPACING.MD }) {
             SystemIcon({
-              icon: AppIcon.EMPTY,
+              icon: AppIcon.NOTIFICATION,
               iconSize: DesignConstants.COMPONENT.ICON_SIZE_EMPTY,
               iconColor: this.getPalette().textTertiary
             })

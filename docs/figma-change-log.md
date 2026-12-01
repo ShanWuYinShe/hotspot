@@ -2071,6 +2071,10 @@ Android 通知空态沿用 `EmptyState` 默认 Refresh 图标；Web/Figma 空态
 - 未读 73、点赞 121、关注 169、评论 217、附近 265、公告 313；
 - 选中下划线宽度保持 49px；
 - 390 宽画板内 7 项完整可见。
+
+## 鸿蒙通知空态图标
+
+通知/公告空态由 `AppIcon.EMPTY` 改为 `AppIcon.NOTIFICATION`（铃铛），与 Web/Android 的 Bell 空态语义一致；文案与布局不变。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
