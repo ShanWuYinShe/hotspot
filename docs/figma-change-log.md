@@ -2118,6 +2118,14 @@ Android 通知空态沿用 `EmptyState` 默认 Refresh 图标；Web/Figma 空态
 - 两页改为 `showBackButton: true` + `onBack: AppRouter.pop()`；
 - 删除搜索/地图按钮，群组页保留在线人数；
 - 设计稿 `87:3995` 已为返回 + 无导航图标，无需再改。
+
+## 个人中心补通知入口与标题对齐 · 87:3393
+
+Android 个人中心标题 20 + 右上铃铛；Figma 仅标题、Harmony 标题 24 且无铃铛。
+
+- Figma `87:3393` 增加 `通知入口 / NotificationBell`（24，x=338/y=57）；
+- Harmony `ProfilePage` 标题 XXL(24)→XL(20)，右上补 `SurfaceIconButton` 通知入口（复用首页 `openNotificationCenter`）；
+- 对比结论与后续批次记录在 `docs/mobile-ui-parity-audit.md`。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

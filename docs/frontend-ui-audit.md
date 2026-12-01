@@ -1968,3 +1968,8 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 
 - 附近的人/群组补返回钮，移除搜索/地图入口；
 - 真机 BRA-AL00 / HarmonyOS 7.0.0.111 截图：返回可见、无底栏、无搜索/地图。
+
+### 个人中心页头（对齐 Android）
+
+- Harmony 标题 24→20、补通知铃铛；Figma 87:3393 补铃铛；
+- 真机 BRA-AL00 改前/改后截图，详见 mobile-ui-parity-audit.md。

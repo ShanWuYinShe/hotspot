@@ -38,6 +38,7 @@ import { BackToTopButton } from '../../../components/BackToTopButton';
 import { MotionUtil } from '../../../core/accessibility/MotionUtil';
 import { EmptyState } from '../../../components/EmptyState';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
+import { SurfaceIconButton } from '../../../components/SurfaceIconButton';
 import { SystemButton } from '../../../components/SystemButton';
 import { LoadingUtil } from '../../../core/utils/LoadingUtil';
 import { MediaUrlUtil } from '../../../core/utils/MediaUrlUtil';
@@ -1167,12 +1168,21 @@ export struct ProfilePage {
   private buildSelfPageHeader() {
     Row() {
       Text('个人中心')
-        .fontSize(DesignConstants.FONT.SIZE.XXL)
-        .lineHeight(DesignConstants.FONT.SIZE.XXL)
+        .fontSize(DesignConstants.FONT.SIZE.XL)
+        .lineHeight(DesignConstants.FONT.SIZE.XL)
         .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
         .fontColor(this.getCurrentThemePalette().textPrimary)
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
+      Blank()
+      // 对齐 Android PageHeader：个人中心右上角通知入口（复用首页铃铛动作）
+      SurfaceIconButton({
+        icon: AppIcon.NOTIFICATION,
+        accessibilityLabel: '通知',
+        kind: 'neutral',
+        buttonSize: 36,
+        onPress: () => AppStorage.setOrCreate<boolean>('openNotificationCenter', true)
+      })
     }
     .width('100%')
     .alignItems(VerticalAlign.Center)
