@@ -144,32 +144,6 @@
 					{/if}
 				</div>
 			{/snippet}
-			{#snippet below()}
-				{#if !data.needsAuth}
-					<div class="flex items-center justify-between gap-3">
-						<div class="min-w-0 flex-1">
-							<TabBar
-								variant="text"
-								items={FILTER_TABS.map((t) => ({ id: t.id, label: t.label, count: t.id === 'all' ? data.totalUnread : undefined }))}
-								value={data.filter}
-								onChange={(id) => (data.filter = id)}
-							/>
-						</div>
-						{#if data.totalUnread > 0}
-							<Button
-								type="button"
-								variant="soft"
-								size="sm"
-								class="hidden sm:inline-flex shrink-0 hit-slop h-7 text-xs"
-								onclick={() => data.markAllRead()}
-							>
-								<CheckCheck size={13} class="text-text-secondary" />
-								<span>全部已读</span>
-							</Button>
-						{/if}
-					</div>
-				{/if}
-			{/snippet}
 		</PageHeader>
 	{/snippet}
 
@@ -192,6 +166,16 @@
 				<p class="text-xs text-text-secondary">已加载 {data.searchLoaded} 条 · 匹配 {data.filteredNotifies.length} 条</p>
 			{/if}
 		</div>
+		{#if !data.needsAuth}
+			<div class="mb-3">
+				<TabBar
+					variant="text"
+					items={FILTER_TABS.map((t) => ({ id: t.id, label: t.label, count: t.id === 'all' ? data.totalUnread : undefined }))}
+					value={data.filter}
+					onChange={(id) => (data.filter = id)}
+				/>
+			</div>
+		{/if}
 		<!-- 平台公告不是通知，不参与关键词搜索：搜索态隐藏，避免「搜不到也一直挂着」；
 		     分类档（点赞/关注/…）仍展示，作为平台置顶信息不被筛掉。 -->
 		{#if !data.searching}

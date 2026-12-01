@@ -2027,6 +2027,14 @@ Figma `87:4613` 页头只有「通知 + 全部已读」，未读数由「全部�
 - Android PageHeader actions 移除「N 条未读」文本；
 - Harmony 标题列移除未读副标题；
 - 未读数仍在「全部」tab 徽标与「全部已读」按钮中体现；无画布修改。
+
+## 通知页搜索与筛选顺序 · 87:4613
+
+Figma `87:4613` 顺序为：标题 → 搜索框 → 筛选 tab → 平台公告；Web 此前把 tab 放在 PageHeader `below`，先于搜索框。
+
+- 移除 PageHeader below 的 TabBar；
+- 将筛选 tab 移入正文，紧跟 SearchInput 之后、公告之前；
+- 桌面/平板复用同一顺序；无画布修改。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
