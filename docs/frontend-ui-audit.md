@@ -1890,3 +1890,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - 按 87:4613 由胶囊改为纯文字：选中深字 semibold + accent 未读徽标，未选中灰字；
 - Web TabBar 新增 text 变体；Android 替换 TabPills；Harmony TabsPillGroup 新增 text 变体；
 - Web 390×900 与 Android 真机改前/改后截图；Harmony CompileArkTS 通过。
+
+### 通知文字 tab 触控热区
+
+- Android 通知 tab 行 `heightIn(min=44.dp)`，文字仍 14sp；
+- Web text 变体补 `hit-slop-y-44`，视觉不变；
+- Android 改前/改后截图核对行高与对齐。
