@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { smartBack } from '@/lib/smart-back';
 	import { formatCount } from '@/lib/utils';
 	import { ArrowUp, Map as MapIcon, MapPin, Search, Users, LogOut } from '@lucide/svelte';
 	import ConfirmDialog from '@/components/overlays/ConfirmDialog.svelte';
@@ -35,6 +36,7 @@
 <StandardPageLayout contentClassName="pt-3 lg:pt-4 pb-6">
 	{#snippet header()}
 		<PageHeader
+			onBack={() => smartBack()}
 			variant="integrated"
 			title="附近群组"
 			subtitle={device === 'mobile' ? data.mobilePageSubtitle : data.pageSubtitle}
