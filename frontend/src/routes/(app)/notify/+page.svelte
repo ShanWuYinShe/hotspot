@@ -28,6 +28,9 @@
 
 	const data = useNotifyData();
 
+	// 公告不参与通知搜索，使用独立本地关键词，避免触发通知搜索接口。
+	let announcementQuery = $state('');
+
 	// 通知列表 ↑↓ 键盘导航（复用 /search 的 search-nav 决策逻辑，R17 #19 待办）：
 	// 候选 = 正文区（[data-notify-root]）内可见的可聚焦链接/按钮；焦点在搜索框时 ↓ 进入列表首项、
 	// ↑ 保留输入框光标行为；弹层打开时不接管。
@@ -148,14 +151,14 @@
 	{/snippet}
 
 	<div class="flex flex-col" data-notify-root>
-		{#if data.filter !== 'announcement'}
 		<div class="mb-3 flex flex-col gap-2">
 			<SearchInput
-				value={data.query}
-				onChange={(v) => (data.query = v)}
-				placeholder="搜索通知内容 / 用户 ID / 类型…"
+				value={data.filter === 'announcement' ? announcementQuery : data.query}
+				onChange={(v) => (data.filter === 'announcement' ? (announcementQuery = v) : (data.query = v))}
+				placeholder={data.filter === 'announcement' ? '搜索公告标题 / 内容…' : '搜索通知内容 / 用户 ID / 类型…'}
 				ariaLabel="搜索通知"
 			/>
+			{#if data.filter !== 'announcement'}
 			{#if data.searching && data.searchLoading}
 				<p class="text-xs text-text-secondary">搜索中…</p>
 			{:else if data.searching && data.searchError}
@@ -166,8 +169,8 @@
 			{:else if data.searching}
 				<p class="text-xs text-text-secondary">已加载 {data.searchLoaded} 条 · 匹配 {data.filteredNotifies.length} 条</p>
 			{/if}
+			{/if}
 		</div>
-		{/if}
 		{#if !data.needsAuth}
 			<div class="mb-3">
 				<TabBar
@@ -179,10 +182,12 @@
 			</div>
 		{/if}
 		{#if data.filter === 'announcement'}
-			{#if data.announcements.length > 0}
-				<AnnouncementCards announcements={data.announcements} />
+			{@const q = announcementQuery.trim().toLowerCase()}
+			{@const visibleAnnouncements = data.announcements.filter((a) => !q || a.title.toLowerCase().includes(q) || a.content.toLowerCase().includes(q))}
+			{#if visibleAnnouncements.length > 0}
+				<AnnouncementCards announcements={visibleAnnouncements} />
 			{:else}
-				<EmptyState pageCentered spotlight iconTone="accent" title="暂无平台公告" description="平台更新与规则调整会在这里发布。">
+				<EmptyState pageCentered spotlight iconTone="accent" title={q ? '没有匹配的公告' : '暂无平台公告'} description={q ? '换个公告标题/内容关键词试试，或清空搜索词。' : '平台更新与规则调整会在这里发布。'}>
 					{#snippet icon()}
 						<Bell class="size-7" strokeWidth={1.5} aria-hidden="true" />
 					{/snippet}

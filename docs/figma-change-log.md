@@ -2075,6 +2075,15 @@ Android 通知空态沿用 `EmptyState` 默认 Refresh 图标；Web/Figma 空态
 ## 鸿蒙通知空态图标
 
 通知/公告空态由 `AppIcon.EMPTY` 改为 `AppIcon.NOTIFICATION`（铃铛），与 Web/Android 的 Bell 空态语义一致；文案与布局不变。
+
+## 通知筛选按压反馈与公告搜索
+
+用户反馈：筛选按钮按压时出现长方形背景闪烁；切到公告档隐藏搜索框很奇怪。
+
+- Android 筛选 tab 移除 ripple 指示（`indication = null`），保留下划线选中态；
+- 公告档保留搜索框，Web/Android/Harmony 改为本地按公告标题/内容过滤；
+- 搜索框在公告档提示「搜索公告标题 / 内容…」；空态区分「没有匹配的公告」；
+- 不涉及设计稿视觉规格，画板无需修改。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

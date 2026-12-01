@@ -3,6 +3,7 @@ package com.hotspot.app.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -300,14 +301,12 @@ fun NotifyScreen(
             },
         )
         Column(Modifier.padding(horizontal = Spacing.lg)) {
-            if (filterId != "announcement") {
-                SearchInput(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = "搜索通知内容 / 用户 ID / 类型…",
-                )
-                Spacer(Modifier.height(Spacing.sm))
-            }
+            SearchInput(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = if (filterId == "announcement") "搜索公告标题 / 内容…" else "搜索通知内容 / 用户 ID / 类型…",
+            )
+            Spacer(Modifier.height(Spacing.sm))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -320,7 +319,10 @@ fun NotifyScreen(
                     Column(
                         modifier = Modifier
                             .heightIn(min = 44.dp)
-                            .clickable { filterId = id }
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                            ) { filterId = id }
                             .padding(vertical = Spacing.xs),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
@@ -365,22 +367,28 @@ fun NotifyScreen(
             Spacer(Modifier.height(Spacing.sm))
         }
         when {
-            filterId == "announcement" -> if (announcements.isEmpty()) {
-                EmptyState(
-                    title = "暂无平台公告",
-                    description = "平台更新与规则调整会在这里发布。",
-                    icon = Icons.Filled.Notifications,
-                    iconTone = EmptyStateIconTone.ACCENT_SOFT,
-                )
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        horizontal = Spacing.lg,
-                        vertical = Spacing.sm,
-                    ),
-                ) {
-                    item { AnnouncementsSection(announcements, showFooter = false) }
+            filterId == "announcement" -> {
+                val keyword = query.trim()
+                val visibleAnnouncements = if (keyword.isBlank()) announcements else announcements.filter {
+                    it.title.contains(keyword, ignoreCase = true) || it.content.contains(keyword, ignoreCase = true)
+                }
+                if (visibleAnnouncements.isEmpty()) {
+                    EmptyState(
+                        title = if (keyword.isBlank()) "暂无平台公告" else "没有匹配的公告",
+                        description = if (keyword.isBlank()) "平台更新与规则调整会在这里发布。" else "换个公告标题/内容关键词试试，或清空搜索词。",
+                        icon = Icons.Filled.Notifications,
+                        iconTone = EmptyStateIconTone.ACCENT_SOFT,
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                            horizontal = Spacing.lg,
+                            vertical = Spacing.sm,
+                        ),
+                    ) {
+                        item { AnnouncementsSection(visibleAnnouncements, showFooter = false) }
+                    }
                 }
             }
             loading -> LoadingState(message = "正在加载通知…")
