@@ -2039,6 +2039,13 @@ Figma `87:4613` 顺序为：标题 → 搜索框 → 筛选 tab → 平台公告
 ## 鸿蒙通知页搜索与筛选顺序 · 87:4613
 
 Figma `87:4613` 顺序为标题 → 搜索框 → 筛选 tab；鸿蒙此前把 `TabsPillGroup` 放在搜索框之前。本次仅调整顺序，组件样式与未读徽标不变。
+
+## Android 通知未读徽标改用服务端总数
+
+「全部」tab 徽标此前取已加载条目数（首屏 20 条），服务端未读 46 时只显示 20。改为调用 `notify/unread_summary`，徽标与「全部已读」按钮使用服务端总数；标记已读/全部已读后同步递减。
+
+- 未读数口径与 Web `getUnreadCount` 一致；
+- 无视觉规格变化，画板无需修改。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
