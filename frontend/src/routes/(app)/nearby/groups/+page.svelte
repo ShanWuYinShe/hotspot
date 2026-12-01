@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { smartBack } from '@/lib/smart-back';
 	import { formatCount } from '@/lib/utils';
-	import { ArrowUp, Map as MapIcon, MapPin, Search, Users, LogOut } from '@lucide/svelte';
+	import { ArrowUp, MapPin, Users, LogOut } from '@lucide/svelte';
 	import ConfirmDialog from '@/components/overlays/ConfirmDialog.svelte';
 	import { goto } from '$app/navigation';
 	import { platform } from '@/stores/platform.svelte';
-	import ActionIconButton from '@/components/navigation/ActionIconButton.svelte';
 	import InlineLoading from '@/components/data-display/InlineLoading.svelte';
 	import InfiniteSentinel from '@/components/list/InfiniteSentinel.svelte';
 	import ListEnd from '@/components/data-display/ListEnd.svelte';
@@ -55,10 +54,6 @@
 							<span class="size-1.5 rounded-full bg-status-online"></span>
 							<span class="font-medium text-text-status-online-on-soft">{formatCount(data.totalOnline)} 人在线</span>
 						</span>
-					{/if}
-					{#if device !== 'desktop'}
-						<ActionIconButton variant="ghost" icon={Search} label="搜索" onClick={() => void goto(ROUTES.search)} />
-						<ActionIconButton variant="ghost" icon={MapIcon} label="地图浏览" onClick={() => void goto(ROUTES.map)} />
 					{/if}
 				</div>
 			{/snippet}

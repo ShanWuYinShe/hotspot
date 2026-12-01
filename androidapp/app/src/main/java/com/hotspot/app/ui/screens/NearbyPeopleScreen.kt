@@ -86,14 +86,6 @@ fun NearbyPeopleScreen(
         PageHeader(
             title = "附近的人",
             onBack = onBack,
-            actions = {
-                HeaderIconButton(icon = Icons.Filled.Search, contentDescription = "搜索", onClick = onOpenSearch)
-                HeaderIconButton(
-                    icon = Icons.Filled.Place,
-                    contentDescription = "附近地图",
-                    onClick = onOpenMap,
-                )
-            },
         )
         val tag = PEOPLE_FILTERS.getOrNull(filterIndex)?.takeIf { it != "全部" }
         val sortBy = PEOPLE_SORTS[sortIndex].second
