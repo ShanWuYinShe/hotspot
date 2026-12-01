@@ -113,6 +113,8 @@ fun NotifyScreen(
     var loadingMore by remember { mutableStateOf(false) }
     var searchLoadingAll by remember { mutableStateOf(false) }
     var categoryLoadingAll by remember { mutableStateOf(false) }
+    // 服务端未读总数：首屏只加载 30 条，不能用已加载条目数代替。
+    var unreadTotal by remember { mutableIntStateOf(0) }
     // 分类档对齐 Web /notify FILTER_TABS（全部/未读/点赞/关注/评论/附近）：
     // 「未读」走服务端 is_read=false；其余分类语义映射后本地过滤，
     // 但必须先把分页补齐，否则更早的分类通知会因不在首屏而被误判为空。
@@ -128,6 +130,10 @@ fun NotifyScreen(
                 cursor = result.data.nextCursor
             }
             is ApiResult.Err -> error = result.error.userMessage
+        }
+        when (val summary = AppContainer.notifyRepository.unreadSummary()) {
+            is ApiResult.Ok -> unreadTotal = summary.data.total
+            is ApiResult.Err -> Unit
         }
         loading = false
     }
@@ -213,7 +219,7 @@ fun NotifyScreen(
     }
 
     val filteredItems = remember(items, query, filterId) { filterNotifyItems(items, query, filterId) }
-    val tabUnread = items.count { !it.isRead }
+    val tabUnread = unreadTotal
     val colors = HotSpotTheme.colors
 
     /** 点击通知：先标记已读，再按 payload 跳到对应页面（无可跳转目标时只标已读）。 */
@@ -222,10 +228,13 @@ fun NotifyScreen(
             scope.launch {
                 when (val result = AppContainer.notifyRepository.markRead(item.notifyId)) {
                     // 只更新本地已读态：重新拉首屏会丢掉分页/搜索已加载的条目。
-                    is ApiResult.Ok -> items = if (unreadOnly) {
-                        items.filterNot { it.notifyId == item.notifyId }
-                    } else {
-                        items.map { if (it.notifyId == item.notifyId) it.copy(isRead = true) else it }
+                    is ApiResult.Ok -> {
+                        items = if (unreadOnly) {
+                            items.filterNot { it.notifyId == item.notifyId }
+                        } else {
+                            items.map { if (it.notifyId == item.notifyId) it.copy(isRead = true) else it }
+                        }
+                        unreadTotal = (unreadTotal - 1).coerceAtLeast(0)
                     }
                     is ApiResult.Err -> Toast.makeText(context, result.error.userMessage, Toast.LENGTH_SHORT).show()
                 }
@@ -262,7 +271,7 @@ fun NotifyScreen(
             title = "通知",
             onBack = onBack,
             actions = {
-                val unreadCount = items.count { !it.isRead }
+                val unreadCount = unreadTotal
                 if (unreadCount > 0) {
                     SystemButton(
                         text = if (marking) "处理中…" else "全部已读",
@@ -272,7 +281,10 @@ fun NotifyScreen(
                                 marking = true
                                 when (val result = AppContainer.notifyRepository.markAllRead()) {
                                     // 只更新本地已读态，保留已加载的分页与搜索结果。
-                                    is ApiResult.Ok -> items = items.map { it.copy(isRead = true) }
+                                    is ApiResult.Ok -> {
+                                        items = items.map { it.copy(isRead = true) }
+                                        unreadTotal = 0
+                                    }
                                     is ApiResult.Err -> Toast.makeText(context, result.error.userMessage, Toast.LENGTH_SHORT).show()
                                 }
                                 marking = false
