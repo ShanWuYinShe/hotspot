@@ -51,6 +51,7 @@ import com.hotspot.app.ui.components.Badge
 import com.hotspot.app.ui.components.BadgeTone
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
+import com.hotspot.app.ui.components.EmptyStateIconTone
 import com.hotspot.app.ui.components.EmptyState
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.InlineLoading
@@ -356,6 +357,8 @@ fun NotifyScreen(
                 EmptyState(
                     title = "暂无通知",
                     description = "收到的点赞、评论与关注会出现在这里。",
+                    icon = Icons.Filled.Notifications,
+                    iconTone = EmptyStateIconTone.ACCENT_SOFT,
                 )
             } else {
                 LazyColumn(
@@ -372,6 +375,8 @@ fun NotifyScreen(
             }
             (searchLoadingAll || categoryLoadingAll) && filteredItems.isEmpty() -> LoadingState(message = "正在加载通知…")
             filteredItems.isEmpty() -> EmptyState(
+                icon = Icons.Filled.Notifications,
+                iconTone = EmptyStateIconTone.ACCENT_SOFT,
                 title = when {
                     unreadOnly && query.isBlank() -> "没有未读通知"
                     filterId != "all" && query.isBlank() -> "该分类下暂无通知"

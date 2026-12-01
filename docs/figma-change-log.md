@@ -2046,6 +2046,10 @@ Figma `87:4613` 顺序为标题 → 搜索框 → 筛选 tab；鸿蒙此前把 `
 
 - 未读数口径与 Web `getUnreadCount` 一致；
 - 无视觉规格变化，画板无需修改。
+
+## 通知空态图标语义化
+
+Android 通知空态沿用 `EmptyState` 默认 Refresh 图标；Web/Figma 空态为 Bell。改为 `Icons.Filled.Notifications` + accent 软底，「暂无通知」与「没有匹配的通知」两处统一。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

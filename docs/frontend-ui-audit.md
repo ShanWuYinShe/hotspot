@@ -1917,3 +1917,8 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - 由已加载条目数改为服务端 unread_summary 总数；
 - 造 40 条未读后：改前徽标 20（首屏），改后 46（服务端总数）；
 - 造数已清理。
+
+### Android 通知空态图标
+
+- 两处空态由默认 Refresh 改为 Bell + accent 软底；
+- 搜索 zzz 同条件改前/改后截图。
