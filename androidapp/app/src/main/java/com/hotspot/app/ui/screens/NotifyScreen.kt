@@ -264,14 +264,6 @@ fun NotifyScreen(
             actions = {
                 val unreadCount = items.count { !it.isRead }
                 if (unreadCount > 0) {
-                    Text(
-                        text = "$unreadCount 条未读",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = HotSpotTheme.colors.textSecondary,
-                    )
-                    Spacer(Modifier.width(Spacing.sm))
-                }
-                if (unreadCount > 0) {
                     SystemButton(
                         text = if (marking) "处理中…" else "全部已读",
                         onClick = {

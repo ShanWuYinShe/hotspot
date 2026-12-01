@@ -1896,3 +1896,8 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - Android 通知 tab 行 `heightIn(min=44.dp)`，文字仍 14sp；
 - Web text 变体补 `hit-slop-y-44`，视觉不变；
 - Android 改前/改后截图核对行高与对齐。
+
+### 通知页头未读副标题（已移除）
+
+- 按 87:4613 去掉页头重复未读文案，未读数只保留在「全部」tab 徽标；
+- Web 访客态、Android QA 账号改前/改后同条件截图；Harmony CompileArkTS 通过。

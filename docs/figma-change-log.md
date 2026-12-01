@@ -2018,6 +2018,15 @@ Figma `87:4613` 通知中心筛选为**纯文字**：选中「全部」深字 + 
 - Android 每个 tab `heightIn(min=44.dp)`，文字视觉不变；
 - Web text 变体补 `hit-slop-y-44`，不改变视觉；
 - Harmony 原 TabsPillGroup 已有 MIN_HIT_TARGET responseRegion，无需改。
+
+## 通知页头未读副标题移除 · 87:4613
+
+Figma `87:4613` 页头只有「通知 + 全部已读」，未读数由「全部」tab 的 accent 徽标表达；三端此前额外显示一条未读副标题/计数，信息重复。
+
+- Web 移动 PageHeader 移除未读/暂无新通知 subtitle；
+- Android PageHeader actions 移除「N 条未读」文本；
+- Harmony 标题列移除未读副标题；
+- 未读数仍在「全部」tab 徽标与「全部已读」按钮中体现；无画布修改。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
