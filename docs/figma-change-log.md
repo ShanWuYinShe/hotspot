@@ -2063,6 +2063,14 @@ Android 通知空态沿用 `EmptyState` 默认 Refresh 图标；Web/Figma 空态
 ## 鸿蒙公告档空态文案
 
 公告独立后，鸿蒙空态分支只看 `visibleNotifications`，公告为空时会显示空白；改为公告档按 `announcements` 判空，并显示「暂无平台公告 / 平台更新与规则调整会在这里发布」。
+
+## 通知 tab 间距对齐 24px · 87:4613
+
+新增「公告」后 tab 行仍沿用旧 6px 间距，与 Web/Android/Harmony 实现的 24px 间距不一致。设计稿已重排：
+
+- 未读 73、点赞 121、关注 169、评论 217、附近 265、公告 313；
+- 选中下划线宽度保持 49px；
+- 390 宽画板内 7 项完整可见。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
