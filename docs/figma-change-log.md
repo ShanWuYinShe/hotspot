@@ -2059,6 +2059,10 @@ Android 通知空态沿用 `EmptyState` 默认 Refresh 图标；Web/Figma 空态
 - 选中态改为 2px accent 下划线（移除旧 BadgeBg 实底），与 Web/Android/Harmony 实现一致；
 - 删除默认画板中的平台公告区，通知内容上移 252px 填补；
 - 公告筛选专属画面以运行时为准，静态画板只维护默认「全部」态。
+
+## 鸿蒙公告档空态文案
+
+公告独立后，鸿蒙空态分支只看 `visibleNotifications`，公告为空时会显示空白；改为公告档按 `announcements` 判空，并显示「暂无平台公告 / 平台更新与规则调整会在这里发布」。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

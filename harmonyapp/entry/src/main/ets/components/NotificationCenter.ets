@@ -832,7 +832,7 @@ export struct NotificationCenter {
         .width('100%')
         .layoutWeight(1)
         .justifyContent(FlexAlign.Center)
-      } else if (this.visibleNotifications.length === 0) {
+      } else if (this.selectedFilter === 'announcement' ? this.announcements.length === 0 : this.visibleNotifications.length === 0) {
         Refresh({ refreshing: $$this.isRefreshing, builder: RefreshIndicator }) {
           Column({ space: DesignConstants.SPACING.MD }) {
             SystemIcon({
@@ -840,11 +840,11 @@ export struct NotificationCenter {
               iconSize: DesignConstants.COMPONENT.ICON_SIZE_EMPTY,
               iconColor: this.getPalette().textTertiary
             })
-            Text('暂无通知')
+            Text(this.selectedFilter === 'announcement' ? '暂无平台公告' : '暂无通知')
               .fontSize(DesignConstants.FONT.SIZE.LG)
               .fontColor(this.getPalette().textSecondary)
             // 空态指引（r39）：告知接收范围可在应用内调整
-            Text('收到的点赞、评论与关注会出现在这里。')
+            Text(this.selectedFilter === 'announcement' ? '平台更新与规则调整会在这里发布。' : '收到的点赞、评论与关注会出现在这里。')
               .fontSize(DesignConstants.FONT.SIZE.SM)
               .fontColor(this.getPalette().textTertiary)
           }
