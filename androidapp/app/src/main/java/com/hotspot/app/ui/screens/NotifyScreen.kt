@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.MaterialTheme
@@ -104,6 +105,7 @@ fun NotifyScreen(
         "follow" to "关注",
         "comment" to "评论",
         "nearby" to "附近",
+        "announcement" to "公告",
     )
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -197,7 +199,7 @@ fun NotifyScreen(
 
     // 分类档（点赞/关注/评论/附近）可能落在后续分页：切档时补全剩余分页再本地过滤。
     LaunchedEffect(filterId, retryKey, loading) {
-        val isCategory = filterId != "all" && filterId != "unread"
+        val isCategory = filterId != "all" && filterId != "unread" && filterId != "announcement"
         if (!isCategory || loading) {
             categoryLoadingAll = false
             return@LaunchedEffect
@@ -298,12 +300,14 @@ fun NotifyScreen(
             },
         )
         Column(Modifier.padding(horizontal = Spacing.lg)) {
-            SearchInput(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = "搜索通知内容 / 用户 ID / 类型…",
-            )
-            Spacer(Modifier.height(Spacing.sm))
+            if (filterId != "announcement") {
+                SearchInput(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = "搜索通知内容 / 用户 ID / 类型…",
+                )
+                Spacer(Modifier.height(Spacing.sm))
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -313,50 +317,58 @@ fun NotifyScreen(
             ) {
                 notifyTabs.forEach { (id, label) ->
                     val selected = id == filterId
-                    Row(
+                    Column(
                         modifier = Modifier
                             .heightIn(min = 44.dp)
                             .clickable { filterId = id }
                             .padding(vertical = Spacing.xs),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (selected) colors.textPrimary else colors.textSecondary,
-                        )
-                        if (id == "all" && tabUnread > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(colors.accent)
-                                    .padding(horizontal = 5.dp, vertical = 1.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = tabUnread.toString(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = colors.textOnAccent,
-                                )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (selected) colors.textPrimary else colors.textSecondary,
+                            )
+                            if (id == "all" && tabUnread > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .background(colors.accent)
+                                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = tabUnread.toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.textOnAccent,
+                                    )
+                                }
                             }
                         }
+                        Spacer(Modifier.height(3.dp))
+                        Box(
+                            modifier = Modifier
+                                .width(if (selected) 20.dp else 0.dp)
+                                .height(2.dp)
+                                .clip(RoundedCornerShape(1.dp))
+                                .background(if (selected) colors.accent else androidx.compose.ui.graphics.Color.Transparent),
+                        )
                     }
                 }
             }
             Spacer(Modifier.height(Spacing.sm))
         }
         when {
-            loading -> LoadingState(message = "正在加载通知…")
-            error != null && items.isEmpty() -> ErrorState(
-                message = error ?: "加载失败",
-                onRetry = { retryKey++ },
-            )
-            items.isEmpty() -> if (announcements.isEmpty()) {
+            filterId == "announcement" -> if (announcements.isEmpty()) {
                 EmptyState(
-                    title = "暂无通知",
-                    description = "收到的点赞、评论与关注会出现在这里。",
+                    title = "暂无平台公告",
+                    description = "平台更新与规则调整会在这里发布。",
                     icon = Icons.Filled.Notifications,
                     iconTone = EmptyStateIconTone.ACCENT_SOFT,
                 )
@@ -368,11 +380,20 @@ fun NotifyScreen(
                         vertical = Spacing.sm,
                     ),
                 ) {
-                    item {
-                        AnnouncementsSection(announcements, showFooter = true)
-                    }
+                    item { AnnouncementsSection(announcements, showFooter = false) }
                 }
             }
+            loading -> LoadingState(message = "正在加载通知…")
+            error != null && items.isEmpty() -> ErrorState(
+                message = error ?: "加载失败",
+                onRetry = { retryKey++ },
+            )
+            items.isEmpty() -> EmptyState(
+                title = "暂无通知",
+                description = "收到的点赞、评论与关注会出现在这里。",
+                icon = Icons.Filled.Notifications,
+                iconTone = EmptyStateIconTone.ACCENT_SOFT,
+            )
             (searchLoadingAll || categoryLoadingAll) && filteredItems.isEmpty() -> LoadingState(message = "正在加载通知…")
             filteredItems.isEmpty() -> EmptyState(
                 icon = Icons.Filled.Notifications,
@@ -396,11 +417,6 @@ fun NotifyScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
-                if (announcements.isNotEmpty() && query.isBlank()) {
-                    item(key = "announcements") {
-                        AnnouncementsSection(announcements, showFooter = false)
-                    }
-                }
                 val unreadItems = filteredItems.filter { !it.isRead }
                 val readItems = filteredItems.filter { it.isRead }
                 if (unreadItems.isNotEmpty()) {

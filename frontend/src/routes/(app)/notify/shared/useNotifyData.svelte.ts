@@ -30,7 +30,8 @@ export const FILTER_TABS = [
 	{ id: 'reaction', label: '点赞' },
 	{ id: 'follow', label: '关注' },
 	{ id: 'comment', label: '评论' },
-	{ id: 'nearby', label: '附近' }
+	{ id: 'nearby', label: '附近' },
+	{ id: 'announcement', label: '公告' }
 ];
 
 const FILTER_IDS = new Set(FILTER_TABS.map((t) => t.id));

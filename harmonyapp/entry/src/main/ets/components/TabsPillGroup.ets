@@ -215,7 +215,7 @@ export struct TabsPillGroup {
       })
       // 两态统一 30 档：对齐前端 TabBar pill(py-1.5+text ≈ 28-32)，原分段 34 为近邻异档。
       // pillFill（登录页等）：胶囊改填满分段槽的 44vp，避免在灰底轨道里显得又小又飘
-      .height(this.pillFill ? DesignConstants.LAYOUT.MIN_HIT_TARGET : DesignConstants.COMPONENT.FILTER_CHIP_HEIGHT)
+      .height(this.isText() ? DesignConstants.LAYOUT.MIN_HIT_TARGET : (this.pillFill ? DesignConstants.LAYOUT.MIN_HIT_TARGET : DesignConstants.COMPONENT.FILTER_CHIP_HEIGHT))
       .borderRadius(DesignConstants.RADIUS.FULL)
       // 选中态播报（对齐前端 TabBar 的 aria-pressed={isActive}）：屏幕阅读器需知道
       // 当前哪个分类/Tab 处于选中，否则只能靠颜色猜测
@@ -227,6 +227,14 @@ export struct TabsPillGroup {
           DesignConstants.INTERACTION.SPRING_DAMPING_TAB
         )
       })
+
+      if (this.isText()) {
+        Divider()
+          .strokeWidth(2)
+          .width(20)
+          .color(this.isActive(index) ? this.getPalette().accentBackground : DesignConstants.COLOR.TRANSPARENT)
+          .margin({ top: 2 })
+      }
 
       // underline：选中项下方 2vp 线（形状线索；页级信息流使用）
       if (this.isUnderline()) {

@@ -38,7 +38,7 @@ const TAG: string = 'NotificationCenter';
 // 过滤维度对齐前端 /notify FILTER_TABS（全部/点赞/关注/评论/附近）：
 // 按「语义类型」分栏，而非「业务域」——域分组（互动/群组/举报/系统）是桌面 Rail 的视角，
 // 移动端 TabBar 只给 5 项，两端信息架构必须一致。
-type NotificationFilterKey = 'all' | 'unread' | 'reaction' | 'follow' | 'comment' | 'nearby';
+type NotificationFilterKey = 'all' | 'unread' | 'reaction' | 'follow' | 'comment' | 'nearby' | 'announcement';
 
 /**
  * 列表条目：kind='header' 是卡外的分区标题（页面画布上），kind='group' 是收在
@@ -109,7 +109,8 @@ export struct NotificationCenter {
     new NotificationFilterOption('reaction', '点赞'),
     new NotificationFilterOption('follow', '关注'),
     new NotificationFilterOption('comment', '评论'),
-    new NotificationFilterOption('nearby', '附近')
+    new NotificationFilterOption('nearby', '附近'),
+    new NotificationFilterOption('announcement', '公告')
   ];
 
   private syncListener: (() => void) | null = null;
@@ -154,6 +155,16 @@ export struct NotificationCenter {
         read.push(notification);
       }
     }
+    if (this.selectedFilter === 'announcement') {
+      return this.announcements.length > 0 ? [{
+        key: `announcement-${this.listVersion}`,
+        kind: 'announcements',
+        label: '平台公告',
+        count: this.announcements.length,
+        showBell: false,
+        items: []
+      }] : [];
+    }
     const entries: NotificationListEntry[] = [];
     const pushSection = (key: string, label: string, items: NotifyItem[], showBell: boolean): void => {
       // key 带 selectedFilter + 搜索词：切分类/改搜索词时强制重建 ListItemGroup，
@@ -171,17 +182,7 @@ export struct NotificationCenter {
     if (read.length > 0) {
       pushSection('read', '已读', read, false);
     }
-    // 平台公告置顶：搜索态隐藏（公告不是通知，不参与关键词匹配），分类档仍展示
-    if (this.announcements.length > 0 && !this.searchKeyword.trim()) {
-      entries.unshift({
-        key: 'announcements',
-        kind: 'announcements',
-        label: '平台公告',
-        count: this.announcements.length,
-        showBell: false,
-        items: []
-      });
-    }
+
     return entries;
   }
 
@@ -641,7 +642,7 @@ export struct NotificationCenter {
       .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG })
 
       // 搜索框（通知数量多时快速定位；契约无 keyword：加载全部分页后本地筛选）
-      if (this.isLoggedIn && (this.visibleNotifications.length > 0 || this.searchKeyword.trim().length > 0)) {
+      if (this.isLoggedIn && this.selectedFilter !== 'announcement' && (this.visibleNotifications.length > 0 || this.searchKeyword.trim().length > 0)) {
         SystemInput({
           value: this.searchKeyword,
           placeholder: '搜索通知内容 / 用户 / 类型…',

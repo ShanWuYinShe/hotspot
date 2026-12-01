@@ -148,6 +148,7 @@
 	{/snippet}
 
 	<div class="flex flex-col" data-notify-root>
+		{#if data.filter !== 'announcement'}
 		<div class="mb-3 flex flex-col gap-2">
 			<SearchInput
 				value={data.query}
@@ -166,6 +167,7 @@
 				<p class="text-xs text-text-secondary">已加载 {data.searchLoaded} 条 · 匹配 {data.filteredNotifies.length} 条</p>
 			{/if}
 		</div>
+		{/if}
 		{#if !data.needsAuth}
 			<div class="mb-3">
 				<TabBar
@@ -176,11 +178,19 @@
 				/>
 			</div>
 		{/if}
-		<!-- 平台公告不是通知，不参与关键词搜索：搜索态隐藏，避免「搜不到也一直挂着」；
-		     分类档（点赞/关注/…）仍展示，作为平台置顶信息不被筛掉。 -->
-		{#if !data.searching}
-			<AnnouncementCards announcements={data.announcements} />
+		{#if data.filter === 'announcement'}
+			{#if data.announcements.length > 0}
+				<AnnouncementCards announcements={data.announcements} />
+			{:else}
+				<EmptyState pageCentered spotlight iconTone="accent" title="暂无平台公告" description="平台更新与规则调整会在这里发布。">
+					{#snippet icon()}
+						<Bell class="size-7" strokeWidth={1.5} aria-hidden="true" />
+					{/snippet}
+				</EmptyState>
+			{/if}
 		{/if}
+
+		{#if data.filter !== 'announcement'}
 
 		<InvitesPendingCard
 			invites={data.invites}
@@ -283,6 +293,7 @@
 				</EmptyState>
 			{/if}
 		</div>
+		{/if}
 	</div>
 
 	{#snippet rail()}
