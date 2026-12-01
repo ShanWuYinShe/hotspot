@@ -57,7 +57,10 @@ export const SUB_PAGE_PATHS = [
   ROUTES.settings,
   ROUTES.map,
   ROUTES.notify,
-  ROUTES.search
+  ROUTES.search,
+  ROUTES.nearbyPeople,
+  ROUTES.nearbyGroups,
+  ROUTES.nearbyMoments
 ] as const;
 
 /** Paths that replace bottom navigation with a focused detail experience. */
