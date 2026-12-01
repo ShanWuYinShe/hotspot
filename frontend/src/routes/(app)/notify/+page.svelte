@@ -67,7 +67,6 @@
 	{#snippet header()}
 		<PageHeader
 			title="通知"
-			subtitle={!data.needsAuth && data.totalUnread > 0 ? `${data.totalUnread} 条未读消息` : '暂无新通知'}
 			islandMeta={!data.needsAuth ? (data.totalUnread > 0 ? `${data.totalUnread} 条未读` : '全部已读') : ''}
 			titleSize="xl"
 			onBack={() => smartBack()}

@@ -617,11 +617,6 @@ export struct NotificationCenter {
             .fontSize(DesignConstants.FONT.SIZE.XL)
             .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
             .fontColor(this.getPalette().textPrimary)
-          // 对齐 web /notify PageHeader：副标题为标题下方裸文本（非胶囊）
-          Text(this.getUnreadCount() > 0 ? `${this.getUnreadCount()} 条未读消息` : '暂无新通知')
-            .fontSize(DesignConstants.FONT.SIZE.XS)
-            .fontColor(this.getPalette().textSecondary)
-            .maxLines(1)
         }
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
