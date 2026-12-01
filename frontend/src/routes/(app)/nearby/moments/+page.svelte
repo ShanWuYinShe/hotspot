@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { ArrowUp, Map as MapIcon, MapPin, Search, Sparkles } from '@lucide/svelte';
+	import { ArrowUp, MapPin, Sparkles } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { platform } from '@/stores/platform.svelte';
-	import ActionIconButton from '@/components/navigation/ActionIconButton.svelte';
 	import ListEnd from '@/components/data-display/ListEnd.svelte';
 	import EmptyState from '@/components/data-display/EmptyState.svelte';
 	import AdaptiveCardGrid from '@/components/layout/AdaptiveCardGrid.svelte';
@@ -46,14 +45,6 @@
 			{/snippet}
 			{#snippet subtitleIcon()}
 				<MapPin class="size-2.5 text-accent-default" strokeWidth={1.75} />
-			{/snippet}
-			{#snippet trailing()}
-				<div class="flex items-center gap-3">
-					{#if device !== 'desktop'}
-						<ActionIconButton variant="ghost" icon={Search} label="搜索" onClick={() => void goto(ROUTES.search)} />
-						<ActionIconButton variant="ghost" icon={MapIcon} label="地图浏览" onClick={() => void goto(ROUTES.map)} />
-					{/if}
-				</div>
 			{/snippet}
 			{#snippet islandExpanded()}
 				<div class="flex flex-col gap-3">

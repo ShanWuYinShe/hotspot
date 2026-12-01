@@ -2092,6 +2092,15 @@ Android 通知空态沿用 `EmptyState` 默认 Refresh 图标；Web/Figma 空态
 - Figma `87:3995` 增加返回按钮，标题右移，定位胶囊另起一行；
 - Web 附近瞬间/的人/群组补 `onBack`；Android 已有返回钮；
 - 设计稿头高 178、分类栏与卡片下移 28px，保证返回钮 + 标题 + 完整定位。
+
+## 附近二级页移除导航级搜索/地图入口 · 87:3995
+
+搜索/地图属于导航级入口，不应出现在附近瞬间等二级页。
+
+- Web 附近瞬间/的人/群组移除 `trailing` 搜索/地图按钮；
+- Android 三页移除 PageHeader 的 `HeaderIconButton`；
+- Figma 87:3995 删除两个图标节点，定位胶囊恢复标题同行（无图标后空间足够）；
+- Android 因 PageHeader 无行内副标题槽，定位仍在其下；Web 与设计稿为同行。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

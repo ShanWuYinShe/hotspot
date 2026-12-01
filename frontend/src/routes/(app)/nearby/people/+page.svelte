@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { smartBack } from '@/lib/smart-back';
-	import { ArrowUp, Map as MapIcon, MapPin, Search, Users } from '@lucide/svelte';
+	import { ArrowUp, MapPin, Users } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { platform } from '@/stores/platform.svelte';
-	import ActionIconButton from '@/components/navigation/ActionIconButton.svelte';
 	import PageHeader from '@/components/layout/page/PageHeader.svelte';
 	import StandardPageLayout from '@/components/layout/page/StandardPageLayout.svelte';
 	import TabBar from '@/components/navigation/TabBar.svelte';
@@ -47,14 +46,6 @@
 			{/snippet}
 			{#snippet subtitleIcon()}
 				<MapPin class="size-2.5 text-accent-default" strokeWidth={1.75} />
-			{/snippet}
-			{#snippet trailing()}
-				<div class="flex items-center gap-3">
-					{#if device !== 'desktop'}
-						<ActionIconButton variant="ghost" icon={Search} label="搜索" onClick={() => void goto(ROUTES.search)} />
-						<ActionIconButton variant="ghost" icon={MapIcon} label="地图浏览" onClick={() => void goto(ROUTES.map)} />
-					{/if}
-				</div>
 			{/snippet}
 			{#snippet islandExpanded()}
 				<div class="flex flex-col gap-3">

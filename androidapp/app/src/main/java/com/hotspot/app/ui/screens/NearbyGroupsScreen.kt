@@ -110,12 +110,6 @@ fun NearbyGroupsScreen(
                     }
                     Spacer(Modifier.width(Spacing.xs))
                 }
-                HeaderIconButton(icon = Icons.Filled.Search, contentDescription = "搜索", onClick = onOpenSearch)
-                HeaderIconButton(
-                    icon = ImageVector.vectorResource(R.drawable.ic_map),
-                    contentDescription = "附近地图",
-                    onClick = onOpenMap,
-                )
             },
         )
         val tag = GROUP_FILTERS.getOrNull(filterIndex)?.takeIf { it != "全部" }

@@ -84,14 +84,6 @@ fun NearbyMomentsScreen(
         PageHeader(
             title = "附近瞬间",
             onBack = onBack,
-            actions = {
-                HeaderIconButton(icon = Icons.Filled.Search, contentDescription = "搜索", onClick = onOpenSearch)
-                HeaderIconButton(
-                    icon = ImageVector.vectorResource(R.drawable.ic_map),
-                    contentDescription = "附近地图",
-                    onClick = onOpenMap,
-                )
-            },
         )
         NearbyMomentsContent(
             filterIndex = filterIndex,
