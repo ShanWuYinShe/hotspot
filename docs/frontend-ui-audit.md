@@ -1973,3 +1973,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 
 - Harmony 标题 24→20、补通知铃铛；Figma 87:3393 补铃铛；
 - 真机 BRA-AL00 改前/改后截图，详见 mobile-ui-parity-audit.md。
+
+### 首页卡片（鸿蒙对齐 Android）
+
+- 作者行内联地点、时间移至操作行右侧、零计数显示 0；
+- 无线真机需 hdc rport 8888，否则预签名图片不可达会误判为无图；
+- 真机 BRA-AL00 改前/改后截图。
