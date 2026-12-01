@@ -70,6 +70,7 @@
 					{#if data.tags.length > 0}
 						<div class="w-full">
 							<TabBar
+								activeTone="solid"
 								items={[{ id: '', label: '全部' }, ...data.tags.map((t) => ({ id: t, label: t }))]}
 								value={data.activeTag ?? ''}
 								onChange={(id) => data.setTag(id === '' || data.activeTag === id ? null : id)}
@@ -83,6 +84,7 @@
 				{#if data.tags.length > 0}
 					<div>
 						<TabBar
+							activeTone="solid"
 							items={[{ id: '', label: '全部' }, ...data.tags.map((t) => ({ id: t, label: t }))]}
 							value={data.activeTag ?? ''}
 							onChange={(id) => data.setTag(id === '' || data.activeTag === id ? null : id)}

@@ -1878,3 +1878,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - Android 共用 `NearbyFilterChips`：选中 accent 实底 28dp 高胶囊，未选中纯文字无底；附近瞬间/附近的人/附近群组一致；
 - `NearbyFollowButton` 同步固定 28dp 高，避免 padding+heightIn 叠加变圆；
 - 真机改前/改后截图：2 字标签不再被撑成圆形。
+
+### 附近筛选选中态（Web/Harmony 已对齐）
+
+- Web `TabBar` 新增 `activeTone`，附近三页用 solid：accent 实底 + 反色字；
+- Harmony `TabsPillGroup` 新增 `filterSolid`，附近的人页启用；
+- Web 390×900 同页改前/改后截图；Harmony CompileArkTS 通过（真机仍离线，无法截图）。

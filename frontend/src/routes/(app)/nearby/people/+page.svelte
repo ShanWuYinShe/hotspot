@@ -70,6 +70,7 @@
 
 					<div class="w-full">
 						<TabBar
+							activeTone="solid"
 							items={NEARBY_CATEGORIES.map((t) => ({ id: t, label: t }))}
 							value={data.tagFilter}
 							onChange={(id) => data.setTagFilter(id)}
@@ -82,6 +83,7 @@
 				<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
 					<div class="min-w-0 flex-1">
 						<TabBar
+							activeTone="solid"
 							items={NEARBY_CATEGORIES.map((t) => ({ id: t, label: t }))}
 							value={data.tagFilter}
 							onChange={(id) => data.setTagFilter(id)}
