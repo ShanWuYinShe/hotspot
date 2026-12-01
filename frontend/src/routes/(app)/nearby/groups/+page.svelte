@@ -73,6 +73,7 @@
 					</div>
 					<div class="w-full">
 						<TabBar
+							activeTone="solid"
 							items={NEARBY_CATEGORIES.map((c) => ({ id: c, label: c }))}
 							value={data.activeCategory}
 							onChange={(id) => data.setCategory(id)}
@@ -85,6 +86,7 @@
 				<div class="flex items-center justify-between gap-3">
 					<div class="min-w-0 flex-1">
 						<TabBar
+							activeTone="solid"
 							items={NEARBY_CATEGORIES.map((c) => ({ id: c, label: c }))}
 							value={data.activeCategory}
 							onChange={(id) => data.setCategory(id)}

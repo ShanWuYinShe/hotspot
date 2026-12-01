@@ -84,15 +84,19 @@ export struct TabsPillGroup {
   }
 
   /** 新口径（segmented/pills/underline）启用；legacy 空串保持旧视觉 */
+  private isFilterSolid(): boolean {
+    return this.variant === 'filterSolid';
+  }
+
   private isNewStyle(): boolean {
-    return this.variant === 'segmented' || this.variant === 'pills' || this.variant === 'underline';
+    return this.variant === 'segmented' || this.variant === 'pills' || this.variant === 'underline' || this.isFilterSolid();
   }
 
   private getPillBackground(index: number, isActiveTab: boolean): ResourceColor {
     const palette = this.getPalette();
     if (isActiveTab) {
       // segmented：accent 实底；pills：accentMuted 淡底；underline：无底
-      if (this.isSegmented()) {
+      if (this.isSegmented() || this.isFilterSolid()) {
         return palette.accentBackground;
       }
       if (this.isUnderline()) {
@@ -117,8 +121,8 @@ export struct TabsPillGroup {
   private getPillForeground(index: number, isActiveTab: boolean): ResourceColor {
     const palette = this.getPalette();
     if (isActiveTab) {
-      if (this.isSegmented()) {
-        // segmented 是 accent 实底 → 必须用 accentText（反色前景）；accentMuted 淡底才配
+      if (this.isSegmented() || this.isFilterSolid()) {
+        // segmented/filterSolid 是 accent 实底 → 必须用 accentText（反色前景）；accentMuted 淡底才配
         // accentBackground 字（历史教训：淡底配 accentText 近乎不可见）
         return palette.accentText;
       }

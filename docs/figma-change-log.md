@@ -1993,6 +1993,14 @@ Android `NearbyFilterChips` 的 `padding` 写在 `heightIn` 外层，2 字标签
 - 分类之间约 8px 间距。
 
 修复：胶囊固定高 28dp、选中水平内距 12dp，未选中透明底；附近瞬间/附近的人/附近群组共用该组件，三页同时生效。顺带把 `NearbyFollowButton` 的 padding/heightIn 顺序修正为固定 28dp 高。
+
+## 附近筛选选中态 accent 实底 · Web/Harmony 对齐
+
+Figma `87:3995/87:4192` 选中分类为 accent 实底 + 白字；Android 已按此修复，Web `TabBar` pills 默认 accent-soft、Harmony `TabsPillGroup` pills 为 accentMuted。
+
+- Web `TabBar` 新增 `activeTone='solid'`（默认 soft 不变），附近瞬间/的人/群组三页传入；
+- Harmony `TabsPillGroup` 新增 `filterSolid` 变体（accent 实底 + accentText 反色），附近的人页启用；
+- 未选中保持透明纯文字；无画布修改。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。

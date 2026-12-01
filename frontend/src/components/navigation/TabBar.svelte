@@ -29,6 +29,7 @@
 		value,
 		onChange,
 		variant = 'pills',
+		activeTone = 'soft',
 		size = 'sm',
 		disabled = false,
 		class: className = ''
@@ -37,11 +38,19 @@
 		value: string;
 		onChange: (id: string) => void;
 		variant?: 'pills' | 'segmented' | 'underline';
+		/** pills 选中底色：soft（默认 accent-soft）/ solid（accent 实底 + 反色字，用于附近筛选）。 */
+		activeTone?: 'soft' | 'solid';
 		size?: 'sm' | 'md';
 		/** 整体禁用（如「可见性探测中」：选择器可读但不可改）。 */
 		disabled?: boolean;
 		class?: string;
 	} = $props();
+
+	const activePillCls = $derived(
+		activeTone === 'solid'
+			? 'font-semibold bg-accent-default text-text-on-accent'
+			: 'font-semibold bg-accent-soft text-text-accent-on-soft'
+	);
 
 	// 横向滚动渐隐提示（全站复审 C1）：机制与判定收敛在 lib/scroll-fade.ts，
 	// 表格容器等其它横滚区共用同一 action（一个交互意图只允许一种实现）。
@@ -139,7 +148,7 @@
 				onclick={() => onChange(tab.id)}
 				aria-pressed={isActive}
 				class="tab-item hit-slop-y-44 flex min-w-11 shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs focus-ring transition-[background-color,color,box-shadow] duration-standard disabled:cursor-not-allowed disabled:opacity-dim {isActive
-					? 'font-semibold bg-accent-soft text-text-accent-on-soft'
+					? activePillCls
 					: 'font-normal text-text-secondary hover:text-text-primary'}"
 			>
 				{#if tab.icon}

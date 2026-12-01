@@ -316,7 +316,7 @@ export struct NearbyUsersListPage {
         Column({ space: DesignConstants.SPACING.SM }) {
           Scroll() {
             TabsPillGroup({
-              variant: 'pills',
+              variant: 'filterSolid',
               tabs: NearbyUsersListPage.FILTER_TAGS.map((label: string): TabItem => ({ label })),
               freeWidth: true,
               activeIndex: NearbyUsersListPage.FILTER_TAGS.indexOf(this.activeTag),
