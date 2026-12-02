@@ -306,8 +306,12 @@ export default class EntryAbility extends UIAbility {
       // 设置状态栏和导航栏为透明
       await this.applySystemBarStyle(mainWindow, effectiveDark, this.currentSurfaceStyle);
 
-      // 设置窗口方向
-      await mainWindow.setPreferredOrientation(window.Orientation.AUTO_ROTATION);
+      // 手机端全页面锁定竖屏（平板/2in1 保留横竖屏能力）；后续若单页需要横屏，
+      // 再由该页通过 setPreferredOrientation 局部覆盖。
+      const preferredOrientation = deviceInfo.deviceType === 'phone'
+        ? window.Orientation.PORTRAIT
+        : window.Orientation.AUTO_ROTATION;
+      await mainWindow.setPreferredOrientation(preferredOrientation);
 
       hilog.info(DOMAIN_NUMBER, TAG,
         '窗口配置完成（全屏布局 + 透明系统栏），safeAreaTop=%{public}f, safeAreaBottom=%{public}f',

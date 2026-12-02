@@ -926,7 +926,7 @@ export struct MessagePage {
           }
           .width('100%')
           .padding({
-            bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, 0)
+            bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, 0) + DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET
           })
           .scrollBar(BarState.Off)
           .edgeEffect(EdgeEffect.None)

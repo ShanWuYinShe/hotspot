@@ -317,7 +317,7 @@ export struct NearbyPage {
             }
 
             Row()
-              .height(DesignConstants.SPACING.XXL)
+              .height(DesignConstants.SPACING.XXL + DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET)
           }
           .width('100%')
         }

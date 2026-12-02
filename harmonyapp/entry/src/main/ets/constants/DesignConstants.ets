@@ -498,6 +498,8 @@ export interface LayoutSystem {
   LOGIN_CARD_MAX_WIDTH: number;
   /** 手机悬浮 Dock 最大宽度（对齐前端 nav max-w-md=448px） */
   MOBILE_DOCK_MAX_WIDTH: number;
+  /** 悬浮 Dock 覆盖内容时，滚动内容底部需要预留的视觉净空（避让 dock 高度） */
+  MOBILE_DOCK_CONTENT_INSET: number;
 }
 
 // ==================== 页面内容栏档位接口（对齐前端 .page-shell / .feed-density-shell）====================
@@ -856,6 +858,7 @@ const LAYOUT: LayoutSystem = {
   FILTER_PANEL_WIDTH: 180,
   LOGIN_CARD_MAX_WIDTH: 400,
   MOBILE_DOCK_MAX_WIDTH: 448,
+  MOBILE_DOCK_CONTENT_INSET: 88,
 };
 
 // ==================== 页面内容栏档位（对齐前端 .page-shell / .feed-density-shell）====================
