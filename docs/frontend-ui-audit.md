@@ -607,3 +607,5 @@ Web 端分享管理页（对齐鸿蒙/Android「我的分享」）：类型 Tab�
 
 - 鸿蒙首页 TabsPillGroup variant=segmented 开启 pillFill：视觉胶囊从 30 提到 44，填满 44 轨道内高（外壳 50），消除此前上下各空 10 的「小按钮大外框」。
 - Android SegmentedTabs 为 44 轨道 + 2dp 内距 + fillMaxHeight，Web TabBar segmented 为 44 轨道 + p-1 + 36 按钮，均已是满轨胶囊；本次只回归鸿蒙，其他端无需改。
+
+- 加强触摸隔离：底带 Stack 与胶囊 Row 均监听触摸并 stopPropagation，同时胶囊 Row 兜底 onClick 吞掉图标间空白；验证空白侧翼、Dock 上方透出卡片不跳转，四个 Tab/FAB 仍可点击。

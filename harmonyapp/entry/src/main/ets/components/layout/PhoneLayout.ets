@@ -241,10 +241,14 @@ export struct PhoneLayout {
               .height('100%')
               .backgroundColor('#01000000')
               .hitTestBehavior(HitTestMode.Block)
+              .onClick(() => {})
+              .onTouch((event: TouchEvent) => { event.stopPropagation(); })
             this.buildFloatingTabletNav()
           }
           .width('100%')
           .height(DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom)
+          .onClick(() => {})
+          .onTouch((event: TouchEvent) => { event.stopPropagation(); })
         }
         .width('100%')
         .height('100%')
@@ -453,6 +457,9 @@ export struct PhoneLayout {
       .padding({ left: DesignConstants.SPACING.SM2, right: DesignConstants.SPACING.SM2 })
       .borderRadius(DesignConstants.SHAPE.SHEET_TOP_RADIUS)
       .backgroundColor(AppThemeVisuals.withAlpha(this.getPalette().tabBarBackground, 0.95))
+      // 胶囊内部空白（图标之间）也吞掉触摸，避免透出卡片
+      .onClick(() => {})
+      .onTouch((event: TouchEvent) => { event.stopPropagation(); })
       .backgroundBlurStyle(BlurStyle.Thick, {
         colorMode: this.getPalette().isDarkTheme ? ThemeColorMode.DARK : ThemeColorMode.LIGHT
       })
@@ -537,6 +544,8 @@ export struct PhoneLayout {
       .padding({ left: DesignConstants.SPACING.MD, right: DesignConstants.SPACING.MD, top: DesignConstants.SPACING.SM, bottom: DesignConstants.SPACING.SM })
       .borderRadius(DesignConstants.RADIUS.FULL)
       .backgroundColor(AppThemeVisuals.withAlpha(this.getPalette().tabBarBackground, 0.94))
+      .onClick(() => {})
+      .onTouch((event: TouchEvent) => { event.stopPropagation(); })
       // 平板浮动药丸：Medium 档毛玻璃（对齐前端 tablet dock --cst-blur-lg）
       .backgroundBlurStyle(BlurStyle.Thick, {
         colorMode: this.getPalette().isDarkTheme ? ThemeColorMode.DARK : ThemeColorMode.LIGHT
