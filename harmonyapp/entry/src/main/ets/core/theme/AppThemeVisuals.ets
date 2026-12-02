@@ -506,7 +506,10 @@ export class AppThemeVisuals {
   static withAlpha(hex: string, alpha: number): string {
     const a: number = Math.round(alpha * 255);
     const aHex: string = a < 16 ? '0' + a.toString(16).toUpperCase() : a.toString(16).toUpperCase();
-    const body: string = hex.startsWith('#') ? hex.slice(1) : hex;
+    const raw: string = hex.startsWith('#') ? hex.slice(1) : hex;
+    // 主题调色板的 borderColor 等已经是 #AARRGGBB（8 位）；直接拼会得到 10 位非法色串，
+    // ArkUI 回退黑色（浅色主题下卡片出现硬黑描边）。8 位时替换原 alpha、保留 RGB。
+    const body: string = raw.length === 8 ? raw.slice(2) : raw;
     return '#' + aHex + body;
   }
 }

@@ -611,3 +611,8 @@ Web 端分享管理页（对齐鸿蒙/Android「我的分享」）：类型 Tab�
 - 加强触摸隔离：底带 Stack 与胶囊 Row 均监听触摸并 stopPropagation，同时胶囊 Row 兜底 onClick 吞掉图标间空白；验证空白侧翼、Dock 上方透出卡片不跳转，四个 Tab/FAB 仍可点击。
 
 - 根因修正：覆盖层原本用 HitTestMode.Transparent，按 ArkUI 语义会同时放行兄弟节点命中（即使点中 Dock 子节点，下层卡片仍参与测试）。改为默认命中（Default）：Dock 底带内阻止下层内容，底带外页面点击不受影响。
+
+### 鸿蒙 8 位 ARGB 与 withAlpha
+
+- 主题调色板 borderColor 等为 #AARRGGBB（8 位）；withAlpha 之前再次前置 alpha，得到 10 位非法色串，ArkUI 回退黑色（浅色主题卡片硬黑描边）。
+- 修复为 8 位输入替换原 alpha、保留 RGB；6 位输入逻辑不变。同页对照：旧实现边框纯黑，修复后为正常半透明蓝灰。
