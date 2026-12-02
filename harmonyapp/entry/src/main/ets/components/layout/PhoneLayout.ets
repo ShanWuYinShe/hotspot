@@ -230,9 +230,21 @@ export struct PhoneLayout {
 
       // 悬浮 Dock 独立覆盖在内容之上：不再作为 Column 的兄弟节点占用整条底栏高度，
       // 两侧透明区域可以透出下方内容（对齐平板端/前端 floating dock）。
+      // 触摸层只覆盖 Dock 所在底带并 Block：空白侧翼/底部安全区不再把点击透传给下方内容，
+      // 避免用户点系统小白条附近时误触内容；Dock 胶囊自身仍可正常点击。
       if (this.isTablet) {
         Column() {
-          this.buildFloatingTabletNav()
+          Stack({ alignContent: Alignment.Bottom }) {
+            // 透明阻挡层：吃掉 Dock 底带内空白区域的点击，避免透传给下方内容。
+            Column()
+              .width('100%')
+              .height('100%')
+              .backgroundColor('#01000000')
+              .hitTestBehavior(HitTestMode.Block)
+            this.buildFloatingTabletNav()
+          }
+          .width('100%')
+          .height(DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom)
         }
         .width('100%')
         .height('100%')
@@ -240,7 +252,17 @@ export struct PhoneLayout {
         .hitTestBehavior(HitTestMode.Transparent)
       } else if (!this.hideMainTabBar) {
         Column() {
-          this.buildFloatingMobileNav()
+          Stack({ alignContent: Alignment.Bottom }) {
+            // 透明阻挡层：吃掉 Dock 底带内空白区域的点击，避免透传给下方内容。
+            Column()
+              .width('100%')
+              .height('100%')
+              .backgroundColor('#01000000')
+              .hitTestBehavior(HitTestMode.Block)
+            this.buildFloatingMobileNav()
+          }
+          .width('100%')
+          .height(DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom)
         }
         .width('100%')
         .height('100%')
