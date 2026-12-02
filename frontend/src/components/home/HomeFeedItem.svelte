@@ -242,6 +242,10 @@
 				>
 					{moment.user?.nickname ?? '匿名用户'}
 				</button>
+				{#if locationText}
+					<span class="pointer-events-none shrink-0 text-xxs opacity-emphasis {useFallback ? 'text-text-secondary' : 'text-content-inverse'} sm:text-xs">·</span>
+					<span class="pointer-events-none min-w-0 truncate text-xxs opacity-emphasis {useFallback ? 'text-text-secondary' : 'text-content-inverse'} sm:text-xs">{locationText}</span>
+				{/if}
 				{#if showFollowChip}
 					<span class="hidden sm:inline-flex">
 						<FollowButton
@@ -297,38 +301,29 @@
 						{moment.description}
 					</p>
 				{/if}
-				<!-- 元信息单行流：标签 + 地点 + 相对时间，优雅排布，信息一目了然且绝不重叠 -->
-				<div class="pointer-events-none flex min-w-0 items-center gap-1.5 text-xxs sm:text-xs {onCover ? 'text-content-inverse opacity-emphasis' : 'text-text-secondary'}">
-					{#if moment.tags?.[0]}
+				<!-- 底栏仅保留标签；地点在作者行、时间在操作行右侧（对齐 Android/Figma） -->
+				{#if moment.tags?.[0]}
+					<div class="pointer-events-none flex min-w-0 items-center text-xxs {onCover ? 'text-content-inverse opacity-emphasis' : 'text-text-secondary'} sm:text-xs">
 						<span class="pointer-events-none shrink-0 font-medium">#{moment.tags[0]}</span>
-					{/if}
-					{#if locationText}
-						{#if moment.tags?.[0]}
-							<span class="pointer-events-none opacity-40">·</span>
-						{/if}
-						<span class="pointer-events-none flex min-w-0 items-center gap-0.5 truncate">
-							<MapPin class="size-2.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-							<span class="truncate">{locationText}{distanceLabel ? ` · ${distanceLabel}` : ''}</span>
-						</span>
-					{/if}
+					</div>
+				{/if}
+				<div class="mt-0.5 flex items-center justify-between gap-2">
+					<div class="min-w-0 flex-1">
+						<!-- 卡片操作行极简原则：仅保留核心点赞与评论计数，移除未消费即收藏/分享的冗余按钮 -->
+						<ImageCardActions
+							likes={totalReactions}
+							comments={moment.comments_count}
+							{liked}
+							size="sm"
+							placeholderLabels={false}
+							onImage={onCover}
+							onLike={(next) => void handleLike(next)}
+							onComment={handleCommentClick}
+						/>
+					</div>
 					{#if relativeTime}
-						{#if moment.tags?.[0] || locationText}
-							<span class="pointer-events-none opacity-40">·</span>
-						{/if}
-						<span class="pointer-events-none shrink-0 whitespace-nowrap">{relativeTime}</span>
+						<span class="pointer-events-none shrink-0 whitespace-nowrap text-xxs {onCover ? 'text-content-inverse opacity-emphasis' : 'text-text-secondary'} sm:text-xs">{relativeTime}</span>
 					{/if}
-				</div>
-				<div class="mt-0.5">
-					<!-- 卡片操作行极简原则：仅保留核心点赞与评论计数，移除未消费即收藏/分享的冗余按钮 -->
-					<ImageCardActions
-						likes={totalReactions}
-						comments={moment.comments_count}
-						{liked}
-						size="sm"
-						onImage={onCover}
-						onLike={(next) => void handleLike(next)}
-						onComment={handleCommentClick}
-					/>
 				</div>
 			</div>
 		{/snippet}
