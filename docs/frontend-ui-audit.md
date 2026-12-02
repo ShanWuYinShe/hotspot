@@ -609,3 +609,5 @@ Web 端分享管理页（对齐鸿蒙/Android「我的分享」）：类型 Tab�
 - Android SegmentedTabs 为 44 轨道 + 2dp 内距 + fillMaxHeight，Web TabBar segmented 为 44 轨道 + p-1 + 36 按钮，均已是满轨胶囊；本次只回归鸿蒙，其他端无需改。
 
 - 加强触摸隔离：底带 Stack 与胶囊 Row 均监听触摸并 stopPropagation，同时胶囊 Row 兜底 onClick 吞掉图标间空白；验证空白侧翼、Dock 上方透出卡片不跳转，四个 Tab/FAB 仍可点击。
+
+- 根因修正：覆盖层原本用 HitTestMode.Transparent，按 ArkUI 语义会同时放行兄弟节点命中（即使点中 Dock 子节点，下层卡片仍参与测试）。改为默认命中（Default）：Dock 底带内阻止下层内容，底带外页面点击不受影响。
