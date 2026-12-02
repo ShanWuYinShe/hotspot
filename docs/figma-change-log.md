@@ -2126,6 +2126,14 @@ Android 个人中心标题 20 + 右上铃铛；Figma 仅标题、Harmony 标题 
 - Figma `87:3393` 增加 `通知入口 / NotificationBell`（24，x=338/y=57）；
 - Harmony `ProfilePage` 标题 XXL(24)→XL(20)，右上补 `SurfaceIconButton` 通知入口（复用首页 `openNotificationCenter`）；
 - 对比结论与后续批次记录在 `docs/mobile-ui-parity-audit.md`。
+
+## 通知中心按 Android 分组与未读卡重排 · 87:4613
+
+Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Figma 仍是紧凑单行白卡、无已读分组。
+
+- `87:4613` 未读卡改浅蓝底，图标换矢量铃铛，补「已读 14」分组与两条已读白卡；
+- 未读圆点落位图标右上，避免压标题；
+- 结构定稿为移动端通知设计基线，Harmony 现有分组逻辑无需改代码。
 ## 关于自动创建 Figma 命名版本的说明
 
 - **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
