@@ -599,5 +599,6 @@ Web 端分享管理页（对齐鸿蒙/Android「我的分享」）：类型 Tab�
 
 ### 鸿蒙悬浮 Dock 与屏幕方向
 
-- 主导航从「内容 Column 的兄弟节点」改为根 Stack 覆盖层：Dock 不再占用整条底栏高度，两侧透明区域可透出滚动内容；首页/附近/消息滚动内容底部增加 `MOBILE_DOCK_CONTENT_INSET` 避让，滚到底不被悬浮 Dock 遮挡。
-- 手机端默认锁定竖屏（Harmony `EntryAbility` 按 `deviceType === 'phone'` 设 `PORTRAIT`；Android `MainActivity` 按 `smallestScreenWidthDp < 600` 设 `SCREEN_ORIENTATION_PORTRAIT`），平板/2in1 保留横竖屏；后续单页如需横屏由该页覆盖。
+### 鸿蒙 Dock 底带触摸隔离
+
+- Dock 覆盖层底带增加透明阻挡层：除胶囊导航本身外，两侧空白与底部安全区不再把点击透传给下方卡片，避免点系统小白条附近时误进详情；胶囊导航仍可正常切换。
