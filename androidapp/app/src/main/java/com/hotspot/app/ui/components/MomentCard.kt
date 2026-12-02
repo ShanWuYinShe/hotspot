@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.MailOutline
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -52,6 +53,27 @@ import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.MediaUrls
 import com.hotspot.app.util.TimeFormat
+
+private val CommentBubbleIcon: ImageVector = ImageVector.Builder(
+    name = "CommentBubble",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply {
+    path(fill = SolidColor(Color.Black)) {
+        moveTo(20f, 2f)
+        horizontalLineTo(4f)
+        curveTo(2.9f, 2f, 2f, 2.9f, 2f, 4f)
+        verticalLineTo(22f)
+        lineTo(6f, 18f)
+        horizontalLineTo(20f)
+        curveTo(21.1f, 18f, 22f, 17.1f, 22f, 16f)
+        verticalLineTo(4f)
+        curveTo(22f, 2.9f, 21.1f, 2f, 20f, 2f)
+        close()
+    }
+}.build()
 
 /**
  * 整卡图片卡（design-system §17 Image-first overlay card）：
@@ -244,7 +266,7 @@ fun MomentCard(
                 )
                 Spacer(Modifier.width(if (compact) Spacing.md else Spacing.lg))
                 ActionCount(
-                    icon = Icons.Filled.MailOutline,
+                    icon = CommentBubbleIcon,
                     count = moment.commentsCount,
                     tint = if (showImage) colors.contentInverse else colors.textSecondary,
                 )
