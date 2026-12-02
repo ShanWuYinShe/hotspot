@@ -1987,3 +1987,9 @@ worktree 独立环境（`http://localhost:8889`，端口重映射 + 独立 seed�
 - 相对时间固定到操作行右侧；
 - 零计数显示 `0`（`placeholderLabels={false}`），不再显示「赞 / 评论」；
 - 390×844 深/浅两套改前/改后截图；Figma 首页原本为该方法，无需改稿。
+
+
+### 鸿蒙图标 SVG 与顶部快捷按钮
+
+- `LucideIcon` 恢复 rawfile SVG 渲染，修正 ColorFilter 偏移量 0–255→0–1，图标可正确随主题染色；未收录的长尾图标仍回退系统符号。
+- 首页搜索/通知：36 ghost → 40 圆形 surface；`SystemPageHeader` 右侧图标操作默认 36 neutral → 40 surface，与 Android 顶部圆形操作钮对齐。
