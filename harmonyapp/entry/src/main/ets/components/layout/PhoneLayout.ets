@@ -224,14 +224,29 @@ export struct PhoneLayout {
         // 与 useMasterDetail 的设计意图冲突。
 
         // 平板浮动药丸底栏（Tabs 系统 bar 已隐藏，用自定义浮动药丸替代，对齐前端 TabletBottomNav）
-        if (this.isTablet) {
-          this.buildFloatingTabletNav()
-        } else if (!this.hideMainTabBar) {
-          this.buildFloatingMobileNav()
-        }
       }
       .width('100%')
       .height('100%')
+
+      // 悬浮 Dock 独立覆盖在内容之上：不再作为 Column 的兄弟节点占用整条底栏高度，
+      // 两侧透明区域可以透出下方内容（对齐平板端/前端 floating dock）。
+      if (this.isTablet) {
+        Column() {
+          this.buildFloatingTabletNav()
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.End)
+        .hitTestBehavior(HitTestMode.Transparent)
+      } else if (!this.hideMainTabBar) {
+        Column() {
+          this.buildFloatingMobileNav()
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.End)
+        .hitTestBehavior(HitTestMode.Transparent)
+      }
 
       // 通知中心 overlay：
       // - 窄屏（< 960vp）：全屏模态遮罩（与原行为一致，遮罩外点击关闭）

@@ -2,6 +2,7 @@ package com.hotspot.app
 
 import android.app.Activity
 import android.os.Build
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.View
 import android.view.WindowInsetsController
@@ -39,6 +40,10 @@ import com.hotspot.app.ui.theme.ThemeController
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 手机锁定竖屏；平板/折叠屏保留横竖屏能力，后续单页如需横屏再由页面覆盖。
+        if (resources.configuration.smallestScreenWidthDp < 600) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
         enableEdgeToEdge()
         // API 29 及以下 enableEdgeToEdge 依赖 systemUiVisibility 的 layout flags；
         // 后续设置状态栏图标明暗时若整体覆盖这些 flags，窗口会重新为状态栏让位，

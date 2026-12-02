@@ -596,3 +596,8 @@ Web 端分享管理页（对齐鸿蒙/Android「我的分享」）：类型 Tab�
 - P1-4 宽容器空岛 → IdentityHero 两栏 / settings 单列 / 精选卡两栏 / 行第二信息位 —— 已修。
 - P1-5 附近群组首屏 → 精选卡降高 + 两栏，网格首行信息可见 —— 已修。
 - P1-6 移动瞬间详情动作重复 → 移动只留粘底条 —— 已修。
+
+### 鸿蒙悬浮 Dock 与屏幕方向
+
+- 主导航从「内容 Column 的兄弟节点」改为根 Stack 覆盖层：Dock 不再占用整条底栏高度，两侧透明区域可透出滚动内容；首页/附近/消息滚动内容底部增加 `MOBILE_DOCK_CONTENT_INSET` 避让，滚到底不被悬浮 Dock 遮挡。
+- 手机端默认锁定竖屏（Harmony `EntryAbility` 按 `deviceType === 'phone'` 设 `PORTRAIT`；Android `MainActivity` 按 `smallestScreenWidthDp < 600` 设 `SCREEN_ORIENTATION_PORTRAIT`），平板/2in1 保留横竖屏；后续单页如需横屏由该页覆盖。

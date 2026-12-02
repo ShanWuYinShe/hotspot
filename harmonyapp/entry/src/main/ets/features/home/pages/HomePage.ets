@@ -506,7 +506,7 @@ export struct HomePage {
     .width('100%')
     .height('100%')
     .edgeEffect(EdgeEffect.None)
-    .padding({ top: DesignConstants.SPACING.XS, bottom: DesignConstants.SPACING.XL })
+    .padding({ top: DesignConstants.SPACING.XS, bottom: DesignConstants.SPACING.XL + DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET })
     .scrollBar(BarState.Off)
     .onDidScroll(() => { this.updateBackToTop(); })
     .onAreaChange((oldArea: Area, newArea: Area) => { this.viewportHeight = Number(newArea.height); })
@@ -562,7 +562,7 @@ export struct HomePage {
       }
       .width('100%')
       .alignItems(VerticalAlign.Top)
-      .padding({ top: DesignConstants.SPACING.XS, bottom: DesignConstants.SPACING.XL })
+      .padding({ top: DesignConstants.SPACING.XS, bottom: DesignConstants.SPACING.XL + DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET })
     }
     .width('100%')
     .height('100%')
