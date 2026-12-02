@@ -311,6 +311,9 @@ export struct HomePage {
             // 首页是系统级分段控制器（对齐 web TabBar variant=segmented）：
             // 选中 = accent 实底 + ✓ + semibold，不依赖颜色也能辨认
             variant: 'segmented',
+            // 内胶囊填满 44 轨道内高：此前视觉胶囊 30、外壳 44，上下各空 10，明显比外框小一圈
+            // （对齐 Android SegmentedTabs fillMaxHeight / Web segmented 按钮填满轨道内高）
+            pillFill: true,
             actions: {
               onChange: (index: number) => {
                 this.activeTab = index;
