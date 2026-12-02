@@ -367,6 +367,41 @@ export struct LucideIcon {
         .width(this.iconSize).height(this.iconSize)
         .colorFilter(this.tintColorFilter())
         .interpolation(ImageInterpolation.High)
+    } else if (iconName === 'images') {
+      Image($rawfile('icons/images.svg'))
+        .width(this.iconSize).height(this.iconSize)
+        .colorFilter(this.tintColorFilter())
+        .interpolation(ImageInterpolation.High)
+    } else if (iconName === 'compass') {
+      Image($rawfile('icons/compass.svg'))
+        .width(this.iconSize).height(this.iconSize)
+        .colorFilter(this.tintColorFilter())
+        .interpolation(ImageInterpolation.High)
+    } else if (iconName === 'smile') {
+      Image($rawfile('icons/smile.svg'))
+        .width(this.iconSize).height(this.iconSize)
+        .colorFilter(this.tintColorFilter())
+        .interpolation(ImageInterpolation.High)
+    } else if (iconName === 'pin') {
+      Image($rawfile('icons/pin.svg'))
+        .width(this.iconSize).height(this.iconSize)
+        .colorFilter(this.tintColorFilter())
+        .interpolation(ImageInterpolation.High)
+    } else if (iconName === 'play') {
+      Image($rawfile('icons/play.svg'))
+        .width(this.iconSize).height(this.iconSize)
+        .colorFilter(this.tintColorFilter())
+        .interpolation(ImageInterpolation.High)
+    } else if (iconName === 'heart-fill') {
+      Image($rawfile('icons/heart-fill.svg'))
+        .width(this.iconSize).height(this.iconSize)
+        .colorFilter(this.tintColorFilter())
+        .interpolation(ImageInterpolation.High)
+    } else if (iconName === 'star-fill') {
+      Image($rawfile('icons/star-fill.svg'))
+        .width(this.iconSize).height(this.iconSize)
+        .colorFilter(this.tintColorFilter())
+        .interpolation(ImageInterpolation.High)
     }
   }
 
@@ -374,7 +409,7 @@ export struct LucideIcon {
   private lucideName(icon: AppIcon): string {
     switch (icon) {
       case AppIcon.HOME: return 'house';
-      case AppIcon.COMPASS: return 'map-pin';
+      case AppIcon.COMPASS: return 'compass';
       case AppIcon.MESSAGE: return 'message-circle';
       case AppIcon.PERSON: return 'circle-user';
       case AppIcon.GROUP: return 'users';
@@ -412,9 +447,9 @@ export struct LucideIcon {
       case AppIcon.PHOTO: return 'image';
       case AppIcon.LIKE: return 'heart';
       case AppIcon.HEART: return 'heart';
-      case AppIcon.HEART_FILL: return 'heart';
+      case AppIcon.HEART_FILL: return 'heart-fill';
       case AppIcon.STAR: return 'star';
-      case AppIcon.STAR_FILL: return 'star';
+      case AppIcon.STAR_FILL: return 'star-fill';
       case AppIcon.LOCK: return 'lock';
       case AppIcon.INFO: return 'info';
       case AppIcon.WARNING: return 'shield-alert';
@@ -432,6 +467,13 @@ export struct LucideIcon {
       case AppIcon.PALETTE: return 'palette';
       case AppIcon.RECOMMEND: return 'sparkles';
       case AppIcon.MOON: return 'moon';
+      case AppIcon.IMAGES: return 'images';
+      case AppIcon.EMOJI: return 'smile';
+      case AppIcon.PIN: return 'pin';
+      case AppIcon.PIN_FILL: return 'pin';
+      case AppIcon.PLAY: return 'play';
+      case AppIcon.SUCCESS: return 'circle-check';
+      case AppIcon.SPARKLES: return 'sparkles';
       default: return '';
     }
   }
