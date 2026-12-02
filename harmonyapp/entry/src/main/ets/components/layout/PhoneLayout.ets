@@ -253,7 +253,6 @@ export struct PhoneLayout {
         .width('100%')
         .height('100%')
         .justifyContent(FlexAlign.End)
-        .hitTestBehavior(HitTestMode.Transparent)
       } else if (!this.hideMainTabBar) {
         Column() {
           Stack({ alignContent: Alignment.Bottom }) {
@@ -263,15 +262,18 @@ export struct PhoneLayout {
               .height('100%')
               .backgroundColor('#01000000')
               .hitTestBehavior(HitTestMode.Block)
+              .onClick(() => {})
+              .onTouch((event: TouchEvent) => { event.stopPropagation(); })
             this.buildFloatingMobileNav()
           }
           .width('100%')
           .height(DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom)
+          .onClick(() => {})
+          .onTouch((event: TouchEvent) => { event.stopPropagation(); })
         }
         .width('100%')
         .height('100%')
         .justifyContent(FlexAlign.End)
-        .hitTestBehavior(HitTestMode.Transparent)
       }
 
       // 通知中心 overlay：
