@@ -457,59 +457,52 @@ export struct HomePage {
   /** 首屏加载骨架：与整卡图片卡同几何，避免加载完成时的布局跳动 */
   @Builder
   private buildFeedSkeleton() {
-    // 与 web SkeletonFeed 同构：移动端 3:4 整卡图片位 + 顶部作者行（圆头像/两行条）+ 底部两行文本条，
-    // 与真实 feed 卡同外壳尺寸（零位移；web 移动端 aspect-[3/4]，sm 以上才 4/5）
-    List({ space: DesignConstants.PAGE_SHELL.SECTION_INNER_GAP }) {
-      ForEach([0, 1, 2, 3], (item: number, index: number) => {
-        ListItem() {
-          SkeletonShimmer({ active: true }) {
-            Stack({ alignContent: Alignment.TopStart }) {
-              Column()
-                .width('100%')
-                .aspectRatio(3 / 4)
-                .borderRadius(DesignConstants.SHAPE.CARD)
-                .backgroundColor(this.getPalette().surfaceSubtle)
-
-              Column() {
+    // 与 feedCard 同构：白卡 + 作者行 + 方图 + 两行文本，双列零位移
+    Scroll() {
+      Row({ space: DesignConstants.SPACING.MD2 }) {
+        ForEach([0, 1], (column: number) => {
+          Column({ space: DesignConstants.SPACING.MD }) {
+            ForEach([0, 1, 2], (row: number) => {
+              Column({ space: DesignConstants.SPACING.SM }) {
                 Row({ space: DesignConstants.SPACING.SM }) {
                   Skeleton({
-                    blockWidth: DesignConstants.COMPONENT.AVATAR_SIZE.XS,
-                    blockHeight: DesignConstants.COMPONENT.AVATAR_SIZE.XS,
+                    blockWidth: DesignConstants.COMPONENT.AVATAR_SIZE.XXS,
+                    blockHeight: DesignConstants.COMPONENT.AVATAR_SIZE.XXS,
                     cornerRadius: DesignConstants.RADIUS.FULL
                   })
-                  Column({ space: DesignConstants.SPACING.XS }) {
-                    Skeleton({ blockWidth: '45%', blockHeight: DesignConstants.FONT.SIZE.SM, cornerRadius: DesignConstants.RADIUS.SM })
-                    Skeleton({ blockWidth: '30%', blockHeight: DesignConstants.FONT.SIZE.XS, cornerRadius: DesignConstants.RADIUS.SM })
-                  }
-                  .layoutWeight(1)
-                  .alignItems(HorizontalAlign.Start)
+                  Skeleton({ blockWidth: '52%', blockHeight: DesignConstants.FONT.SIZE.SM, cornerRadius: DesignConstants.RADIUS.SM })
                 }
                 .width('100%')
                 .alignItems(VerticalAlign.Center)
 
-                Blank()
+                Column()
+                  .width('100%')
+                  .aspectRatio(1)
+                  .borderRadius(DesignConstants.RADIUS.MD)
+                  .backgroundColor(this.getPalette().surfaceSubtle)
 
-                Column({ space: DesignConstants.SPACING.SM }) {
-                  Skeleton({ blockWidth: '68%', blockHeight: DesignConstants.FONT.SIZE.LG, cornerRadius: DesignConstants.RADIUS.SM })
-                  Skeleton({ blockWidth: '42%', blockHeight: DesignConstants.FONT.SIZE.XS, cornerRadius: DesignConstants.RADIUS.SM })
-                }
-                .width('100%')
-                .alignItems(HorizontalAlign.Start)
+                Skeleton({ blockWidth: '86%', blockHeight: DesignConstants.FONT.SIZE.SM, cornerRadius: DesignConstants.RADIUS.SM })
+                Skeleton({ blockWidth: '58%', blockHeight: DesignConstants.FONT.SIZE.SM, cornerRadius: DesignConstants.RADIUS.SM })
+                Skeleton({ blockWidth: '42%', blockHeight: DesignConstants.FONT.SIZE.XS, cornerRadius: DesignConstants.RADIUS.SM })
               }
               .width('100%')
-              .height('100%')
               .padding(DesignConstants.SPACING.LG)
-            }
-            .width('100%')
-            .clip(true)
+              .backgroundColor(this.getPalette().surfaceIsland)
+              .borderRadius(DesignConstants.SHAPE.CARD)
+              .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getPalette().borderColor })
+            }, (row2: number) => 'feed-skeleton-' + column + '-' + row2)
           }
-        }
-      }, (item2: number, index2: number) => 'feed-skeleton-' + index2)
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+        }, (col: number) => 'feed-skeleton-col-' + col)
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Top)
+      .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG, top: DesignConstants.SPACING.XS })
     }
     .width('100%')
     .height('100%')
     .edgeEffect(EdgeEffect.None)
-    .padding({ top: DesignConstants.SPACING.XS, bottom: DesignConstants.SPACING.XL + DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET })
     .scrollBar(BarState.Off)
     .onDidScroll(() => { this.updateBackToTop(); })
     .onAreaChange((oldArea: Area, newArea: Area) => { this.viewportHeight = Number(newArea.height); })
