@@ -40,6 +40,7 @@ import { AppThemeVisuals } from '../../../core/theme/AppThemeVisuals';
 import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../../../core/theme/AppThemeTypes';
 import { useSidebarChrome, type BreakpointType } from '../../../core/responsive/Breakpoint';
 import { PhoneLayout } from '../../../components/layout/PhoneLayout';
+import { LoginPage } from '../../auth/pages/LoginPage';
 import { DesktopLayout } from '../../../components/layout/DesktopLayout';
 
 const DOMAIN_NUMBER: number = 0xFF09;
@@ -91,6 +92,8 @@ const STORAGE_KEY_OPEN_CREATE_SHEET = 'openCreateSheet';
 struct Index {
   /** Navigation 路由栈 */
   @Provide('NavPathStack') navPathStack: NavPathStack = new NavPathStack();
+  /** 登录门禁独立栈：未登录时 LoginPage 不在主 Navigation 内，避免绑定 @Provide 栈类型错误 */
+  private authPathStack: NavPathStack = new NavPathStack();
 
   @StorageLink(KEY_CURRENT_USER) @Watch('onLoginStateChanged') currentUser: AccountInfo | null = null;
   private wsInitRetryCount: number = 0;
@@ -893,6 +896,10 @@ struct Index {
         .justifyContent(FlexAlign.Center)
         .backgroundColor(this.getCurrentThemePalette().pageBackground)
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+      } else if (!this.isLoggedIn) {
+        // 对齐 Android HotSpotApp：未登录（无 session）只渲染登录页，
+        // 不再允许绕开登录直接进入游客版 Tab；访客需先在登录页完成访客会话。
+        LoginPage({ pathStack: this.authPathStack })
       } else {
         // Navigation 路由宿主：承载所有 AppRouter.push() 推入的页面。
         // route_map.json 已注册全部 28 个路由 + *Builder，系统据此解析 NavDestination，
