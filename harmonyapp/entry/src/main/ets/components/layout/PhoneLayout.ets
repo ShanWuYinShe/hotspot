@@ -95,6 +95,8 @@ export struct PhoneLayout {
    * 由 ProfilePage 在进入/退出编辑时通过 AppStorage 写入。
    */
   @StorageLink('hideMainTabBar') hideMainTabBar: boolean = false;
+  /** 根 Stack 高度（vp）：Dock 底带用绝对定位，避免全高覆盖层拦截整页点击 */
+  @State rootHeightVp: number = 0;
   /** 路由页切 tab 一次性信号（设置页「个人资料」等）：≥0 为目标 tab，消费后复位 -1 */
   @StorageLink(StorageKeys.SWITCH_TAB_REQUEST) @Watch('onSwitchTabRequest') switchTabRequest: number = -1;
 
@@ -228,14 +230,11 @@ export struct PhoneLayout {
       .width('100%')
       .height('100%')
 
-      // 悬浮 Dock 独立覆盖在内容之上：不再作为 Column 的兄弟节点占用整条底栏高度，
-      // 两侧透明区域可以透出下方内容（对齐平板端/前端 floating dock）。
-      // 触摸层只覆盖 Dock 所在底带并 Block：空白侧翼/底部安全区不再把点击透传给下方内容，
-      // 避免用户点系统小白条附近时误触内容；Dock 胶囊自身仍可正常点击。
-      if (this.isTablet) {
-        Column() {
+      // 悬浮 Dock 底带：绝对定位在根 Stack 底部（不占内容高度，也不再用全高覆盖层）。
+      // 触摸阻断只发生在 band 自身矩形内，页面其余区域完全不受影响。
+      if (this.rootHeightVp > 0) {
+        if (this.isTablet) {
           Stack({ alignContent: Alignment.Bottom }) {
-            // 透明阻挡层：吃掉 Dock 底带内空白区域的点击，避免透传给下方内容。
             Column()
               .width('100%')
               .height('100%')
@@ -247,16 +246,9 @@ export struct PhoneLayout {
           }
           .width('100%')
           .height(DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom)
-          .onClick(() => {})
-          .onTouch((event: TouchEvent) => { event.stopPropagation(); })
-        }
-        .width('100%')
-        .height('100%')
-        .justifyContent(FlexAlign.End)
-      } else if (!this.hideMainTabBar) {
-        Column() {
+          .position({ x: 0, y: this.rootHeightVp - (DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom) })
+        } else if (!this.hideMainTabBar) {
           Stack({ alignContent: Alignment.Bottom }) {
-            // 透明阻挡层：吃掉 Dock 底带内空白区域的点击，避免透传给下方内容。
             Column()
               .width('100%')
               .height('100%')
@@ -268,12 +260,10 @@ export struct PhoneLayout {
           }
           .width('100%')
           .height(DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom)
+          .position({ x: 0, y: this.rootHeightVp - (DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom) })
           .onClick(() => {})
           .onTouch((event: TouchEvent) => { event.stopPropagation(); })
         }
-        .width('100%')
-        .height('100%')
-        .justifyContent(FlexAlign.End)
       }
 
       // 通知中心 overlay：
@@ -351,6 +341,9 @@ export struct PhoneLayout {
     })
     .width('100%').height('100%')
     .backgroundColor(this.getPalette().pageBackground)
+    .onAreaChange((_oldArea: Area, newArea: Area) => {
+      this.rootHeightVp = Number(newArea.height);
+    })
   }
 
   private getPalette() {
