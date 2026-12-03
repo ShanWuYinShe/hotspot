@@ -38,10 +38,10 @@ android {
         minSdk = 26
         targetSdk = 37
         // 版本号：版本名以 Release tag 注入的 HOTSPOT_VERSION_NAME 为准；未注入时用仓库当前版本。
-        // versionCode 必须随版本递增，默认从 versionName 推导（1.15.66 -> 11566），
+        // versionCode 必须随版本递增，默认从 versionName 推导（1.15.67 -> 11567），
         // HOTSPOT_VERSION_CODE 显式注入时以注入值为准（应急/特殊构建）。
         val resolvedVersionName = providers.environmentVariable("HOTSPOT_VERSION_NAME")
-            .orNull?.removePrefix("v") ?: "1.15.66"
+            .orNull?.removePrefix("v") ?: "1.15.67"
         val versionParts = resolvedVersionName.split(".")
         val derivedVersionCode = (versionParts.getOrNull(0)?.toIntOrNull() ?: 1) * 10000 +
             (versionParts.getOrNull(1)?.toIntOrNull() ?: 0) * 100 +
