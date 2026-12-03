@@ -549,7 +549,7 @@ export struct HomePage {
               MomentFeedCard({
                 moment: moment,
                 // R2 整卡图片卡：双列 3:4、信息覆盖图面（对齐 web HomeFeedItem mobile）
-                variant: 'overlay',
+                variant: 'feedCard',
                 overlayAspectRatio: 0.75,
                 dense: true,
                 // R6 首屏优先：首 2 张卡封面高清档 + 立即创建（ArkUI 无 fetchpriority，登记平台差异）
