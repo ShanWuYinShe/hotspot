@@ -621,3 +621,8 @@ Web 端分享管理页（对齐鸿蒙/Android「我的分享」）：类型 Tab�
 
 - 根因：Dock 覆盖层虽只画底部胶囊，但外层是全高 Column，默认命中会拦截整页；用户表现为除底栏外全页面点击无响应。
 - 改为 position 绝对定位的底带（rootHeightVp 由根 Stack onAreaChange 提供），触摸阻断只覆盖底带矩形；页面其余区域恢复点击。
+
+### 页头工具图标统一为 ghost + 24 字形
+
+- 首页去掉搜索/通知的圆形底，附近页搜索/地图加大到 24；SystemPageHeader 所有右侧动作默认 ghost、44 热区、22 图标。
+- Android HeaderIconButton 去掉 subtle 圆底、图标 20→24；Web ActionIconButton 新增 iconSize，首页/附近页 44 热区 + 22 图标。三端与 Figma ghost 图标契约一致。

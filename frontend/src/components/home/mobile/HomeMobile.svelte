@@ -31,8 +31,8 @@
 			</div>
 			<h1 class="sr-only">首页</h1>
 			<div class="flex items-center gap-3">
-				<ActionIconButton icon={Search} label="搜索" onClick={() => void goto(ROUTES.search)} variant="ghost" size={36} />
-				<ActionIconButton icon={Bell} label="通知" badge={unread.notify} onClick={() => void goto(ROUTES.notify)} variant="ghost" size={36} />
+				<ActionIconButton icon={Search} label="搜索" onClick={() => void goto(ROUTES.search)} variant="ghost" size={44} iconSize={22} />
+				<ActionIconButton icon={Bell} label="通知" badge={unread.notify} onClick={() => void goto(ROUTES.notify)} variant="ghost" size={44} iconSize={22} />
 			</div>
 		</div>
 		<div class="flex justify-center px-4">

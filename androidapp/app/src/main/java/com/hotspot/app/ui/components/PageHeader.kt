@@ -147,15 +147,13 @@ fun HeaderIconButton(
     ) {
         Box(
             modifier = Modifier
-                .size(Dimens.iconButton)
-                .clip(AppShapes.pill)
-                .background(colors.subtle),
+                .size(Dimens.iconButton),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                modifier = Modifier.size(Dimens.iconSm),
+                modifier = Modifier.size(Dimens.iconMd),
                 tint = colors.textPrimary,
             )
         }

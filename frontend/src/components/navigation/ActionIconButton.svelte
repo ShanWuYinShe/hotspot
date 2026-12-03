@@ -17,6 +17,7 @@
 		variant = 'surface',
 		tone = 'muted',
 		size = 36,
+		iconSize = 0,
 		disabled = false,
 		type = 'button',
 		badge = 0,
@@ -29,7 +30,9 @@
 		onClick?: () => void;
 		variant?: 'surface' | 'overlay' | 'ghost';
 		tone?: 'muted' | 'accent' | 'inverse' | 'current';
-		size?: 32 | 34 | 36 | 42;
+		size?: 32 | 34 | 36 | 42 | 44;
+		/** 图标像素尺寸；0 = 按 size×0.42 推导 */
+		iconSize?: number;
 		disabled?: boolean;
 		type?: 'button' | 'submit' | 'reset';
 		badge?: number;
@@ -75,7 +78,7 @@
 	}}
 	{disabled}
 >
-	<Icon size={Math.round(size * 0.42)} color={iconColor} strokeWidth={1.75} />
+	<Icon size={iconSize > 0 ? iconSize : Math.round(size * 0.42)} color={iconColor} strokeWidth={1.75} />
 	{#if badge > 0}
 		<span class="absolute -right-1 -top-1 z-1">
 			<UnreadBadge count={badge} />

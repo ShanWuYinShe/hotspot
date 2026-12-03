@@ -231,12 +231,16 @@ export struct NearbyPage {
               icon: AppIcon.SEARCH,
               accessibilityLabel: '搜索',
               kind: 'neutral',
+              buttonSize: 44,
+              glyphSize: 24,
               onPress: () => AppRouter.push(PageNames.SEARCH)
             })
             SurfaceIconButton({
               icon: AppIcon.MAP,
               accessibilityLabel: '地图',
               kind: 'neutral',
+              buttonSize: 44,
+              glyphSize: 24,
               onPress: () => AppRouter.push(PageNames.LOCATION_PICKER)
             })
           }
