@@ -22,3 +22,19 @@
 ## 第一批
 
 - 根门禁：无 session 只渲染 LoginPage（Android 同构），不再允许未登录直接进入 Tab。
+
+## 首页最新对比 · 33:38424
+
+Figma 最新首页与 Android HomeScreen 对比：
+
+| 项 | Figma | Android | 采用 |
+|---|---|---|---|
+| 顶栏图标 | ghost 无圆底 | 浅底圆钮 | Figma（用户已确认去圆底） |
+| 分段栏 | 居中 220 | 通栏 | Figma/Web |
+| 卡片 | 白卡：作者行→方图→正文→标签/位置→动作 | 图片/信息卡 | Figma |
+| 状态机 | 静态稿 | 加载/错误/空态/分页完整 | Android |
+| 底栏 | 悬浮 Dock | 悬浮 Dock | 一致 |
+
+实现：`MomentFeedCard` 新增 `feedCard` 变体，首页由 `overlay` 切换为 `feedCard`；作者行只保留昵称，地点移到底部元信息行。
+
+未完成：新 HAP 已构建，设备锁屏，白卡端上截图待解锁验收。

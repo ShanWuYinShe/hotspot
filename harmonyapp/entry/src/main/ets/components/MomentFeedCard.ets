@@ -549,6 +549,152 @@ export struct MomentFeedCard {
     .onClick(() => this.openMomentDetail(this.moment))
   }
 
+  /** Figma 33:38424 首页白卡：作者行 → 方图 → 正文 → 标签/位置 → 动作 */
+  @Builder
+  private buildFeedCard(): void {
+    Column({ space: DesignConstants.SPACING.MD }) {
+      Row({ space: DesignConstants.SPACING.SM }) {
+        SystemAvatar({
+          avatarUrl: this.moment.user?.avatar_url ?? '',
+          name: this.moment.user?.nickname ?? '匿名用户',
+          avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.XXS,
+          shape: 'circle'
+        })
+
+        Text(this.moment.user?.nickname ?? '匿名用户')
+          .fontSize(DesignConstants.FONT.SIZE.SM)
+          .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+          .fontColor(this.getPalette().textPrimary)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .layoutWeight(1)
+
+        if (this.moment.images && this.moment.images.length > 1) {
+          Text('1/' + this.moment.images.length)
+            .fontSize(DesignConstants.FONT.SIZE.XS2)
+            .fontColor(this.getPalette().textPrimary)
+            .backgroundColor(this.getPalette().surfaceSubtle)
+            .borderRadius(DesignConstants.RADIUS.FULL)
+            .padding({ left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM, top: DesignConstants.SPACING.HALF, bottom: DesignConstants.SPACING.HALF })
+        }
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      if (this.moment.images && this.moment.images.length > 0) {
+        Stack({ alignContent: Alignment.Center }) {
+          if (this.isImageFailed(this.moment.images[0].url)) {
+            Column() {
+              this.imageFallback()
+            }
+            .width('100%')
+            .aspectRatio(1)
+          } else {
+            Image(ImageUrlUtil.optimized(MediaUrlUtil.normalize(this.moment.images[0].url), this.getOptimizedCoverWidth()))
+              .width('100%')
+              .aspectRatio(1)
+              .objectFit(ImageFit.Cover)
+              .backgroundColor(this.getPalette().surfaceSubtle)
+              .alt($r('app.media.foreground'))
+              .opacity(this.isImageLoaded(this.moment.images[0].url) || MotionUtil.reduced() ? 1 : 0)
+              .animation({
+                duration: MotionUtil.reduced() ? 0 : DesignConstants.ANIMATION.DURATION_SHORT,
+                curve: DesignConstants.ANIMATION.CURVE_EASE_OUT
+              })
+              .onComplete(() => this.markImageLoaded(this.moment.images[0].url))
+              .onError(() => this.markImageFailed(this.moment.images[0].url))
+          }
+        }
+        .width('100%')
+        .aspectRatio(1)
+        .borderRadius(DesignConstants.RADIUS.MD)
+        .clip(true)
+      }
+
+      if (this.moment.description) {
+        Text(cleanPlainText(this.moment.description))
+          .fontSize(DesignConstants.FONT.SIZE.MD)
+          .fontColor(this.getPalette().textPrimary)
+          .lineHeight(lineHeightFor(DesignConstants.FONT.SIZE.MD, DesignConstants.FONT.LINE_RATIO.CARD))
+          .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .width('100%')
+      }
+
+      Row({ space: DesignConstants.SPACING.XS }) {
+        if (this.moment.tags && this.moment.tags.length > 0) {
+          Text('#' + this.moment.tags[0])
+            .fontSize(DesignConstants.FONT.SIZE.XS)
+            .fontColor(this.getPalette().textSecondary)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        if (this.getOverlayLocationText().length > 0) {
+          if (this.moment.tags && this.moment.tags.length > 0) {
+            Text('·')
+              .fontSize(DesignConstants.FONT.SIZE.XS)
+              .fontColor(this.getPalette().textSecondary)
+          }
+          LucideIcon({
+            icon: AppIcon.LOCATION,
+            iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
+            color: this.getPalette().textSecondary
+          })
+          Text(this.moment.location?.location_name ?? '')
+            .fontSize(DesignConstants.FONT.SIZE.XS)
+            .fontColor(this.getPalette().textSecondary)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+        } else {
+          Blank()
+        }
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+
+      Row() {
+        Row({ space: DesignConstants.SPACING.SM }) {
+          MediaActionButton({
+            icon: this.isLikedByMe() ? AppIcon.HEART_FILL : AppIcon.HEART,
+            label: this.overlayActionLabel(this.getOverlayLikeCount()),
+            active: this.isLikedByMe(),
+            activeColor: this.getPalette().error,
+            onMedia: false,
+            accessibilityLabel: '点赞',
+            onPress: () => this.onLikeClick(this.moment)
+          })
+          MediaActionButton({
+            icon: AppIcon.MESSAGE,
+            label: this.overlayActionLabel(this.getOverlayCommentCount()),
+            active: false,
+            onMedia: false,
+            accessibilityLabel: '查看评论',
+            onPress: () => this.openMomentDetail(this.moment)
+          })
+        }
+
+        Blank()
+
+        if (this.moment.created_at) {
+          Text(this.formatTime(this.moment.created_at))
+            .fontSize(DesignConstants.FONT.SIZE.XS2)
+            .fontColor(this.getPalette().textSecondary)
+        }
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+    }
+    .width('100%')
+    .padding(DesignConstants.SPACING.LG)
+    .backgroundColor(this.getPalette().surfaceIsland)
+    .borderRadius(DesignConstants.SHAPE.CARD)
+    .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getPalette().borderColor })
+    .shadow(this.getPalette().surfaceShadow)
+    .onClick(() => this.openMomentDetail(this.moment))
+  }
+
   private getMomentState(): MomentSocialState | undefined {
     return this.socialState;
   }
