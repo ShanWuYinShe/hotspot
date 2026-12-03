@@ -615,7 +615,8 @@ export struct NotificationCenter {
           SurfaceIconButton({
             icon: AppIcon.BACK,
             kind: 'surface',
-            buttonSize: DesignConstants.LAYOUT.ICON_BUTTON_SIZE,
+            buttonSize: 42,
+            glyphSize: 20,
             accessibilityLabel: '返回',
             onPress: () => {
               if (this.onClose) {
@@ -874,7 +875,7 @@ export struct NotificationCenter {
         })
       } else {
         Refresh({ refreshing: $$this.isRefreshing, builder: RefreshIndicator }) {
-          List({ space: DesignConstants.SPACING.MD, scroller: this.backToTopScroller }) {
+          List({ space: DesignConstants.SPACING.SM, scroller: this.backToTopScroller }) {
             ForEach(this.buildNotificationListEntries(), (entry: NotificationListEntry) => {
               if (entry.kind === 'announcements') {
                 ListItem() {
@@ -899,15 +900,8 @@ export struct NotificationCenter {
                     notification.notify_id + '_p' + (this.actionLoadingIds.indexOf(notification.notify_id) >= 0))
                 }
                 .width('100%')
-                // r3 容器式软岛：每组通知一张软岛卡（surfaceIsland + 20 圆角 + 轻投影），
-                // 水平留白由 List 的 gutter 承担（卡与外层内容同宽，不再自加 margin）
-                .backgroundColor(this.getPalette().surfaceIsland)
-                .borderRadius(DesignConstants.SHAPE.CARD)
-                .shadow(this.getPalette().surfaceShadow)
-                // 岛内上下留 8（web ListContainer p-2）；横向由行自身 margin 8 承担，
-                // 未读竖条因此离岛边 8，与 web 行内状态条位置一致
-                .padding({ top: DesignConstants.SPACING.SM, bottom: DesignConstants.SPACING.SM })
-                .clip(true)
+                // Figma 87:4613：逐条成卡，未读浅蓝 / 已读白卡由行自身承担
+                .backgroundColor(DesignConstants.COLOR.TRANSPARENT)
               }
             }, (entry: NotificationListEntry) => entry.key)
 
@@ -1118,7 +1112,7 @@ export struct NotificationCenter {
             SystemAvatar({
               avatarUrl: notification.payload.actor.avatar_url,
               name: notification.payload.actor.nickname ?? '',
-              avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,
+              avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL,
               shape: 'circle',
               decorative: true
             })
@@ -1130,8 +1124,8 @@ export struct NotificationCenter {
                 color: this.getTypeOnSoftColor(notification.type)
               })
             }
-            .width(DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS)
-            .height(DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS)
+            .width(DesignConstants.COMPONENT.AVATAR_SIZE.SMALL)
+            .height(DesignConstants.COMPONENT.AVATAR_SIZE.SMALL)
             .borderRadius(DesignConstants.RADIUS.FULL)
             .justifyContent(FlexAlign.Center)
             .backgroundColor(this.getSoftStatusColor(notification.type))
@@ -1154,8 +1148,8 @@ export struct NotificationCenter {
             .border({ width: DesignConstants.BORDER_WIDTH.STRONG, color: this.getPalette().pageBackground })
           }
           // 徽章层必须与头像同尺寸：用 100% 会撑满整行/整卡，导致通知行高度塌陷成空白大卡
-          .width(DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS)
-          .height(DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS)
+          .width(DesignConstants.COMPONENT.AVATAR_SIZE.SMALL)
+          .height(DesignConstants.COMPONENT.AVATAR_SIZE.SMALL)
         }
 
         // 文本内容：未读 = 标题 semibold 主色；已读 = 标题 medium 次色（对齐 web）
@@ -1244,10 +1238,10 @@ export struct NotificationCenter {
       })
     }
     .width('100%')
-    // 行底色不再随未读变化（未读语义只由左侧竖条 + 标题字重承担）；行内缩 8 离岛边
-    .backgroundColor(DesignConstants.COLOR.TRANSPARENT)
-    .borderRadius(DesignConstants.RADIUS.SM)
-    .margin({ left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM })
+    // Figma 87:4613：未读浅蓝卡 / 已读白卡，逐条成卡
+    .backgroundColor(notification.is_read ? this.getPalette().surfaceIsland : this.getPalette().accentMuted)
+    .borderRadius(DesignConstants.SHAPE.CARD)
+    .shadow(this.getPalette().surfaceShadow)
     // 整行按压反馈（对齐 DesktopLayout 导航项 tap-97 语义）
     .scale(this.pressedNotificationId === notification.notify_id ?
       { x: DesignConstants.INTERACTION.SCALE_PRESSED_CARD, y: DesignConstants.INTERACTION.SCALE_PRESSED_CARD } :
