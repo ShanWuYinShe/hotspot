@@ -151,10 +151,10 @@ export struct SystemPageHeader {
   private buildIconActionButton(action: IconAction) {
     SurfaceIconButton({
       icon: action.icon,
-      kind: action.kind ?? 'surface',
-      // 顶部快捷操作钮视觉 40（热区 44），与 Android 圆形操作钮对齐；返回钮保持 36
-      buttonSize: action.size ?? 40,
-      glyphSize: action.iconSize ?? 20,
+      kind: action.kind ?? 'neutral',
+      // 页头快捷操作：透明 ghost + 44 热区 + 22 图标（对齐 Web/Android 页头图标）
+      buttonSize: action.size ?? 44,
+      glyphSize: action.iconSize ?? 22,
       disabled: action.disabled ?? false,
       accessibilityLabel: action.accessibilityLabel ?? '',
       onPress: action.onClick

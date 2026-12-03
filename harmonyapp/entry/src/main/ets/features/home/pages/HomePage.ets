@@ -603,8 +603,9 @@ export struct HomePage {
         SurfaceIconButton({
           icon: AppIcon.SEARCH,
           accessibilityLabel: '搜索',
-          kind: 'surface',
-          buttonSize: 40,
+          kind: 'neutral',
+          buttonSize: 44,
+          glyphSize: 24,
           onPress: () => AppRouter.push(PageNames.SEARCH)
         })
 
@@ -614,8 +615,9 @@ export struct HomePage {
             accessibilityLabel: this.unreadCount.total_unread_count > 0
               ? `通知，${this.unreadCount.total_unread_count} 条未读`
               : '通知',
-            kind: 'surface',
-            buttonSize: 40,
+            kind: 'neutral',
+            buttonSize: 44,
+            glyphSize: 24,
             onPress: () => AppStorage.setOrCreate<boolean>('openNotificationCenter', true)
           })
 

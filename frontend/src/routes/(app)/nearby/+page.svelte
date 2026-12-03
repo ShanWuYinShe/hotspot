@@ -148,8 +148,8 @@
 				     再放一份就是同一目的地的第二份入口（重复 UI）。 -->
 				<div class="flex shrink-0 items-center gap-3">
 					{#if device !== 'desktop'}
-						<ActionIconButton variant="ghost" icon={Search} label="搜索" onClick={() => void goto(ROUTES.search)} size={36} />
-						<ActionIconButton variant="ghost" icon={MapIcon} label="地图浏览" onClick={() => void goto(ROUTES.map)} size={36} />
+						<ActionIconButton variant="ghost" icon={Search} label="搜索" onClick={() => void goto(ROUTES.search)} size={44} iconSize={22} />
+						<ActionIconButton variant="ghost" icon={MapIcon} label="地图浏览" onClick={() => void goto(ROUTES.map)} size={44} iconSize={22} />
 					{/if}
 				</div>
 			{/snippet}
