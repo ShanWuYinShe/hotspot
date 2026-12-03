@@ -616,3 +616,8 @@ Web 端分享管理页（对齐鸿蒙/Android「我的分享」）：类型 Tab�
 
 - 主题调色板 borderColor 等为 #AARRGGBB（8 位）；withAlpha 之前再次前置 alpha，得到 10 位非法色串，ArkUI 回退黑色（浅色主题卡片硬黑描边）。
 - 修复为 8 位输入替换原 alpha、保留 RGB；6 位输入逻辑不变。同页对照：旧实现边框纯黑，修复后为正常半透明蓝灰。
+
+### 鸿蒙 Dock 命中范围收敛
+
+- 根因：Dock 覆盖层虽只画底部胶囊，但外层是全高 Column，默认命中会拦截整页；用户表现为除底栏外全页面点击无响应。
+- 改为 position 绝对定位的底带（rootHeightVp 由根 Stack onAreaChange 提供），触摸阻断只覆盖底带矩形；页面其余区域恢复点击。
