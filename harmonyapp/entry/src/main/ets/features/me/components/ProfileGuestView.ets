@@ -2,7 +2,7 @@
  * ProfileGuestView —— 个人中心游客态（对齐 web ProfileMobile.svelte 未登录分支 + 21-guest-me 截图）
  *
  * 结构：
- *   身份式游客卡（封面带 + 字母头像 + 「开启你的城市漫游档案」20/600 + 「访客浏览中」11
+ *   身份式游客卡（字母头像 + 「开启你的城市漫游档案」20/600 + 「访客浏览中」11
  *   + 描述 + 「附近漫游中」+ 三统计 0 + 登录/注册开启 primary + 随便逛逛 soft）
  *   → 「探索推荐」分区（图标 + 标题 14/600 + 副标题 11）
  *   → 3 行导流（探索附近瞬间 / 发现同好群组 / 真实社交雷达），行 = 图标砖 + 标题/描述 + chevron。
@@ -43,15 +43,6 @@ export struct ProfileGuestView {
 
   private getPalette() {
     return AppThemeManager.getPaletteById(this.resolvedThemeId);
-  }
-
-  /** web IdentityHero 移动端封面 h-23 = 92px（DesignConstants 无同档，按 token 组合表达） */
-  private getCoverHeight(): number {
-    return DesignConstants.SPACING.XXL * 3 - DesignConstants.SPACING.XS;
-  }
-
-  private getAvatarOverlap(): number {
-    return -(DesignConstants.SPACING.XXL + DesignConstants.SPACING.SM);
   }
 
   @Builder
@@ -138,31 +129,14 @@ export struct ProfileGuestView {
     Column() {
       // ===== 身份式游客卡 =====
       Column() {
-        Column()
-          .width('100%')
-          .height(this.getCoverHeight())
-          .linearGradient({
-            direction: GradientDirection.Bottom,
-            colors: [
-              [this.getPalette().accentMuted, 0.0],
-              [this.getPalette().surfaceIsland, 1.0]
-            ]
-          })
-
         Column() {
           Row({ space: DesignConstants.SPACING.LG }) {
-            Stack() {
-              SystemAvatar({
-                name: '开启你的城市漫游档案',
-                avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.PROFILE,
-                shape: 'circle',
-                decorative: true
-              })
-            }
-            .padding(DesignConstants.SPACING.XS)
-            .borderRadius(DesignConstants.RADIUS.FULL)
-            .backgroundColor(this.getPalette().pageBackground)
-            .shadow(this.getPalette().surfaceShadow)
+            SystemAvatar({
+              name: '开启你的城市漫游档案',
+              avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.PROFILE,
+              shape: 'circle',
+              decorative: true
+            })
 
             Column({ space: DesignConstants.SPACING.HALF }) {
               Text('开启你的城市漫游档案')
@@ -179,11 +153,9 @@ export struct ProfileGuestView {
             }
             .alignItems(HorizontalAlign.Start)
             .layoutWeight(1)
-            .padding({ bottom: DesignConstants.SPACING.XS })
           }
           .width('100%')
-          .alignItems(VerticalAlign.Bottom)
-          .margin({ top: this.getAvatarOverlap() })
+          .alignItems(VerticalAlign.Center)
 
           Text('记录街头巷尾的瞬间，发现同频伙伴，建立专属足迹。')
             .fontSize(DesignConstants.FONT.SIZE.SM)
@@ -249,9 +221,10 @@ export struct ProfileGuestView {
         .width('100%')
         .alignItems(HorizontalAlign.Start)
         .padding({
+          top: DesignConstants.SPACING.LG,
           left: DesignConstants.SPACING.LG,
           right: DesignConstants.SPACING.LG,
-          bottom: DesignConstants.SPACING.LG2
+          bottom: DesignConstants.SPACING.LG
         })
       }
       .width('100%')
