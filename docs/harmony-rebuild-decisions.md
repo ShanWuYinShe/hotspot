@@ -48,3 +48,11 @@ Figma/Android/鸿蒙当前结构已同构：标题+定位胶囊+搜索/地图、
 - 统计卡：Figma 无分隔线，Android 头部与统计之间有 SoftDivider、无竖线；采用 Android——水平分隔线分组更清楚，避免三列竖线切碎卡片。
 - 在线数字：Android 用 online 色；采用绿色，和实时雷达语义一致。
 - 其余卡片容器、关注按钮、分区头沿用 Figma/现有实现。
+
+## 个人中心 · 87:3393
+
+Android MeMetrics 与 Figma 个人中心均无统计分隔线；鸿蒙资料卡此前有「顶部发丝线 + 两列竖线」，把 0/0/0 切碎。
+
+- 删除 ProfileIdentityCard / ProfileGuestView 的统计顶部线与列间竖线；
+- ExternalProfileView 同步删除竖分隔；
+- 三列统计改为 SpaceEvenly 对齐 Android。

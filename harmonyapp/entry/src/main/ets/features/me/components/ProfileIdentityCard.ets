@@ -76,11 +76,6 @@ export struct ProfileIdentityCard {
       left: DesignConstants.SPACING.LG,
       right: DesignConstants.SPACING.LG
     })
-    // web divide-x divide-border-subtle：列间发丝竖线（首列不画）
-    .border(showDivider ? {
-      width: { left: DesignConstants.BORDER_WIDTH.HAIRLINE },
-      color: { left: this.getPalette().borderColor }
-    } : { width: 0 })
   }
 
   build() {
@@ -179,10 +174,6 @@ export struct ProfileIdentityCard {
         .width('100%')
         .padding({ top: DesignConstants.SPACING.LG })
         .margin({ top: DesignConstants.SPACING.LG })
-        .border({
-          width: { top: DesignConstants.BORDER_WIDTH.HAIRLINE },
-          color: { top: this.getPalette().borderColor }
-        })
 
         // ===== 动作行：编辑资料 primary + 设置 soft（web 卡内底部整行） =====
         Row({ space: DesignConstants.SPACING.SM }) {

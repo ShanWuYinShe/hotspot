@@ -75,10 +75,6 @@ export struct ProfileGuestView {
       left: DesignConstants.SPACING.LG,
       right: DesignConstants.SPACING.LG
     })
-    .border(showDivider ? {
-      width: { left: DesignConstants.BORDER_WIDTH.HAIRLINE },
-      color: { left: this.getPalette().borderColor }
-    } : { width: 0 })
   }
 
   @Builder
@@ -222,10 +218,6 @@ export struct ProfileGuestView {
           .width('100%')
           .padding({ top: DesignConstants.SPACING.LG })
           .margin({ top: DesignConstants.SPACING.LG })
-          .border({
-            width: { top: DesignConstants.BORDER_WIDTH.HAIRLINE },
-            color: { top: this.getPalette().borderColor }
-          })
 
           Row({ space: DesignConstants.SPACING.SM }) {
             Column() {
