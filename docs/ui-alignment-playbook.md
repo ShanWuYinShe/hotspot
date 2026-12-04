@@ -98,7 +98,8 @@
   `bun run check:theme` 与 CI `Android (Compose Build)`；**改 Web 主题色必须重跑生成器并提交生成物**。
 - **组件语言**：原语与 Web/harmony 同构——`SystemButton`（primary/secondary/soft/ghost/danger ×
   SM32/MD42/LG48，全圆角）、`SystemInput`（43 高 / 圆角 16 / 焦点环）、`Badge`（sm20/md24）、
-  `TabBar`（34 胶囊）、`ListGroup`（无描边软岛 + 20 圆角）、`PageHeader`、`BottomNav`（5 tab）。
+  `SegmentedTabs`（轨道 34、选中块填满轨道内高、热区外扩到 44）、`ListGroup`（无描边软岛 + 20 圆角）、`PageHeader`、
+  `BottomNav`（5 tab 悬浮 Dock：圆角 20、面板高 60）。
   禁止页面内硬编码颜色/字号/间距；新档位先在 token 层合并档位再落组件。
 - **构建验证**：本地 `./gradlew --no-daemon assembleDebug testDebugUnitTest`（JAVA_HOME 用
   Android Studio JBR、ANDROID_HOME=`~/Library/Android/sdk`）；CI `Android (Compose Build)` 兜底。
@@ -112,7 +113,7 @@
 | 调色板 | `--cst-palette-*` | `ThemeConstants` ColorConfig | 生成的 `Tokens.kt`（`HotSpotPalette` 3 主题 × 2 明暗） |
 | 语义色 | `--cst-text-primary` 等 | palette.textPrimary | `HotSpotColors` CompositionLocal（同语义命名） |
 | 字号档 | Tailwind text-* | `FONT.SIZE`（10/11/12/14/16/20/24/30/36） | Compose `HotSpotType` 同刻度 |
-| 底部导航 | MobilePortrait nav + NavTab | Tabs + TabBarBuilder | Compose `NavigationBar` + 自绘 34 胶囊指示 |
+| 底部导航 | `MobilePortrait` / `TabletLayout` / `MobileLandscape` 悬浮 Dock（`h-[60px]` + `rounded-lg`）+ `NavTab` | `PhoneLayout` 悬浮 Dock（手机与平板同形态，`FLOATING_DOCK_HEIGHT` + `SHAPE.CARD`） | `BottomNav` 悬浮 Dock（`Dimens.bottomNavHeight` + `AppShapes.card`） |
 | 图标 | lucide svelte | SymbolGlyph | Material Icons（同名系，`Icons.*`） |
 | 半屏发布 | Radix Dialog bottom | sheet 28 圆角 | `ModalBottomSheet`（28 圆角） |
 | 反向转发 | — | `hdc fport` | `adb reverse tcp:8888 tcp:8888` |

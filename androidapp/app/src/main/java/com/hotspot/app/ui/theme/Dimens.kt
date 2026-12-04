@@ -56,9 +56,9 @@ object Dimens {
     // 徽章 / Tab / 列表 / 导航
     val badgeSm = 20.dp
     val badgeMd = 24.dp
-    val tabBar = 34.dp
+    val tabBar = 34.dp // 分段轨道高；选中块填满轨道（三端统一，鸿蒙 SEGMENTED_TRACK_HEIGHT / Web TabBar segmented 同值）
     val listRow = 64.dp
-    val bottomNavHeight = 56.dp
+    val bottomNavHeight = 60.dp // 悬浮 Dock 面板高（三端统一，对齐设计稿「底部导航」522:2 面板高）
     val backButton = 42.dp
     val iconButton = 36.dp
 

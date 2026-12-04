@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,8 +49,9 @@ private data class BottomNavItem(
     val primary: Boolean = false,
 )
 
-/** 悬浮岛内边距（对齐 Web MobilePortrait：px-3.5 = 14 / p-1.5 = 6 / 圆角 28 / 玻璃 + 发丝边 + 投影）。 */
+/** 悬浮 Dock 留白（三端统一规格，Web MobilePortrait / 鸿蒙 PhoneLayout 同口径：左右 14 / 底部 max(12, 安全区)）。 */
 private val DockSideInset = 14.dp
+/** 岛体左右内距：命中区不贴圆角边；面板高度固定，纵向不留内距。 */
 private val DockIslandPadding = 6.dp
 private val DockBottomGap = 12.dp
 private val DockIndicatorWidth = 14.dp
@@ -60,7 +61,8 @@ private val DockFabSize = 48.dp
 /**
  * 底部 5 tab：首页 / 附近 / 发布(+) / 消息 / 我的。
  * 形态对齐设计稿「底部导航」522:2 与 Web MobilePortrait 悬浮岛：
- * 页面底部左右 14 留白 + 底部 max(12, 系统手势条) 留白，岛体 28 圆角 / 玻璃底 / 发丝边 / 抬升投影；
+ * 页面底部左右 14 留白 + 底部 max(12, 系统手势条) 留白，岛体为圆角矩形（20 圆角，与内容卡同档）、
+ * 面板高 [Dimens.bottomNavHeight]（60，三端统一）/ 玻璃底 / 发丝边 / 抬升投影；
  * 中心「发布」为 48 圆钮（无文字，对齐 Web 中心 FAB）；其余 tab 为 24 图标 + 11fp 标签 + 选中指示条。
  */
 @Composable
@@ -96,15 +98,15 @@ fun BottomNav(
                 .fillMaxWidth()
                 .shadow(
                     elevation = 12.dp,
-                    shape = AppShapes.sheet,
+                    shape = AppShapes.card,
                     ambientColor = colors.shadowDark,
                     spotColor = colors.shadowDark,
                 )
-                .clip(AppShapes.sheet)
+                .clip(AppShapes.card)
                 .background(colors.island)
-                .border(1.dp, colors.border, AppShapes.sheet)
-                .heightIn(min = Dimens.bottomNavHeight)
-                .padding(horizontal = DockIslandPadding, vertical = DockIslandPadding),
+                .border(1.dp, colors.border, AppShapes.card)
+                .height(Dimens.bottomNavHeight)
+                .padding(horizontal = DockIslandPadding),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
@@ -131,14 +133,13 @@ private fun BottomNavItemView(
     val tint = if (selected) colors.accent else colors.navContent
     Column(
         modifier = modifier
-            .heightIn(min = Dimens.minTouchTarget)
+            .fillMaxHeight()
             .clip(RoundedCornerShape(12.dp))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
-            )
-            .padding(vertical = Spacing.xs),
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

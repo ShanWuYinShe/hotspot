@@ -10,8 +10,10 @@
 // segmented 分段控制器保持 accent 实底浮起胶囊（系统级分段，区别于内容筛选）。
 	// 支持两种形态（对齐鸿蒙 TabsPillGroup）：
 	// - variant="pills"（默认，流式胶囊导航）：透明容器，横向滚动，选项带 gap-1.5 安全呼吸间距，杜绝贴边粘连。
-	// - variant="segmented"（系统级分段控制器）：surface-subtle 浅色底轨容器 + ring-1 ring-border-default + p-1 内距，
-	//   选项等宽网格（grid grid-flow-col auto-cols-fr gap-1），激活项浮起胶囊，消除粘连推挤感。
+	// - variant="segmented"（系统级分段控制器）：surface-subtle 浅色底轨容器 + ring-1 ring-border-default，
+	//   轨道高 34（h-[34px]，三端统一：Android Dimens.tabBar / 鸿蒙 SEGMENTED_TRACK_HEIGHT 同值），
+	//   **不留内距**——选项填满轨道内高，按钮与外框只隔一层发丝描边；
+	//   选项等宽网格（grid grid-flow-col auto-cols-fr gap-1），激活项 accent 实底。
 	// - variant="underline"（页级信息流切换，2026-10-20 新增）：**全宽、无轨道、无图标**，
 	//   选项等分列，激活项 = 主文字色 + 底部 2px accent 滑动下划线（transition 位移，不重排）。
 	//   用于首页「关注/发现」这类"页级两态切换"：浮动胶囊在窄屏上视觉过重、且与页头留白打架。
@@ -84,7 +86,7 @@
 {:else if variant === 'segmented'}
 	<div
 		data-tab-bar
-		class={cn('grid grid-flow-col auto-cols-fr gap-1 rounded-full bg-surface-subtle p-1 ring-1 ring-border-default/70', className)}
+		class={cn('grid h-[34px] grid-flow-col auto-cols-fr gap-1 rounded-full bg-surface-subtle ring-1 ring-border-default/70', className)}
 	>
 		{#each items as tab}
 			{@const isActive = value === tab.id}
@@ -96,9 +98,9 @@
 				onclick={() => onChange(tab.id)}
 				aria-pressed={isActive}
 				data-active={isActive ? 'true' : undefined}
-				class="tab-item hit-slop-y-44 relative flex min-w-11 items-center justify-center gap-1.5 rounded-full px-3 focus-ring transition-[background-color,color,box-shadow] duration-standard disabled:cursor-not-allowed disabled:opacity-dim {size === 'md'
-					? 'py-2 text-sm'
-					: 'py-2.5 text-xs lg:py-1.5'} {isActive
+				class="tab-item hit-slop-y-44 relative flex h-full min-w-11 items-center justify-center gap-1.5 rounded-full px-3 focus-ring transition-[background-color,color,box-shadow] duration-standard disabled:cursor-not-allowed disabled:opacity-dim {size === 'md'
+					? 'text-sm'
+					: 'text-xs'} {isActive
 					? 'font-semibold bg-accent-default text-text-on-accent shadow-raised-sm'
 					: 'font-normal text-text-secondary hover:text-text-primary'}"
 			>

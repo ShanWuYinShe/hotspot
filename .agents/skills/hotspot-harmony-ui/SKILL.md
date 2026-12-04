@@ -9,9 +9,9 @@ description: hotspot 鸿蒙端 UI/UX 与组件原语契约：设计 token 强制
 
 ## 视觉基线（与 web 移动端对齐，现行）
 
-- **首页**：顶栏品牌 = 同源 `hotspot_logo.png` 26vp 圆形 + 14/700 字标 + 两枚 36 ghost 图标钮；分段器限宽 220vp 居中（segmented，选中 accent 实底 + ✓ + 11/600 白字）；内容流 = 双列 3:4 卡片，列/行间距 10，整卡点击。
+- **首页**：顶栏品牌 = 同源 `hotspot_logo.png` 26vp 圆形 + 14/700 字标 + 两枚 36 ghost 图标钮；分段器限宽 220vp 居中（segmented，轨道高 34 = `COMPONENT.SEGMENTED_TRACK_HEIGHT`，选中块填满轨道内高、只隔发丝描边；选中 accent 实底 + ✓ + 11/600 白字）；内容流 = 双列 3:4 卡片，列/行间距 10，整卡点击。
 - **卡片分两种语言，不可混用**：内容流（首页/附近瞬间/我的瞬间）= 整卡图片卡 `MomentFeedCard variant='overlay'` 3:4，顶部头像 24 + 11/600 名、右上 1/N、底部标题 14/600 + meta 10（#tag · 地点 · 相对时间）+ 仅点赞/评论；无图走「引号 + 14/600（桌面 16）主题色正文」文字海报。附近的人/群组 = 白底名片卡（20 圆角 + 描边 + shadow-xs，居中头像/字母圆 + 姓名 14/600 + 副行 11 + 底部关注/加入 pill），不得用整卡图片卡。
-- **底部导航**：手机 = 悬浮胶囊 Dock（max 448、28 圆角、玻璃/描边/投影，页底内缩 14/12），5 slot；选中态仅图标 scale 1.1 + 文字 semibold + 底部 3×14 微胶囊指示条，禁止整块底色；中央 48 FAB 同层。
+- **底部导航**：手机与平板同一形态的**悬浮圆角矩形 Dock**（三端统一规格）——面板高 `LAYOUT.FLOATING_DOCK_HEIGHT`(60)、圆角 `SHAPE.CARD`(20，与内容卡同档)、玻璃/发丝描边/投影；手机最大宽 448、页底内缩 14 / 底部 max(12, 安全区)，平板最大宽 680。5 slot；选中态仅图标 scale 1.1 + 文字 semibold + 底部 3×14 微胶囊指示条，禁止整块底色；中央 48 FAB 同层并在面板内垂直居中。禁止改回胶囊/药丸圆角或另起面板高度。
 - **页头**：按页分档——消息/我的 24，附近域/设置/搜索/编辑资料 18，通知 20；返回钮视觉 36（热区 44）。顶级页工具钮 ghost，内页 surface；位置用页头 subtitle + MapPin（胶囊等待共享组件扩展，暂不做假胶囊）。
 - **详情/搜索/地图**：详情页不用标准页头，改浮层 36 圆形返回 + 玻璃分享/更多；群组 hero 24 圆角 + segmented + 底部双按钮；搜索 = 36 返回 + 18 标题 + 39 胶囊搜索框 + 话题 chips + 人物推荐行卡 + 热门动态卡；地图底部 28 圆角 sheet + 搜索胶囊 + 主按钮 + 右侧浮钮。
 - **游客态**：页面内联引导（图标圆 64 + 标题 14/600 + 说明 12 + 能力行 + 登录/注册主按钮 + ghost 次按钮）；「我的」游客身份卡 + 探索推荐，不用通用 spotlight 空态。
@@ -77,7 +77,7 @@ description: hotspot 鸿蒙端 UI/UX 与组件原语契约：设计 token 强制
   | `components/states/Skeleton` / `SkeletonShimmer` | 列表/信息流首屏骨架屏（几何基准：行内 12、前导圆 36/40/44/48、文本条 14·55% + 11·35%、条间距 8、圆角 12；脉冲 1500ms）；分页/表单等短促场景保留 `LoadingMoreIndicator`/`LoadingProgress` |
   | `components/states/ListSkeleton` / `CardGridSkeleton` | 预组合骨架：`ListSkeleton` 用于行式列表（圆头像+两行文字条，分享/举报/公告等）；`CardGridSkeleton` 用于白底名片卡墙（2/3 列卡、居中头像+两行文本+底部 pill，与附近的人/群组卡墙同构）。**骨架必须与加载后内容同构**（列数/卡片几何一致），行式与卡墙不得混用 |
   | `components/media/MediaOverlay` | 整卡图片卡覆盖层原语：`CardScrimTop`(96vp/.60→透明)、`CardScrimBottom`(58%/.88→.60@42%→透明@78%)、`CardFallbackBackground`（主题渐变+≤.10 水印）、`MediaOverlayBadge`（深色强遮罩胶囊+白字）、`MediaActionButton`（白图标/计数、热区 44）。色值只取 palette 的 `cardScrim*`/`mediaScrimStrong`；禁止页面写 rgba |
-  | `components/TabsPillGroup` | Tab 原语。**选中态不得只依赖颜色**：`segmented` 选中 = accent 实底 + ✓(`AppIcon.CHECK`) + semibold；`pills` 选中 = semibold（accent-soft 底）；`underline` 选中 = semibold + 下划线。需过灰度截图验收。`TabItem.count` 角标正常渲染（关系页「好友 1 / 关注 2」、管理后台计数均可见）；**异步加载后计数从 0 变为 N 时必须让 ForEach key 包含 count**（`label-index-count`），否则 ForEach 复用旧节点、计数停在首帧（历史「count 不渲染」结论即由此误判，已证伪） |
+  | `components/TabsPillGroup` | Tab 原语。**选中态不得只依赖颜色**：`segmented` 选中 = accent 实底 + ✓(`AppIcon.CHECK`) + semibold；`pills` 选中 = semibold（accent-soft 底）；`underline` 选中 = semibold + 下划线。`segmented` 几何（三端统一）：胶囊高 = `COMPONENT.SEGMENTED_TRACK_HEIGHT`(34) 填满轨道内高、容器无内距、外框只隔 hairline，热区由 `responseRegion` 纵向外扩到 `MIN_HIT_TARGET`；没有也不允许再加「填满开关」类的 prop。需过灰度截图验收。`TabItem.count` 角标正常渲染（关系页「好友 1 / 关注 2」、管理后台计数均可见）；**异步加载后计数从 0 变为 N 时必须让 ForEach key 包含 count**（`label-index-count`），否则 ForEach 复用旧节点、计数停在首帧（历史「count 不渲染」结论即由此误判，已证伪） |
 
 - 已登记例外（可保留手写原生控件）：头像/图形按钮、地图全屏控件、搜索建议行、动态卡片内嵌操作、主题色板 swatch、扫描/贴纸等特殊控件。存量页面手写 Button/TextInput 属遗留债务，改到该文件时优先迁移为原语。当前存量例外清单：ProfilePage 外部主页/升级/编辑流程按钮（走 `getProfileVisualStyle()` 主题样式对象，已 token 化，不套 SystemButton）；创建页「移除」等 48vp 大 chip、群组详情「恢复原头像」ghost 小按钮；SettingsPage「退出登录」（50vp 透明底定制）、DebugPanel 调试按钮；ChatPage 隐藏键盘失焦占位 `Button('')`、LocationPicker 搜索栏内置 searchButton；ProfileEditPage 多行简介输入辅助、ChatPage 输入栏（含发送钮 `Button('发送')`，需 ChatTheme/getChatVisualStyle 定制动效与 isSendInteractive 动态态，见 ChatPage.ets 顶部「聊天发送钮属已登记例外」注释）、CreateGroupPage 人数步进输入。
 - **ArkUI 陷阱：`.border()` 写在 `.borderRadius()` 之后会把圆角重置为 0**（双环/圆钮会变方框）——装饰层双环、圆点等一律先 `.border()` 后 `.borderRadius()`；改完端上放大截图确认（实拍案例：ProfilePage 升级表单「取消」直角 vs「确认升级」胶囊）。

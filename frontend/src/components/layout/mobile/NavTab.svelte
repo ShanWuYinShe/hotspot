@@ -4,7 +4,9 @@
 	import UnreadBadge from '@/components/shared/UnreadBadge.svelte';
 
 	// 移动/平板底部悬浮孤岛导航项（Floating Dock Tab）：
-	// - flex-1 均分可用宽度，触控热区充实稳健（触控高度 ≥44px）
+	// - flex-1 均分可用宽度；高度填满 Dock 面板内高（面板 60 = 描边 1 + 内距 6 + 内容 58），
+	//   本身不再加纵向内距——三端统一规格：面板高度由容器固定，图标 + 文字 + 指示条整体垂直居中
+	// - 触控热区充实稳健（触控高度 ≥44px）
 	// - 纯净优雅的 Content-First 选中态：
 	//   * 废除沉重方正的背景方块/圆圈贴片，保持悬浮 Dock 通透呼吸感
 	//   * 选中项图标与文字统一为高凝聚力品牌主色 text-accent-default
@@ -32,13 +34,13 @@
 
 <button
 	type="button"
-	class="nav-tab group relative flex flex-1 min-w-0 items-center justify-center py-1 select-none focus-ring transition-transform active:scale-95 duration-rapid"
+	class="nav-tab group relative flex h-full flex-1 min-w-0 items-center justify-center select-none focus-ring transition-transform active:scale-95 duration-rapid"
 	aria-label={label}
 	aria-current={isActive ? 'page' : undefined}
 	onclick={onClick}
 >
 	<div
-		class="relative flex flex-col items-center justify-center gap-1 rounded-xl px-2 sm:px-3 py-1 transition-colors duration-standard hover:bg-surface-primary/40"
+		class="relative flex flex-col items-center justify-center gap-1 rounded-xl px-2 sm:px-3 transition-colors duration-standard hover:bg-surface-primary/40"
 	>
 		<!-- 图标区 -->
 		<span class="relative flex items-center justify-center">

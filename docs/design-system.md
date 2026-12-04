@@ -44,7 +44,7 @@
 
 - **宽度来源**：鸿蒙 `EntryAbility` 把窗口宽 vp 写入 `AppStorage.currentWidthVp`，`Breakpoint` 语义函数按宽度精确判定（阈值 600/960/1024，以 web 为基准）；无宽度来源时回退命名断点（xl/xxl 视为桌面）。
 - **chrome 归桌面**：两端 ≥1024 切桌面顶栏 + 侧边栏；其余走 Phone/TabletLayout（**移动端和平板端的导航栏永远在底部**，禁止在左侧出现 side rail 侧边栏）。
-- **内容双栏归 isWide**：≥960 内容可双栏；960–1023 仍是「平板药丸底栏 + 内容可双栏」，不是桌面侧边栏。
+- **内容双栏归 isWide**：≥960 内容可双栏；960–1023 仍是「平板悬浮 Dock + 内容可双栏」，不是桌面侧边栏。
 - 鸿蒙 `Breakpoint.ets` 底层 6 档（xs/sm/md/lg/xl/xxl，阈值 320/600/840/1200/1600vp）只服务 ArkUI 栅格；业务一律用语义派生量（宽度判定优先）。
 - 前端 Tailwind 断点在 `tailwind.css` 覆写为：`sm` 600 / `md` 960 / `lg` 1024 / `xl` 1280 / `2xl` 1536，与 `platform.svelte.ts` 的语义阈值咬合（**不是 Tailwind 默认 640/768/1024/1280/1536**）。
 
@@ -836,6 +836,16 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - ✓ 图标与文字 gap 4；图标尺寸不得盖过文字；有 swatch/icon 的分段项仍加 ✓（不挤时可放文字后）。
 - 验收：强制灰度（`filter: grayscale(1)`）截图中，选中项必须仍一眼可辨；两端（web / 鸿蒙）同口径。
 
+**轨道几何（三端统一，`segmented` 专用；`pills` / `underline` 不适用）**
+
+| 项 | 规格 | 落点 |
+|---|---|---|
+| 轨道高 | 34（内容高） | Web `h-[34px]`（`TabBar.svelte`）/ Android `Dimens.tabBar` / 鸿蒙 `COMPONENT.SEGMENTED_TRACK_HEIGHT`；设计稿 `755:22`、`755:82` |
+| 选中块 | **填满轨道内高，不留纵向内距**——按钮与外框等高，中间只隔一层发丝描边 | 三端 segmented 容器 padding 为 0；鸿蒙 `TabsPillGroup` 不再有 `pillFill` 开关 |
+| 外框描边 | Web `ring-1`、鸿蒙 hairline（描边占布局，外框视觉高 = 34 + 2）；Android 与设计稿轨道无描边 | 不新增档位，沿用既有发丝描边 token |
+| 触控热区 | 轨道只有 34，纵向外扩到 ≥44：Web `hit-slop-y-44`、鸿蒙 `responseRegion`、Android 外层 Box `wrapContentHeight(unbounded) + heightIn(min = minTouchTarget)` | 视觉尺寸不变，只扩命中区 |
+| 验收 | 取数：Web `getBoundingClientRect`（轨道与选中块高度相等）、Android `uiautomator dump`、鸿蒙 `uitest dumpLayout`（选中块高 = 34vp、外框 = 36vp） | 三端同页同条件截图并排 |
+
 ---
 
 ## 19. 内容岛（Content Island）
@@ -1435,9 +1445,9 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
 | `SystemTextArea` | 多行输入（公告正文等）：与 `SystemInput` 同表面（fieldBg / 16 圆角 / 焦点 2dp accent / 错误 danger / disabled 弱底），最小 3 行、默认最高 215dp（超出后内部滚动） |
 | `SearchInput` | 39 高 / 全圆角胶囊（搜索派唯一壳）：左搜索图标 16 + 12 字号，焦点转 fieldRing；表单输入仍走 `SystemInput`，两派不在页面内互换 |
 | `Badge` | sm 20 / md 24 + 语义 tone（accent/online/warning/danger/neutral），数字未读用同族 accent |
-| `SegmentedTabs` / `Tabs` | 34 高胶囊分段 / 34 高 Tab 行，选中态底色 + 文字色切换，垂直居中 |
+| `SegmentedTabs` / `Tabs` | 轨道 34 高胶囊分段，选中块填满轨道内高（不留内距，见 §18 轨道几何），热区纵向外扩到 44 / 34 高 Tab 行，选中态底色 + 文字色切换，垂直居中 |
 | `MomentCard` / `Surfaces` / `ListGroup` | 无描边软岛（`--cst-surface-island`）+ 圆角 20 + 轻投影，行 64 |
-| `PageHeader` / `BottomNav` | 页头返回 42 圆钮 + 标题；底部 5 tab（首页/附近/发布+/消息/我的）为**悬浮岛**：左右 14、底部 max(12, 系统手势区)、28 圆角、玻璃底 + 发丝边 + 抬升投影，中心「发布」为 48 圆钮（无文字）；其余 tab 24 图标 + 11fp 标签 + **选中指示条在图标与文字下方**（设计稿 底部导航 `522:2`，14×3 圆角条；未选中保留同尺寸占位避免跳动）。**图标族 = 线框矢量**（Lucide 语义 home / compass / plus / message-circle / circle-user，Android 落在 `res/drawable/ic_nav_*.xml`，Web 用 `@lucide/svelte` 同族），禁止用 Material Filled 图标（`Icons.Filled.*` 实心图形与设计稿不一致） |
+| `PageHeader` / `BottomNav` | 页头返回 42 圆钮 + 标题；底部 5 tab（首页/附近/发布+/消息/我的）为**悬浮 Dock**（三端统一规格，手机与平板同形态）：圆角矩形圆角 20（与内容卡同档）、面板高 60（Android `Dimens.bottomNavHeight` / 鸿蒙 `LAYOUT.FLOATING_DOCK_HEIGHT` / Web `h-[60px]`）、左右 14、底部 max(12, 系统手势区)、玻璃底 + 发丝边 + 抬升投影，中心「发布」为 48 圆钮（无文字，面板内垂直居中）；其余 tab 24 图标 + 11fp 标签 + **选中指示条在图标与文字下方**（设计稿 底部导航 `522:2` / 主组件 `87:668`，14×3 圆角条；未选中保留同尺寸占位避免跳动）。**图标族 = 线框矢量**（Lucide 语义 home / compass / plus / message-circle / circle-user，Android 落在 `res/drawable/ic_nav_*.xml`，Web 用 `@lucide/svelte` 同族），禁止用 Material Filled 图标（`Icons.Filled.*` 实心图形与设计稿不一致） |
 | 附近 4 屏（`87:4409 / 87:4192 / 87:3798 / 87:3995`） | 枢纽 = 定位胶囊 + 实时附近统计卡（人/瞬间/在线）+ 附近的人行预览（关注）+ 附近瞬间两列预览 + 附近群组两列预览，各段「查看全部」进叶子页；叶子页 = 定位/计数胶囊 + 兴趣筛选胶囊（全部/摄影/户外/旅行/音乐/美食/阅读）+ 排序（距离最近/最新）+ 两列卡片；用户卡 = 标签/距离 + 头像/昵称/副标题 + 关注两态，群卡 = 封面或首字 + 深色分类胶囊 + 状态点 + 成员/距离 + 加入两态，瞬间卡 = 日期胶囊 + 图/文 + 作者 + 互动计数。**发现类请求必须显式传 `reference_point`（client_config.defaults.default_location）**——服务端回退链在 groups/moments 上与 users 不一致（实测不传锚点 groups 为空），客户端显式传参规避 |
 | 我的 3 屏（`87:3393 / 87:3300 / 87:3128`） | 个人中心 = 资料卡（头像 64 / 昵称 / @句柄 / 简介 / 所在地）+ 瞬间·粉丝·群组三指标 + 编辑资料/设置按钮 + 「我的内容」5 行（我的瞬间/我的群组/好友/关注/粉丝，右侧计数 + chevron）；关系页 = 好友/关注/粉丝/黑名单四 tab（前三者计数 + 下划线选中态）+ 搜索 + 行内「发消息」/关注两态/解除屏蔽 + 分批分页；编辑资料 = 头像卡（Photo Picker → avatar 上传 → avatar_file_id 即时更新）+ 基本信息（昵称 / 简介 150 字计数）+ 更多信息（性别单选 / 兴趣标签多选 ≤5）+ 吸底保存。**契约缺口**：`users/fetch_following/fetch_followers` 的 `user.relation` 实测为 null，端上按列表语义兜底（关注列表默认已关注，粉丝列表按 relation 判断回关） |
 | 设置 / 我的举报（`87:4864 / 87:3350`） | 设置 = 标题下划说明胶囊 + 账号信息卡（头像/昵称/已登录徽章/@句柄/编辑资料）+ 外观与显示卡（应用主题三张预览卡：三色点 + 选中 accent 描边；外观模式三张卡：图标 + 单选点）+ 系统与关于卡（版本 / 我的举报 / 退出登录）；「地图与位置」区块在 Android 未渲染（原生地图 TODO，禁止提供无效开关）。我的举报 = 顶部「我的举报」+ 全部/待处理/已处理/已驳回筛选 + 举报卡片（举报对象·原因 + 描述 + 时间 + 状态徽章 + 处理结果行）；状态色：待处理 warning / 已处理 online / 已驳回 neutral |

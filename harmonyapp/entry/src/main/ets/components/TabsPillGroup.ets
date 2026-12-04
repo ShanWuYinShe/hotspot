@@ -2,7 +2,9 @@
  * TabsPillGroup - 分类/筛选胶囊组（对齐前端 navigation/TabBar）
  * 形态（与 web navigation/TabBar 三个 variant 同名同义）：
  * - variant='segmented'：系统分段控制器 —— surfaceSubtle 灰底轨道 + hairline ring；
- *   **选中 = accent 实底胶囊 + 反色字 + ✓ + semibold**（不依赖颜色也能辨认，色弱/色盲可用）
+ *   **选中 = accent 实底胶囊 + 反色字 + ✓ + semibold**（不依赖颜色也能辨认，色弱/色盲可用）；
+ *   胶囊高 = SEGMENTED_TRACK_HEIGHT（34）填满轨道内高，按钮与外框只隔一层发丝描边
+ *   （三端统一规格：外框不再比按钮高一圈）
  * - variant='pills'：流式胶囊 —— 选中 = accentMuted 淡底 + accent 字 + semibold
  * - variant='underline'：页级信息流切换 —— 无轨道，选中 = semibold + 下划线形状线索
  * - variant=''（legacy，未迁移调用点）：保持既有视觉，便于逐步迁移
@@ -49,11 +51,6 @@ export struct TabsPillGroup {
   @Prop freeWidth: boolean = false;
   /** 自动换行（管理后台 10 个模块 tab 需两行铺满，对齐 web flex-wrap） */
   @Prop wrap: boolean = false;
-  /**
-   * pillFill：让**视觉胶囊**填满分段槽高度（默认胶囊按文字内容高，在 44vp 外壳里显得又小又飘）。
-   * 用于登录模式切换这类"轨道明显比胶囊高"的场景；默认关闭以免影响其它使用处的既有间距。
-   */
-  @Prop pillFill: boolean = false;
   actions?: TabsPillGroupActions;
   @StorageProp(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
 
@@ -155,6 +152,14 @@ export struct TabsPillGroup {
     return this.isSegmented() && isActiveTab;
   }
 
+  /** 胶囊视觉高度：text = 44 热区高；segmented = 轨道内高（按钮填满轨道）；其余 = 30 */
+  private pillVisualHeight(): number {
+    if (this.isText()) {
+      return DesignConstants.LAYOUT.MIN_HIT_TARGET;
+    }
+    return this.isSegmented() ? DesignConstants.COMPONENT.SEGMENTED_TRACK_HEIGHT : DesignConstants.COMPONENT.FILTER_CHIP_HEIGHT;
+  }
+
   @Builder
   private buildTab(tab: TabItem, index: number) {
     // 激活态必须在 builder 体内内联经 this.isActive(index) 读取（不可作按值参数传入）：
@@ -213,9 +218,10 @@ export struct TabsPillGroup {
         left: this.freeWidth ? DesignConstants.SPACING.MD3 : 0,
         right: this.freeWidth ? DesignConstants.SPACING.MD3 : 0
       })
-      // 两态统一 30 档：对齐前端 TabBar pill(py-1.5+text ≈ 28-32)，原分段 34 为近邻异档。
-      // pillFill（登录页等）：胶囊改填满分段槽的 44vp，避免在灰底轨道里显得又小又飘
-      .height(this.isText() ? DesignConstants.LAYOUT.MIN_HIT_TARGET : (this.pillFill ? DesignConstants.LAYOUT.MIN_HIT_TARGET : DesignConstants.COMPONENT.FILTER_CHIP_HEIGHT))
+      // segmented：胶囊高度 = 轨道内高（SEGMENTED_TRACK_HEIGHT 34），按钮与外框等高、只隔一层发丝描边
+      // （ArkUI 描边占布局：外框视觉高 = 34 + 2×hairline，与 Web ring 外描边同观感）；
+      // 其余形态统一 30 档：对齐前端 TabBar pill(py-1.5+text ≈ 28-32)
+      .height(this.pillVisualHeight())
       .borderRadius(DesignConstants.RADIUS.FULL)
       // 选中态播报（对齐前端 TabBar 的 aria-pressed={isActive}）：屏幕阅读器需知道
       // 当前哪个分类/Tab 处于选中，否则只能靠颜色猜测
@@ -283,16 +289,17 @@ export struct TabsPillGroup {
       }
     })
     // 触控热区：视觉高度由内层 Row 固定。
-    // - 分段模式：外壳用 constraintSize 撑到 44，胶囊垂直居中（容器本身有灰底槽，撑高无副作用）
+    // - 分段模式：外壳高度 = 胶囊高度（按钮填满轨道，轨道不再比按钮高一圈），
+    //   命中区由 responseRegion 纵向外扩到 44
     // - 自由宽度模式（紧凑胶囊行）：**布局高度保持胶囊视觉高 30**，命中区改用 responseRegion
     //   纵向外扩到 44。否则外壳高 44 会把页面里所有 `padding: 12/8` 的间距顶出 7vp，
     //   实测附近页「排序行→分隔线」比前端多出约 14vp，页头整体偏高。
     // Flex 无 space，换行模式用外边距补胶囊间距
     .margin(this.wrap ? { right: this.gap, bottom: this.gap } : {})
-    .constraintSize({ minHeight: this.freeWidth ? undefined : DesignConstants.LAYOUT.MIN_HIT_TARGET })
-    .responseRegion(this.freeWidth ? {
+    .constraintSize({ minHeight: this.freeWidth || this.isSegmented() ? undefined : DesignConstants.LAYOUT.MIN_HIT_TARGET })
+    .responseRegion(this.freeWidth || this.isSegmented() ? {
       x: 0,
-      y: -(DesignConstants.LAYOUT.MIN_HIT_TARGET - DesignConstants.COMPONENT.FILTER_CHIP_HEIGHT) / 2,
+      y: -(DesignConstants.LAYOUT.MIN_HIT_TARGET - this.pillVisualHeight()) / 2,
       width: '100%',
       height: DesignConstants.LAYOUT.MIN_HIT_TARGET
     } : {
@@ -318,12 +325,11 @@ export struct TabsPillGroup {
     // 自由宽度不设 width：由内容撑开（外层可套 Scroll 横向滚动，对齐前端 overflow-x-auto 胶囊行）；
     // 换行模式铺满容器；等宽分段占满容器
     .width(this.wrap || !this.freeWidth ? '100%' : undefined)
-    // 容器：segmented = surfaceSubtle 轨道 + hairline ring（对齐 web 分段控制器）；
-    // pills/underline = 透明容器；legacy 按 freeWidth 保持旧视觉。
+    // 容器：segmented = surfaceSubtle 轨道 + hairline ring（对齐 web 分段控制器），无内距——
+    // 胶囊填满轨道内高，按钮与外框只隔一层描边；pills/underline = 透明容器；legacy 按 freeWidth 保持旧视觉。
     // 注意 ArkUI 属性顺序：.border() 写在 .borderRadius() 之后会把圆角覆盖为 0，
     // 因此这里必须 border 先、borderRadius 后。
-    .padding(this.isSegmented() ? DesignConstants.SPACING.THREE :
-      (this.isNewStyle() || this.freeWidth ? 0 : DesignConstants.SPACING.THREE))
+    .padding(this.isSegmented() || this.isNewStyle() || this.freeWidth ? 0 : DesignConstants.SPACING.THREE)
     .border(this.isSegmented()
       ? { width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getPalette().borderColor }
       : { width: 0, color: DesignConstants.COLOR.TRANSPARENT })
