@@ -522,10 +522,10 @@ export struct MomentPage {
     WaterFlow() {
       LazyForEach(this.momentsDataSource, (moment: MomentItem, index: number) => {
         FlowItem() {
+          // Figma 87:3257 我的瞬间：与首页同款白卡（作者行→图→正文→元信息→动作）
           MomentFeedCard({
             moment: moment,
-            variant: 'overlay',
-            overlayAspectRatio: 0.75,
+            variant: 'feedCard',
             priority: index < 2,
             onImagePreview: (momentId: string, images: string[], imageIndex: number) => {
               this.previewImage(momentId, images, imageIndex);

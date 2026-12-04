@@ -32,7 +32,7 @@ import { UserItem, GroupItem, MomentItem, SearchUsersRequest, SearchGroupsReques
 import { ApiClient } from '../../../core/api/ApiClient';
 import { UserCard } from '../components/UserCard';
 import { GroupCard } from '../../groups/components/GroupCard';
-import { MomentWallCard } from '../../moments/components/MomentWallCard';
+import { MomentFeedCard } from '../../../components/MomentFeedCard';
 import { EmptyState, RefreshIndicator } from '../../../components/EmptyState';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
 
@@ -60,8 +60,6 @@ export struct NearbyPage {
   private static readonly PREVIEW_USERS: number = 4;
   private static readonly PREVIEW_GROUPS: number = 4;
   private static readonly PREVIEW_MOMENTS: number = 3;
-  /** 附近瞬间双列预览卡宽高比（3:4，对齐 web 枢纽 HomeFeedItem 预览） */
-  private static readonly MOMENT_PREVIEW_ASPECT_RATIO: number = 0.75;
 
   private isDestroyed: boolean = false;
 
@@ -373,9 +371,11 @@ export struct NearbyPage {
       ForEach(this.getMomentPreviewColumns(), (columnMoments: MomentItem[], columnIndex: number) => {
         Column({ space: DesignConstants.SPACING.MD }) {
           ForEach(columnMoments, (moment: MomentItem) => {
-            MomentWallCard({
+            // Figma 87:4409 附近瞬间：与首页同款白卡（作者行→图→正文→元信息→动作）
+            MomentFeedCard({
               moment: moment,
-              cardAspectRatio: NearbyPage.MOMENT_PREVIEW_ASPECT_RATIO,
+              variant: 'feedCard',
+              priority: columnIndex === 0,
               onOpenDetail: (m: MomentItem) => {
                 const param = new MomentDetailRouteParam();
                 param.momentId = m.moment_id;

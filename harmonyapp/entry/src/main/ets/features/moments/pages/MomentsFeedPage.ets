@@ -34,7 +34,6 @@ import { BackToTopButton } from '../../../components/BackToTopButton';
 import { ListEnd } from '../../../components/ListEnd';
 import { AppIcon } from '../../../components/SystemIcon';
 import { MomentFeedCard } from '../../../components/MomentFeedCard';
-import { MomentWallCard } from '../components/MomentWallCard';
 import { LoadingUtil } from '../../../core/utils/LoadingUtil';
 import { BasicDataSource } from '../../../core/utils/BasicDataSource';
 import { SystemUiController } from '../../../core/utils/SystemUiController';
@@ -443,31 +442,26 @@ export struct MomentsFeedPage {
         // Refresh 直接包可滚动的 WaterFlow（子组件需为滚动组件下拉刷新才生效）
         Refresh({ refreshing: $$this.isRefreshing, builder: RefreshIndicator }) {
           Column() {
-            List({ space: DesignConstants.SPACING.MD2, scroller: this.backToTopScroller }) {
-              ForEach(this.getVisibleMomentRows(), (row: MomentItem[], rowIndex: number) => {
-                ListItem() {
-                  Row({ space: DesignConstants.SPACING.MD2 }) {
-                    ForEach(row, (moment: MomentItem) => {
-                      MomentWallCard({
-                        moment: moment,
-                        priority: rowIndex === 0,
-                        cardAspectRatio: this.getWallColumns() === 2 ? 8 / 9 : 1.333,
-                        onOpenDetail: (item: MomentItem) => this.openMomentDetail(item),
-                        onImagePreview: (momentId: string, images: string[], index: number) => {
-                          this.previewImage(momentId, images, index);
-                        }
-                      })
-                        .layoutWeight(1)
-                    }, (moment: MomentItem) => moment.moment_id)
-                    if (row.length === 1) {
-                      Blank().layoutWeight(1)
+            // Figma 87:3995 附近瞬间列表：与首页同款白卡（变高），WaterFlow 真瀑布流承载
+            WaterFlow({ scroller: this.backToTopScroller }) {
+              ForEach(this.getVisibleMoments(), (moment: MomentItem, index: number) => {
+                FlowItem() {
+                  MomentFeedCard({
+                    moment: moment,
+                    variant: 'feedCard',
+                    priority: index < this.getWallColumns(),
+                    onOpenDetail: (item: MomentItem) => this.openMomentDetail(item),
+                    onImagePreview: (momentId: string, images: string[], imageIndex: number) => {
+                      this.previewImage(momentId, images, imageIndex);
                     }
-                  }
-                  .width('100%')
-                  .alignItems(VerticalAlign.Top)
+                  })
                 }
-              }, (row: MomentItem[], rowIndex: number) => 'moment-row-' + rowIndex)
+              }, (moment: MomentItem) => moment.moment_id)
             }
+            .columnsTemplate(this.getWallColumns() === 3 ? '1fr 1fr 1fr' : '1fr 1fr')
+            .columnsGap(DesignConstants.SPACING.MD2)
+            .rowsGap(DesignConstants.SPACING.MD2)
+            .cachedCount(4)
             .width('100%')
             .layoutWeight(1)
             .padding({
@@ -528,17 +522,6 @@ export struct MomentsFeedPage {
     .overlay(this.buildBackToTopOverlay(), { align: Alignment.BottomEnd })
     .width('100%')
     .height('100%')
-  }
-
-  /** 当前标签过滤后的瞬间，按双列/三列切行（WaterFlow 在本页卡片上出现行高错位/重叠） */
-  private getVisibleMomentRows(): MomentItem[][] {
-    const list = this.getVisibleMoments();
-    const columns = this.getWallColumns();
-    const rows: MomentItem[][] = [];
-    for (let i = 0; i < list.length; i += columns) {
-      rows.push(list.slice(i, i + columns));
-    }
-    return rows;
   }
 
   private getWallColumns(): number {
