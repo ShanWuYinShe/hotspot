@@ -62,3 +62,8 @@ Android MeMetrics 与 Figma 个人中心均无统计分隔线；鸿蒙资料卡�
 - 删除 `ProfileMomentGallery.ets`：个人页旧九宫格画廊，已被 ProfileMobile 的最近瞬间图墙取代，全仓无引用。
 - 删除 `ProfileContentAtoms` 中 `CompactStatItem` / `ProfileQuickAction` / `ProfileIntentCard`：旧个人页内容原子，全仓无引用；仅保留仍在用的 `ProfileMenuItem`。
 - 仅删死代码，不改视觉与交互。
+
+## 旧 UI 清理 · 第二批
+
+- 删除 `SystemCard.MasonryCard`：旧小红书风瀑布流卡，已被 MomentFeedCard 的 feedCard/overlay 双列实现取代，全仓无引用。
+- 仅删死代码，不改视觉与交互。
