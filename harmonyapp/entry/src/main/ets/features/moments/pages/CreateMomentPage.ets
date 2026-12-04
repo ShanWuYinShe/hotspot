@@ -355,7 +355,8 @@ export struct CreateMomentPage {
         Stack() {
           Column() {
             SystemPageHeader({
-              title: this.isEditMode ? '编辑瞬间' : '发布瞬间',
+              title: this.isEditMode ? '编辑瞬间' : '发布',
+              subtitle: this.isEditMode ? '' : '分享此刻',
               titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
               titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
               showBackButton: true,
@@ -479,7 +480,7 @@ export struct CreateMomentPage {
     Column() {
       TextArea({
         text: this.description,
-        placeholder: '写下此刻发生的事，或分享一个想被附近的人看见的瞬间…'
+        placeholder: '分享此刻的想法…'
       })
         .onChange((value: string) => {
           this.description = value.length > resolveDescriptionMaxLength() ?

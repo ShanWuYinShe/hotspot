@@ -90,3 +90,10 @@ Figma 最新稿里所有瞬间卡都是同一族「白卡：作者行 → 图 �
 - 删除旧实现：`MomentWallCard`、overlay 变体（`buildOverlayCard` / `buildOverlayTop` / `buildOverlayBottom` / `buildDenseTextCard` 及其 helper）、`dense` / `overlayAspectRatio` props、`MediaOverlayBadge`。
 
 `MomentFeedCard` 的 default 变体（`cardContent` 等 7 个 builder 及 7 个 props）与仅它引用的 `IntelligentLocationCard` 已无调用方，一并删除；组件收敛为单一 `feedCard` 布局，`variant` prop 移除。
+## 发布页文案 · Android PublishScreen
+
+Android 发布页 PageHeader 为「发布 / 分享此刻」，正文占位「分享此刻的想法…」；鸿蒙此前为「发布瞬间」且占位是长句。
+
+- 标题改「发布」，副标题「分享此刻」；
+- 占位改「分享此刻的想法…」；
+- 编辑态仍保留「编辑瞬间」。
