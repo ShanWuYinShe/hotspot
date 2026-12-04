@@ -18,8 +18,10 @@ import { LucideIcon } from './LucideIcon';
  * - ghost：透明底 + 主文字色（对齐前端 ghost）
  * - danger：错误色填充 + 白字（删除/危险操作）
  *
- * 尺寸（size）：compact(28，卡片内小按钮) / small(36) / default(42) / large(48) /
- *   sheet(44，底部弹层操作行)
+ * 尺寸（buttonSize）：compact(28，卡片内小按钮) / small(32) / default(42) / large(48) /
+ *   sheet(44，底部弹层操作行)。small/default/large 三档 = SM32 / MD42 / LG48
+ *   （高度、文字档、横向内距对齐 Android SystemButton；外形保持全圆角胶囊，
+ *   对齐设计稿组件库「按钮层级矩阵」与设计系统 §6 的 SHAPE.BUTTON）
  * 变体补充：surface（subtle 底 + 主文字 + 细边框，对齐 Sheet 操作行）、
  *   surface-danger（同上但文字为 error 色，用于举报/危险操作）
  *
@@ -59,7 +61,7 @@ export struct SystemButton {
   private getHeight(): number {
     if (this.buttonSize === 'compact') return DesignConstants.COMPONENT.ACTION_BUTTON_HEIGHT; // 28
     if (this.buttonSize === 'sheet') return DesignConstants.COMPONENT.SHEET_ACTION_HEIGHT; // 44
-    if (this.buttonSize === 'small') return DesignConstants.COMPONENT.BUTTON_HEIGHT_SM; // 36
+    if (this.buttonSize === 'small') return DesignConstants.COMPONENT.BUTTON_HEIGHT_SM; // 32
     if (this.buttonSize === 'large') return DesignConstants.COMPONENT.BUTTON_HEIGHT_LG; // 48
     return DesignConstants.COMPONENT.BUTTON_HEIGHT; // 42
   }
@@ -69,7 +71,8 @@ export struct SystemButton {
     if (this.buttonSize === 'sheet') return DesignConstants.FONT.SIZE.MD; // 14
     if (this.buttonSize === 'small') return DesignConstants.FONT.SIZE.SM; // 12
     if (this.buttonSize === 'large') return DesignConstants.FONT.SIZE.MD; // 14
-    return DesignConstants.FONT.SIZE.SM; // 12
+    // MD/LG 档文字 14（Android labelLarge）；SM 档 12（titleSmall）
+    return DesignConstants.FONT.SIZE.MD; // 14
   }
 
   private getIconSize(): number {
@@ -81,8 +84,8 @@ export struct SystemButton {
   private getHorizontalPadding(): number {
     if (this.buttonSize === 'compact') return DesignConstants.SPACING.SM; // 8
     if (this.buttonSize === 'small') return DesignConstants.SPACING.MD; // 12
-    if (this.buttonSize === 'large') return DesignConstants.SPACING.XXL; // 32
-    return DesignConstants.SPACING.XL; // 24
+    if (this.buttonSize === 'large') return DesignConstants.SPACING.LG2; // 20
+    return DesignConstants.SPACING.LG; // 16
   }
 
   private getBackgroundColor(): ResourceColor {
@@ -214,7 +217,7 @@ export struct SystemButton {
     return !this.disabled && !this.loading;
   }
 
-  /** compact(28)/small(36) 视觉高度的垂直热区扩展到 44vp */
+  /** compact(28)/small(32) 视觉高度的垂直热区扩展到 44vp */
   private getResponseRegion(): Rectangle {
     const height = this.getHeight();
     const extend = Math.max(0, DesignConstants.LAYOUT.MIN_HIT_TARGET - height) / 2;

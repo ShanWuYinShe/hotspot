@@ -136,8 +136,6 @@ export struct SafetySettingsPage {
       Column() {
         SystemPageHeader({
           title: '密码与会话安全',
-          titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-          titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
           showBackButton: true,
           onBack: () => { AppRouter.pop(); }
         })
@@ -151,14 +149,12 @@ export struct SafetySettingsPage {
                     value: this.oldPassword,
                     placeholder: '当前密码',
                     passwordMode: true,
-                    inputHeight: DesignConstants.COMPONENT.PASSWORD_INPUT_HEIGHT,
                     onChange: (value: string) => { this.oldPassword = value; }
                   })
                   SystemInput({
                     value: this.newPassword,
                     placeholder: '新密码（至少 8 位）',
                     passwordMode: true,
-                    inputHeight: DesignConstants.COMPONENT.PASSWORD_INPUT_HEIGHT,
                     onChange: (value: string) => { this.newPassword = value; }
                   })
                   SystemButton({

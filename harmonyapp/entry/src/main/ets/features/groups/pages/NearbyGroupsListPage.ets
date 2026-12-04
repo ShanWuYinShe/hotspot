@@ -210,14 +210,10 @@ export struct NearbyGroupsListPage {
           title: '附近群组',
           subtitle: this.getLocationSubtitle(),
           subtitleIcon: AppIcon.LOCATION,
-          // 附近域页头标题对齐 web 18px/600（audit §2.3 页头分档）
-          titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-          titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
           // 二级页：必须显示返回钮（移动端非底部导航页返回规则）
           showBackButton: true,
           onBack: () => { AppRouter.pop(); },
           backgroundVariant: 'transparent',
-          hasBelowContent: true,
           showDivider: false
         }) {
           // trailing：在线人数 + 搜索/地图（对齐 web 移动端 /nearby/groups 页头 trailing：

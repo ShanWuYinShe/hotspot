@@ -506,9 +506,6 @@ export struct ProfileEditPage {
         Column() {
           SystemPageHeader({
             title: '编辑资料',
-            // 对齐 web /me/edit（integrated 移动端页头 18/600）
-            titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-            titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
             showBackButton: true,
             onBack: () => { AppRouter.pop(); }
           })

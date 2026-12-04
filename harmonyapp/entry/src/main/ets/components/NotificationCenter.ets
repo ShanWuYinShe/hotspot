@@ -24,7 +24,7 @@ import { SmartNotificationService, NotificationEvent, SmartNotification } from '
 import { EmptyState, LoadingMoreIndicator, RefreshIndicator } from './EmptyState';
 import { Skeleton } from './states/Skeleton';
 import { SkeletonShimmer } from './states/SkeletonShimmer';
-import { SystemInput } from './SystemInput';
+import { SearchInput } from './SearchInput';
 import { AppThemeManager } from '../core/theme/AppThemeManager';
 import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../core/theme/AppThemeTypes';
 import { LucideIcon } from '../components/LucideIcon';
@@ -656,13 +656,10 @@ export struct NotificationCenter {
 
       // 搜索框（通知数量多时快速定位；契约无 keyword：加载全部分页后本地筛选）
       if (this.isLoggedIn && (this.visibleNotifications.length > 0 || this.searchKeyword.trim().length > 0)) {
-        SystemInput({
+        SearchInput({
           value: this.searchKeyword,
           placeholder: '搜索通知内容 / 用户 / 类型…',
-          prefixIcon: AppIcon.SEARCH,
-          showPrefixIcon: true,
           showClearButton: true,
-          inputHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
           onChange: (value: string) => { this.onSearchChange(value); }
         })
           .margin({

@@ -302,7 +302,8 @@
   当前约定：封面/hero 一律与下方内容同宽（收束式 hero），不做通栏；确需通栏须把该页整页改为
   `noHorizontalPadding: true` + 各区块自加 gutter（已登记例外），或改用 `calc` 宽度。
 - `SystemPageHeader` 只带纵向节奏、**不带横向 padding**（自加 20 与
-  容器 gutter 叠加会让页头标题比正文多缩进一截）。
+  容器 gutter 叠加会让页头标题比正文多缩进一截）。唯一例外：页头贴窗口左右两缘的页面
+  （根未走 `PageShellContainer`）由组件运行时按「页头宽 ≈ 窗口宽」判定后自带同档页边距，页面不传参。
 
 ### 5.2 页面纵向节奏（强制）
 
@@ -332,7 +333,7 @@
 
 前端实现：`--radius-{sm,md,lg,xl,full}` 映射 `--cst-shape-{sm,md,lg,xl,full}`（shared.css），`--radius-sheet` = 1.75rem；`rounded-*` 类由 `@theme` 注册，禁止 arbitrary 圆角。
 
-语义形状（`SHAPE`）：`CARD 20 / HERO_CARD 24 / COMPACT_CARD 16 / PREVIEW_CARD 20 / LIST_ITEM 20 / ICON_TILE 12 / INPUT 16 / BUTTON FULL / CHIP FULL / TAB_BAR 24 / SHEET_TOP_RADIUS 28`，按前端语义用法对齐（hero/feature 24、主按钮胶囊 FULL、弹层顶部 28）。近邻档 8/18/22 不存在，禁止引入。**输入族两派**：搜索输入 = 胶囊（前端 `rounded-full`，鸿蒙 `SearchPageHeader` 用 `SHAPE.BUTTON`）；表单输入保持 `INPUT 16`（鸿蒙 `SystemInput` 不变）。
+语义形状（`SHAPE`）：`CARD 20 / HERO_CARD 24 / COMPACT_CARD 16 / PREVIEW_CARD 20 / LIST_ITEM 20 / ICON_TILE 12 / INPUT 16 / BUTTON FULL / CHIP FULL / TAB_BAR 24 / SHEET_TOP_RADIUS 28`，按前端语义用法对齐（hero/feature 24、主按钮胶囊 FULL、弹层顶部 28）。近邻档 8/18/22 不存在，禁止引入。**输入族两派**：搜索输入 = 胶囊（前端 `rounded-full`，鸿蒙 `SearchInput` 用 `SHAPE.BUTTON`）；表单输入保持 `INPUT 16`（鸿蒙 `SystemInput` 不变）。
 
 ---
 
@@ -527,26 +528,27 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 ### 12.2 鸿蒙尺寸常量（`DesignConstants`）
 
 - 头像 `AVATAR_SIZE.{XXS 22, XS 32, SMALL 40, SMALL_PLUS 44, MEDIUM 48, PROFILE 68, LARGE 80, XLARGE 96}`；
-  按钮 `BUTTON_HEIGHT 42` / `BUTTON_HEIGHT_LG 48` / `ACTION_BUTTON_HEIGHT 28` /
+  按钮 `BUTTON_HEIGHT_SM 32` / `BUTTON_HEIGHT 42` / `BUTTON_HEIGHT_LG 48` / `ACTION_BUTTON_HEIGHT 28` /
   `ACTION_BUTTON_HEIGHT_MD 40` / `ACTION_BUTTON_HEIGHT_LG 34` / `SHEET_ACTION_HEIGHT 44` /
-  `FILTER_CHIP_HEIGHT 30` / `LOGOUT_BUTTON_HEIGHT 50` / `PASSWORD_INPUT_HEIGHT 46`
-- 输入框 `INPUT_HEIGHT 42`（通用表单）/ `SEARCH_INPUT_HEIGHT 39`（搜索框）。输入族
+  `FILTER_CHIP_HEIGHT 30` / `LOGOUT_BUTTON_HEIGHT 50`
+- 输入框 `INPUT_HEIGHT 43`（通用表单）/ `SEARCH_INPUT_HEIGHT 39`（搜索框）。输入族
   两端同口径：搜索框 = 胶囊 + 39px（前端 py-2(8) + text-md 行高 21 + border 2 = 39），
   图标 16、字号 14、图标与文字间距 `gap-2.5`(10)；表单输入 = 16 圆角 + 43px（前端 px-4 py-2.5 +
-  行高 21 + border 2 = 43，≈ INPUT_HEIGHT 42）
+  行高 21 + border 2 = 43，与 `INPUT_HEIGHT` 同值）
 - 图标 `ICON_SIZE_2XS 14` / `ICON_SIZE_XS 16` / `ICON_SIZE_SM 20` / `ICON_SIZE_SM_PLUS 22` /
   `ICON_SIZE_MD 24` / `ICON_SIZE_LG 32` / `ICON_SIZE_EMPTY 48`（与 `FONT.SIZE` 解耦的独立
   ICON 刻度，图标尺寸一律走此档，不用字号 token）/ `STATUS_ICON_SIZE 28` /
-  `LOADING_ICON_SIZE 20` / `LOADING_GLYPH_SIZE 46` / `BRAND_ICON_SIZE 38`；
-  容器 `EMPTY_ICON_SIZE 64` / `LOADING_CONTAINER_SIZE 72` / `BANNER_HEIGHT 140` /
+  `LOADING_ICON_SIZE 20` / `LOADING_GLYPH_SIZE 24` / `BRAND_ICON_SIZE 38`；
+  容器 `EMPTY_ICON_SIZE 64` / `BANNER_HEIGHT 140` /
   `SKELETON_CARD_HEIGHT 100` / `PLACEHOLDER_AREA_HEIGHT 120` / `IMAGE_PLACEHOLDER_HEIGHT 110` /
-  `SHARE_CARD_HEIGHT 130` / `LOG_AREA_HEIGHT 300` / `PROGRESS_STROKE_WIDTH 4`
+  `SHARE_CARD_HEIGHT 130` / `LOG_AREA_HEIGHT 300` / `PROGRESS_STROKE_WIDTH 2`
 - 布局 `LAYOUT.{DESKTOP_HEADER_HEIGHT 52, DESKTOP_SIDEBAR_WIDTH 224, RIGHT_SIDEBAR_WIDTH 220,
   MOBILE_BOTTOM_NAV_HEIGHT 56, TABLET_NAV_MAX_WIDTH 680, FAB_SIZE 48, ICON_BUTTON_SIZE 36,
   LABEL_WIDTH 60, HOME_COLUMN_WIDTH 420, FILTER_PANEL_WIDTH 180}`（无 `GLOW_BLOB_*` 光晕尺寸；
   完整字段见 `DesignConstants.ets` 的 `LAYOUT` / `COMPONENT`）
 - 其他布局尺寸：`BACK_BUTTON_SIZE 42`（`DesignConstants.ets LAYOUT.BACK_BUTTON_SIZE=42`，与前端
-  「页面级返回键统一 42」一致）/ `MIN_HIT_TARGET 44`（触控热区底线，见 skill
+  「页面级返回键统一 42」、Android `Dimens.backButton` 一致）/ `PAGE_HEADER_ROW_HEIGHT 52`（页头
+  标题行高 = 返回钮 42 + 上下各 5，对齐 Android `PageHeader`）/ `MIN_HIT_TARGET 44`（触控热区底线，见 skill
   `mobile-ui-conventions`：官方底线 ≥40vp、推荐 46）/ `UNREAD_BADGE_SIZE 20` /
   `COVER_HEIGHT 220` / `NICKNAME_MAX_WIDTH 56` / `LOGIN_CARD_MAX_WIDTH 400`
 - **页面横向 gutter 与纵向节奏**：`PAGE_SHELL.{GUTTER_MOBILE 16, GUTTER_TABLET 24,
@@ -573,20 +575,20 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 
 | 前端（Svelte） | 鸿蒙（ArkTS） | 说明 |
 |---|---|---|
-| `layout/page/PageHeader` | `SystemPageHeader` / `SearchPageHeader` / `ChatPageHeader` | 页面头部（含 below/搜索/聊天空态） |
+| `layout/page/PageHeader` | `SystemPageHeader` / `ChatPageHeader` | 页面头部（聊天页头专用 `ChatPageHeader`；页头下方的搜索框用 `SearchInput`） |
 | `StandardPageLayout` / `SplitPageLayout` / `ContentColumn` | `PageShellContainer` | 页面内容栏档位（form/narrow/default/wide/feed） |
 | `MainLayout`（desktop/mobile/tablet） | `layout/DesktopLayout` / `PhoneLayout` / `ResponsiveContainer` | 设备外壳分派 |
-| `EmptyState` | `EmptyState` | 空态（同名同契约） |
+| `EmptyState` | `EmptyState` / `ErrorState` | 空态与失败态（空态同名同契约；失败态是独立组件 `ErrorState`） |
 | `shared/Avatar` | `SystemAvatar` | 头像（尺寸/形状/状态点） |
-| `forms/SearchInput` | `SystemInput`（通用单行输入）/ `SearchPageHeader`（页头内联搜索） | 搜索输入（搜索两端统一胶囊 39px / 字号 14 / 图标 16，表单 `SystemInput` / 前端 `forms/Input` 仍 16 圆角） |
+| `forms/SearchInput` | `SearchInput`（`SystemInput` 的胶囊派）/ `SystemInput`（通用单行输入） | 搜索输入（搜索两端统一胶囊 39px / 字号 14 / 图标 16，表单 `SystemInput` / 前端 `forms/Input` 仍 16 圆角） |
 | `navigation/TabBar` / `NavTab` / `RailIcon` | `TabsPillGroup`（默认等宽分段；`freeWidth` 形态对齐前端胶囊行，`TabItem.count` 对齐角标） / `PhoneLayout` 底部导航 | 分类/导航 Tab |
 | `list/ListContainer`（bordered / embedded） | `components/ListGroup`（`bordered` 开关）+ `ListItemGroup` | 列表**分组容器**。开放页面 `bordered` = 内容软岛（无 1px 描边 + `surfaceIsland` + `surfaceShadow`/`shadow-xs` + 圆角 20 + 行 gap、行透明；无行间发丝线），见 §19；embedded 面板形态仍保留行分隔线。行本身禁止再叠边框/圆角/投影 |
 | `list/ListItem` | `SettingsEntryRow` / `SettingsToggleRow` / `GroupMemberRow` 等行组件 | 列表行：只写 padding + 按压反馈，不写背景/圆角/投影 |
 | `overlays/SheetShell` / `ui/dialog` | `SystemDialog` / `bindSheet` | 弹层/抽屉 |
 | `forms/TagPill` | `TabsPillGroup` chip / `FILTER_CHIP_HEIGHT` | 标签/筛选胶囊 |
-| `data-display/EmptyState` | `EmptyState` | 空列表态（同名同契约；`fillMode` 对齐前端 fill 模式） |
+| `data-display/EmptyState` | `EmptyState` | 空列表态（同名同契约；`fillMode` 对齐前端 fill 模式；放在高度无界的滚动内容里传 `wrapContent`） |
 | `data-display/ListEnd` | `components/ListEnd` | **分页到底收尾提示**（「没有更多了」）。分页列表内容耗尽**必须**渲染，否则用户无法区分「已到底」与「加载卡住」 |
-| `data-display/LoadError` | 无独立组件 → `EmptyState` + `actionLabel:'重试'` + `onAction` | 加载失败态。**语义等价**（同为「图标+文案+重试按钮」），故不另造组件；契约要求「失败必须展示错误并提供重试，禁止静默转空态」——实测 9 个失败分支全部满足 |
+| `data-display/LoadError` | `ErrorState`（`components/EmptyState.ets`） | 加载失败态：危险色软底砖 + 警示图标 + 重试。契约要求「失败必须展示错误并提供重试，禁止静默转空态」，失败分支不得复用 `EmptyState` |
 | `data-display/InlineLoading` | 无独立组件 → `LoadingMoreIndicator`（分页）/ 行内 `LoadingProgress`（局部） | 局部加载态。分页场景一律走 `LoadingMoreIndicator`（含向上分页，如聊天「加载更早消息…」）；行内指示用 `LoadingProgress` |
 | `data-display/EmptyState` 整页加载 | `SystemLoadingView` / `Skeleton` / `SkeletonShimmer` | 整页/面板加载与列表骨架 |
 | `data-display/Skeleton` / `SkeletonList` / `SkeletonFeed` | `components/states/Skeleton` / `SkeletonShimmer` | **列表/信息流首屏骨架屏**（前端三原语）。几何同源：行内 12、前导圆 36/40/44/48、文本条 14·55% + 11·35%、条间距 8、圆角 12；`role=status + aria-busy`，占位块 `aria-hidden` |
@@ -1170,7 +1172,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 ### 21.12.1 移动端返回键（强制）
 
 - 仅底部导航一级页（首页 / 附近 / 消息 / 我的等）可以没有页内返回钮；
-- 凡不在底部导航中的页面，移动端必须提供返回钮（Web `PageHeader onBack`、Android `PageHeader onBack`、Harmony `SurfaceIconButton`）；
+- 凡不在底部导航中的页面，移动端必须提供返回钮（Web `PageHeader onBack`、Android `PageHeader onBack`、Harmony `SystemPageHeader` 的返回位）；
 - 二级页同时隐藏底部导航：只有底部导航一级页（及附近枢纽）显示底栏，推入的二级页不显示；
 - 返回钮占用标题左缘时，标题让位右移；标题与定位/副标题无法同行时，副标题另起一行，不得截断；
 - 新增非一级页时一并检查返回钮与设计稿，避免只靠系统返回。
@@ -1440,10 +1442,10 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
 
 | 原语 | 规格（对齐设计规范页 `421:8`） |
 |---|---|
-| `SystemButton` | primary/secondary/soft/ghost/danger × SM 32 / MD 42 / LG 48，全圆角胶囊，按下缩放 + 状态色，热区 ≥44dp |
-| `SystemInput` | 43 高 / 圆角 16 / 三态边框（默认·焦点 accent 22% 环·错误 danger 24% 环），支持前置图标槽 |
+| `SystemButton` | primary/secondary/soft/ghost/danger × SM 32 / MD 42 / LG 48，按下缩放 + 状态色，热区 ≥44dp。外形规范为全圆角胶囊（Figma 组件库 / Web / 鸿蒙同此）；**当前实现为 16 圆角 `AppShapes.compact`，与规范不一致，待对齐** |
+| `SystemInput` | 43 高 / 圆角 16 / 字号 14 / 三态边框（默认 1dp `fieldBorder`，聚焦或错误加粗到 2dp 单层 `fieldBorderFocus` / `danger`，无柔光环），支持前置图标槽 |
 | `SystemTextArea` | 多行输入（公告正文等）：与 `SystemInput` 同表面（fieldBg / 16 圆角 / 焦点 2dp accent / 错误 danger / disabled 弱底），最小 3 行、默认最高 215dp（超出后内部滚动） |
-| `SearchInput` | 39 高 / 全圆角胶囊（搜索派唯一壳）：左搜索图标 16 + 12 字号，焦点转 fieldRing；表单输入仍走 `SystemInput`，两派不在页面内互换 |
+| `SearchInput` | 39 高 / 全圆角胶囊（搜索派唯一壳）：左搜索图标 16 + 14 字号（`bodyLarge`）+ 横向内距 12，聚焦 2dp 单层边；表单输入仍走 `SystemInput`，两派不在页面内互换 |
 | `Badge` | sm 20 / md 24 + 语义 tone（accent/online/warning/danger/neutral），数字未读用同族 accent |
 | `SegmentedTabs` / `Tabs` | 轨道 34 高胶囊分段，选中块填满轨道内高（不留内距，见 §18 轨道几何），热区纵向外扩到 44 / 34 高 Tab 行，选中态底色 + 文字色切换，垂直居中 |
 | `MomentCard` / `Surfaces` / `ListGroup` | 无描边软岛（`--cst-surface-island`）+ 圆角 20 + 轻投影，行 64 |

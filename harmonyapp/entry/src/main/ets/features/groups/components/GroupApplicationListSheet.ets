@@ -1,7 +1,7 @@
 import { DesignConstants } from '../../../constants/DesignConstants';
 import { AppIcon } from '../../../components/SystemIcon';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
-import { EmptyState } from '../../../components/EmptyState';
+import { EmptyState, ErrorState } from '../../../components/EmptyState';
 import { LoadingMoreIndicator } from '../../../components/EmptyState';
 import { ListEnd } from '../../../components/ListEnd';
 import { GroupApplicationRow } from './GroupApplicationRow';
@@ -61,13 +61,10 @@ export struct GroupApplicationListSheet {
       if (this.isLoadingApplications && this.applications.length === 0) {
         SystemLoadingView({ message: '加载入群申请中…' }).layoutWeight(1)
       } else if (this.applications.length === 0 && this.applicationsErrorMessage) {
-        EmptyState({
-          bare: true,
-          icon: AppIcon.WARNING,
+        ErrorState({
           title: this.applicationsErrorMessage,
-          actionLabel: '重试',
           fillMode: true,
-          onAction: () => { this.onRetryLoad(); }
+          onRetry: () => { this.onRetryLoad(); }
         })
       } else if (this.applications.length > 0) {
         List() {

@@ -17,7 +17,7 @@ import { GroupApplicationListSheet } from '../components/GroupApplicationListShe
 import { PageShellContainer } from '../../../components/PageShellContainer';
 import type { BreakpointType } from '../../../core/responsive/Breakpoint';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
-import { EmptyState } from '../../../components/EmptyState';
+import { EmptyState, ErrorState } from '../../../components/EmptyState';
 import { SystemToast } from '../../../components/SystemToast';
 import { SystemButton } from '../../../components/SystemButton';
 import { SystemDialog } from '../../../components/SystemDialog';
@@ -1637,13 +1637,10 @@ export struct GroupDetailPage {
               .combine(TransitionEffect.move(TransitionEdge.BOTTOM).animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN }))
           )
       } else if (this.errorMessage) {
-        EmptyState({
-          bare: true,
-          icon: AppIcon.WARNING,
+        ErrorState({
           title: this.errorMessage,
-          actionLabel: '重试',
           fillMode: true,
-          onAction: () => { this.loadGroupDetail(); }
+          onRetry: () => { this.loadGroupDetail(); }
         })
         } else if (this.groupInfo) {
         // 元信息（成员/在线/距你）不再在此重复展示：简介 tab 四宫格数据卡承载
@@ -2006,11 +2003,14 @@ export struct GroupDetailPage {
             }
             if (this.announcements.length === 0) {
               ListItem() {
+                // wrapContent：ListItem 高度未定，默认的 height('100%') 会撑成视口高度，
+                // 空态被垂直居中到标题下方约半屏处
                 EmptyState({
                   icon: AppIcon.NOTIFICATION,
                   title: '暂无公告',
                   message: '群主发布公告后会出现在这里。',
-                  bare: true
+                  bare: true,
+                  wrapContent: true
                 })
                   .width('100%')
                   .padding({ top: DesignConstants.SPACING.XXL, bottom: DesignConstants.SPACING.XXL })
@@ -2451,7 +2451,6 @@ export struct GroupDetailPage {
               value: this.editGroupName,
               placeholder: '请输入群组名称',
               fontSize: DesignConstants.FONT.SIZE.MD,
-              inputHeight: DesignConstants.COMPONENT.BUTTON_HEIGHT,
               maxLength: GROUP_NAME_MAX,
               onChange: (value: string) => { this.editGroupName = value; }
             })
@@ -2925,8 +2924,7 @@ export struct GroupDetailPage {
         value: this.inviteKeyword,
         placeholder: '搜索用户昵称…',
         fontSize: DesignConstants.FONT.SIZE.MD,
-        inputHeight: DesignConstants.COMPONENT.BUTTON_HEIGHT,
-        onChange: (value: string) => { this.handleInviteKeywordChange(value); }
+          onChange: (value: string) => { this.handleInviteKeywordChange(value); }
       })
         .margin({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG })
         .backgroundColor(this.getSurfaceSubtle())
@@ -2940,12 +2938,9 @@ export struct GroupDetailPage {
         .layoutWeight(1)
       } else if (this.inviteSearchError.length > 0) {
         Column() {
-          EmptyState({
-            bare: true,
-            icon: AppIcon.WARNING,
+          ErrorState({
             title: this.inviteSearchError,
-            actionLabel: '重试',
-            onAction: () => { this.searchInviteUsers(this.inviteKeyword.trim()); }
+            onRetry: () => { this.searchInviteUsers(this.inviteKeyword.trim()); }
           })
         }
         .layoutWeight(1)

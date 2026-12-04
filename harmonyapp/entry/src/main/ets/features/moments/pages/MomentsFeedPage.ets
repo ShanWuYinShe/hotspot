@@ -38,7 +38,7 @@ import { LoadingUtil } from '../../../core/utils/LoadingUtil';
 import { BasicDataSource } from '../../../core/utils/BasicDataSource';
 import { SystemUiController } from '../../../core/utils/SystemUiController';
 import { SafeAreaUtils } from '../../../core/utils/SafeAreaUtils';
-import { EmptyState, RefreshIndicator, LoadingMoreIndicator } from '../../../components/EmptyState';
+import { EmptyState, RefreshIndicator, LoadingMoreIndicator, ErrorState } from '../../../components/EmptyState';
 import { SystemButton } from '../../../components/SystemButton';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import pasteboard from '@ohos.pasteboard';
@@ -322,9 +322,6 @@ export struct MomentsFeedPage {
           title: '附近瞬间',
           subtitle: this.getLocationSubtitle(),
           subtitleIcon: AppIcon.LOCATION,
-          // 附近域页头标题对齐 web 18px/600（audit §2.3 页头分档）
-          titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-          titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
           backgroundVariant: 'transparent',
           showBackButton: this.showBackButton,
           onBack: this.showBackButton ? () => { AppRouter.pop(); } : null
@@ -398,12 +395,9 @@ export struct MomentsFeedPage {
           .transition(TransitionEffect.OPACITY.animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN })
             .combine(TransitionEffect.move(TransitionEdge.BOTTOM).animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN })))
       } else if (!this.hasAnyData() && this.errorMessage) {
-        EmptyState({
-          bare: true,
-          icon: AppIcon.WARNING,
+        ErrorState({
           message: this.errorMessage,
-          actionLabel: '重试',
-          onAction: () => { this.loadData(); }
+          onRetry: () => { this.loadData(); }
         })
         .layoutWeight(1)
         .transition(TransitionEffect.OPACITY.animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN })

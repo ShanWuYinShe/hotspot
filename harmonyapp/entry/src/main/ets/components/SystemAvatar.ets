@@ -154,13 +154,15 @@ export struct SystemAvatar {
 
   @Builder
   private buildAvatarPlaceholder() {
-    // 对齐前端 Avatar.svelte：accentMuted 底 + textSecondary 占位；有 name 首字母，无 name 人形图标
+    // 首字母占位（对齐 Android Avatar / 设计稿 87:4878-4879）：accent 软底 + 软底同色系 semibold 首字母；
+    // 字号最小 14（Android 固定 titleMedium 14——小头像不缩到不可读），大头像按 0.42 比例放大。
+    // 无 name 时人形图标兜底（比 Android 的「?」更像「暂无头像」而非错误标记）
     Flex({ justifyContent: FlexAlign.Center, alignItems: ItemAlign.Center }) {
       if (this.getInitials(this.name).length > 0) {
         Text(this.getInitials(this.name))
-          .fontSize(this.avatarSize * 0.42)
-          .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)
-          .fontColor(this.getPalette().textSecondary)
+          .fontSize(Math.max(DesignConstants.FONT.SIZE.MD, this.avatarSize * DesignConstants.COMPONENT.ICON_GLYPH_RATIO))
+          .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+          .fontColor(this.getPalette().textAccentOnSoft)
           .textAlign(TextAlign.Center)
       } else {
         LucideIcon({

@@ -18,12 +18,12 @@ import { ListSkeleton } from '../../../components/states/ListSkeleton';
 import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';
 import { ListEnd } from '../../../components/ListEnd';
 import { AppIcon } from '../../../components/SystemIcon';
-import { EmptyState, RefreshIndicator, LoadingMoreIndicator } from '../../../components/EmptyState';
+import { EmptyState, RefreshIndicator, LoadingMoreIndicator, ErrorState } from '../../../components/EmptyState';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
 import { ListGroup } from '../../../components/ListGroup';
 import { TabsPillGroup, TabItem } from '../../../components/TabsPillGroup';
 import { SystemButton } from '../../../components/SystemButton';
-import { SystemInput } from '../../../components/SystemInput';
+import { SearchInput } from '../../../components/SearchInput';
 import { AppThemeManager } from '../../../core/theme/AppThemeManager';
 import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../../../core/theme/AppThemeTypes';
 import { getErrorMessage } from '../../../core/network/ApiErrorUtil';
@@ -255,12 +255,9 @@ export struct MyReportsPage {
         Column() {
         SystemPageHeader({
           title: '我的举报',
-          titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-          titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
           showBackButton: true,
           onBack: () => { AppRouter.pop(); },
           backgroundVariant: 'transparent',
-          hasBelowContent: true,
           showDivider: false
         }) {
           // trailing：条数统计（对齐前端「N 条」，加载/错误态隐藏）
@@ -307,13 +304,10 @@ export struct MyReportsPage {
         .width('100%')
         .padding({ top: DesignConstants.SPACING.MD, bottom: 0 })
 
-        SystemInput({
+        SearchInput({
           value: this.searchKeyword,
           placeholder: '搜索对象 ID / 原因 / 描述…',
-          prefixIcon: AppIcon.SEARCH,
-          showPrefixIcon: true,
           showClearButton: true,
-          inputHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
           onChange: (value: string) => { this.onSearchChange(value); }
         })
         .margin({ top: DesignConstants.SPACING.MD })
@@ -328,12 +322,9 @@ export struct MyReportsPage {
             SystemLoadingView({ message: '正在搜索举报记录…' })
               .layoutWeight(1)
           } else if (this.searchError) {
-            EmptyState({
-              bare: true,
-              icon: AppIcon.WARNING,
+            ErrorState({
               message: this.searchError,
-              actionLabel: '重试',
-              onAction: () => { void this.runSearch(this.searchKeyword.trim()); }
+              onRetry: () => { void this.runSearch(this.searchKeyword.trim()); }
             })
               .layoutWeight(1)
           } else if (this.searchItems.length === 0) {
@@ -368,12 +359,9 @@ export struct MyReportsPage {
           // 列表型首屏等待用骨架屏（对齐通知中心/关系页）
           ListSkeleton({ rowCount: 5 })
         } else if (this.reports.length === 0 && this.errorMessage) {
-          EmptyState({
-            bare: true,
-            icon: AppIcon.WARNING,
+          ErrorState({
             message: this.errorMessage,
-            actionLabel: '重试',
-            onAction: () => { this.loadReports(true); }
+            onRetry: () => { this.loadReports(true); }
           })
             .layoutWeight(1)
         } else if (this.reports.length === 0) {

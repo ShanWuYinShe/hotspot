@@ -63,10 +63,8 @@ export struct SurfaceIconButton {
     if (this.kind === 'primary') {
       return this.getPalette().accentBackground;
     }
-    // surface → hairline 常规边框（凸起钮的描边语义）
-    if (this.kind === 'surface') {
-      return this.getPalette().borderColor;
-    }
+    // surface → 无描边：实底圆 + 投影表达凸起（对齐 Android PageHeader 返回圆钮：
+    // surface 底 + 1dp 投影，无 border；hairline 描边在深色下会读成「裁剪线」）
     return DesignConstants.COLOR.TRANSPARENT;
   }
 

@@ -20,7 +20,7 @@ import {
   PaginationParams
 } from '../../../core/types/api';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
-import { EmptyState, LoadingMoreIndicator, RefreshIndicator } from '../../../components/EmptyState';
+import { EmptyState, LoadingMoreIndicator, RefreshIndicator, ErrorState } from '../../../components/EmptyState';
 import { Skeleton } from '../../../components/states/Skeleton';
 import { SkeletonShimmer } from '../../../components/states/SkeletonShimmer';
 import { ListEnd } from '../../../components/ListEnd';
@@ -366,12 +366,9 @@ export struct MomentPage {
         Column() {
           SystemPageHeader({
             title: '我的瞬间',
-            titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-            titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
             backgroundVariant: 'transparent',
             showBackButton: true,
-            onBack: () => { AppRouter.pop(); },
-            hasBelowContent: true
+            onBack: () => { AppRouter.pop(); }
           }) {
             SystemButton({
               label: '发布',
@@ -433,12 +430,9 @@ export struct MomentPage {
             })
               .layoutWeight(1)
           } else if (this.errorMessage.length > 0 && this.activeItems().length === 0) {
-            EmptyState({
-              bare: true,
-              icon: AppIcon.WARNING,
+            ErrorState({
               message: this.errorMessage,
-              actionLabel: '重试',
-              onAction: () => { this.loadTab(this.activeTab, true); }
+              onRetry: () => { this.loadTab(this.activeTab, true); }
             })
               .layoutWeight(1)
           } else if (this.activeItems().length === 0) {

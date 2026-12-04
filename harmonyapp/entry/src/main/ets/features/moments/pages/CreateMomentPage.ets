@@ -357,8 +357,6 @@ export struct CreateMomentPage {
             SystemPageHeader({
               title: this.isEditMode ? '编辑瞬间' : '发布',
               subtitle: this.isEditMode ? '' : '分享此刻',
-              titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-              titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
               showBackButton: true,
               onBack: () => { AppRouter.pop(); },
               backgroundVariant: 'transparent'

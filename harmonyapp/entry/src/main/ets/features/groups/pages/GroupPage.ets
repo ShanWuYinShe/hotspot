@@ -22,7 +22,7 @@ import type { BreakpointType } from '../../../core/responsive/Breakpoint';
 import { SystemToast } from '../../../components/SystemToast';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
 import { SystemButton } from '../../../components/SystemButton';
-import { EmptyState, LoadingMoreIndicator, RefreshIndicator } from '../../../components/EmptyState';
+import { EmptyState, LoadingMoreIndicator, RefreshIndicator, ErrorState } from '../../../components/EmptyState';
 import { MotionUtil } from '../../../core/accessibility/MotionUtil';
 import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';
 import { BackToTopButton } from '../../../components/BackToTopButton';
@@ -39,7 +39,7 @@ import { formatCount } from '../../../core/utils/FormatUtil';
 import { AppThemeManager } from '../../../core/theme/AppThemeManager';
 import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../../../core/theme/AppThemeTypes';
 import { getErrorMessage } from '../../../core/network/ApiErrorUtil';
-import { SystemInput } from '../../../components/SystemInput';
+import { SearchInput } from '../../../components/SearchInput';
 import { Skeleton } from '../../../components/states/Skeleton';
 
 @Preview
@@ -546,8 +546,6 @@ export struct GroupPage {
           // 标题栏 —— 对齐 web 个人分区页 integrated 移动端页头 18/600。
           SystemPageHeader({
             title: '我的群组',
-            titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-            titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
             showBackButton: true,
             onBack: () => { AppRouter.pop(); },
             backgroundVariant: 'transparent'
@@ -592,12 +590,9 @@ export struct GroupPage {
           if (this.isLoading) {
             this.buildGroupsSkeleton()
           } else if (this.errorMessage && this.groups.length === 0) {
-            EmptyState({
-              bare: true,
-              icon: AppIcon.WARNING,
+            ErrorState({
               message: this.errorMessage,
-              actionLabel: '重试',
-              onAction: () => { this.loadMyGroups(); }
+              onRetry: () => { this.loadMyGroups(); }
             })
               .layoutWeight(1)
               .transition(
@@ -708,13 +703,10 @@ export struct GroupPage {
       .width('100%')
       .alignItems(VerticalAlign.Center)
 
-      SystemInput({
+      SearchInput({
         value: this.searchKeyword,
         placeholder: '搜索我的群组…',
-        prefixIcon: AppIcon.SEARCH,
-        showPrefixIcon: true,
         showClearButton: true,
-        inputHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
         onChange: (value: string) => {
           this.searchKeyword = value;
           this.groupsDataSource.setData(this.filteredGroups());
@@ -793,8 +785,10 @@ export struct GroupPage {
       if (this.invitesLoading && this.myInvites.length === 0) {
         SystemLoadingView({ message: '加载邀请中…' }).layoutWeight(1)
       } else if (this.myInvites.length === 0 && this.invitesError) {
-        EmptyState({
-          bare: true, icon: AppIcon.WARNING, message: this.invitesError, actionLabel: '重试', onAction: () => this.loadMyInvites() })
+        ErrorState({
+          message: this.invitesError,
+          onRetry: () => { this.loadMyInvites(); }
+        })
           .layoutWeight(1)
       } else if (this.myInvites.length === 0) {
         EmptyState({
@@ -927,8 +921,10 @@ export struct GroupPage {
       if (this.applicationsLoading && this.myApplications.length === 0) {
         SystemLoadingView({ message: '加载申请中…' }).layoutWeight(1)
       } else if (this.myApplications.length === 0 && this.applicationsError) {
-        EmptyState({
-          bare: true, icon: AppIcon.WARNING, message: this.applicationsError, actionLabel: '重试', onAction: () => this.loadMyApplications() })
+        ErrorState({
+          message: this.applicationsError,
+          onRetry: () => { this.loadMyApplications(); }
+        })
           .layoutWeight(1)
       } else if (this.myApplications.length === 0) {
         EmptyState({

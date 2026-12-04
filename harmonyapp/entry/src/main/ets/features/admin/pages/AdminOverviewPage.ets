@@ -17,7 +17,7 @@ import { AdminPermissions, AdminRoleBasic, AdminGeoStatsTotals } from '../../../
 import { PageShellContainer } from '../../../components/PageShellContainer';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
-import { EmptyState } from '../../../components/EmptyState';
+import { ErrorState } from '../../../components/EmptyState';
 import { Skeleton } from '../../../components/states/Skeleton';
 import { FocusRing } from '../../../core/accessibility/FocusRing';
 import { MotionUtil } from '../../../core/accessibility/MotionUtil';
@@ -239,10 +239,7 @@ struct AdminOverviewPage {
             subtitle: '平台管理',
             showBackButton: true,
             onBack: () => { this.pathStack.pop(); },
-            titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-            titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
-            backgroundVariant: 'transparent',
-            hasBelowContent: !this.isLoading && this.errorMessage.length === 0
+            backgroundVariant: 'transparent'
           })
 
           if (!this.isLoading && this.errorMessage.length === 0 && this.permissions.length > 0) {
@@ -252,12 +249,9 @@ struct AdminOverviewPage {
           if (this.isLoading) {
             SystemLoadingView({ message: '加载管理权限…' }).layoutWeight(1)
           } else if (this.errorMessage.length > 0 && this.permissions.length === 0) {
-            EmptyState({
-              bare: true,
-              icon: AppIcon.SHIELD,
+            ErrorState({
               message: this.errorMessage,
-              actionLabel: '重试',
-              onAction: () => { this.loadPermissions(); }
+              onRetry: () => { this.loadPermissions(); }
             }).layoutWeight(1)
           } else {
             Scroll() {

@@ -17,7 +17,7 @@ import { UserRelationState, sumReactionCounts } from '../../../core/state/Intera
 import { SystemAvatar } from '../../../components/SystemAvatar';
 import { Pressable } from '../../../components/Pressable';
 import { SearchSuggestRow, SearchMomentRow } from '../components/SearchRows';
-import { EmptyState } from '../../../components/EmptyState';
+import { EmptyState, ErrorState } from '../../../components/EmptyState';
 import { SurfaceIconButton } from '../../../components/SurfaceIconButton';
 import { Skeleton } from '../../../components/states/Skeleton';
 import { ListGroup, ListRowDivider } from '../../../components/ListGroup';
@@ -645,7 +645,7 @@ export struct SearchPage {
       .width('100%')
       .alignItems(VerticalAlign.Center)
 
-      // 39 胶囊搜索框：静态发丝边、聚焦 1.5 accent 边框（对齐 web SearchInput）
+      // 39 胶囊搜索框：静态发丝边、聚焦 2 accent 单层边框、无柔光环（对齐 Android SearchInput / 设计稿 755:73）
       Row({ space: DesignConstants.SPACING.MD2 }) {
         LucideIcon({
           icon: AppIcon.SEARCH,
@@ -708,7 +708,7 @@ export struct SearchPage {
       .alignItems(VerticalAlign.Center)
       .backgroundColor(this.getSurfaceBackground())
       .border({
-        width: this.isSearchFocused ? DesignConstants.BORDER_WIDTH.REGULAR : DesignConstants.BORDER_WIDTH.HAIRLINE,
+        width: this.isSearchFocused ? DesignConstants.BORDER_WIDTH.STRONG : DesignConstants.BORDER_WIDTH.HAIRLINE,
         color: this.isSearchFocused ? this.getCurrentThemePalette().accentBackground : this.getSurfaceBorder()
       })
       .borderRadius(DesignConstants.SHAPE.BUTTON)
@@ -784,13 +784,10 @@ export struct SearchPage {
           Column() {
             if (this.searchError.length > 0) {
               // 搜索失败内联错误态（P2-4）：EmptyState + 重试动作，替代纯 toast
-              EmptyState({
-                bare: true,
-                icon: AppIcon.WARNING,
+              ErrorState({
                 title: '搜索失败',
                 message: this.searchError,
-                actionLabel: '重试',
-                onAction: () => { this.doSearch(); },
+                onRetry: () => { this.doSearch(); },
                 fillMode: true
               })
                 .width('100%')

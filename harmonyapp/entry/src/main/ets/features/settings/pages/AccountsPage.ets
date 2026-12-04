@@ -23,7 +23,7 @@ import { SystemToast } from '../../../components/SystemToast';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
 import { SystemButton } from '../../../components/SystemButton';
 import { SystemDialog } from '../../../components/SystemDialog';
-import { EmptyState } from '../../../components/EmptyState';
+import { EmptyState, ErrorState } from '../../../components/EmptyState';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
 import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';
 import { AppIcon } from '../../../components/SystemIcon';
@@ -221,8 +221,6 @@ export struct AccountsPage {
       // 标题栏 —— 统一走 SystemPageHeader（居中标题 + 返回）
       SystemPageHeader({
         title: '账号管理',
-        titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-        titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
         showBackButton: true,
         onBack: () => { AppRouter.pop(); },
         backgroundVariant: 'transparent'
@@ -235,13 +233,10 @@ export struct AccountsPage {
               .combine(TransitionEffect.move(TransitionEdge.BOTTOM).animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN }))
           )
       } else if (this.accounts.length === 0 && this.errorMessage) {
-        EmptyState({
-          icon: AppIcon.WARNING,
+        ErrorState({
           title: this.errorMessage,
-          actionLabel: '重试',
-          bare: true,
           fillMode: true,
-          onAction: () => { this.load(); }
+          onRetry: () => { this.load(); }
         })
       } else if (this.accounts.length === 0) {
         EmptyState({

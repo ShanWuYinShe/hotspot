@@ -323,7 +323,7 @@ export interface ComponentConstants {
   DIALOG_ICON_TILE_SIZE: number;
   /** 主按钮大号（48，登录/提交主操作） */
   BUTTON_HEIGHT_LG: number;
-  /** 次级按钮小号（36，列表/卡片内嵌入按钮） */
+  /** 次级按钮小号（32；三档 SM32 / MD42 / LG48，对齐 Android Dimens.buttonSm 与设计稿组件库「按钮层级矩阵」） */
   BUTTON_HEIGHT_SM: number;
   /** 筛选 chip 高度（30） */
   FILTER_CHIP_HEIGHT: number;
@@ -338,8 +338,6 @@ export interface ComponentConstants {
   LOADING_ICON_SIZE: number;
   /** 空态图标容器尺寸（64） */
   EMPTY_ICON_SIZE: number;
-  /** 加载容器尺寸（72） */
-  LOADING_CONTAINER_SIZE: number;
   /** 品牌/logo 图标尺寸（38） */
   BRAND_ICON_SIZE: number;
   /** 资料页横幅高度（140） */
@@ -392,16 +390,14 @@ export interface ComponentConstants {
   SHARE_CARD_HEIGHT: number;
   /** 日志区高度（300，调试面板） */
   LOG_AREA_HEIGHT: number;
-  /** 加载旋转图标尺寸（46，SystemLoadingView 旋转环） */
+  /** 加载旋转图标尺寸（24，对齐 Android LoadingState 的 CircularProgressIndicator iconMd） */
   LOADING_GLYPH_SIZE: number;
-  /** 密码输入框高度（46） */
-  PASSWORD_INPUT_HEIGHT: number;
   /** 退出登录按钮高度（50） */
   LOGOUT_BUTTON_HEIGHT: number;
   /** 主题预览条尺寸（54×16） */
   THEME_PREVIEW_BAR_WIDTH: number;
   THEME_PREVIEW_BAR_HEIGHT: number;
-  /** 加载环描边宽度（4） */
+  /** 加载环描边宽度（2，对齐 Android CircularProgressIndicator strokeWidth） */
   PROGRESS_STROKE_WIDTH: number;
   /** 主题预览卡 tab 选中指示条上移叠入 tab bar 的负 margin（-19，SettingsPage 预览卡） */
   THEME_PREVIEW_INDICATOR_OVERLAP: number;
@@ -474,11 +470,14 @@ export interface LayoutSystem {
   TABLET_NAV_MAX_WIDTH: number;
   /** 中央发布 FAB 尺寸（对齐前端 MobilePortrait size-12 = 48，2026-10-17 实测核正：原注释 52 为过时值） */
   FAB_SIZE: number;
-  /** 圆形图标按钮尺寸（对齐前端 36px，移动端可放大到 38px） */
+  /** 圆形图标按钮尺寸（36，对齐 Android Dimens.iconButton：36 视觉圆 + 44 热区） */
   ICON_BUTTON_SIZE: number;
-  /** 页头返回按钮尺寸（42vp，对齐前端 PageHeader 返回圆钮 42）：返回是导航关键动作，
-   *  视觉与命中区大于普通图标钮（36），易点不误触 */
+  /** 页头返回按钮尺寸（42，对齐 Android PageHeader 返回圆钮 Dimens.backButton 与设计稿「顶部导航栏」751:21）：
+   *  返回是导航关键动作，视觉与命中区大于普通图标钮（36），易点不误触 */
   BACK_BUTTON_SIZE: number;
+  /** 页头内容行高（52 = 返回钮 42 + 上下各 5；对齐 Android PageHeader：Dimens.backButton + Spacing.md2，
+   *  行内不另加上下内边距，更高的尾随内容可自行撑开） */
+  PAGE_HEADER_ROW_HEIGHT: number;
   /** 最小触控命中区（44，对齐 WCAG 2.5.5 / HarmonyOS 规范最小热区；视觉尺寸不变时用透明 padding 扩展） */
   MIN_HIT_TARGET: number;
   /** 统计标签列宽（60，对齐前端明细标签列） */
@@ -754,7 +753,7 @@ const COMPONENT: ComponentConstants = {
     XLARGE: 96,
   },
   BUTTON_HEIGHT: 42,
-  INPUT_HEIGHT: 42,
+  INPUT_HEIGHT: 43,
   SEARCH_INPUT_HEIGHT: 39,
   // 对齐前端 OnlineDot sizeMap（含 2vp 描边在内：md 10 / lg 12）
   ONLINE_DOT_MD: 10,
@@ -765,14 +764,13 @@ const COMPONENT: ComponentConstants = {
   SHEET_ACTION_HEIGHT: 44,
   DIALOG_ICON_TILE_SIZE: 44,
   BUTTON_HEIGHT_LG: 48,
-  BUTTON_HEIGHT_SM: 36,
+  BUTTON_HEIGHT_SM: 32,
   FILTER_CHIP_HEIGHT: 30,
   SEGMENTED_TRACK_HEIGHT: 34,
   MOMENT_COVER_HEIGHT: 220,
   STATUS_ICON_SIZE: 28,
   LOADING_ICON_SIZE: 20,
   EMPTY_ICON_SIZE: 64,
-  LOADING_CONTAINER_SIZE: 72,
   BRAND_ICON_SIZE: 38,
   BANNER_HEIGHT: 140,
   GROUP_CARD_WIDTH: 140,
@@ -806,12 +804,11 @@ const COMPONENT: ComponentConstants = {
   IMAGE_THUMBNAIL_SIZE: 80,
   SHARE_CARD_HEIGHT: 130,
   LOG_AREA_HEIGHT: 300,
-  LOADING_GLYPH_SIZE: 46,
-  PASSWORD_INPUT_HEIGHT: 46,
+  LOADING_GLYPH_SIZE: 24,
   LOGOUT_BUTTON_HEIGHT: 50,
   THEME_PREVIEW_BAR_WIDTH: 54,
   THEME_PREVIEW_BAR_HEIGHT: 16,
-  PROGRESS_STROKE_WIDTH: 4,
+  PROGRESS_STROKE_WIDTH: 2,
   // 负 margin 特例：均为「内容叠入上方区块」的既成视觉，命名以说明用途，
   // 禁止新增裸负值（审查 P3-3）
   /** 主题预览卡 tab 选中指示条上移叠入 tab bar（SettingsPage 预览卡） */
@@ -848,8 +845,8 @@ const LAYOUT: LayoutSystem = {
   TABLET_NAV_MAX_WIDTH: 680,
   FAB_SIZE: 48,
   ICON_BUTTON_SIZE: 36,
-  // 视觉 36（对齐 web 页面级返回钮 36），热区由 SurfaceIconButton 抬到 MIN_HIT_TARGET 44
-  BACK_BUTTON_SIZE: 36,
+  BACK_BUTTON_SIZE: 42,
+  PAGE_HEADER_ROW_HEIGHT: 52,
   MIN_HIT_TARGET: 44,
   LABEL_WIDTH: 60,
   // ===== R2 整卡图片卡遮罩几何（对齐 web：顶 128px、底 58%/62% 卡高）=====

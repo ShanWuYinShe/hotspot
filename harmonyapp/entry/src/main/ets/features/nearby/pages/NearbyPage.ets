@@ -33,7 +33,7 @@ import { ApiClient } from '../../../core/api/ApiClient';
 import { UserCard } from '../components/UserCard';
 import { GroupCard } from '../../groups/components/GroupCard';
 import { MomentFeedCard } from '../../../components/MomentFeedCard';
-import { EmptyState, RefreshIndicator } from '../../../components/EmptyState';
+import { EmptyState, RefreshIndicator, ErrorState } from '../../../components/EmptyState';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
 
 @Preview
@@ -256,13 +256,11 @@ export struct NearbyPage {
                 .width('100%')
                 .padding({ top: DesignConstants.SPACING.XL })
             } else if (this.loadError !== '') {
-              EmptyState({
-                bare: true,
+              ErrorState({
                 title: this.loadError,
                 message: '下拉或稍后重试',
                 // 错误态必须给出可点的下一步（2026-10-21 端上走查：此前只有文字提示，无重试入口）
-                actionLabel: '重试',
-                onAction: () => { void this.loadData(); }
+                onRetry: () => { void this.loadData(); }
               })
               .width('100%')
             } else if (!this.hasAnyNearbyData()) {
