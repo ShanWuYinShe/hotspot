@@ -1,4 +1,4 @@
-import { DesignConstants } from '../constants/DesignConstants';
+import { DesignConstants, textLineHeight } from '../constants/DesignConstants';
 import { AppThemeManager } from '../core/theme/AppThemeManager';
 import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../core/theme/AppThemeTypes';
 
@@ -29,15 +29,17 @@ export struct ListEnd {
   build() {
     Text(this.label)
       .fontSize(DesignConstants.FONT.SIZE.XS)
-      .fontColor(AppThemeManager.getPaletteById(this.resolvedThemeId).textTertiary)
+      .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+      // 11 号次要色（对齐 Android ListEnd bodySmall / 设计稿「底部加载状态」752:33）
+      .fontColor(AppThemeManager.getPaletteById(this.resolvedThemeId).textSecondary)
       .width('100%')
       .textAlign(TextAlign.Center)
       // 状态提示需可被读屏播报（非装饰文本）
       .accessibilityText(this.label)
-      // 对齐前端 ListEnd：py-6（上下各 24）
+      // 对齐 Android ListEnd：上下各 16
       .padding({
-        top: DesignConstants.SPACING.XL,
-        bottom: DesignConstants.SPACING.XL
+        top: DesignConstants.SPACING.LG,
+        bottom: DesignConstants.SPACING.LG
       })
   }
 }

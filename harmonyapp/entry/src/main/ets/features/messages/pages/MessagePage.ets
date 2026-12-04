@@ -32,8 +32,8 @@ import { SkeletonShimmer } from '../../../components/states/SkeletonShimmer';
 import { SystemToast } from '../../../components/SystemToast';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
 import { SystemDialog } from '../../../components/SystemDialog';
-import { SystemInput } from '../../../components/SystemInput';
-import { EmptyState, LoadingMoreIndicator, RefreshIndicator } from '../../../components/EmptyState';
+import { SearchInput } from '../../../components/SearchInput';
+import { EmptyState, LoadingMoreIndicator, RefreshIndicator, ErrorState } from '../../../components/EmptyState';
 import { useMasterDetail } from '../../../core/responsive/Breakpoint';
 import { DesignConstants, lineHeightFor, textLineHeight } from '../../../constants/DesignConstants';
 import { MotionUtil } from '../../../core/accessibility/MotionUtil';
@@ -639,8 +639,6 @@ export struct MessagePage {
         title: '消息',
         titleSize: DesignConstants.FONT.SIZE.XXL,
         titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
-        // 搜索框在页头下方：页头底部留白转由搜索框承担（对齐前端 PageHeader below）
-        hasBelowContent: true,
         backgroundVariant: 'transparent'
       }) {
         // trailing: 未读计数 + 添加(菜单)（对齐前端移动端 trailing：N 条未读 / 全部已读 + Plus ghost）；
@@ -742,12 +740,9 @@ export struct MessagePage {
       }
 
       // 搜索栏（对齐前端 SearchInput：前缀图标 + 实时过滤）
-      SystemInput({
+      SearchInput({
         value: this.searchKeyword,
         placeholder: '搜索会话…',
-        prefixIcon: AppIcon.SEARCH,
-        showPrefixIcon: true,
-        inputHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
         onChange: (value: string) => {
           this.searchKeyword = value;
           this.applyFilter();
@@ -825,8 +820,10 @@ export struct MessagePage {
         .layoutWeight(1)
       } else if (!this.hasData && this.errorMessage) {
         Refresh({ refreshing: $$this.isRefreshing, builder: RefreshIndicator }) {
-          EmptyState({
-          bare: true, icon: AppIcon.WARNING, message: this.errorMessage, actionLabel: '重试', onAction: () => { this.loadData(true); } })
+          ErrorState({
+            message: this.errorMessage,
+            onRetry: () => { this.loadData(true); }
+          })
         }
         .layoutWeight(1)
         .pullToRefresh(false)

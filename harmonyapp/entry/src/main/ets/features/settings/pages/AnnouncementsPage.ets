@@ -5,7 +5,7 @@ import { AppThemeManager } from '../../../core/theme/AppThemeManager';
 import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../../../core/theme/AppThemeTypes';
 import { DesignConstants } from '../../../constants/DesignConstants';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
-import { SystemInput } from '../../../components/SystemInput';
+import { SearchInput } from '../../../components/SearchInput';
 import { SystemToast } from '../../../components/SystemToast';
 import { AppIcon } from '../../../components/SystemIcon';
 import { ApiClient } from '../../../core/api/ApiClient';
@@ -93,20 +93,15 @@ export struct AnnouncementsPage {
       Column() {
         SystemPageHeader({
           title: '系统公告',
-          titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-          titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
           showBackButton: true,
           onBack: () => { AppRouter.pop(); }
         })
 
         if (this.announcements.length > 0) {
-          SystemInput({
+          SearchInput({
             value: this.searchKeyword,
             placeholder: '搜索公告标题 / 正文…',
-            prefixIcon: AppIcon.SEARCH,
-            showPrefixIcon: true,
             showClearButton: true,
-            inputHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
             onChange: (value: string) => { this.searchKeyword = value; }
           })
           // 横向留白由 PageShellContainer 统一提供，页面级元素不得再自加 left/right（否则双重 gutter，

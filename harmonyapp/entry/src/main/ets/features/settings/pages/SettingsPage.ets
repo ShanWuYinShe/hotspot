@@ -846,9 +846,6 @@ export struct SettingsPage {
       Column() {
         SystemPageHeader({
           title: '设置',
-          // 对齐 web /settings（integrated 移动端页头 18/600）+ 页内副标题说明
-          titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-          titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
           subtitle: '管理你的账号偏好、主题外观与系统选项',
           // 对齐 web /settings：integrated PageHeader 副标题与标题同一行
           subtitleInline: true,

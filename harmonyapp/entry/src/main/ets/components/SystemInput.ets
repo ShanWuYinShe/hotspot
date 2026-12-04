@@ -6,8 +6,10 @@ import { AppIcon } from './SystemIcon';
 import { LucideIcon } from '../components/LucideIcon';
 
 /**
- * 通用单行输入框（对齐前端 input-surface）
- * inputBackgroundColor 底 + 16 圆角（SHAPE.INPUT）+ 可选前置图标。
+ * 通用单行输入框（表单输入唯一壳，对齐 Android SystemInput / 设计稿组件 Input）
+ * 43 高 / 圆角 16（SHAPE.INPUT）/ 字号 14 / 横向内距 12；边框三态单层：
+ * 静态 1vp 发丝 → 聚焦 2vp accent → 错误 2vp error（无外层柔光环）。
+ * 搜索语义走 SearchInput（pill=true：全圆角胶囊 + 39 高 + 图标 16 + 间距 10），两派不在页面内互换。
  * 受控组件：父组件维护 value，通过 onChange 回写。
  */
 @Reusable
@@ -23,8 +25,10 @@ export struct SystemInput {
   @Prop maxLength: number = 1000;
   @Prop disabled: boolean = false;
   /** 输入框高度（不可命名为 height——与 CustomComponent 基类方法冲突，同 SystemButton.buttonSize） */
-  @Prop inputHeight: number = DesignConstants.COMPONENT.INPUT_HEIGHT; // 42
-  @Prop fontSize: number = DesignConstants.FONT.SIZE.SM; // 12
+  @Prop inputHeight: number = DesignConstants.COMPONENT.INPUT_HEIGHT; // 43
+  @Prop fontSize: number = DesignConstants.FONT.SIZE.MD; // 14
+  /** 搜索派外形：全圆角胶囊 + 横向内距 14 + 图标文字间距 10（SearchInput 专用，表单输入保持 false） */
+  @Prop pill: boolean = false;
   /** 错误态：边框变 error 色 */
   @Prop hasError: boolean = false;
   /** 右侧清除按钮（value 非空时显示，对齐前端 moments 搜索栏的 X） */
@@ -54,6 +58,14 @@ export struct SystemInput {
     }, this.isFocused, this.hasError, this.resolvedThemeId);
   }
 
+  private getRadius(): number {
+    return this.pill ? DesignConstants.SHAPE.BUTTON : DesignConstants.SHAPE.INPUT;
+  }
+
+  private getHorizontalPadding(): number {
+    return this.pill ? DesignConstants.SPACING.MD3 : DesignConstants.SPACING.MD;
+  }
+
   private getInputType(): InputType {
     if (this.passwordMode) return InputType.Password;
     if (this.inputType === 'email') return InputType.Email;
@@ -72,11 +84,11 @@ export struct SystemInput {
       if (this.showPrefixIcon) {
         LucideIcon({
             icon: this.prefixIcon,
-            iconSize: this.fontSize + 2,
+            iconSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
             color: this.getPalette().textSecondary
           })
-        // 对齐前端 SearchInput 的 gap-2.5(10)：图标与输入文字间距 10vp（实测前端 33→57 即 10）
-        .margin({ right: DesignConstants.SPACING.MD })
+        // 图标与输入文字间距：搜索派 10（Android SearchInput Spacing.md2）/ 表单 8（SystemInput Spacing.sm）
+        .margin({ right: this.pill ? DesignConstants.SPACING.MD2 : DesignConstants.SPACING.SM })
       }
 
       TextInput({ placeholder: this.placeholder, text: this.value })
@@ -137,12 +149,13 @@ export struct SystemInput {
       }
     }
     .height(this.inputHeight)
-    .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG })
+    .padding({ left: this.getHorizontalPadding(), right: this.getHorizontalPadding() })
     .backgroundColor(this.getPalette().inputBackgroundColor)
-    .borderRadius(DesignConstants.SHAPE.INPUT) // 16
-    // r4：焦点统一 2vp accent 边框（与 SystemTextArea 一致，对齐 web focus ring 2px）
+    .borderRadius(this.getRadius())
+    // 边框三态单层（对齐 Android SystemInput / 设计稿 Input/focus、Input/error）：
+    // 静态 1vp 发丝 → 聚焦 2vp accent → 错误 2vp error，无外层柔光环
     .border({
-      width: this.isFocused ? DesignConstants.BORDER_WIDTH.REGULAR : DesignConstants.BORDER_WIDTH.HAIRLINE,
+      width: (this.isFocused || this.hasError) ? DesignConstants.BORDER_WIDTH.STRONG : DesignConstants.BORDER_WIDTH.HAIRLINE,
       color: this.getBorderResolution().borderColor
     })
     .shadow(this.getBorderResolution().shadow)

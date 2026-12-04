@@ -7,10 +7,10 @@ import { DefaultConfig, PageNames } from '../../../constants/AppConstants';
 import { DesignConstants, lineHeightFor, textLineHeight } from '../../../constants/DesignConstants';
 import { ListEnd } from '../../../components/ListEnd';
 import { SystemToast } from '../../../components/SystemToast';
-import { SystemInput } from '../../../components/SystemInput';
+import { SearchInput } from '../../../components/SearchInput';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
 import { ListSkeleton } from '../../../components/states/ListSkeleton';
-import { EmptyState, LoadingMoreIndicator, RefreshIndicator } from '../../../components/EmptyState';
+import { EmptyState, LoadingMoreIndicator, RefreshIndicator, ErrorState } from '../../../components/EmptyState';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
 import { SystemButton } from '../../../components/SystemButton';
 import { SystemDialog } from '../../../components/SystemDialog';
@@ -344,22 +344,16 @@ export struct MySharesPage {
       // 头部 —— 统一走 SystemPageHeader（居中标题 + 返回）
       SystemPageHeader({
         title: '我的分享',
-        // 对齐 web 个人分区页 integrated 移动端页头 18/600
-        titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-        titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
         showBackButton: true,
         onBack: () => { AppRouter.pop(); },
       })
 
       // 搜索框（分享数量较多时快速定位；契约无 keyword：加载全部分页后本地筛选）
       if (this.isLoggedIn && this.shares.length > 0) {
-        SystemInput({
+        SearchInput({
           value: this.searchKeyword,
           placeholder: '搜索分享代码 / 标题 / 类型…',
-          prefixIcon: AppIcon.SEARCH,
-          showPrefixIcon: true,
           showClearButton: true,
-          inputHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
           onChange: (value: string) => { this.onSearchChange(value); }
         })
           .margin({
@@ -388,12 +382,9 @@ export struct MySharesPage {
           SystemLoadingView({ message: '正在搜索分享…' })
             .layoutWeight(1)
         } else if (this.searchError) {
-          EmptyState({
-            bare: true,
-            icon: AppIcon.WARNING,
+          ErrorState({
             message: this.searchError,
-            actionLabel: '重试',
-            onAction: () => { void this.runSearch(this.searchKeyword.trim()); }
+            onRetry: () => { void this.runSearch(this.searchKeyword.trim()); }
           })
             .layoutWeight(1)
         } else if (this.searchResults.length === 0) {
@@ -419,12 +410,9 @@ export struct MySharesPage {
         // 列表型首屏等待用骨架屏（对齐通知中心/关系页）
         ListSkeleton({ rowCount: 5 })
       } else if (this.errorMessage && this.shares.length === 0) {
-        EmptyState({
-          bare: true,
-          icon: AppIcon.WARNING,
+        ErrorState({
           message: this.errorMessage,
-          actionLabel: '重试',
-          onAction: () => { this.loadShares(); }
+          onRetry: () => { this.loadShares(); }
         })
           .layoutWeight(1)
       } else if (this.shares.length === 0) {

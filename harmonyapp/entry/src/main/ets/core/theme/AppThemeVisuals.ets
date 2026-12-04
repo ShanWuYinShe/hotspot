@@ -452,23 +452,20 @@ export class AppThemeVisuals {
   }
 
   /**
-   * 输入框边框态解析，对齐前端 focus（borderColor=brand + glow）/ error（红边 + 红色软发光）。
-   * ArkUI 的 ShadowOptions 没有 spread 参数，无法表达 CSS `0 0 0 2px` 硬边环，
-   * 这里降级为「提色边框 + 软发光阴影」的组合，是最接近前端 focus 观感的写法。
+   * 输入框边框态解析：聚焦 accent / 错误 error 的**单层**提色边框，不带柔光环。
+   * 三端同一表面语言——前端 `.input-surface:focus-within` 为 `box-shadow: none` + 提色边框，
+   * Android SystemInput 为「聚焦/错误加粗到 2dp 单层边界」，设计稿 Input/focus、Input/error
+   * 同为 2px 单边。此前这里的「提色边框 + 软发光阴影」双层组合会在浅色主题下被读成「双边框」。
+   * 加粗由调用方按 `focused || error` 把边框宽度切到 BORDER_WIDTH.STRONG。
    */
   static resolveInputBorder(base: ThemeInputVisualStyle, focused: boolean, error: boolean, themeId: string): InputBorderResolution {
     const palette = AppThemeVisuals.getPalette(themeId);
+    const none: ShadowOptions = { radius: 0, color: DesignConstants.COLOR.TRANSPARENT, offsetX: 0, offsetY: 0 };
     if (error) {
-      return {
-        borderColor: palette.error,
-        shadow: { radius: 8, color: AppThemeVisuals.withAlpha(palette.error, 0.10), offsetX: 0, offsetY: 0 } as ShadowOptions
-      };
+      return { borderColor: palette.error, shadow: none };
     }
     if (focused) {
-      return {
-        borderColor: palette.accentBackground,
-        shadow: { radius: 8, color: AppThemeVisuals.withAlpha(palette.accentBackground, 0.18), offsetX: 0, offsetY: 0 } as ShadowOptions
-      };
+      return { borderColor: palette.accentBackground, shadow: none };
     }
     return {
       borderColor: base.borderColor,

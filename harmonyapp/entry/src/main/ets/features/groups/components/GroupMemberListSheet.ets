@@ -1,9 +1,9 @@
 import { DesignConstants } from '../../../constants/DesignConstants';
 import { AppIcon } from '../../../components/SystemIcon';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
-import { SystemInput } from '../../../components/SystemInput';
+import { SearchInput } from '../../../components/SearchInput';
 import { SystemToast } from '../../../components/SystemToast';
-import { EmptyState } from '../../../components/EmptyState';
+import { EmptyState, ErrorState } from '../../../components/EmptyState';
 import { LoadingMoreIndicator } from '../../../components/EmptyState';
 import { ListEnd } from '../../../components/ListEnd';
 import { GroupMemberRow } from './GroupMemberRow';
@@ -208,13 +208,10 @@ export struct GroupMemberListSheet {
 
       // 搜索框（大群快速定位成员；搜索走服务端 members/search，分页自管理）
       if (this.groupId) {
-        SystemInput({
+        SearchInput({
           value: this.searchKeyword,
           placeholder: '搜索成员昵称…',
-          prefixIcon: AppIcon.SEARCH,
-          showPrefixIcon: true,
           showClearButton: true,
-          inputHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
           onChange: (value: string) => { this.onSearchChange(value); }
         })
           .margin({
@@ -228,13 +225,10 @@ export struct GroupMemberListSheet {
         if (this.searchLoading) {
           SystemLoadingView({ message: '正在搜索成员…' }).layoutWeight(1)
         } else if (this.searchError) {
-          EmptyState({
-            bare: true,
-            icon: AppIcon.WARNING,
+          ErrorState({
             title: this.searchError,
-            actionLabel: '重试',
             fillMode: true,
-            onAction: () => { void this.runSearch(this.searchKeyword.trim()); }
+            onRetry: () => { void this.runSearch(this.searchKeyword.trim()); }
           })
         } else if (this.searchResults.length === 0) {
           EmptyState({
@@ -250,13 +244,10 @@ export struct GroupMemberListSheet {
       } else if (this.isLoadingMembers && this.members.length === 0) {
         SystemLoadingView({ message: '加载成员列表中…' }).layoutWeight(1)
       } else if (this.members.length === 0 && this.membersErrorMessage) {
-        EmptyState({
-          bare: true,
-          icon: AppIcon.WARNING,
+        ErrorState({
           title: this.membersErrorMessage,
-          actionLabel: '重试',
           fillMode: true,
-          onAction: () => { this.onRetryLoad(); }
+          onRetry: () => { this.onRetryLoad(); }
         })
       } else if (this.members.length > 0) {
         List() {

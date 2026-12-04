@@ -15,7 +15,7 @@ import { SystemAvatar } from '../../../components/SystemAvatar';
 import { SystemButton } from '../../../components/SystemButton';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
 import { BackToTopButton } from '../../../components/BackToTopButton';
-import { EmptyState } from '../../../components/EmptyState';
+import { ErrorState } from '../../../components/EmptyState';
 import { AppThemeManager } from '../../../core/theme/AppThemeManager';
 import { GroupItem, MomentItem } from '../../../core/types/api';
 import { DEFAULT_RESOLVED_THEME_ID } from '../../../core/theme/AppThemeTypes';
@@ -674,12 +674,9 @@ export struct ExternalProfileView {
         .width('100%')
         .height('100%')
     } else if (this.errorMessage.length > 0 || !this.hasProfile) {
-      EmptyState({
-        bare: true,
-        icon: AppIcon.WARNING,
+      ErrorState({
         message: this.errorMessage.length > 0 ? this.errorMessage : '未找到该用户',
-        actionLabel: '重试',
-        onAction: () => { this.onRetry(); }
+        onRetry: () => { this.onRetry(); }
       })
       .width('100%')
       .height('100%')

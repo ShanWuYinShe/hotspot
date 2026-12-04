@@ -45,7 +45,7 @@ import { ChatActionsSheet } from '../components/ChatActionsSheet';
 import { MessageActionsSheet } from '../components/MessageActionsSheet';
 import { ResponsiveContainer } from '../../../components/ResponsiveContainer';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
-import { EmptyState, LoadingMoreIndicator } from '../../../components/EmptyState';
+import { EmptyState, LoadingMoreIndicator, ErrorState } from '../../../components/EmptyState';
 import { SystemToast } from '../../../components/SystemToast';
 import { SystemButton } from '../../../components/SystemButton';
 import { SystemDialog } from '../../../components/SystemDialog';
@@ -1619,13 +1619,10 @@ export struct ChatPage {
               .combine(TransitionEffect.move(TransitionEdge.BOTTOM).animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN }))
           )
       } else if (this.messages.length === 0 && this.errorMessage) {
-        EmptyState({
-          bare: true,
-          icon: AppIcon.WARNING,
+        ErrorState({
           message: this.errorMessage,
-          actionLabel: '重试',
           fillMode: true,
-          onAction: () => { this.loadHistory(); }
+          onRetry: () => { this.loadHistory(); }
         })
           .layoutWeight(1)
           .onTouch((event: TouchEvent) => {
@@ -1938,7 +1935,7 @@ export struct ChatPage {
           .height(DesignConstants.LAYOUT.MIN_HIT_TARGET)
           .fontSize(DesignConstants.FONT.SIZE.MD)
           // web input-surface：surface-primary 底 + hairline 常规描边、无静态投影；
-          // 聚焦 2vp accent 边（web focus 2px），软发光阴影只在聚焦时保留
+          // 聚焦 2vp accent 单层边框（三端同一表面语言），无柔光环
           .backgroundColor(this.getCurrentThemePalette().surfaceBackground)
           .placeholderColor(this.getCurrentThemePalette().textTertiary)
           .borderRadius(this.getChatVisualStyle().input.borderRadius)

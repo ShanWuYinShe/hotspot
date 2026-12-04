@@ -357,9 +357,6 @@ export struct CreateGroupPage {
         // 标题栏 —— 统一走 SystemPageHeader（居中标题 + 返回）
         SystemPageHeader({
           title: '创建群组',
-          // 对齐 web 表单页移动端页头 18/600
-          titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-          titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
           showBackButton: true,
           onBack: () => { AppRouter.pop(); },
           backgroundVariant: 'transparent'

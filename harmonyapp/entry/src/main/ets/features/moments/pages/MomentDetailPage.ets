@@ -31,7 +31,7 @@ import { SystemToast } from '../../../components/SystemToast';
 import { LoginGate } from '../../../core/state/LoginGate';
 import { SystemDialog } from '../../../components/SystemDialog';
 import { SystemInput } from '../../../components/SystemInput';
-import { EmptyState, LoadingMoreIndicator } from '../../../components/EmptyState';
+import { EmptyState, LoadingMoreIndicator, ErrorState } from '../../../components/EmptyState';
 import { Pressable } from '../../../components/Pressable';
 import { AppIcon } from '../../../components/SystemIcon';
 import { SurfaceIconButton } from '../../../components/SurfaceIconButton';
@@ -621,12 +621,9 @@ export struct MomentDetailPage {
             this.buildDetailSkeleton()
           } else if (!this.moment) {
             Column() {
-              EmptyState({
-                bare: true,
-                icon: AppIcon.WARNING,
+              ErrorState({
                 message: this.errorMessage || '动态不存在或已被删除',
-                actionLabel: '重试',
-                onAction: () => { this.loadMomentDetail(); }
+                onRetry: () => { this.loadMomentDetail(); }
               })
             }
             .width('100%')
@@ -1652,14 +1649,13 @@ export struct MomentDetailPage {
         LoadingMoreIndicator({ message: '加载评论中…' })
           .width('100%')
       } else if (this.commentsError.length > 0) {
-        // 错误态与空态区分：失败可重试（EmptyState bare + 重试按钮，对齐 HomePage
-        // 区块级错误态范式 P1-2「错误态收敛 EmptyState bare，区块级极简」）
-        EmptyState({
-          icon: AppIcon.WARNING,
+        // 错误态与空态区分：失败可重试（ErrorState：警告砖 + 重试按钮，对齐 Android ErrorState）
+        // wrapContent：评论区位于 Scroll 内容列里，高度无界——默认的 height('100%') 会被
+        // 解析成视口高度，错误/空态内容垂直居中后被推到屏幕外，只剩标题下一片空白
+        ErrorState({
           message: this.commentsError,
-          actionLabel: '重试',
-          onAction: () => { this.loadComments(); },
-          bare: true
+          wrapContent: true,
+          onRetry: () => { this.loadComments(); }
         })
           .width('100%')
       } else if (this.comments.length === 0) {
@@ -1668,7 +1664,8 @@ export struct MomentDetailPage {
           icon: AppIcon.MESSAGE,
           title: '还没有评论',
           message: '来说点什么吧，成为第一个评论的人。',
-          bare: true
+          bare: true,
+          wrapContent: true
         })
           .width('100%')
       } else {

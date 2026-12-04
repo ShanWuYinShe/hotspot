@@ -10,8 +10,7 @@ import { TabsPillGroup } from '../../../components/TabsPillGroup';
 import { ListGroup } from '../../../components/ListGroup';
 import { Skeleton } from '../../../components/states/Skeleton';
 import { SkeletonShimmer } from '../../../components/states/SkeletonShimmer';
-import { SystemInput } from '../../../components/SystemInput';
-import { AppIcon } from '../../../components/SystemIcon';
+import { SearchInput } from '../../../components/SearchInput';
 import { SystemToast } from '../../../components/SystemToast';
 import { ApiClient } from '../../../core/api/ApiClient';
 import { BlockedUserItem, RelatedUserItem } from '../../../core/types/api';
@@ -144,8 +143,6 @@ export struct RelationshipHubPage {
         // integrated 页头 18/600 + trailing「N 人」当前区计数）
         SystemPageHeader({
           title: '关系',
-          titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-          titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
           showBackButton: true,
           onBack: () => { AppRouter.pop(); }
         }) {
@@ -185,7 +182,7 @@ export struct RelationshipHubPage {
             Skeleton({
               blockWidth: '100%',
               blockHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
-              cornerRadius: DesignConstants.SHAPE.INPUT
+              cornerRadius: DesignConstants.SHAPE.BUTTON
             })
               .margin({ bottom: DesignConstants.SPACING.MD })
 
@@ -232,12 +229,9 @@ export struct RelationshipHubPage {
           .accessibilityText('正在加载关系数据')
         } else {
         // 搜索框（关系四项 tab + 搜索框保留；在线/离线第二排 pill 已删除）
-        SystemInput({
+        SearchInput({
           value: this.searchKeyword,
           placeholder: '搜索昵称、备注…',
-          prefixIcon: AppIcon.SEARCH,
-          showPrefixIcon: true,
-          inputHeight: DesignConstants.COMPONENT.SEARCH_INPUT_HEIGHT,
           onChange: (value: string) => {
             this.searchKeyword = value;
           }

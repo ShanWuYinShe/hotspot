@@ -906,9 +906,6 @@ export struct ProfilePage {
             if (this.isEditing) {
               SystemPageHeader({
                 title: '编辑资料',
-                // 对齐 web /me/edit（integrated 移动端页头 18/600）
-                titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-                titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
                 showBackButton: true,
                 onBack: () => { this.cancelEdit(); }
               })
@@ -923,8 +920,6 @@ export struct ProfilePage {
               // 否则此聚焦任务页没有返回钮、且顶部空洞
               SystemPageHeader({
                 title: '升级为完整账号',
-                titleSize: DesignConstants.FONT.SIZE.LG_PLUS,
-                titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
                 showBackButton: true,
                 onBack: () => { this.cancelUpgrade(); }
               })

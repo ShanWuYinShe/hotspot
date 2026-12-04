@@ -25,6 +25,27 @@
 
 取数口径：Web 用 `getBoundingClientRect`（轨道与选中块高相等、面板高 60 圆角 20px）；Android 用 `uiautomator dump`（选中块 34dp、面板 60dp）；鸿蒙用 `uitest dumpLayout`（选中块 34vp、外框 36vp = 34 + 两层发丝描边，面板 60vp；密度按屏幕像素宽 ÷ vp 宽现算）。三端差异已知项：Web 与鸿蒙轨道有发丝描边、Android 与设计稿没有；首页分段栏 Android 通栏、Web / 鸿蒙 / 设计稿限宽 220 居中（留待首页批次定）。
 
+## 壳层原语统一规格（页头 / 按钮 / 输入 / 三态 / 头像）
+
+鸿蒙 `components/` 下的壳层原语按同一政策对齐：默认 Android，Figma 只在有明确优势处取用。取数口径：Android 读 `ui/components/*.kt`、`ui/theme/Type.kt`、`Dimens.kt`；鸿蒙读 `DesignConstants.ets` 与各组件；端上用 `uitest dumpLayout` / `uiautomator dump` 实测。
+
+| 项 | 规格 | 取舍 | 落点 |
+|---|---|---|---|
+| 页头 `SystemPageHeader` | 行高 52；返回钮 42 实底圆 + 投影、无描边，热区 44，图标 20；图标钮 36 视觉圆 + 24 图标 + 44 热区；二级页标题 20 / 行高 28 semibold，顶级 Tab 页 24 | Android 与 Figma「顶部导航栏」一致，取 Android（不画 1px 内描边）。Figma 标题用 Medium 是设计稿对加权标题的表达（Noto Sans SC 无 SemiBold 档），Web / Android / 鸿蒙代码均为 semibold，不改稿 | `SystemPageHeader.ets`（`LAYOUT.PAGE_HEADER_ROW_HEIGHT` / `BACK_BUTTON_SIZE` / `ICON_BUTTON_SIZE`） |
+| 页头贴窗口两缘 | 页头宽 ≈ 窗口宽时整行自带 16 页边距；在容器 gutter 内的页面不叠加 | 真机走查发现返回钮离屏幕左缘仅 1vp。按宽度而不是按坐标判定，避免转场结束瞬间跳动 | `SystemPageHeader` 的 `edgeToEdge` |
+| 按钮 `SystemButton` | SM 32 / MD 42 / LG 48；文字 SM 12、MD 与 LG 14 medium；内距 12 / 16 / 20；**外形保持全圆角胶囊** | 档位与文字跟 Android。形状取 Figma / Web / 鸿蒙现状：Figma 组件库 15 个按钮全是胶囊，Web 与鸿蒙同此，只有 Android 代码是 16 圆角（与它自己的文档口径不符），属 Android 一侧的偏差，不在鸿蒙批次内改 | `SystemButton.ets` |
+| 输入 `SystemInput` | 43 高 / 圆角 16 / 字号 14 / 横向内距 12；聚焦或错误 2vp 单层边，默认发丝边，无柔光环 | Android 与 Figma Input 一致；去掉此前的柔光环 | `SystemInput.ets`、`AppThemeVisuals.resolveInputBorder` |
+| 搜索输入 `SearchInput` | 胶囊 39 / 图标 16 / 间距 10 / 内距 12 / 字号 14 | Android 与 Figma 一致。原 `SearchPageHeader` 全仓无引用，已删；页头搜索框迁到 `SearchInput` | `components/SearchInput.ets` |
+| 多行输入 `SystemTextArea` | 最小 129（43 × 3）、最大 215；内距横 12 纵 6；字号 14 | Android | `SystemTextArea.ets` |
+| 空态 `EmptyState` | 64 软底圆角砖 + 32 图标 + 14 semibold 标题 + 12 描述 + 次级小号动作钮；内边距横 24 纵 32；`bare` 为无砖紧凑变体，`iconTone` 选中性砖 / accent 圆 | Android、Web、设计系统一致；Figma 的 Empty State 主组件滞后，已同步（`docs/figma-change-log.md`） | `EmptyState.ets` |
+| 失败态 `ErrorState` | 危险色软底圆角砖 + 警示图标 + 可选标题 + 描述 + 重试；失败分支不得复用空态 | Android `ErrorState`。鸿蒙此前 24 处失败分支用「bare 空态 + 重试」，已迁移 | `EmptyState.ets` |
+| 空态 / 失败态放在滚动内容里 | 上方还有其它内容时传 `wrapContent: true` | 默认根节点 `height('100%')` 在无界父容器里被解析成视口高度：瞬间详情评论区空态落到屏幕外、群公告空态离标题约半屏，两处已修。附近页、地点选择器、消息搜索的空态是所在区域唯一内容，居中后仍在屏内，保持原样 | `MomentDetailPage`、`GroupDetailPage` |
+| 加载态 `SystemLoadingView` | 24 旋转环（不确定进度）或 2vp 环形进度（确定进度）+ 11 文 | Android `LoadingState`；原 46 环与无引用的 `card` 模式已删 | `SystemLoadingView.ets` |
+| 行内加载 / 到底提示 | `LoadingMoreIndicator`：16 环 + 11 文，上下 16；`ListEnd`：11 / 行高 15 次要色，上下 16 | Android `InlineLoading` / `ListEnd` | `EmptyState.ets`、`ListEnd.ets` |
+| 头像首字母占位 `SystemAvatar` | accent 软底 + `textAccentOnSoft` 字，字号 `max(14, 尺寸 × 0.42)` semibold | 字号与字重跟 Android；无 name 时保留人形图标（Android 显示「?」），人形图标语义更清楚 | `SystemAvatar.ets` |
+
+设计稿侧尚未同步的既有不一致（不在本表范围，另立事项）：页头 20px 标题的 Medium 与 Regular 混用；首字母头像占位的字号与字重不统一。
+
 ## 逐页取舍表
 
 「处理」列：**随壳层** = 已与基线同构，只随原语与壳层更新；**重写** = 按 Android 重写 UI 层（数据、路由、订阅、权限调用不动）；**保留** = 不重写。「证据」列：三端并排 = 已有 Figma / Android / 鸿蒙同页截图；初判 = 缺页取证待补，结论可被证据推翻。

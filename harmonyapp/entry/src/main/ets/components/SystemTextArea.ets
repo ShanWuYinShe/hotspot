@@ -3,8 +3,10 @@ import { AppThemeManager } from '../core/theme/AppThemeManager';
 import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../core/theme/AppThemeTypes';
 
 /**
- * 通用多行输入框（对齐前端 textarea）
- * inputBackgroundColor 底 + 16 圆角，自适应高度。
+ * 通用多行输入框（对齐 Android SystemTextArea：与 SystemInput 同一表面语言）
+ * inputBackgroundColor 底 + 16 圆角 + 字号 14 + 横向内距 12 / 纵向 6；
+ * 默认至少 3 行高（43 × 3），超过 5 行高（43 × 5）后输入区内部滚动，避免长正文把所在弹窗撑出屏幕。
+ * 边框三态单层：静态 1vp 发丝 → 聚焦 2vp accent → 错误 2vp error。
  * 受控组件：父组件维护 value，通过 onChange 回写。
  */
 @Reusable
@@ -12,8 +14,8 @@ import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../core/theme/
 export struct SystemTextArea {
   @Prop value: string = '';
   @Prop placeholder: string = '';
-  @Prop minHeight: number = 96;
-  @Prop fontSize: number = DesignConstants.FONT.SIZE.SM; // 12
+  @Prop minHeight: number = DesignConstants.COMPONENT.INPUT_HEIGHT * 3;
+  @Prop fontSize: number = DesignConstants.FONT.SIZE.MD; // 14
   /** 最大行数（约束高度），0 表示不限 */
   @Prop maxLines: number = 0;
   @Prop maxLength: number = 1000;
@@ -35,12 +37,17 @@ export struct SystemTextArea {
       text: this.value
     })
       .width('100%')
-      .constraintSize({ minHeight: this.minHeight })
-      .padding(DesignConstants.SPACING.MD)
+      .constraintSize({ minHeight: this.minHeight, maxHeight: DesignConstants.COMPONENT.INPUT_HEIGHT * 5 })
+      .padding({
+        left: DesignConstants.SPACING.MD,
+        right: DesignConstants.SPACING.MD,
+        top: DesignConstants.SPACING.SM2,
+        bottom: DesignConstants.SPACING.SM2
+      })
       .backgroundColor(this.getPalette().inputBackgroundColor)
       .borderRadius(DesignConstants.SHAPE.INPUT) // 16
       .border({
-        width: this.isFocused ? DesignConstants.BORDER_WIDTH.REGULAR : DesignConstants.BORDER_WIDTH.HAIRLINE,
+        width: (this.isFocused || this.hasError) ? DesignConstants.BORDER_WIDTH.STRONG : DesignConstants.BORDER_WIDTH.HAIRLINE,
         color: this.hasError ? this.getPalette().error :
           (this.isFocused ? this.getPalette().accentBackground : this.getPalette().borderColor)
       })

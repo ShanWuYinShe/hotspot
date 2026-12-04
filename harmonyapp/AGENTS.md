@@ -140,7 +140,7 @@ Lint & Format: 依赖 DevEco Studio IDE 内置检查；`harmonyapp/code-linter.j
 PageShellContainer、路由对齐、SystemButton / SystemInput 原语与已登记例外清单）。要点速记：
 
 - 颜色/字号/间距/圆角/边框/动效/透明度/尺寸一律走 AppThemeManager palette 与 DesignConstants token，禁止硬编码。
-- 页面头部用 SystemPageHeader（专用变体 SearchPageHeader / ChatPageHeader）；内容栏用 PageShellContainer。
+- 页面头部用 SystemPageHeader（聊天页头用 ChatPageHeader，页头下方的搜索框用 SearchInput）；内容栏用 PageShellContainer。
 - 通用按钮/输入框用 SystemButton / SystemInput，禁止手写重复样式（已登记例外见 skill）。
 - 跨端 token（色彩/字号/圆角）必须与 frontend 同步，check:theme 漂移即拦截。
 - 状态色 on-soft：`ColorConfig.accentOnSoft/onlineOnSoft/warningOnSoft/dangerOnSoft` 必须等于 web 语义色 80% + textPrimary 20%；

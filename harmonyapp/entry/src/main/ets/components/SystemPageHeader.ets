@@ -1,37 +1,31 @@
 /**
  * SystemPageHeader
- * - 统一页面标题栏样式（Apple-like / HarmonyOS Next）
+ * - 统一页面标题栏：行高 52 + 42 实底返回圆钮 + 20/28 semibold 标题
+ *   （对齐 Android PageHeader 与设计稿「顶部导航栏」751:21）
  * - 覆盖全仓所有页面头部：标题 + 副标题 + 可选返回/左操作/尾随内容
- * - 结构特殊的页面（内联搜索、浮动卡片+头像）用 SearchPageHeader / ChatPageHeader
+ * - 结构特殊的页面（聊天页头）用 ChatPageHeader；页头下方的搜索框用 SearchInput
  *
- * 扩展 API（向后兼容 7 个旧消费者）：
+ * 扩展 API（向后兼容旧消费者）：
  *   subtitle          标题下副文本（未读数/标语/计数）
- *   trailing          @BuilderParam 任意尾随内容（位置 chip/多按钮簇/头像），优先级高于 action/rightAction
+ *   trailing          @BuilderParam 任意尾随内容（位置 chip/多按钮簇/头像），优先级高于 rightAction
  *   titleAlign        标题对齐（默认 Start，全站统一左对齐；Center 变体保留给 hero 封面页，2026-10-13 起标准二级页不再使用）
  *   titleSize/Weight  可覆盖（如 XL/LG/XXL 等 FONT.SIZE 档位）
  *   backgroundVariant 'bar'(默认全宽底栏) | 'transparent'(透明) | 'card'(浮动圆角卡)
  */
 
-import { DesignConstants } from '../constants/DesignConstants';
+import { DesignConstants, textLineHeight } from '../constants/DesignConstants';
 import { AppThemeManager } from '../core/theme/AppThemeManager';
 import { AppThemeShadow, DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../core/theme/AppThemeTypes';
 import { AppIcon } from './SystemIcon';
 import { LucideIcon } from './LucideIcon';
 import { SurfaceIconButton } from './SurfaceIconButton';
-import { SystemButton } from './SystemButton';
 import { SafeAreaUtils } from '../core/utils/SafeAreaUtils';
-
-export interface PageHeaderAction {
-  label: string;
-  onClick: () => void | Promise<void>;
-  // 轻量扩展：有需要再加 icon / disabled / loading
-  disabled?: boolean;
-}
 
 export interface IconAction {
   icon: AppIcon;
   onClick: () => void;
-  /** 图标钮档位，透传 SurfaceIconButton：primary accent 实底 / surface 浅底凸起（内页 trailing）/ neutral ghost（顶级页） */
+  /** 图标钮档位，透传 SurfaceIconButton：primary accent 实底 / surface 浅底凸起（内页 trailing）/ neutral ghost（顶级页）；
+   *  缺省 36 视觉圆 + 24 图标 + 44 热区（对齐 Android HeaderIconButton） */
   kind?: 'primary' | 'neutral' | 'surface';
   disabled?: boolean;
   size?: number;
@@ -49,15 +43,11 @@ export struct SystemPageHeader {
   @Prop subtitle: string = '';
   /** 副文本颜色（缺省 textSecondary；如消息页「全部已读」用 success 色，对齐前端） */
   @Prop subtitleColor: string = '';
-  action: PageHeaderAction | null = null;
   @Prop showBackButton: boolean = false;
   onBack: (() => void) | null = null;
   leftAction: IconAction | null = null;
   rightAction: IconAction | null = null;
-  /** 页面在页头下方自带内容（如搜索框）：页头底部留白转由该内容自行承担，
-   *  对齐前端 PageHeader「below 存在时 pt-4(16) pb-0 + below 自带 pb-3.5(14)」的节奏。 */
-  @Prop hasBelowContent: boolean = false;
-  /** 任意尾随内容（@BuilderParam，可选）。提供时优先于 action/rightAction。 */
+  /** 任意尾随内容（@BuilderParam，可选）。提供时优先于 rightAction。 */
   @BuilderParam trailing?: () => void;
   /** 副标题前置图标（可选；对齐前端 PageHeader subtitleIcon，如附近页 MapPin 位置行）。
    *  注：不用 @BuilderParam——ArkTS trailing lambda 要求唯一 BuilderParam，多参数会破坏全部现有调用。 */
@@ -71,7 +61,8 @@ export struct SystemPageHeader {
   @Prop subtitleInline: boolean = false;
   /** 标题对齐，默认 Start；详情页居中标题用 Center。 */
   @Prop titleAlign: TextAlign = TextAlign.Start;
-  /** 标题字号，默认 FONT.SIZE.XL（20）。顶级 Tab 页对齐前端传 XXL（24）。 */
+  /** 标题字号，默认 FONT.SIZE.XL（20，行高 28；Android PageHeader 的 titleLarge）。
+   *  顶级 Tab 页可传 XXL（24）。二级页不覆盖——统一走默认档。 */
   @Prop titleSize: number = DesignConstants.FONT.SIZE.XL;
   /** 标题字重，默认 500（对齐前端 PageHeader font-medium）。 */
   @Prop titleWeight: number = DesignConstants.FONT.WEIGHT.SEMIBOLD;
@@ -88,6 +79,11 @@ export struct SystemPageHeader {
    */
   @Prop showDivider: boolean = true;
   @StorageLink('safeAreaTop') safeAreaTop: number = 0;
+  /** 窗口宽（vp，EntryAbility 写入）：判定页头是否贴窗口两缘的参照 */
+  @StorageProp('currentWidthVp') windowWidthVp: number = 0;
+  /** 页头贴窗口左右两缘（页面根未走 PageShellContainer 的 gutter）：整行需自带页边距。
+   *  由根节点 onAreaChange 按「页头宽 ≈ 窗口宽」判定；已在容器 gutter 内的页面不会命中，无双重留白。 */
+  @State private edgeToEdge: boolean = false;
   @Prop surfaceColor: ResourceColor | null = null;
   @StorageProp(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
 
@@ -144,7 +140,7 @@ export struct SystemPageHeader {
   }
 
   private hasRightAction(): boolean {
-    return this.rightAction !== null || this.action !== null;
+    return this.rightAction !== null;
   }
 
   @Builder
@@ -152,29 +148,12 @@ export struct SystemPageHeader {
     SurfaceIconButton({
       icon: action.icon,
       kind: action.kind ?? 'neutral',
-      // 页头快捷操作：透明 ghost + 44 热区 + 22 图标（对齐 Web/Android 页头图标）
-      buttonSize: action.size ?? 44,
-      glyphSize: action.iconSize ?? 22,
+      // 页头快捷操作：36 视觉圆 + 24 图标（热区由 SurfaceIconButton 抬到 44，对齐 Android HeaderIconButton）
+      buttonSize: action.size ?? DesignConstants.LAYOUT.ICON_BUTTON_SIZE,
+      glyphSize: action.iconSize ?? DesignConstants.COMPONENT.ICON_SIZE_MD,
       disabled: action.disabled ?? false,
       accessibilityLabel: action.accessibilityLabel ?? '',
       onPress: action.onClick
-    })
-  }
-
-  @Builder
-  private buildActionTextButton(a: PageHeaderAction) {
-    // 原语强制：文本操作按钮统一走 SystemButton。
-    // primary+pill 复刻原手写样式（accent 实底胶囊 42vp + SM 字号 + FULL 圆角），保持视觉不变；
-    // disabled 由 SystemButton 内聚 enabled(false) + OPACITY.DISABLED。ghost 为透明底文本钮，
-    // 会丢掉 accent 实底视觉，故不采用。
-    SystemButton({
-      label: a.label,
-      variant: 'primary',
-      pill: true,
-      disabled: a.disabled ?? false,
-      onPress: () => {
-        a.onClick();
-      }
     })
   }
 
@@ -183,8 +162,9 @@ export struct SystemPageHeader {
     Text(this.title)
       .fontSize(this.titleSize)
       .fontWeight(this.titleWeight)
-      // leading-none：前端标题行高恒等于字号，行盒不被字体默认行高撑高
-      .lineHeight(this.titleSize)
+      // 行高取字号档的默认行高（20 → 28，对齐 Android titleLarge），不再 leading-none：
+      // 行盒自带上下半行距，副标题直接贴在标题下方即可保持 4 的视觉间距
+      .lineHeight(textLineHeight(this.titleSize))
       .fontColor(this.getPalette().textPrimary)
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -203,12 +183,13 @@ export struct SystemPageHeader {
       }
       Text(this.subtitle)
         .fontSize(DesignConstants.FONT.SIZE.XS)
+        // 11 → 行高 15（对齐 Android bodySmall）
+        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
         .fontColor(this.subtitleColor.length > 0 ? this.subtitleColor : this.getPalette().textSecondary)
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
     }
     .alignItems(VerticalAlign.Center)
-    .margin({ top: this.subtitleInline ? 0 : DesignConstants.SPACING.XS })
     .padding(this.subtitleCapsule
       ? { left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM, top: DesignConstants.SPACING.HALF, bottom: DesignConstants.SPACING.HALF }
       : 0)
@@ -228,13 +209,12 @@ export struct SystemPageHeader {
             if (this.canShowBackButton()) {
               SurfaceIconButton({
                 icon: AppIcon.BACK,
-                // 返回钮统一凸起中性样式（surface 浅底 + hairline 边框），与
-                // SearchPageHeader / 前端 ActionIconButton surface 同视觉；
-                // 视觉 36（对齐 web），实际热区由 SurfaceIconButton 抬到 44
+                // 返回钮：42 实底圆 + 投影（surface，无描边），热区由 SurfaceIconButton 抬到 44；
+                // 对齐 Android PageHeader 与设计稿「顶部导航栏」751:21
                 kind: 'surface',
                 buttonSize: DesignConstants.LAYOUT.BACK_BUTTON_SIZE,
-                // 箭头字号 18（对齐前端 36 钮的图标比例）
-                glyphSize: DesignConstants.FONT.SIZE.LG_PLUS,
+                // 箭头 20（Android Dimens.iconSm）
+                glyphSize: DesignConstants.COMPONENT.ICON_SIZE_SM,
                 // 读屏标签：纯图标钮必须播报用途（缺省空串读屏只读「按钮」）
                 accessibilityLabel: '返回',
                 onPress: () => {
@@ -271,7 +251,7 @@ export struct SystemPageHeader {
         .layoutWeight(1)
         .alignItems(this.titleAlign === TextAlign.Center ? HorizontalAlign.Center : HorizontalAlign.Start)
 
-        // 右侧：trailing(优先) → rightAction → action
+        // 右侧：trailing(优先) → rightAction
         // trailing 包一层 flexShrink(0)：窄屏下操作簇不被压缩折行，由标题列
         // layoutWeight(1) + Text 省略先让位（对齐前端 PageHeader trailing shrink-0 契约）
         if (this.trailing) {
@@ -285,24 +265,25 @@ export struct SystemPageHeader {
             if (this.rightAction) {
               this.buildIconActionButton(this.rightAction);
             }
-            if (this.action) {
-              this.buildActionTextButton(this.action);
-            }
           }
           .alignItems(VerticalAlign.Center)
         }
       }
       .width('100%')
       .alignItems(VerticalAlign.Center)
-      // 只保留纵向节奏（对齐前端 PageHeader）：无 below 时 pt-4.5/pb-4.5(18/18)，
-      // 有 below（页面自带搜索框等）时 pt-4(16) 且底部留白交给该内容承担。
-      // **横向留白一律由 PageShellContainer 的 gutter 提供**：页头此前自带
-      // LG2(20) 横向 padding，与容器 gutter 叠加成 20+16=36，而正文只有 16，
-      // 导致「页头标题比正文内容多缩进一截」——同一页面内左边缘都不齐。
+      // 行高 52（返回钮 42 + 上下各 5，对齐 Android PageHeader），行内不另加纵向内边距；
+      // 页头下方自带的搜索框/分段栏自行承担与页头的间距。按最小高约束——尾随内容高于
+      // 52（头像、双按钮簇）时整行撑开居中，不裁剪。
+      // **横向留白一律由 PageShellContainer 的 gutter 提供**：页头不得无条件自带横向 padding，
+      // 否则与容器 gutter 叠加成双重留白，「页头标题比正文内容多缩进一截」。
+      // 例外是页头贴窗口两缘的页面（根未走容器）：没有那层 gutter，返回钮 44 热区从 x=0 起、
+      // 42 视觉圆仅离边 1vp，由 edgeToEdge 运行时判定后补同一档页边距，与容器内页面及
+      // Android PageHeader 同位（热区 x=16–60、标题起点 x=68）。
       .padding({
-        top: this.hasBelowContent ? DesignConstants.SPACING.LG : DesignConstants.SPACING.LG_PLUS,
-        bottom: this.hasBelowContent ? 0 : DesignConstants.SPACING.LG_PLUS
+        left: this.edgeToEdge ? DesignConstants.PAGE_SHELL.GUTTER_MOBILE : 0,
+        right: this.edgeToEdge ? DesignConstants.PAGE_SHELL.GUTTER_MOBILE : 0
       })
+      .constraintSize({ minHeight: DesignConstants.LAYOUT.PAGE_HEADER_ROW_HEIGHT })
     }
     .width('100%')
     .padding({
@@ -313,5 +294,20 @@ export struct SystemPageHeader {
     .borderRadius(this.getRadius())
     .shadow(this.getHeaderShadow())
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
+    .onAreaChange((_oldValue: Area, newValue: Area) => {
+      // 取不到窗口宽（EntryAbility 异常回退 0）时保持不补，等同历史行为
+      if (this.windowWidthVp <= 0) {
+        return;
+      }
+      // 页头宽 ≈ 窗口宽（两侧留白合计不足 8vp）即贴边。按宽度而非按坐标判定：页面推入的
+      // 转场是整页平移，宽度全程不变；按坐标判会在转场结束、页头落到 x=0 的瞬间才补边距而跳动。
+      // onAreaChange 的 Area 宽高与坐标单位为 vp，直接与窗口宽（vp）比较
+      const widthVp = Number(newValue.width);
+      const edgeToEdge = this.windowWidthVp - widthVp < DesignConstants.SPACING.SM;
+      // 仅变化才写状态，避免测量回环
+      if (edgeToEdge !== this.edgeToEdge) {
+        this.edgeToEdge = edgeToEdge;
+      }
+    })
   }
 }

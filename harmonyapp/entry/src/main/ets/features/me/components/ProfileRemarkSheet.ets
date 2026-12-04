@@ -39,7 +39,6 @@ export struct ProfileRemarkSheet {
         value: this.draft,
         placeholder: '备注名称',
         fontSize: DesignConstants.FONT.SIZE.MD,
-        inputHeight: DesignConstants.COMPONENT.BUTTON_HEIGHT,
         maxLength: REMARK_MAX,
         onChange: (value: string) => { this.onDraftChange(value); }
       })

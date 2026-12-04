@@ -24,7 +24,7 @@ import { MotionUtil } from '../../../core/accessibility/MotionUtil';
 import { BackToTopButton } from '../../../components/BackToTopButton';
 import { AppIcon } from '../../../components/SystemIcon';
 import { LucideIcon } from '../../../components/LucideIcon';
-import { EmptyState, RefreshIndicator } from '../../../components/EmptyState';
+import { EmptyState, RefreshIndicator, ErrorState } from '../../../components/EmptyState';
 import { Pressable } from '../../../components/Pressable';
 import { LoadingUtil } from '../../../core/utils/LoadingUtil';
 import { SystemUiController } from '../../../core/utils/SystemUiController';
@@ -354,13 +354,10 @@ export struct HomePage {
             this.buildFeedSkeleton()
           } else if (this.currentTabError().length > 0 && this.currentTabMoments().length === 0) {
             Scroll() {
-              EmptyState({
-                icon: AppIcon.WARNING,
+              ErrorState({
                 title: '内容加载失败',
                 message: this.currentTabError(),
-                bare: true,
-                actionLabel: '重试',
-                onAction: () => { this.reloadFeed(); }
+                onRetry: () => { this.reloadFeed(); }
               })
               .padding({ top: DesignConstants.SPACING.XXL })
             }

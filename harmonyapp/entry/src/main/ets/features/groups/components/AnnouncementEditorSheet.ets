@@ -83,7 +83,6 @@ export struct AnnouncementEditorSheet {
               value: this.title,
               placeholder: '公告标题',
               fontSize: DesignConstants.FONT.SIZE.MD,
-              inputHeight: DesignConstants.COMPONENT.BUTTON_HEIGHT,
               maxLength: ANNOUNCEMENT_TITLE_MAX,
               onChange: (value: string) => { this.title = value; }
             })
