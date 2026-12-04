@@ -336,16 +336,10 @@ export struct ExternalProfileView {
       .width('100%')
       .alignItems(VerticalAlign.Center)
 
-      Column()
-        .width('100%')
-        .height(DesignConstants.BORDER_WIDTH.HAIRLINE)
-        .backgroundColor(this.getPalette().floatingBorderColor)
 
       Row() {
         this.statItem(this.momentsCount, '瞬间')
-        this.statDivider()
         this.statItem(this.followersCount, '粉丝')
-        this.statDivider()
         this.statItem(this.followingCount, '关注')
       }
       .width('100%')
