@@ -38,3 +38,13 @@ Figma 最新首页与 Android HomeScreen 对比：
 实现：`MomentFeedCard` 新增 `feedCard` 变体，首页由 `overlay` 切换为 `feedCard`；作者行只保留昵称，地点移到底部元信息行。
 
 未完成：新 HAP 已构建，设备锁屏，白卡端上截图待解锁验收。
+
+## 附近枢纽 · 87:4409
+
+Figma/Android/鸿蒙当前结构已同构：标题+定位胶囊+搜索/地图、实时统计卡、附近的人、附近瞬间、附近群组。
+
+差异与取舍：
+
+- 统计卡：Figma 无分隔线，Android 头部与统计之间有 SoftDivider、无竖线；采用 Android——水平分隔线分组更清楚，避免三列竖线切碎卡片。
+- 在线数字：Android 用 online 色；采用绿色，和实时雷达语义一致。
+- 其余卡片容器、关注按钮、分区头沿用 Figma/现有实现。
