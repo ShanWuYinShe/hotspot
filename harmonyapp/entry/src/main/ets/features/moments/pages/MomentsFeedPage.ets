@@ -448,7 +448,6 @@ export struct MomentsFeedPage {
                 FlowItem() {
                   MomentFeedCard({
                     moment: moment,
-                    variant: 'feedCard',
                     priority: index < this.getWallColumns(),
                     onOpenDetail: (item: MomentItem) => this.openMomentDetail(item),
                     onImagePreview: (momentId: string, images: string[], imageIndex: number) => {

@@ -374,7 +374,6 @@ export struct NearbyPage {
             // Figma 87:4409 附近瞬间：与首页同款白卡（作者行→图→正文→元信息→动作）
             MomentFeedCard({
               moment: moment,
-              variant: 'feedCard',
               priority: columnIndex === 0,
               onOpenDetail: (m: MomentItem) => {
                 const param = new MomentDetailRouteParam();
