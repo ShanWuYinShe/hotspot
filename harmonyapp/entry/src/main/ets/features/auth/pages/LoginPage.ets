@@ -338,7 +338,6 @@ export struct LoginPage {
                 // 登录 / 注册 / 访客 三态切换（segmented）
                 TabsPillGroup({
                   variant: 'segmented',
-                  pillFill: true,
                   tabs: [{ label: '登录' }, { label: '注册' }, { label: '访客' }],
                   activeIndex: Math.max(0, ['login', 'register', 'guest'].indexOf(this.loginMode)),
                   actions: {

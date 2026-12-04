@@ -60,8 +60,9 @@
 			aria-label="主导航"
 			class="fixed bottom-0 inset-x-0 z-[var(--cst-z-fixed)] pointer-events-none flex justify-center px-6 pb-[max(16px,env(safe-area-inset-bottom,16px))]"
 		>
+			<!-- 与手机同形态的悬浮 Dock 面板：圆角矩形 20、面板高 60（三端统一规格），仅保留更宽的最大宽度 -->
 			<div
-				class="pointer-events-auto flex items-center justify-between w-full max-w-lg rounded-[28px] border border-border-default/70 bg-surface-island/95 p-1.5 shadow-raised-lg backdrop-blur-xl"
+				class="pointer-events-auto flex items-center justify-between w-full max-w-lg rounded-lg border border-border-default/70 bg-surface-island/95 px-1.5 h-[60px] shadow-raised-lg backdrop-blur-xl"
 			>
 				<!-- Slot 1: 首页 -->
 				<NavTab

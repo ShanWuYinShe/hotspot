@@ -434,7 +434,8 @@ export struct PhoneLayout {
     })
   }
 
-  // 手机悬浮 Dock（对齐前端 MobilePortrait nav：max-w-md + rounded-[28px] + p-1.5 + 玻璃 + 投影）
+  // 手机悬浮 Dock（三端统一规格：圆角矩形圆角 20（与内容卡同档）、面板高 FLOATING_DOCK_HEIGHT、
+  // 左右缩 14、底部 max(12, 安全区) + 玻璃 + 发丝边 + 投影；对齐设计稿「底部导航」522:2）
   @Builder buildFloatingMobileNav() {
     Column() {
       Row() {
@@ -445,12 +446,12 @@ export struct PhoneLayout {
         this.MobileDockItem(4)
       }
       .width('100%')
-      .height(60)
+      .height(DesignConstants.LAYOUT.FLOATING_DOCK_HEIGHT)
       .constraintSize({ maxWidth: DesignConstants.LAYOUT.MOBILE_DOCK_MAX_WIDTH })
       .justifyContent(FlexAlign.SpaceAround)
       .alignItems(VerticalAlign.Center)
       .padding({ left: DesignConstants.SPACING.SM2, right: DesignConstants.SPACING.SM2 })
-      .borderRadius(DesignConstants.SHAPE.SHEET_TOP_RADIUS)
+      .borderRadius(DesignConstants.SHAPE.CARD)
       .backgroundColor(AppThemeVisuals.withAlpha(this.getPalette().tabBarBackground, 0.95))
       // 胶囊内部空白（图标之间）也吞掉触摸，避免透出卡片
       .onClick(() => {})
@@ -523,7 +524,8 @@ export struct PhoneLayout {
     })
   }
 
-  // 平板浮动药丸底栏（对齐前端 TabletLayout 宽平板浮动 Dock：max-width 680 + pill 圆角 + 玻璃 blur + safe-area）
+  // 平板悬浮 Dock（与手机同形态：圆角矩形圆角 20 + 面板高 FLOATING_DOCK_HEIGHT，
+  // 仅保留更宽的最大宽度 680 与更大的左右/底部留白；玻璃 blur + safe-area）
   @Builder buildFloatingTabletNav() {
     Column() {
       Row() {
@@ -534,14 +536,16 @@ export struct PhoneLayout {
         this.FloatingTabItem(4)
       }
       .width('100%')
+      .height(DesignConstants.LAYOUT.FLOATING_DOCK_HEIGHT)
+      .alignItems(VerticalAlign.Center)
       .constraintSize({ maxWidth: DesignConstants.LAYOUT.TABLET_NAV_MAX_WIDTH })
       .justifyContent(FlexAlign.SpaceAround)
-      .padding({ left: DesignConstants.SPACING.MD, right: DesignConstants.SPACING.MD, top: DesignConstants.SPACING.SM, bottom: DesignConstants.SPACING.SM })
-      .borderRadius(DesignConstants.RADIUS.FULL)
+      .padding({ left: DesignConstants.SPACING.MD, right: DesignConstants.SPACING.MD })
+      .borderRadius(DesignConstants.SHAPE.CARD)
       .backgroundColor(AppThemeVisuals.withAlpha(this.getPalette().tabBarBackground, 0.94))
       .onClick(() => {})
       .onTouch((event: TouchEvent) => { event.stopPropagation(); })
-      // 平板浮动药丸：Medium 档毛玻璃（对齐前端 tablet dock --cst-blur-lg）
+      // 平板悬浮 Dock：Medium 档毛玻璃（对齐前端 tablet dock --cst-blur-lg）
       .backgroundBlurStyle(BlurStyle.Thick, {
         colorMode: this.getPalette().isDarkTheme ? ThemeColorMode.DARK : ThemeColorMode.LIGHT
       })

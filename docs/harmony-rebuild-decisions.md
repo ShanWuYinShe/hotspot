@@ -1,23 +1,62 @@
 # 鸿蒙重构：Android 与 Figma 逐页取舍
 
-结论：**不以“某端全盘照抄”作为唯一答案**。Android 提供完整信息架构、交互与状态；Figma 提供更干净的视觉层级。逐页对比后，壳层与状态逻辑跟 Android，内容页视觉优先 Figma；冲突必须记录理由。
-
-| 页面 | Android | Figma | 采用 | 理由 |
-|---|---|---|---|---|
-| 登录门禁 | 无 session 只渲染 LoginScreen | 登录画板 | Android | 阻断未登录直达内页，避免游客版半成品页面 |
-| 通知中心 | 搜索 + 分类 + 新消息/已读分组，单行列表 | 87:4613，同结构 + 未读浅蓝卡 + 分组软岛 | Figma | 信息结构等价，Figma 层级更清楚；保留 Android 的加载/错误/分页状态 |
-| 首页 | 2 列瀑布流 + 分段 + FAB | 33:38424，同结构、视觉 token 更完整 | Figma | 布局同构，Figma 的留白/卡片层级更好 |
-| 附近 | 人/群/瞬间入口 + 统计 | 87:4409，分区与卡片更完整 | Figma | Android 功能入口无缺口，视觉采用 Figma |
-| 我的 | 标题 + 通知 + 资料卡 + 统计/操作 | 87:3393，资料卡与操作层级更清晰 | Figma | 资料卡容器、标题层级以 Figma 为准 |
-| 编辑资料 | 设置页内弹窗删除账号 | 87:3128，内联注销卡 | Figma | 注销按钮与说明同卡，避免“按钮出框”；Android 弹窗保留为平台差异 |
-| 详情/聊天/设置 | 状态与路由完整 | 画板覆盖不完全 | Android | 有真实交互与错误态，不照抄静态稿 |
+结论：**以 Android 为默认基线，Figma 择优**。交互、信息架构、加载 / 错误 / 空态、分页、权限流程跟 Android；视觉默认 Android，Figma 只在「同一信息结构下层级 / 间距 / 圆角 / 卡片容器明显更好」时采用，须有同条件截图证据并记入取舍表。壳层（底部 Dock、分段控件）执行三端统一规格，不再各端各定。
 
 ## 执行规则
 
-1. 导航、登录门禁、API 状态、错误/空态、权限与系统交互以 Android 为准；
-2. 同一信息结构下的间距、圆角、层级、卡片容器以 Figma 为准；
-3. Figma 缺少交互态时回退 Android，不凭空发明；
-4. 每页 PR 写明采用端与冲突项，不静默混搭。
+1. 交互、信息架构、加载 / 错误 / 空态、分页、权限流程：跟 Android。
+2. 视觉默认 Android；Figma 只在「同一信息结构下层级 / 间距 / 圆角 / 卡片容器明显更好」时采用，须有同条件截图证据与理由，逐条记入取舍表。
+3. Android 无画板或无对应状态稿的页面（发布、建群、新会话、私聊页头、通知筛选、搜索发现态、分享、登录设备、屏蔽名单、后台）：以 Android 为准。
+4. Android 胜出且与 Figma 画板不一致：先同步 Figma 画板并记 `docs/figma-change-log.md`，再合并。
+5. 鸿蒙平台能力优于 Android 的保留实现，只对齐外观框架：原生地图、系统选择器、Asset 存储、权限流。
+6. 图标统一 Lucide 线框，不照搬 Android 的 Material 实心字形；缺的图标从前端已安装的 lucide 包取 SVG 路径，放 `rawfile/icons/`。
+7. 不动：`core/`、API 调用与路由参数、WS 订阅、CI 校验的 token 刻度（色 / 字号 / 圆角 / on-soft）、平板与桌面壳的断点分支、鸿蒙独有页面的功能；不新增 Android 独有的后台页。
+8. 底栏与分段控件按「壳层统一规格」执行，三端一致。
+9. 每页 PR 写明采用端与冲突项，不静默混搭；取舍记录以本文件为准，方案对比留在会话与 PR 正文。
+
+## 壳层统一规格（底部 Dock 与分段控件）
+
+| 项 | 规格 | 落点 |
+|---|---|---|
+| 底部 Dock 形态 | 圆角矩形，圆角 20（与内容卡同档）；手机与平板同形态（平板只保留更大的最大宽度 680）；桌面侧栏不变 | 鸿蒙 `PhoneLayout.ets`（`LAYOUT.FLOATING_DOCK_HEIGHT` / `SHAPE.CARD`）、Android `BottomNav.kt`（`Dimens.bottomNavHeight` / `AppShapes.card`）、Web `MobilePortrait` / `TabletLayout` / `MobileLandscape`（`h-[60px]` / `rounded-lg`） |
+| 底部 Dock 尺寸 | 面板高 60；左右缩 14；底部 max(12, 系统安全区)；中央发布钮 48 在面板内垂直居中 | 同上 |
+| 分段控件 `segmented` | 轨道高 34，选中块填满轨道内高、不留纵向内距，按钮与外框只隔一层发丝描边；热区纵向外扩到 ≥44 | 鸿蒙 `TabsPillGroup.ets`（`COMPONENT.SEGMENTED_TRACK_HEIGHT`）、Android `Tabs.kt`（`Dimens.tabBar`）、Web `TabBar.svelte`（`h-[34px]`）；`pills` / `underline` 形态不变 |
+| 设计稿 | 底部导航主组件 `87:668` 与各画板「底部导航」；流切换分段栏 `755:22` / `755:82` | 改稿经 Figma Local Bridge，记录见 `docs/figma-change-log.md` |
+
+取数口径：Web 用 `getBoundingClientRect`（轨道与选中块高相等、面板高 60 圆角 20px）；Android 用 `uiautomator dump`（选中块 34dp、面板 60dp）；鸿蒙用 `uitest dumpLayout`（选中块 34vp、外框 36vp = 34 + 两层发丝描边，面板 60vp；密度按屏幕像素宽 ÷ vp 宽现算）。三端差异已知项：Web 与鸿蒙轨道有发丝描边、Android 与设计稿没有；首页分段栏 Android 通栏、Web / 鸿蒙 / 设计稿限宽 220 居中（留待首页批次定）。
+
+## 逐页取舍表
+
+「处理」列：**随壳层** = 已与基线同构，只随原语与壳层更新；**重写** = 按 Android 重写 UI 层（数据、路由、订阅、权限调用不动）；**保留** = 不重写。「证据」列：三端并排 = 已有 Figma / Android / 鸿蒙同页截图；初判 = 缺页取证待补，结论可被证据推翻。
+
+| 页面（鸿蒙） | 处理 | 采用 | 要点 / 冲突项 | 证据 |
+|---|---|---|---|---|
+| 首页 `HomePage` | 随壳层 | Figma = 鸿蒙 | 分段栏限宽 220 居中（Android 通栏，留待本批定）；卡片白卡族一致 | 三端并排 |
+| 瞬间详情 `MomentPage` | 随壳层 | Figma = 鸿蒙 | 已同构 | 初判（Android 缺页） |
+| 他人主页 `ProfilePage` 他人分支 + `ExternalProfileView` | 随壳层 | Figma = 鸿蒙 | 关注 / 私信改等宽；不显示内部 user id | 三端并排 |
+| 个人中心 `ProfilePage` | 随壳层 | Android | 标题 + 铃铛（Figma 已反向同步）；资料卡无封面带 | 三端并排 |
+| 消息列表 `MessagePage` | 随壳层 | Figma | 保留列表岛（既有决定，不来回改） | 初判（鸿蒙缺页） |
+| 私聊 / 群聊 `ChatPage` + `chat/components/*` | 随壳层 | Android | 页头与输入条跟 Android | 初判 |
+| 附近枢纽 `NearbyPage` | 重写 | Android | 交互与三段分区跟 Android，统计卡 / 分区容器取卡片 token | 三端并排 |
+| 附近的人 `NearbyUsersListPage` + `UserCard` | 重写 | Android | Figma 画板滞后（仍带搜索 / 地图入口与底栏），先反向同步 | 三端并排 |
+| 附近群组 `NearbyGroupsListPage` + `GroupCard` | 重写 | Android | 同上 | 初判（鸿蒙缺页） |
+| 附近瞬间 `MomentsFeedPage` | 重写 | Android + Figma 白卡 | Android 仍是旧「图在上 + 作者行在下」卡，卡片取 Figma 白卡 | 初判（鸿蒙缺页） |
+| 搜索 `SearchPage` + `SearchRows` | 重写 | Android | 发现态 / 结果态 / 空态跟 Android | 三端并排 |
+| 我的瞬间 `MomentsFeedPage` | 重写 | Android + Figma 白卡 | 同附近瞬间 | 三端并排 |
+| 我的群组 `GroupPage` | 重写 | Android | — | 初判（鸿蒙缺页） |
+| 群详情 `GroupDetailPage` + 群组 sheets | 重写 | Android | — | 初判 |
+| 关系 `RelationshipHubPage` | 重写 | Android | 四 tab 计数 + 下划线选中 | 初判 |
+| 我的举报 `MyReportsPage` | 重写 | Android | 筛选 + 状态徽章 | 初判 |
+| 我的分享 `MySharesPage` | 重写 | Android | — | 初判 |
+| 设置及账号 / 隐私 / 安全 / 高级子页 | 重写 | Android | Android 8 个分区（Figma 只画 4 个），先反向同步 | 三端并排 |
+| 通知中心 `NotificationCenter` | 重写 | Android | 补「全部已读」与搜索；未读浅蓝卡与分组容器可取 Figma | 三端并排 |
+| 登录 / 注册 `LoginPage` | 重写 | Android | 分段三态（登录 / 注册 / 访客）与门禁 | 初判 |
+| 编辑资料 `ProfileEditPage` | 重写 | Android（表单结构） | 注销卡保留 Figma 内联卡；Android 确认弹窗为平台差异 | 三端并排 |
+| 发布 `CreateMomentPage` / `CreateMomentSheet` | 重写 | Android（无画板） | 改整页 Tab 根页，草稿保存并入页面后删除 Sheet | 初判（无 Figma 画板） |
+| 建群 `CreateGroupPage` | 重写 | Android（无画板） | — | 初判（无 Figma 画板） |
+| 图片预览 `PhotoPreviewPage` | 重写 | Android（无画板） | — | 初判（无 Figma 画板） |
+| 地图选点 `LocationPickerPage` | 保留 | 鸿蒙原生 | 原生 MapKit 优于 Android 示意底图，只对齐外观框架 | 初判 |
+| 公告 `AnnouncementsPage`、订阅 `SubscriptionsPage`、管理后台概览 `AdminOverviewPage`、分享中转 `ShareResolutionPage`、调试面板、账号管理 | 保留 | — | 鸿蒙独有或工具页，只随原语更新 | — |
 
 ## 第一批
 

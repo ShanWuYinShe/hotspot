@@ -603,10 +603,11 @@ Web 端分享管理页（对齐鸿蒙/Android「我的分享」）：类型 Tab�
 
 - Dock 覆盖层底带增加透明阻挡层：除胶囊导航本身外，两侧空白与底部安全区不再把点击透传给下方卡片，避免点系统小白条附近时误进详情；胶囊导航仍可正常切换。
 
-### 首页分段栏：按钮填满轨道
+### 首页分段栏：按钮填满轨道（三端统一）
 
-- 鸿蒙首页 TabsPillGroup variant=segmented 开启 pillFill：视觉胶囊从 30 提到 44，填满 44 轨道内高（外壳 50），消除此前上下各空 10 的「小按钮大外框」。
-- Android SegmentedTabs 为 44 轨道 + 2dp 内距 + fillMaxHeight，Web TabBar segmented 为 44 轨道 + p-1 + 36 按钮，均已是满轨胶囊；本次只回归鸿蒙，其他端无需改。
+- 分段控件（`segmented`）轨道高 34，选中块填满轨道内高、不留纵向内距，按钮与外框只隔一层发丝描边；规格与取数口径见 `docs/design-system.md` §18「轨道几何」。
+- 三端落地：鸿蒙 `TabsPillGroup`（胶囊高 = `SEGMENTED_TRACK_HEIGHT`，`responseRegion` 外扩热区）、Android `SegmentedTabs`（外层 Box 热区外扩到 44）、Web `TabBar.svelte`（`h-[34px]` + `hit-slop-y-44`）；设计稿 `755:22` / `755:82` 已同步。
+- 底部 Dock 同轮统一为圆角矩形（圆角 20、面板高 60，手机与平板同形态），三端与设计稿 `87:668` 及各画板一致。
 
 - 加强触摸隔离：底带 Stack 与胶囊 Row 均监听触摸并 stopPropagation，同时胶囊 Row 兜底 onClick 吞掉图标间空白；验证空白侧翼、Dock 上方透出卡片不跳转，四个 Tab/FAB 仍可点击。
 

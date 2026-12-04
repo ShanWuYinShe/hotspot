@@ -98,7 +98,7 @@ cd frontend && AB=~/.local/bin/agent-browser bash scripts/browser-qa.sh --base h
 - 筛选/排序切换与空态入场：`lib/motion.ts` 的 `contentFade`（110ms 淡入）、`.empty-state-enter`（150ms）。
 - 详情页画廊切图：`MomentPostBody.svelte` 双层 `<img>` 交叉淡入（140ms）+ 同源模糊背景过渡。
 - SheetShell 拖拽关闭：位移/速度综合判定，顺势滑出（`--cst-motion-rapid`）或 spring 回弹。
-- 移动/平板底部悬浮岛导航：`rounded-[28px]` 毛玻璃胶囊（`MobilePortrait` / `TabletLayout` / `MobileLandscape`）。
+- 移动/平板底部悬浮 Dock 导航：`rounded-lg`(20) 毛玻璃圆角矩形、面板高 60（三端统一规格，见 design-system §27.2 原语表的 `PageHeader / BottomNav` 行；`MobilePortrait` / `TabletLayout` / `MobileLandscape`）。
 - 主题切换：View Transition 260ms `--cst-ease-standard`，首屏无过渡、reduced 立即。
 - 页面进场 / 内容淡入 / 状态 pop / 评论入场：统一入口 `lib/motion.ts` 与 utilities.css 的 `cst-*` 类。
 

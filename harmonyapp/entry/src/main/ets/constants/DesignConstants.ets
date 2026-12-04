@@ -327,6 +327,9 @@ export interface ComponentConstants {
   BUTTON_HEIGHT_SM: number;
   /** 筛选 chip 高度（30） */
   FILTER_CHIP_HEIGHT: number;
+  /** 分段控件（segmented）轨道高度（34，对齐 Android Dimens.tabBar 与 Figma 组件库 TabBar 规格）；
+   *  选中按钮填满轨道内高（胶囊高 = 该值，外框只隔一层发丝描边），触控热区由 responseRegion 外扩到 MIN_HIT_TARGET */
+  SEGMENTED_TRACK_HEIGHT: number;
   /** 瞬间详情封面高度（220，对齐前端 --cst-cover-height-lg 的 clamp 下限 13.75rem=220） */
   MOMENT_COVER_HEIGHT: number;
   /** 状态图标尺寸（28，定位/通知 banner） */
@@ -498,6 +501,8 @@ export interface LayoutSystem {
   LOGIN_CARD_MAX_WIDTH: number;
   /** 手机悬浮 Dock 最大宽度（对齐前端 nav max-w-md=448px） */
   MOBILE_DOCK_MAX_WIDTH: number;
+  /** 悬浮 Dock 面板高度（60，手机与平板同形态；三端统一，对齐设计稿「底部导航」522:2 面板高） */
+  FLOATING_DOCK_HEIGHT: number;
   /** 悬浮 Dock 覆盖内容时，滚动内容底部需要预留的视觉净空（避让 dock 高度） */
   MOBILE_DOCK_CONTENT_INSET: number;
 }
@@ -762,6 +767,7 @@ const COMPONENT: ComponentConstants = {
   BUTTON_HEIGHT_LG: 48,
   BUTTON_HEIGHT_SM: 36,
   FILTER_CHIP_HEIGHT: 30,
+  SEGMENTED_TRACK_HEIGHT: 34,
   MOMENT_COVER_HEIGHT: 220,
   STATUS_ICON_SIZE: 28,
   LOADING_ICON_SIZE: 20,
@@ -858,6 +864,7 @@ const LAYOUT: LayoutSystem = {
   FILTER_PANEL_WIDTH: 180,
   LOGIN_CARD_MAX_WIDTH: 400,
   MOBILE_DOCK_MAX_WIDTH: 448,
+  FLOATING_DOCK_HEIGHT: 60,
   MOBILE_DOCK_CONTENT_INSET: 88,
 };
 
