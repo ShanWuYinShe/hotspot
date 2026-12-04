@@ -1,16 +1,13 @@
 /**
- * ProfileIdentityCard —— 个人中心身份封面卡（对齐 web components/profile/IdentityHero.svelte 移动端）
+ * ProfileIdentityCard —— 个人中心身份卡（对齐 Android MeProfileCard / Figma 87:3393）
  *
- * 结构（R13「叙事封面」母题 B）：
- *   封面带 92（主题 accent-soft 渐变，无图时不铺图）
- *   → 头像 68 + 4 ring（压封面 -40）+ 昵称 20/600 + handle 11
- *   → 简介 12 + 位置行（MapPin 14 + 11）
- *   → 发丝线 + 三列统计（数字 24/600 leading-none + 标签 11/500，列间发丝竖线）
- *   → 动作整行（编辑资料 primary + 设置 soft，等宽 42 高，落在大拇指区）
+ * 结构：
+ *   卡内 padding lg → 头像 68 + 昵称 20/600 + handle 11（垂直居中同行）
+ *   → 简介 12（最多 3 行）+ 位置行（MapPin 14 + 11）
+ *   → 三列统计（数字 24/600 + 标签 11）
+ *   → 动作整行（编辑资料 primary + 设置 soft，等宽 42 高）
  *
- * 说明：web 身份卡封面高度 92 在 DesignConstants 中无同档 token，按 4 基准间距组合表达；
- * 头像取 AVATAR_SIZE.PROFILE(68)，与 web ProfileMobile 68 同档（IdentityHero 移动端 72 的
- * 平台适配差异，圆环 +4 后整体视觉尺寸一致）。
+ * 无封面带、无头像压边环：Android/Figma 资料卡均直接以头像行起卡。
  */
 
 import { DesignConstants, lineHeightFor, textLineHeight } from '../../../constants/DesignConstants';
@@ -44,16 +41,6 @@ export struct ProfileIdentityCard {
     return AppThemeManager.getPaletteById(this.resolvedThemeId);
   }
 
-  /** web IdentityHero 移动端封面 h-23 = 92px（DesignConstants 无同档，按 token 组合表达） */
-  private getCoverHeight(): number {
-    return DesignConstants.SPACING.XXL * 3 - DesignConstants.SPACING.XS;
-  }
-
-  /** 头像环压封面 -40（web -mt-9 36 + ring-4） */
-  private getAvatarOverlap(): number {
-    return -(DesignConstants.SPACING.XXL + DesignConstants.SPACING.SM);
-  }
-
   @Builder
   private metricColumn(metric: ProfileMetricItem, showDivider: boolean) {
     Column({ space: DesignConstants.SPACING.SM }) {
@@ -80,34 +67,16 @@ export struct ProfileIdentityCard {
 
   build() {
     Column() {
-      // ===== 封面带（web h-23；主题 accent-soft → 表面色 柔和渐变） =====
-      Column()
-        .width('100%')
-        .height(this.getCoverHeight())
-        .linearGradient({
-          direction: GradientDirection.Bottom,
-          colors: [
-            [this.getPalette().accentMuted, 0.0],
-            [this.getPalette().surfaceIsland, 1.0]
-          ]
-        })
-
       Column() {
         // ===== 身份行：头像压封面 + 昵称/handle（底对齐） =====
         Row({ space: DesignConstants.SPACING.LG }) {
-          Stack() {
-            SystemAvatar({
-              avatarUrl: this.avatarUrl,
-              name: this.nickname,
-              avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.PROFILE,
-              shape: 'circle',
-              decorative: true
-            })
-          }
-          .padding(DesignConstants.SPACING.XS)
-          .borderRadius(DesignConstants.RADIUS.FULL)
-          .backgroundColor(this.getPalette().pageBackground)
-          .shadow(this.getPalette().surfaceShadow)
+          SystemAvatar({
+            avatarUrl: this.avatarUrl,
+            name: this.nickname,
+            avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.PROFILE,
+            shape: 'circle',
+            decorative: true
+          })
 
           Column({ space: DesignConstants.SPACING.HALF }) {
             Text(this.nickname || '未设置昵称')
@@ -128,11 +97,9 @@ export struct ProfileIdentityCard {
           }
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
-          .padding({ bottom: DesignConstants.SPACING.XS })
         }
         .width('100%')
-        .alignItems(VerticalAlign.Bottom)
-        .margin({ top: this.getAvatarOverlap() })
+        .alignItems(VerticalAlign.Center)
 
         // ===== 简介（12 / leading-relaxed） =====
         if (this.bio) {
@@ -140,6 +107,8 @@ export struct ProfileIdentityCard {
             .fontSize(DesignConstants.FONT.SIZE.SM)
             .lineHeight(lineHeightFor(DesignConstants.FONT.SIZE.SM, 1.625))
             .fontColor(this.getPalette().textSecondary)
+            .maxLines(3)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
             .width('100%')
             .margin({ top: DesignConstants.SPACING.MD })
         }
@@ -210,9 +179,10 @@ export struct ProfileIdentityCard {
       .width('100%')
       .alignItems(HorizontalAlign.Start)
       .padding({
+        top: DesignConstants.SPACING.LG,
         left: DesignConstants.SPACING.LG,
         right: DesignConstants.SPACING.LG,
-        bottom: DesignConstants.SPACING.LG2
+        bottom: DesignConstants.SPACING.LG
       })
     }
     .width('100%')

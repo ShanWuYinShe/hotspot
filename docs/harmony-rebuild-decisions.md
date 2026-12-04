@@ -72,3 +72,9 @@ Android MeMetrics 与 Figma 个人中心均无统计分隔线；鸿蒙资料卡�
 
 - 删除 `MomentFeedCard.buildPostCard` 及其 `postCard` 分支：旧图在上/作者行在下的卡片，全仓无调用方（首页已切 feedCard，附近/搜索用 overlay）。
 - 仅删死代码，不改视觉与交互。
+
+## 个人中心资料卡封面带 · 87:3393 / Android MeProfileCard
+
+鸿蒙资料卡顶部有一条 92 高的空渐变「封面带」+ 头像压边环，是 web IdentityHero 的叙事封面母题；Android `MeProfileCard` 与 Figma `87:3393` 都没有——卡内 padding lg 后直接是头像行（Android 64 / Figma 72，垂直居中）。
+
+采用 Android/Figma：删除封面带与头像环/压边，头像行垂直居中，简介限 3 行。登录卡与游客卡同步。
