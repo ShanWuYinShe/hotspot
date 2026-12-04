@@ -583,13 +583,21 @@ export struct MomentFeedCard {
 
       if (this.moment.images && this.moment.images.length > 0) {
         Stack({ alignContent: Alignment.Center }) {
-          if (this.isImageFailed(this.moment.images[0].url)) {
-            Column() {
-              this.imageFallback()
-            }
-            .width('100%')
-            .aspectRatio(1)
-          } else {
+          // 加载中/失败都有占位，避免白卡出现整块空白
+          Column() {
+            LucideIcon({
+              icon: AppIcon.PHOTO,
+              iconSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
+              color: this.getPalette().textSecondary
+            })
+              .opacity(DesignConstants.OPACITY.MUTED)
+          }
+          .width('100%')
+          .aspectRatio(1)
+          .justifyContent(FlexAlign.Center)
+          .backgroundColor(this.getPalette().surfaceSubtle)
+
+          if (!this.isImageFailed(this.moment.images[0].url)) {
             Image(ImageUrlUtil.optimized(MediaUrlUtil.normalize(this.moment.images[0].url), this.getOptimizedCoverWidth()))
               .width('100%')
               .aspectRatio(1)
@@ -616,7 +624,7 @@ export struct MomentFeedCard {
           .fontSize(DesignConstants.FONT.SIZE.MD)
           .fontColor(this.getPalette().textPrimary)
           .lineHeight(lineHeightFor(DesignConstants.FONT.SIZE.MD, DesignConstants.FONT.LINE_RATIO.CARD))
-          .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .width('100%')
@@ -678,7 +686,7 @@ export struct MomentFeedCard {
         Blank()
 
         if (this.moment.created_at) {
-          Text(this.formatTime(this.moment.created_at))
+          Text(formatFeedRelativeTime(this.moment.created_at))
             .fontSize(DesignConstants.FONT.SIZE.XS2)
             .fontColor(this.getPalette().textSecondary)
         }
@@ -777,7 +785,9 @@ export struct MomentFeedCard {
   }
 
   build() {
-    if (this.variant === 'postCard') {
+    if (this.variant === 'feedCard') {
+      this.buildFeedCard()
+    } else if (this.variant === 'postCard') {
       this.buildPostCard()
     } else if (this.variant === 'overlay') {
       if (this.dense && this.isOverlayFallback()) {
