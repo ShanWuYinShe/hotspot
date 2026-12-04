@@ -504,7 +504,11 @@ export struct NearbyPage {
       .width('100%')
       .alignItems(VerticalAlign.Center)
 
-      // Stats grid：三段统计 + 竖分割线（对齐前端 bg-border-default gap-px 网格语义）
+      // 与 Android NearbyStatsCard 对齐：头部与统计之间一条 SoftDivider，不做竖分割线
+      Divider()
+        .color(this.getCurrentThemePalette().borderColor)
+        .opacity(DesignConstants.OPACITY.MUTED)
+        .margin({ top: DesignConstants.SPACING.MD })
       Row({ space: DesignConstants.SPACING.MD }) {
         // 人（对齐前端 stats.nearby）
         Column({ space: DesignConstants.SPACING.SM2 }) {
@@ -522,13 +526,6 @@ export struct NearbyPage {
         .layoutWeight(1)
         .padding({ top: DesignConstants.SPACING.MD, bottom: DesignConstants.SPACING.MD })
 
-        // 分割竖线
-        Column()
-          .width(DesignConstants.BORDER_WIDTH.HAIRLINE)
-          .height(40) // 对齐前端 gap-px 网格线（随统计格内容高：数字 24 + 标签 11 + 间距 6）
-          .backgroundColor(this.getCurrentThemePalette().borderColor)
-          .opacity(DesignConstants.OPACITY.MUTED)
-
         // 瞬间（对齐前端 heroStats.active = moments.length）
         Column({ space: DesignConstants.SPACING.SM2 }) {
           Text(`${this.nearbyMoments.length}`)
@@ -545,20 +542,13 @@ export struct NearbyPage {
         .layoutWeight(1)
         .padding({ top: DesignConstants.SPACING.MD, bottom: DesignConstants.SPACING.MD })
 
-        // 分割竖线
-        Column()
-          .width(DesignConstants.BORDER_WIDTH.HAIRLINE)
-          .height(40)
-          .backgroundColor(this.getCurrentThemePalette().borderColor)
-          .opacity(DesignConstants.OPACITY.MUTED)
-
         // 在线
         Column({ space: DesignConstants.SPACING.SM2 }) {
           Text(`${this.getOnlineCount()}`)
             .fontSize(DesignConstants.FONT.SIZE.XXL)
             .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XXL))
             .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
-            .fontColor(this.getCurrentThemePalette().textPrimary)
+            .fontColor(this.getCurrentThemePalette().success)
           Text('在线')
             .fontSize(DesignConstants.FONT.SIZE.XS)
             .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
