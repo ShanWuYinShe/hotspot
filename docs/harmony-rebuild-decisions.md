@@ -56,3 +56,9 @@ Android MeMetrics 与 Figma 个人中心均无统计分隔线；鸿蒙资料卡�
 - 删除 ProfileIdentityCard / ProfileGuestView 的统计顶部线与列间竖线；
 - ExternalProfileView 同步删除竖分隔；
 - 三列统计改为 SpaceEvenly 对齐 Android。
+
+## 旧 UI 清理 · 第一批
+
+- 删除 `ProfileMomentGallery.ets`：个人页旧九宫格画廊，已被 ProfileMobile 的最近瞬间图墙取代，全仓无引用。
+- 删除 `ProfileContentAtoms` 中 `CompactStatItem` / `ProfileQuickAction` / `ProfileIntentCard`：旧个人页内容原子，全仓无引用；仅保留仍在用的 `ProfileMenuItem`。
+- 仅删死代码，不改视觉与交互。
