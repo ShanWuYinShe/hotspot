@@ -1437,7 +1437,7 @@ export struct SearchPage {
           .alignItems(HorizontalAlign.Start)
         }
 
-        // 热门动态：与首页同款整卡大图（4:5）
+        // 热门动态：Figma 87:4718 通栏白卡（作者行→2.2:1 图→正文→动作）
         if (this.hotMoments.length > 0) {
           Column({ space: DesignConstants.PAGE_SHELL.SECTION_INNER_GAP }) {
             this.buildDiscoverySectionHead(AppIcon.CHART, '热门动态')
@@ -1445,8 +1445,8 @@ export struct SearchPage {
               ForEach(this.hotMoments, (moment: MomentItem, index: number) => {
                 MomentFeedCard({
                   moment: moment,
-                  variant: 'overlay',
-                  overlayAspectRatio: 0.8,
+                  variant: 'feedCard',
+                  feedImageAspectRatio: 2.2,
                   priority: index < 2,
                   onOpenDetail: (item: MomentItem) => { this.openMomentDetail(item); }
                 })

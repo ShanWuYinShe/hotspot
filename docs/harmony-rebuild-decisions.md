@@ -78,3 +78,15 @@ Android MeMetrics 与 Figma 个人中心均无统计分隔线；鸿蒙资料卡�
 鸿蒙资料卡顶部有一条 92 高的空渐变「封面带」+ 头像压边环，是 web IdentityHero 的叙事封面母题；Android `MeProfileCard` 与 Figma `87:3393` 都没有——卡内 padding lg 后直接是头像行（Android 64 / Figma 72，垂直居中）。
 
 采用 Android/Figma：删除封面带与头像环/压边，头像行垂直居中，简介限 3 行。登录卡与游客卡同步。
+## 瞬间卡片统一 · 33:38424 / 87:3995 / 87:3257 / 87:4718
+
+Figma 最新稿里所有瞬间卡都是同一族「白卡：作者行 → 图 → 正文 → 元信息 → 动作」：首页双列方图、附近瞬间双列、我的瞬间双列、搜索热门动态通栏（2.2:1 图）。Android 的 `NearbyMomentCard` 仍是旧「图在上 + 作者行在下」。
+
+取舍：卡片视觉按 Figma（与已合并的首页 feedCard 一致），状态/分页/下拉刷新保留 Android 行为。
+
+- 附近枢纽预览、我的瞬间、附近瞬间列表、搜索热门动态全部切到 `MomentFeedCard.feedCard`；
+- 附近瞬间列表由「List 行切分 + 固定比例墙卡」改为 WaterFlow 真瀑布流承载变高卡；
+- 新增 `feedImageAspectRatio`（双列默认 1:1，搜索通栏 2.2）；
+- 删除旧实现：`MomentWallCard`、overlay 变体（`buildOverlayCard` / `buildOverlayTop` / `buildOverlayBottom` / `buildDenseTextCard` 及其 helper）、`dense` / `overlayAspectRatio` props、`MediaOverlayBadge`。
+
+待办：`MomentFeedCard` 的 default 变体（`cardContent` 等及 `imageMode/showTags/showLocationCard/showTime/showFavorite/textMaxLines/textFontSize`）已无调用方，下一批纯死代码删除。
