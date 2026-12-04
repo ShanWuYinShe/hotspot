@@ -525,7 +525,6 @@ export struct MomentPage {
           // Figma 87:3257 我的瞬间：与首页同款白卡（作者行→图→正文→元信息→动作）
           MomentFeedCard({
             moment: moment,
-            variant: 'feedCard',
             priority: index < 2,
             onImagePreview: (momentId: string, images: string[], imageIndex: number) => {
               this.previewImage(momentId, images, imageIndex);

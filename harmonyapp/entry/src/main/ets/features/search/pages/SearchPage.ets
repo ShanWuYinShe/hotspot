@@ -1445,7 +1445,6 @@ export struct SearchPage {
               ForEach(this.hotMoments, (moment: MomentItem, index: number) => {
                 MomentFeedCard({
                   moment: moment,
-                  variant: 'feedCard',
                   feedImageAspectRatio: 2.2,
                   priority: index < 2,
                   onOpenDetail: (item: MomentItem) => { this.openMomentDetail(item); }

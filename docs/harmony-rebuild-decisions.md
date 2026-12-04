@@ -89,4 +89,4 @@ Figma 最新稿里所有瞬间卡都是同一族「白卡：作者行 → 图 �
 - 新增 `feedImageAspectRatio`（双列默认 1:1，搜索通栏 2.2）；
 - 删除旧实现：`MomentWallCard`、overlay 变体（`buildOverlayCard` / `buildOverlayTop` / `buildOverlayBottom` / `buildDenseTextCard` 及其 helper）、`dense` / `overlayAspectRatio` props、`MediaOverlayBadge`。
 
-待办：`MomentFeedCard` 的 default 变体（`cardContent` 等及 `imageMode/showTags/showLocationCard/showTime/showFavorite/textMaxLines/textFontSize`）已无调用方，下一批纯死代码删除。
+`MomentFeedCard` 的 default 变体（`cardContent` 等 7 个 builder 及 7 个 props）与仅它引用的 `IntelligentLocationCard` 已无调用方，一并删除；组件收敛为单一 `feedCard` 布局，`variant` prop 移除。

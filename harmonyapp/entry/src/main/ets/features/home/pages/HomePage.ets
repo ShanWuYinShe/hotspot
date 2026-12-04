@@ -542,7 +542,6 @@ export struct HomePage {
               MomentFeedCard({
                 moment: moment,
                 // Figma 33:38424 首页白卡：作者行→方图→正文→标签/位置→动作
-                variant: 'feedCard',
                 // R6 首屏优先：首 2 张卡封面高清档 + 立即创建（ArkUI 无 fetchpriority，登记平台差异）
                 priority: columnIndex === 0 && columnMoments.indexOf(moment) < 2,
                 onOpenDetail: (m: MomentItem) => this.openMomentDetail(m)
