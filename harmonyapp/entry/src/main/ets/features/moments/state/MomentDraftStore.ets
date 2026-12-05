@@ -1,13 +1,11 @@
 /**
  * 发布瞬间草稿（模块级单例）——对齐 web `stores/composer.svelte.ts` 的草稿字段语义。
  *
- * 为什么不能放组件内：`CreateMomentSheet` 由 `bindSheet` 挂载，Sheet 关闭或切走即卸载，
- * 组件级 `@State` 随之销毁。**2026-10-20 端上实测**：在发布 Sheet 内填好正文后点
- * 「创建群组」（`onSwitchToGroup` → `AppRouter.push(CREATE_GROUP)`），再返回首页并重新
- * 打开发布 Sheet —— 正文、氛围、图片全部丢失，用户没有任何提示。
+ * 为什么不能放组件内：发布页 `CreateMomentPage` 是路由页，返回即销毁，组件级 `@State` 随之丢失；
+ * 用户从发布页跳去地图选点或被登录门禁拦下再回来时，正文、氛围、图片不应丢失。
  *
- * 因此草稿必须活在组件之外：Sheet 每次挂载时回填，字段变更时写透，**发布成功才清空**。
- * web 端同款机制（弹层关闭不丢稿、发布成功 clearDraft）是本次对齐的基准。
+ * 因此草稿必须活在组件之外：发布页进入时回填（仅创建态），字段变更时写透，**发布成功才清空**。
+ * web 端同款机制（离开不丢稿、发布成功 clearDraft）是对齐基准。
  */
 export class MomentDraftStore {
   private static instance: MomentDraftStore | null = null;

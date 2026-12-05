@@ -378,14 +378,14 @@ export interface ComponentConstants {
   INDICATOR_DOT_SIZE: number;
   /** 骨架屏卡片高度（100） */
   SKELETON_CARD_HEIGHT: number;
-  /** 骨架屏媒体块高度（180，瞬间卡图片占位） */
-  SKELETON_MEDIA_HEIGHT: number;
   /** 内容占位区高度（120，加载/空态占位） */
   PLACEHOLDER_AREA_HEIGHT: number;
   /** 大图占位高度（110，创建页图片区） */
   IMAGE_PLACEHOLDER_HEIGHT: number;
-  /** 照片缩略图尺寸（80，CreateMomentSheet 图片选择器网格） */
+  /** 照片缩略图尺寸（84，发布页图片行；对齐 Android PublishScreen 84dp） */
   IMAGE_THUMBNAIL_SIZE: number;
+  /** 发布正文输入区最小高度（150，对齐 Android PublishScreen 多行输入 150dp） */
+  PUBLISH_TEXT_AREA_HEIGHT: number;
   /** 分享卡高度（130） */
   SHARE_CARD_HEIGHT: number;
   /** 日志区高度（300，调试面板） */
@@ -796,12 +796,12 @@ const COMPONENT: ComponentConstants = {
   /** 状态指示点（6，在线/分组小圆点） */
   INDICATOR_DOT_SIZE: 6,
   SKELETON_CARD_HEIGHT: 100,
-  /** 骨架屏媒体块高度（180，瞬间卡图片占位） */
-  SKELETON_MEDIA_HEIGHT: 180,
   PLACEHOLDER_AREA_HEIGHT: 120,
   IMAGE_PLACEHOLDER_HEIGHT: 110,
-  /** 照片缩略图尺寸（80，CreateMomentSheet 图片选择器网格） */
-  IMAGE_THUMBNAIL_SIZE: 80,
+  /** 照片缩略图尺寸（84，发布页图片行；对齐 Android PublishScreen 84dp） */
+  IMAGE_THUMBNAIL_SIZE: 84,
+  /** 发布正文输入区最小高度（150，对齐 Android PublishScreen 多行输入 150dp） */
+  PUBLISH_TEXT_AREA_HEIGHT: 150,
   SHARE_CARD_HEIGHT: 130,
   LOG_AREA_HEIGHT: 300,
   LOADING_GLYPH_SIZE: 24,

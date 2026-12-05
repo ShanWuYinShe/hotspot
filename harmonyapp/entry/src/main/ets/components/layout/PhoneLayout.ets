@@ -6,7 +6,7 @@
  * 完整业务：
  * - 4 Tab（首页 / 附近 / 发布FAB / 消息 / 我的）对齐前端底栏导航
  * - 通知中心 / 通知 banner / 通知铃铛按钮
- * - Create Sheet（bindSheet 模式 + 中间「+」按钮）
+ * - 发布入口（悬浮 Dock 中间「+」按钮，推整页 CreateMomentPage，对齐 Android PublishScreen）
  * - 性能详情 overlay
  * - Login Prompt（未登录时包装消息 tab）
  * - Upgrade Banner（临时用户时包装消息 tab）
@@ -45,7 +45,6 @@ import { AppIcon } from '../SystemIcon';
 import { LucideIcon } from '../LucideIcon';
 import { AppRouter } from '../../core/router/AppRouter';
 import { PageNames, StorageKeys } from '../../constants/AppConstants';
-import { CreateMomentSheet } from '../../features/moments/components/CreateMomentSheet';
 import { AmbientBackdrop } from './AmbientBackdrop';
 import { DEFAULT_RESOLVED_THEME_ID } from '../../core/theme/AppThemeTypes';
 
@@ -68,10 +67,8 @@ const CREATE_TAB_INDEX: number = 2;
 export struct PhoneLayout {
   // 来自父组件（Index.ets）的 6 个核心状态
   @Link currentTabIndex: number;
-  @Link showCreateSheet: boolean;
   @Link showNotificationCenter: boolean;
   @Link showPerformanceDetails: boolean;
-  @Link isCreateTabPressed: boolean;
 
   // 来自父组件的只读状态
   @Prop unreadCount: number = 0;
@@ -151,7 +148,7 @@ export struct PhoneLayout {
           // 2026-10-19 IA 调整：此前直挂 NearbyUsersListPage，导致一级 Tab 的语义比落点窄
           // （点「附近」只看到人）。三个完整列表页仍是叶子页，从枢纽「查看全部」进入。
           TabContent() { NearbyPage() }.tabBar(this.TabBarBuilder(1))
-          TabContent() { Column() {} }.tabBar(this.CreateTabBuilder())
+          TabContent() { Column() {} }.tabBar(this.emptyCreateTabBar())
           TabContent() {
             if (this.isLoggedIn) {
               Column() {
@@ -212,7 +209,8 @@ export struct PhoneLayout {
         .divider({ strokeWidth: 0, color: DesignConstants.COLOR.TRANSPARENT, startMargin: 0, endMargin: 0 })
         .onChange((index: number) => {
           if (index === CREATE_TAB_INDEX) {
-            this.showCreateSheet = true;
+            // 发布是整页（对齐 Android PublishScreen），不再弹底部抽屉
+            AppRouter.push(PageNames.CREATE_MOMENT);
             return;
           }
           this.currentTabIndex = index;
@@ -330,15 +328,6 @@ export struct PhoneLayout {
       }
 
     }
-    .bindSheet($$this.showCreateSheet, this.CreateSheetContent(), {
-      // 92% 高完整表单 Sheet（对齐前端 CreateSheet Dialog side=bottom height:92%）
-      height: '92%',
-      dragBar: false,
-      showClose: false,
-      backgroundColor: this.getPalette().pageBackground,
-      // 键盘避让：输入框随键盘上移（沿用 LoginPromptView 先例）
-      keyboardAvoidMode: SheetKeyboardAvoidMode.TRANSLATE_AND_SCROLL
-    })
     .width('100%').height('100%')
     .backgroundColor(this.getPalette().pageBackground)
     .onAreaChange((_oldArea: Area, newArea: Area) => {
@@ -470,6 +459,11 @@ export struct PhoneLayout {
       top: DesignConstants.SPACING.XS,
       bottom: Math.max(this.safeAreaBottom, DesignConstants.SPACING.MD)
     })
+  }
+
+  /** 「发布」占位 TabContent 的空 tabBar：系统 tabBar 已 barHeight(0) 隐藏，发布入口由悬浮 Dock 中央钮承担 */
+  @Builder
+  emptyCreateTabBar() {
   }
 
   @Builder MobileDockItem(index: number) {
@@ -630,7 +624,7 @@ export struct PhoneLayout {
     .borderRadius(DesignConstants.RADIUS.FULL)
     .shadow(this.getPalette().elevatedShadow)
     .accessibilityText('发布动态')
-    // 按压反馈（对齐手机端 CreateTabBuilder FAB 语义）
+    // 按压反馈（缩放走 spring，reduced-motion 由系统设置处理）
     .scale(this.tabletFabPressed ?
       { x: DesignConstants.INTERACTION.SCALE_PRESSED_BUTTON, y: DesignConstants.INTERACTION.SCALE_PRESSED_BUTTON } :
       { x: 1, y: 1 })
@@ -648,55 +642,7 @@ export struct PhoneLayout {
       }
     })
     .onClick(() => {
-      this.showCreateSheet = true;
-    })
-  }
-
-  @Builder CreateTabBuilder() {
-    Column() {
-      Row() {
-        LucideIcon({
-          icon: AppIcon.ADD,
-          iconSize: DesignConstants.COMPONENT.ICON_SIZE_SM,
-          paletteRole: 'accentText'
-        })
-      }
-      .width(DesignConstants.LAYOUT.FAB_SIZE).height(DesignConstants.LAYOUT.FAB_SIZE)
-      .justifyContent(FlexAlign.Center)
-      .backgroundColor(this.getPalette().accentBackground)
-      .borderRadius(DesignConstants.RADIUS.FULL)
-      .scale(
-        this.isCreateTabPressed
-          ? { x: DesignConstants.INTERACTION.SCALE_PRESSED_BUTTON, y: DesignConstants.INTERACTION.SCALE_PRESSED_BUTTON }
-          : { x: 1, y: 1 }
-      )
-      .animation({
-        curve: curves.springMotion(
-          DesignConstants.INTERACTION.SPRING_RESPONSE_PRESS,
-          DesignConstants.INTERACTION.SPRING_DAMPING_PRESS
-        )
-      })
-      .onTouch((event: TouchEvent) => {
-        if (event.type === TouchType.Down) {
-          this.isCreateTabPressed = true;
-        } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-          this.isCreateTabPressed = false;
-        }
-      })
-    }
-    .height(DesignConstants.LAYOUT.MOBILE_BOTTOM_NAV_HEIGHT)
-    .justifyContent(FlexAlign.Center)
-    .accessibilityText('发布动态')
-    .onClick(() => {
-      this.showCreateSheet = true;
-    })
-  }
-
-  // 发动态完整表单 Sheet（对齐前端 CreateSheet；「创建群组」切路由页，分享位置入口在地图页）
-  @Builder CreateSheetContent() {
-    CreateMomentSheet({
-      onClose: () => { this.showCreateSheet = false; },
-      onSwitchToGroup: () => { AppRouter.push(PageNames.CREATE_GROUP); }
+      AppRouter.push(PageNames.CREATE_MOMENT);
     })
   }
 }

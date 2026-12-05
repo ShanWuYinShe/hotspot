@@ -8,7 +8,7 @@
 import { DesignConstants, textLineHeight } from '../constants/DesignConstants';
 import { AppIcon } from './SystemIcon';
 import { AppThemeManager } from '../core/theme/AppThemeManager';
-import { SystemButton } from './SystemButton';
+import { SystemButton, ButtonVariant } from './SystemButton';
 import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../core/theme/AppThemeTypes';
 import { LucideIcon } from './LucideIcon';
 import { EmptySpotlight } from './states/EmptySpotlight';
@@ -37,6 +37,8 @@ export struct EmptyState {
   @Prop spotlight: boolean = false;
   /** 图标底砖色调，默认中性软底（subtle） */
   @Prop iconTone: EmptyStateIconTone = 'subtle';
+  /** 动作按钮档位（对齐 Android EmptyState.actionVariant）：默认次级；页面级引导动作用 primary */
+  @Prop actionVariant: ButtonVariant = 'secondary';
   onAction?: () => void;
 
   @StorageProp(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
@@ -114,11 +116,11 @@ export struct EmptyState {
             .margin({ top: this.gapBeforeMessage() })
         }
 
-        // 动作按钮：次级小号 32（Android SystemButton SECONDARY / SM；设计稿 755:32 的重试钮同档）
+        // 动作按钮：小号 32，默认次级（Android SystemButton SECONDARY / SM；设计稿 755:32 的重试钮同档）
         if ((this.actionLabel ?? '').length > 0 && this.onAction) {
           SystemButton({
             label: this.actionLabel ?? '',
-            variant: 'secondary',
+            variant: this.actionVariant,
             buttonSize: 'small',
             onPress: () => {
               this.onAction?.();

@@ -121,7 +121,6 @@ struct Index {
   @State showNotificationCenter: boolean = false;
   @State showPerformanceDetails: boolean = false;
   @State showCreateSheet: boolean = false;
-  @State isCreateTabPressed: boolean = false;
 
   private stateManager = GlobalStateManager.getInstance();
   private webSocketService = WebSocketService.getInstance();
@@ -368,8 +367,13 @@ struct Index {
 
   private onCreateSheetRequested(): void {
     if (this.openCreateSheet) {
-      this.showCreateSheet = true;
       AppStorage.setOrCreate<boolean>(STORAGE_KEY_OPEN_CREATE_SHEET, false);
+      // 桌面侧栏保留三项创建菜单；手机 / 平板直接进发布整页（对齐 Android 发布为整页）
+      if (useSidebarChrome(this.currentBreakpoint, this.currentWidthVp)) {
+        this.showCreateSheet = true;
+      } else {
+        AppRouter.push(PageNames.CREATE_MOMENT);
+      }
     }
   }
 
@@ -909,10 +913,8 @@ struct Index {
           if (!useSidebarChrome(this.currentBreakpoint, this.currentWidthVp)) {
             PhoneLayout({
               currentTabIndex: $currentTabIndex,
-              showCreateSheet: $showCreateSheet,
               showNotificationCenter: $showNotificationCenter,
               showPerformanceDetails: $showPerformanceDetails,
-              isCreateTabPressed: $isCreateTabPressed,
               unreadCount: this.unreadCount.total_unread_count,
               visibleNotifications: this.visibleNotifications,
               isLoggedIn: this.isLoggedIn,

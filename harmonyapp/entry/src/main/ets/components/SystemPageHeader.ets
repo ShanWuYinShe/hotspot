@@ -169,6 +169,8 @@ export struct SystemPageHeader {
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
       .textAlign(this.titleAlign)
+      // 标题不参与收缩：行内副标题过长时由副标题一侧截断
+      .flexShrink(0)
   }
 
   @Builder
@@ -188,8 +190,11 @@ export struct SystemPageHeader {
         .fontColor(this.subtitleColor.length > 0 ? this.subtitleColor : this.getPalette().textSecondary)
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .flexShrink(1)
     }
     .alignItems(VerticalAlign.Center)
+    // 与标题同行时可收缩（长地名在胶囊内截断，不把标题挤出屏幕）
+    .flexShrink(this.subtitleInline ? 1 : 0)
     .padding(this.subtitleCapsule
       ? { left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM, top: DesignConstants.SPACING.HALF, bottom: DesignConstants.SPACING.HALF }
       : 0)

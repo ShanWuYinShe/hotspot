@@ -1,5 +1,5 @@
 // ==================== 领域实体定义 (Domain Entities) ====================
-import { AnnounceSeverity, GroupJoinMethod, GroupRole, Location, MessageMedia, MessageType, MomentImage, PaginatedData, Reaction, ReactionItem, RecommendationType, RelativeLocation, UserPresenceStatus } from './common';
+import { AnnounceSeverity, GroupJoinMethod, GroupRole, Location, MessageMedia, MessageType, MomentImage, PaginatedData, PrivacyLevel, Reaction, ReactionItem, RecommendationType, RelativeLocation, UserPresenceStatus } from './common';
 import { ForbiddenReason } from './user';
 
 
@@ -147,6 +147,9 @@ export interface MomentItem {
   /** 查看者→作者的双向关注关系（spec MomentItem.author_relation）：匿名/未登录为 null。
    *  可选声明：访客走 public 端点，响应里没有该键。 */
   author_relation?: UserRelationView | null;
+  /** 拥有者视角的可见范围（spec api_spec_moment.md「视角分离」：privacy_level 属拥有者数据，
+   *  仅 moments/fetch_created 等拥有者端点下发；公开端点响应里没有该键）。 */
+  privacy_level?: PrivacyLevel | null;
 }
 
 /** 瞬间作者关系视图（spec MomentItem.author_relation）。 */

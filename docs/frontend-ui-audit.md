@@ -122,7 +122,7 @@
 
 | 项 | 结果 |
 |---|---|
-| 整卡图片卡 | `MomentFeedCard variant='overlay'`（首页 4:5、我的瞬间 3:4）、`NearbyImageCard mediaOverlay`（三叶 3:4）、`MediaOverlay` 原语（顶/底遮罩、fallback 渐变+0.08 水印、强遮罩徽章、白图标操作键）；布局树实测 feed 0.800、网格 0.750；无 border；多图 1/N；fallback 主题色文字 |
+| 瞬间卡三族 | 白卡 `MomentFeedCard`（首页 / 附近预览 / 搜索热门动态）、紧凑媒体卡 `MomentWallCard`（附近瞬间，封面 8:9 + 遮罩信息）、4:5 封面砖 `MomentGridTile`（我的瞬间）；`NearbyImageCard mediaOverlay`（三叶等整卡图场景）、`MediaOverlay` 原语（顶/底遮罩、fallback 渐变+0.08 水印、强遮罩徽章、白图标操作键）；布局树实测 feed 0.800、封面砖 0.800；无 border；多图 1/N；fallback 主题色文字；瀑布流单卡宽由页面按实测墙宽显式下发（FlowItem 子节点 `width('100%')` 基准不可靠） |
 | 去页面级边框 | `SystemPageHeader` 去硬底边线；`DesktopLayout` 侧栏/主面板/顶栏去白浮卡、侧栏分组线删除；内容单元卡片保留并逐页登记 |
 | Tab 选中态 | `TabsPillGroup` variant（segmented/pills/underline）：segmented = 实底 + ✓ + semibold；布局树可见独立 ✓ 节点 |
 | 跨端 token | 新增 scrim/fallback/watermark 与 web 逐值一致（`check_scrim_parity.py` 6/6 PASS）；`check:theme` 四项全绿 |

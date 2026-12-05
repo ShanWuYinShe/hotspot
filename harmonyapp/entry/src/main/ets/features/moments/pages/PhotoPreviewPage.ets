@@ -1,6 +1,7 @@
 /**
- * 图片预览页面
- * 支持手势缩放、滑动切换
+ * 图片预览页面（对齐 Android FullscreenImageViewer）
+ * 纯黑底全屏大图：双指缩放 1–5 倍、放大后拖拽、双击 1 ↔ 2 倍、多图左右翻页；
+ * 右上角关闭钮，多图时底部居中「N / M」计数胶囊。不提供保存与分享。
  */
 
 import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';
@@ -11,6 +12,7 @@ import { AppRouter } from '../../../core/router/AppRouter';
 import { MediaUrlUtil } from '../../../core/utils/MediaUrlUtil';
 import { ImageUrlUtil } from '../../../core/utils/ImageUrlUtil';
 import { MotionUtil } from '../../../core/accessibility/MotionUtil';
+import { AppThemeVisuals } from '../../../core/theme/AppThemeVisuals';
 
 @Preview
 @Component
@@ -20,6 +22,7 @@ export struct PhotoPreviewPage {
   @State currentIndex: number = 0;
   @State momentId: string = '';
   private swiperController: SwiperController = new SwiperController();
+  @StorageLink('safeAreaBottom') safeAreaBottom: number = 0;
 
   @State scaleValue: number = 1;
   @State pinchValue: number = 1;
@@ -46,10 +49,6 @@ export struct PhotoPreviewPage {
     this.loadedFlags = next;
   }
 
-  private getSurfaceBorder(): string {
-    return DesignConstants.COLOR.OVERLAY_LIGHT;
-  }
-
   aboutToAppear(): void {
     SystemUiController.useSurface({
       baseColor: DesignConstants.COLOR.BLACK,
@@ -64,7 +63,8 @@ export struct PhotoPreviewPage {
 
   build() {
     NavDestination() {
-    Stack() {
+    // 顶对齐：关闭钮一行是自适应高度，默认居中会把它排到屏幕中部
+    Stack({ alignContent: Alignment.Top }) {
       // 黑色背景
       Column()
         .width('100%')
@@ -123,14 +123,14 @@ export struct PhotoPreviewPage {
                   .onActionUpdate((event: GestureEvent) => {
                     if (event) {
                       this.scaleValue = this.pinchValue * event.scale;
-                      // 限制缩放范围
-                      if (this.scaleValue < 0.5) this.scaleValue = 0.5;
-                      if (this.scaleValue > 3.0) this.scaleValue = 3.0;
+                      // 限制缩放范围 1–5 倍（对齐 Android FullscreenImageViewer）
+                      if (this.scaleValue < 1) this.scaleValue = 1;
+                      if (this.scaleValue > 5.0) this.scaleValue = 5.0;
                     }
                   })
                   .onActionEnd(() => {
-                    // 回弹效果：如果小于1则恢复到1
-                    if (this.scaleValue < 1) {
+                    // 回到 1 倍时归零位移
+                    if (this.scaleValue <= 1) {
                       this.getUIContext().animateTo({ duration: DesignConstants.ANIMATION.DURATION_MEDIUM, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN }, () => {
                         this.scaleValue = 1;
                         this.offsetX = 0;
@@ -204,6 +204,8 @@ export struct PhotoPreviewPage {
       .height('100%')
       .indicator(false)
       .loop(false)
+      // 放大状态下横向拖拽属于平移，不触发翻页（对齐 Android userScrollEnabled = scale <= 1）
+      .disableSwipe(this.scaleValue > 1)
       .onChange((index: number) => {
         this.currentIndex = index;
         // 切换页面时重置缩放
@@ -212,48 +214,52 @@ export struct PhotoPreviewPage {
         this.offsetY = 0;
       })
 
-      // 顶部关闭按钮：媒体镀铬白字（iconColor 逃逸口），透明底浮于照片上
+      // 右上角关闭按钮：透明底 + 白色图标（媒体镀铬），44 热区。
+      // 页面内容区本身已避开状态栏（黑底单独 expandSafeArea 延伸上去），所以只内缩 8，不再叠加 safeAreaTop
       Row() {
         SurfaceIconButton({
           icon: AppIcon.CLOSE,
           kind: 'neutral',
-          buttonSize: DesignConstants.LAYOUT.BACK_BUTTON_SIZE,
-          glyphSize: DesignConstants.FONT.SIZE.LG_PLUS,
+          buttonSize: DesignConstants.LAYOUT.MIN_HIT_TARGET,
+          glyphSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
           iconColor: DesignConstants.COLOR.MEDIA_CHROME_TEXT,
           accessibilityLabel: '关闭预览',
           onPress: () => {
             AppRouter.pop();
           }
         })
-        .margin({ left: DesignConstants.SPACING.LG, top: DesignConstants.SPACING.LG })
+        .margin({ right: DesignConstants.SPACING.SM })
       }
       .width('100%')
-      .alignItems(VerticalAlign.Top)
-      .position({ x: 0, y: 0 })
-      .hitTestBehavior(HitTestMode.Transparent) // 允许点击穿透到空白处（如果有）
+      .justifyContent(FlexAlign.End)
+      .padding({ top: DesignConstants.SPACING.SM })
+      .hitTestBehavior(HitTestMode.Transparent) // 空白区域点击穿透（单击退出预览）
 
-      // 底部页码指示器（凸起胶囊化）
-      Row() {
-        Text(`${this.currentIndex + 1} / ${this.images.length}`)
-          .fontColor(DesignConstants.COLOR.MEDIA_CHROME_TEXT)
-          .fontSize(DesignConstants.FONT.SIZE.MD)
-          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.MD))
-          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
-          .accessibilityText(`第 ${this.currentIndex + 1} 张，共 ${this.images.length} 张`)
-          .backgroundColor(DesignConstants.COLOR.OVERLAY_STRONG)
-          .padding({
-            left: DesignConstants.SPACING.LG,
-            right: DesignConstants.SPACING.LG,
-            top: DesignConstants.SPACING.SM,
-            bottom: DesignConstants.SPACING.SM
-          })
-          .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getSurfaceBorder() })
-          .borderRadius(DesignConstants.RADIUS.FULL)
-          .shadow(DesignConstants.SHADOW.SMALL) // 扁平设计无投影（对齐 SHADOW 全零契约）
+      // 多图时的页码胶囊：底部居中，导航条安全区上 16；黑 50% 底 + 白字 11 medium
+      if (this.images.length > 1) {
+        Column() {
+          Blank()
+          Text(`${this.currentIndex + 1} / ${this.images.length}`)
+            .fontColor(DesignConstants.COLOR.WHITE)
+            .fontSize(DesignConstants.FONT.SIZE.XS)
+            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+            .accessibilityText(`第 ${this.currentIndex + 1} 张，共 ${this.images.length} 张`)
+            .backgroundColor(AppThemeVisuals.withAlpha(DesignConstants.COLOR.BLACK, 0.5))
+            .padding({
+              left: DesignConstants.SPACING.SM2,
+              right: DesignConstants.SPACING.SM2,
+              top: DesignConstants.SPACING.XS,
+              bottom: DesignConstants.SPACING.XS
+            })
+            .borderRadius(DesignConstants.RADIUS.FULL)
+        }
+        .width('100%')
+        .height('100%')
+        .alignItems(HorizontalAlign.Center)
+        .padding({ bottom: this.safeAreaBottom + DesignConstants.SPACING.LG })
+        .hitTestBehavior(HitTestMode.None)
       }
-      .width('100%')
-      .justifyContent(FlexAlign.Center)
-      .position({ x: 0, y: '90%' })
     }
     .width('100%')
     .height('100%')
@@ -269,7 +275,8 @@ export struct PhotoPreviewPage {
       const params = context.pathInfo?.param as Record<string, Object> | undefined;
       if (params) {
         this.images = (params['images'] as string[]) || [];
-        this.currentIndex = (params['index'] as number) ?? 0;
+        const startIndex: number = (params['index'] as number) ?? 0;
+        this.currentIndex = Math.max(0, Math.min(startIndex, this.images.length - 1));
         this.momentId = (params['momentId'] as string) || '';
       }
     })

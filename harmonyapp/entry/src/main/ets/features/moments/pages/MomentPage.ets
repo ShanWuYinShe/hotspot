@@ -1,10 +1,11 @@
 /**
  * 我的瞬间（/me/moments）
  *
- * 对齐 web ProfilePage「我的瞬间」分区（components/profile/SectionMoments.svelte）：
- * - 页头 18/600，下方 pills tab（发布 / 喜欢 / 收藏，带计数）+ 右侧记录数
- * - 2 列卡片网格（复用 MomentFeedCard overlay 3:4，卡片本身即软岛）
- * - 空态 / 错误 / 首屏骨架与 web 同语义；发布动作保留页头右侧入口
+ * 结构对齐 Android MeMomentsScreen 与设计稿「我的瞬间」87:3257：
+ * - 页头（返回 + 标题）
+ * - 筛选行：发布 / 喜欢 / 收藏 胶囊（带已加载数）+ 右侧「共 N 则记录」
+ * - 两列 4:5 封面砖网格（MomentGridTile），底部为加载更多 / 到底提示
+ * - 加载 / 失败 / 空态与分页行为跟 Android；「喜欢」档为鸿蒙已有能力，保留
  *
  * 数据分别来自 moments/fetch_created、users/fetch_reacted_moments、moments/fetch_favorites。
  */
@@ -21,19 +22,18 @@ import {
 } from '../../../core/types/api';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
 import { EmptyState, LoadingMoreIndicator, RefreshIndicator, ErrorState } from '../../../components/EmptyState';
-import { Skeleton } from '../../../components/states/Skeleton';
-import { SkeletonShimmer } from '../../../components/states/SkeletonShimmer';
+import { SystemLoadingView } from '../../../components/SystemLoadingView';
 import { ListEnd } from '../../../components/ListEnd';
 import { PageShellContainer } from '../../../components/PageShellContainer';
 import { TabsPillGroup, TabItem } from '../../../components/TabsPillGroup';
-import { SystemButton } from '../../../components/SystemButton';
 import { AppIcon } from '../../../components/SystemIcon';
-import { MomentFeedCard } from '../../../components/MomentFeedCard';
+import { LucideIcon } from '../../../components/LucideIcon';
+import { MomentGridTile } from '../components/MomentGridTile';
 import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';
 import type { BreakpointType } from '../../../core/responsive/Breakpoint';
 import { BasicDataSource } from '../../../core/utils/BasicDataSource';
 import { SystemToast } from '../../../components/SystemToast';
-import { AppRouter, LoginRouteParam, PhotoPreviewRouteParam } from '../../../core/router/AppRouter';
+import { AppRouter, LoginRouteParam, MomentDetailRouteParam } from '../../../core/router/AppRouter';
 import { SafeAreaUtils } from '../../../core/utils/SafeAreaUtils';
 import { SystemUiController } from '../../../core/utils/SystemUiController';
 import { AppThemeManager } from '../../../core/theme/AppThemeManager';
@@ -82,7 +82,15 @@ export struct MomentPage {
   @State isLoading: boolean = true;
   @State isRefreshing: boolean = false;
   @State isLoadingMore: boolean = false;
+  /** 触底加载更多失败：网格底部给行内失败态 + 重试（不清空已加载内容） */
+  @State loadMoreError: boolean = false;
+  /** 正在首次加载的档位（-1 = 无）：该档显示加载态，避免先闪一下空态；按档记录，快速连切时不会卡在加载态 */
+  @State loadingTab: number = -1;
   @State errorMessage: string = '';
+  /** 网格滚动器：切换档位时回到顶部（对齐 Android requestScrollToItem(0)） */
+  private gridScroller: Scroller = new Scroller();
+  /** 网格当前是否已挂载（未挂载时滚动器未绑定，调用滚动会抛错） */
+  private gridMounted: boolean = false;
 
   async aboutToAppear() {
     SystemUiController.syncWithCurrentTheme();
@@ -238,12 +246,15 @@ export struct MomentPage {
       if (replace) {
         this.errorMessage = result.message;
         this.setTabData(tab, [], '', false);
+      } else {
+        this.loadMoreError = true;
       }
       return;
     }
     const existing = replace ? [] : this.itemsForTab(tab);
     const nextItems = existing.concat(result.items);
     this.setTabData(tab, nextItems, result.nextCursor, result.nextCursor.length > 0);
+    this.loadMoreError = false;
   }
 
   private cursorForTab(tab: number): string {
@@ -271,9 +282,18 @@ export struct MomentPage {
       return;
     }
     this.activeTab = index;
+    this.loadMoreError = false;
     this.refreshDataSource();
+    if (this.gridMounted) {
+      this.gridScroller.scrollTo({ xOffset: 0, yOffset: 0 });
+    }
     if (!this.loadedTabs[index]) {
-      this.loadTab(index, true);
+      this.loadingTab = index;
+      this.loadTab(index, true).then(() => {
+        if (this.loadingTab === index) {
+          this.loadingTab = -1;
+        }
+      });
     }
   }
 
@@ -322,42 +342,57 @@ export struct MomentPage {
     AppRouter.push(PageNames.LOGIN, lp);
   }
 
-  private previewImage(momentId: string, images: string[], index: number) {
-    const previewParams = new PhotoPreviewRouteParam();
-    previewParams.momentId = momentId;
-    previewParams.images = images;
-    previewParams.index = index;
-    AppRouter.push(PageNames.PHOTO_PREVIEW, previewParams);
+  private openMomentDetail(moment: MomentItem): void {
+    if (!moment.moment_id) {
+      return;
+    }
+    const params = new MomentDetailRouteParam();
+    params.momentId = moment.moment_id;
+    AppRouter.push(PageNames.MOMENT_DETAIL, params);
   }
 
-  private getTabCountLabel(): string {
+  private getEmptyIcon(): AppIcon {
     if (this.activeTab === TAB_LIKED) {
-      return '最近收藏的灵感';
+      return AppIcon.HEART;
     }
     if (this.activeTab === TAB_SAVED) {
-      return '可随时继续整理';
+      return AppIcon.BOOKMARK;
     }
-    return `共 ${this.posts.length} 则记录`;
+    return AppIcon.PHOTO;
   }
 
+  /** 空态文案：发布 / 收藏两档与 Android 一致；「喜欢」档为鸿蒙已有能力，文案同构 */
   private getEmptyTitle(): string {
     if (this.activeTab === TAB_LIKED) {
       return '还没有喜欢的瞬间';
     }
     if (this.activeTab === TAB_SAVED) {
-      return '还没有收藏的瞬间';
+      return '还没有收藏过瞬间';
     }
-    return '这里还没有瞬间';
+    return '还没有发布过瞬间';
   }
 
   private getEmptyMessage(): string {
     if (this.activeTab === TAB_LIKED) {
-      return '在附近遇到心动的瞬间，点亮爱心后会出现在这里。';
+      return '在瞬间详情里点亮爱心，之后可以在这里快速找到。';
     }
     if (this.activeTab === TAB_SAVED) {
-      return '看到想留住的内容时，点击收藏即可在这里继续整理。';
+      return '在瞬间详情里收藏喜欢的内容，之后可以在这里快速找到。';
     }
-    return '从一次路过、一次相遇开始记录。';
+    return '发布的内容会按时间倒序出现在这里，包括仅自己可见的私密瞬间。';
+  }
+
+  /** 空态动作：发布档给发布入口（页头不再带发布钮），其余档与 Android 一致为刷新 */
+  private getEmptyActionLabel(): string {
+    return this.activeTab === TAB_POSTS ? '发布瞬间' : '刷新';
+  }
+
+  private onEmptyAction(): void {
+    if (this.activeTab === TAB_POSTS) {
+      this.openComposer();
+    } else {
+      this.refreshActive();
+    }
   }
 
   build() {
@@ -369,26 +404,18 @@ export struct MomentPage {
             backgroundVariant: 'transparent',
             showBackButton: true,
             onBack: () => { AppRouter.pop(); }
-          }) {
-            SystemButton({
-              label: '发布',
-              variant: 'primary',
-              buttonSize: 'small',
-              pill: true,
-              disabled: this.isLoading,
-              onPress: () => { this.openComposer(); }
-            })
-          }
+          })
 
-          Row({ space: DesignConstants.SPACING.MD }) {
+          // 筛选行：左胶囊（发布 N / 喜欢 N / 收藏 N，N = 该档已加载数），右「共 N 则记录」
+          Row() {
             Scroll() {
               TabsPillGroup({
                 variant: 'pills',
                 freeWidth: true,
                 tabs: [
-                  { label: '发布', count: this.posts.length },
-                  { label: '喜欢', count: this.liked.length },
-                  { label: '收藏', count: this.saved.length }
+                  { label: `发布 ${this.posts.length}` },
+                  { label: `喜欢 ${this.liked.length}` },
+                  { label: `收藏 ${this.saved.length}` }
                 ] as TabItem[],
                 activeIndex: this.activeTab,
                 actions: {
@@ -401,25 +428,29 @@ export struct MomentPage {
             .align(Alignment.Start)
             .layoutWeight(1)
 
-            if (!this.isLoading && this.isLoggedIn && this.errorMessage.length === 0) {
-              Text(this.getTabCountLabel())
-                .fontSize(DesignConstants.FONT.SIZE.XS)
-                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
-                .fontColor(this.getCurrentThemePalette().textSecondary)
-                .maxLines(1)
-                .flexShrink(0)
-            }
+            LucideIcon({
+              icon: AppIcon.CALENDAR,
+              iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
+              color: this.getCurrentThemePalette().textSecondary
+            })
+              .margin({ left: DesignConstants.SPACING.SM })
+            Text(`共 ${this.activeItems().length} 则记录`)
+              .fontSize(DesignConstants.FONT.SIZE.XS)
+              .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+              .fontColor(this.getCurrentThemePalette().textSecondary)
+              .maxLines(1)
+              .flexShrink(0)
+              .margin({ left: DesignConstants.SPACING.SM2 })
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
-          .padding({
-            top: DesignConstants.SPACING.SM,
-            bottom: DesignConstants.SPACING.MD
-          })
+          .padding({ top: DesignConstants.SPACING.SM2, bottom: DesignConstants.SPACING.SM2 })
 
-          if (this.isLoading) {
-            this.buildSkeletonGrid()
+          if (this.isLoading || this.loadingTab === this.activeTab) {
+            SystemLoadingView({ message: '正在加载瞬间…' })
+              .layoutWeight(1)
           } else if (!this.isLoggedIn) {
+            // 访客态（鸿蒙已有引导，Android 由根门禁拦截）：保留登录引导
             EmptyState({
               spotlight: true,
               icon: AppIcon.PERSON,
@@ -437,23 +468,17 @@ export struct MomentPage {
               .layoutWeight(1)
           } else if (this.activeItems().length === 0) {
             EmptyState({
-              spotlight: true,
-              icon: this.activeTab === TAB_LIKED ? AppIcon.HEART : (this.activeTab === TAB_SAVED ? AppIcon.BOOKMARK : AppIcon.PHOTO),
+              icon: this.getEmptyIcon(),
               title: this.getEmptyTitle(),
               message: this.getEmptyMessage(),
-              actionLabel: this.activeTab === TAB_POSTS ? '发布第一条' : '',
-              onAction: () => { if (this.activeTab === TAB_POSTS) { this.openComposer(); } }
+              actionLabel: this.getEmptyActionLabel(),
+              onAction: () => { this.onEmptyAction(); }
             })
               .layoutWeight(1)
           } else {
             Refresh({ refreshing: $$this.isRefreshing, builder: RefreshIndicator }) {
               Column() {
                 this.buildMomentGrid()
-                if (this.isLoadingMore) {
-                  LoadingMoreIndicator()
-                } else if (!this.activeHasMore()) {
-                  ListEnd()
-                }
               }
               .width('100%')
               .height('100%')
@@ -471,74 +496,54 @@ export struct MomentPage {
     .hideTitleBar(true)
   }
 
-  @Builder
-  private buildSkeletonGrid() {
-    // 与真实 2 列卡同栅格（骨架→内容零位移）。用行布局而非 Grid：
-    // SkeletonShimmer 的外层 Column 不锁定高度，子 Grid 的 layoutWeight 会塌成 0。
-    Column() {
-      SkeletonShimmer({ active: true }) {
-        Column({ space: DesignConstants.SPACING.MD2 }) {
-          ForEach([0, 1, 2], (row: number) => {
-            Row({ space: DesignConstants.SPACING.MD2 }) {
-              ForEach([0, 1], (col: number) => {
-                Column({ space: DesignConstants.SPACING.SM }) {
-                  Skeleton({
-                    blockWidth: '100%',
-                    blockHeight: DesignConstants.COMPONENT.SKELETON_MEDIA_HEIGHT,
-                    cornerRadius: DesignConstants.SHAPE.CARD
-                  })
-                  Skeleton({
-                    blockWidth: '72%',
-                    blockHeight: DesignConstants.FONT.SIZE.SM,
-                    cornerRadius: DesignConstants.RADIUS.SM
-                  })
-                }
-                .layoutWeight(1)
-                .alignItems(HorizontalAlign.Start)
-              }, (col: number) => `my-moment-skeleton-${row}-${col}`)
-            }
-            .width('100%')
-            .alignItems(VerticalAlign.Top)
-          }, (row: number) => `my-moment-skeleton-row-${row}`)
-        }
-        .width('100%')
-        .padding({ top: DesignConstants.SPACING.SM })
-        .accessibilityText('正在加载我的瞬间')
-      }
-    }
-    .layoutWeight(1)
-    .width('100%')
-  }
-
-
+  /** 两列 4:5 封面砖网格（间距 12，与 Android LazyVerticalGrid 同栅格）；分页状态条是跨列页脚，随内容滚动 */
   @Builder
   private buildMomentGrid() {
-    WaterFlow() {
+    WaterFlow({
+      scroller: this.gridScroller,
+      footer: () => { this.buildGridFooter(); }
+    }) {
       LazyForEach(this.momentsDataSource, (moment: MomentItem, index: number) => {
         FlowItem() {
-          // Figma 87:3257 我的瞬间：与首页同款白卡（作者行→图→正文→元信息→动作）
-          MomentFeedCard({
+          MomentGridTile({
             moment: moment,
             priority: index < 2,
-            onImagePreview: (momentId: string, images: string[], imageIndex: number) => {
-              this.previewImage(momentId, images, imageIndex);
-            }
+            onTap: (item: MomentItem) => { this.openMomentDetail(item); }
           })
         }
       }, (moment: MomentItem) => moment.moment_id)
     }
     .columnsTemplate('1fr 1fr')
-    .columnsGap(DesignConstants.SPACING.MD2)
-    .rowsGap(DesignConstants.SPACING.MD2)
+    .columnsGap(DesignConstants.SPACING.MD)
+    .rowsGap(DesignConstants.SPACING.MD)
     .width('100%')
     .layoutWeight(1)
     .cachedCount(4)
     .edgeEffect(EdgeEffect.None)
     .scrollBar(BarState.Off)
     .padding({
-      bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, 0)
+      top: DesignConstants.SPACING.SM,
+      bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.XXL, 0)
     })
+    .onAppear(() => { this.gridMounted = true; })
+    .onDisAppear(() => { this.gridMounted = false; })
     .onReachEnd(() => { this.loadMore(); })
+  }
+
+  /** 分页状态条：加载更多 → 行内失败（可重试，不清空已加载内容）→ 到底提示 */
+  @Builder
+  private buildGridFooter() {
+    if (this.isLoadingMore) {
+      LoadingMoreIndicator()
+    } else if (this.loadMoreError) {
+      ErrorState({
+        message: '加载失败',
+        wrapContent: true,
+        onRetry: () => { this.loadMore(); }
+      })
+    } else if (!this.activeHasMore()) {
+      ListEnd()
+    }
   }
 }
 

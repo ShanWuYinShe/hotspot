@@ -56,11 +56,6 @@ export struct NearbyImageCard {
   @Prop badgeVariant: 'glass' | 'accent' = 'glass';
   @Prop badgeAlign: 'topRight' | 'topLeft' = 'topRight';
   @Prop disabled: boolean = false;
-  /**
-   * R2 整卡图片卡模式（Image-first，BRIEF §A）：图片铺满圆角卡，footer 内容覆盖在
-   * 底部遮罩上（白字/白图标），去掉不透明托盘与描边；no-image 时用主题 fallback
-   * + 主题文字色。调用方 footer 需根据 onMediaStateChange 切换文字色。
-   */
   /** R2 整卡图片卡模式（Image-first，BRIEF §A）：图片铺满圆角卡，footer 内容覆盖在
    * 底部遮罩上（白字/白图标），去掉不透明托盘与描边；no-image 时用主题 fallback
    * + 主题文字色。注意：不能命名 overlay（与 ArkUI 内置 overlay 属性冲突）。 */
@@ -267,6 +262,9 @@ export struct NearbyImageCard {
           .onComplete(() => { this.imageLoaded = true; })
           .onError(() => {
             this.imageFailed = true;
+            // 失败即切到 fallback：遮罩随之撤掉，必须同步通知调用方把 footer 换成主题文字色，
+            // 否则白字会留在浅色兜底上（附近瞬间墙端上实测）
+            this.notifyMediaState();
           })
 
         // overlay 模式用 R2 顶/底遮罩（下方统一叠加）；旧托盘模式保留轻渐变

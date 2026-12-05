@@ -1,74 +1,54 @@
 /**
  * 附近瞬间页面（术语与 web 统一：spec 权威术语为「生活瞬间」；原「附近动态」已改名）
- * 展示热门话题、推荐用户、热门瞬间
+ * 结构对齐 Android NearbyMomentsScreen 与设计稿「附近瞬间」87:3995：
+ * 页头（返回 + 标题 + 行内定位胶囊）→ 筛选胶囊（全部 + 数据派生标签）→ 两列瞬间墙卡
+ * （MomentWallCard）。本页是二级页：带返回、不显示底部 Dock。
  */
 
-import { GlobalStateManager, KEY_CURRENT_LOCATION, KEY_BROWSE_ANCHOR, KEY_IS_LOGGED_IN } from '../../../core/state/GlobalStateManager';
+import { GlobalStateManager, KEY_CURRENT_LOCATION, KEY_BROWSE_ANCHOR } from '../../../core/state/GlobalStateManager';
 import { PageShellContainer } from '../../../components/PageShellContainer';
 import type { BreakpointType } from '../../../core/responsive/Breakpoint';
-import { useMasterDetail, isDesktopForm } from '../../../core/responsive/Breakpoint';
+import { isDesktopForm } from '../../../core/responsive/Breakpoint';
 import { LocationInfo } from '../../../core/location/LocationUtil';
 import { ApiClient } from '../../../core/api/ApiClient';
 import { getErrorMessage } from '../../../core/network/ApiErrorUtil';
-import { AppRouter, ChatRouteParam, GroupDetailRouteParam, LoginRouteParam, MomentDetailRouteParam, PhotoPreviewRouteParam, ProfileRouteParam } from '../../../core/router/AppRouter';
+import { AppRouter, MomentDetailRouteParam } from '../../../core/router/AppRouter';
 import { PageNames, DefaultConfig } from '../../../constants/AppConstants';
-import { interactionActions } from '../../../core/state/InteractionActions';
-import { InteractionStateStore, UserRelationState } from '../../../core/state/InteractionStateStore';
+import { InteractionStateStore } from '../../../core/state/InteractionStateStore';
 import {
   MomentItem,
   GeoPoint, PaginationParams,
   FetchNearbyMomentsRequest,
   ApiResponse, PaginatedData
 } from '../../../core/types/api';
-import { curves } from '@kit.ArkUI';
-import { LocationUtil } from '../../../core/location/LocationUtil';
-import { SystemAvatar } from '../../../components/SystemAvatar';
-import { SystemCard, CardVariant } from '../../../components/SystemCard';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
-import { SystemToast } from '../../../components/SystemToast';
 import { SystemPageHeader } from '../../../components/SystemPageHeader';
 import { TabsPillGroup, TabItem } from '../../../components/TabsPillGroup';
-import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';
+import { DesignConstants } from '../../../constants/DesignConstants';
 import { MotionUtil } from '../../../core/accessibility/MotionUtil';
 import { BackToTopButton } from '../../../components/BackToTopButton';
 import { ListEnd } from '../../../components/ListEnd';
 import { AppIcon } from '../../../components/SystemIcon';
-import { MomentFeedCard } from '../../../components/MomentFeedCard';
+import { MomentWallCard } from '../components/MomentWallCard';
 import { LoadingUtil } from '../../../core/utils/LoadingUtil';
 import { BasicDataSource } from '../../../core/utils/BasicDataSource';
 import { SystemUiController } from '../../../core/utils/SystemUiController';
 import { SafeAreaUtils } from '../../../core/utils/SafeAreaUtils';
 import { EmptyState, RefreshIndicator, LoadingMoreIndicator, ErrorState } from '../../../components/EmptyState';
-import { SystemButton } from '../../../components/SystemButton';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import pasteboard from '@ohos.pasteboard';
-import { AppThemeManager } from '../../../core/theme/AppThemeManager';
-import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../../../core/theme/AppThemeTypes';
-import { LucideIcon } from '../../../components/LucideIcon';
 
 const DOMAIN_NUMBER: number = 0xFF11;
 const TAG: string = 'MomentsFeedPage';
 
-class SearchParams {
-  keyword: string = '';
-}
-
-
 @Preview
 @Component
 export struct MomentsFeedPage {
-  @State userRowPressed: boolean = false;
-  @StorageLink(KEY_IS_LOGGED_IN) isLoggedIn: boolean = false;
   @StorageLink(KEY_BROWSE_ANCHOR) browseAnchor: LocationInfo | null = null;
   @StorageLink(KEY_CURRENT_LOCATION) currentLocation: LocationInfo | null = null;
-  @StorageLink('safeAreaTop') safeAreaTop: number = 0;
   @StorageLink('safeAreaBottom') safeAreaBottom: number = 0;
-  @StorageLink(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
-  @StorageLink('interaction_user_state') userStateMap: Record<string, UserRelationState> = {};
-  @StorageProp('isTablet') isTablet: boolean = false;
   @StorageProp('currentBreakpoint') currentBreakpoint: BreakpointType = 'sm';
   @StorageProp('currentWidthVp') currentWidthVp: number = 0;
-  /** 作为路由页 push 时显示返回按钮（tab 场景隐藏，对齐前端 /nearby/moments 独立页） */
+  /** 作为路由页 push 时显示返回按钮（桌面布局内嵌时隐藏） */
   @Prop showBackButton: boolean = false;
 
   @State isLoading: boolean = true;
@@ -88,6 +68,8 @@ export struct MomentsFeedPage {
   @State private enterOffset: number = 0;
   @State private showBackToTop: boolean = false;
   @State private viewportHeight: number = 0;
+  /** 瀑布流实际宽（vp），由 onAreaChange 回写；单卡宽按它均分后显式下发给卡片 */
+  @State private wallWidth: number = 0;
   private backToTopScroller: Scroller = new Scroller();
   private enterPlayed: boolean = false;
   /** 动态 tag 列表（从前 N 条 moment.tags 聚合去重，对齐前端 moments tagsList 派生模式） */
@@ -98,13 +80,14 @@ export struct MomentsFeedPage {
   // 「热门」（算法轴）与「关注」（关系轴）归首页两个段（首页「发现」/「关注」）。
   // 标签药片（hotTags）保留为筛选维度。
 
-  /** 位置行副标题（对齐前端 nearby/moments subtitle：{locationName} · 5km 内 / 5km 内） */
+  /** 行内定位胶囊文案（对齐 Android NearbyLocationChip：{位置} · 5km 内 · N 则） */
   private getLocationSubtitle(): string {
     const name = (this.browseAnchor ?? this.currentLocation)?.locationName ?? '';
-    return name.length > 0 ? `${name} · 5km 内` : '5km 内';
+    const base = name.length > 0 ? `${name} · 5km 内` : '附近 · 5km 内';
+    return this.hotMoments.length > 0 ? `${base} · ${this.hotMoments.length} 则` : base;
   }
 
-  /** 标签药片客户端过滤：activeTag 为空（未选/再次点击取消）时恢复全部 */
+  /** 标签药片客户端过滤：activeTag 为空（未选）时恢复全部 */
   private getVisibleMoments(): MomentItem[] {
     if (!this.activeTag) {
       return this.hotMoments;
@@ -132,7 +115,7 @@ export struct MomentsFeedPage {
     }
   }
 
-  /** 同步过滤到 LazyForEach 数据源（activeTag 变更/数据加载后调用，保持虚拟化列表与筛选一致） */
+  /** 同步过滤到数据源（activeTag 变更/数据加载后调用，保持数据源与筛选一致） */
   private refreshVisibleDataSource(): void {
     this.hotMomentsDataSource.setData(this.getVisibleMoments());
   }
@@ -144,14 +127,6 @@ export struct MomentsFeedPage {
 
   aboutToDisappear(): void {
     this.isDestroyed = true;
-  }
-
-  private getCurrentThemePalette() {
-    return AppThemeManager.getPaletteById(this.resolvedThemeId);
-  }
-
-  private getSurfaceBorder(): string {
-    return this.getCurrentThemePalette().borderColor;
   }
 
   private hasAnyData(): boolean {
@@ -188,7 +163,7 @@ export struct MomentsFeedPage {
     this.nextCursor = response.data?.next_cursor ?? '';
   }
 
-  /** 触底加载更多（cursor 分页）：按当前 tab 走同源接口，追加并同步 tag 过滤与互动态 */
+  /** 触底加载更多（cursor 分页）：追加并同步 tag 过滤与互动态 */
   private async loadMoreMoments(): Promise<void> {
     if (this.isLoadingMore || !this.hasMore || this.isLoading) return;
     const version = this.loadVersion;
@@ -221,7 +196,7 @@ export struct MomentsFeedPage {
     }
   }
 
-  /** 数据加载版本号：快速切 tab 时旧响应不覆盖新 tab 内容 */
+  /** 数据加载版本号：快速刷新时旧响应不覆盖新内容 */
   private loadVersion: number = 0;
 
   private async loadData(refresh: boolean = false): Promise<void> {
@@ -289,6 +264,16 @@ export struct MomentsFeedPage {
     });
   }
 
+  /** 筛选胶囊切换（对齐前端 activeTag === id ? null : id；组件只派发未选中项的点击） */
+  private onFilterChange(index: number): void {
+    const tag = index <= 0 ? '' : (this.hotTags[index - 1] ?? '');
+    this.activeTag = tag;
+    this.refreshVisibleDataSource();
+    // 内容替换（标签筛选）：重播进场
+    this.resetContentEnter();
+    this.playContentEnter();
+  }
+
   // 注意：overlay builder 不能返回空——空 overlay 节点会拦截下层点击/滚动手势
   // （实测搜索结果 Tab、结果行点击全部失效）。始终渲染全屏 Row + HitTestMode.Transparent，
   // 空白区域手势穿透，按钮区域可点。
@@ -311,167 +296,140 @@ export struct MomentsFeedPage {
   }
 
   build() {
-  NavDestination() {
-  PageShellContainer({ variant: 'feed-medium', currentBreakpoint: this.currentBreakpoint}) {
-    Column() {
-      // 粘性头部：标题(走 SystemPageHeader) + 搜索栏 + 标签栏（对齐前端 nearby/moments 页 headerContent）
-      Column() {
-        // 标题行 —— 统一走 SystemPageHeader（标题 24pt + 位置行副标题 + 内容数 trailing，
-        // 对齐前端 nearby/moments PageHeader：titleSize 2xl + MapPin 图标 + {位置} · 5km 内）
-        SystemPageHeader({
-          title: '附近瞬间',
-          subtitle: this.getLocationSubtitle(),
-          subtitleIcon: AppIcon.LOCATION,
-          backgroundVariant: 'transparent',
-          showBackButton: this.showBackButton,
-          onBack: this.showBackButton ? () => { AppRouter.pop(); } : null
-        }) {
-          if (this.getVisibleMoments().length > 0) {
-            // 已加载数量（cursor 分页）：还有更多时以「+」标注，计数诚实（审查 P2）
-            Text(this.hasMore ?
-              `${this.getVisibleMoments().length}+ 条内容` :
-              `${this.getVisibleMoments().length} 条内容`)
-              .fontSize(DesignConstants.FONT.SIZE.SM)
-              .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
-              .fontColor(this.getCurrentThemePalette().textSecondary)
-          }
-        }
-
-        // 搜索栏（对齐前端：search icon + input + clear button）
-        Row({ space: DesignConstants.SPACING.MD }) {
-          LucideIcon({
-              icon: AppIcon.SEARCH,
-              iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
-              color: this.getCurrentThemePalette().textSecondary
-            })
-          Text('搜索用户、动态、地点或话题')
-            .fontSize(DesignConstants.FONT.SIZE.SM)
-            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
-            .fontColor(this.getCurrentThemePalette().textSecondary)
-            .layoutWeight(1)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-        }
-        .height(DesignConstants.COMPONENT.INPUT_HEIGHT)
-        .backgroundColor(this.getCurrentThemePalette().inputBackgroundColor)
-        .borderRadius(DesignConstants.SHAPE.INPUT)
-        .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getSurfaceBorder() })
-        .onClick(() => { AppRouter.push(PageNames.SEARCH); })
-        .margin({ top: DesignConstants.SPACING.SM, bottom: DesignConstants.SPACING.XS })
-
-        // 动态 tag 药片（对齐前端 nearby/moments tags 药片栏；hotTags 由 hotMoments 派生）
-        if (this.hotTags.length > 0) {
-          TabsPillGroup({
-            variant: 'pills',
-            freeWidth: true,
-            // 对齐 web nearby/moments：始终有「全部」档，再跟热门 tag
-            tabs: [{ label: '全部' } as TabItem].concat(this.hotTags.map((tag: string): TabItem => ({ label: tag }))),
-            activeIndex: this.activeTag ? Math.max(0, this.hotTags.indexOf(this.activeTag) + 1) : 0,
-            actions: {
-              onChange: (index: number) => {
-                const tag = index <= 0 ? '' : (this.hotTags[index - 1] ?? '');
-                // 再次点击已激活项可取消筛选（对齐前端 activeTag === id ? null : id）
-                this.activeTag = this.activeTag === tag ? '' : tag;
-                this.refreshVisibleDataSource();
-                // 内容替换（标签筛选）：重播进场
-                this.resetContentEnter();
-                this.playContentEnter();
-              }
-            }
-          })
-            .alignSelf(ItemAlign.Start)
-            .margin({ top: DesignConstants.SPACING.SM })
-        }
-      }
-      .width('100%')
-      .padding({ bottom: 0 })
-      .backgroundColor(this.getCurrentThemePalette().pageBackground)
-      .border({ width: { bottom: DesignConstants.BORDER_WIDTH.HAIRLINE }, color: this.getSurfaceBorder() })
-
-      // 内容区
-      if (this.isLoading) {
-        SystemLoadingView({ message: '正在加载附近瞬间…' })
-          .layoutWeight(1)
-          .transition(TransitionEffect.OPACITY.animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN })
-            .combine(TransitionEffect.move(TransitionEdge.BOTTOM).animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN })))
-      } else if (!this.hasAnyData() && this.errorMessage) {
-        ErrorState({
-          message: this.errorMessage,
-          onRetry: () => { this.loadData(); }
-        })
-        .layoutWeight(1)
-        .transition(TransitionEffect.OPACITY.animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN })
-          .combine(TransitionEffect.move(TransitionEdge.BOTTOM).animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN })))
-      } else {
-        // 下拉刷新由 buildMomentFeed 内包 WaterFlow 的 Refresh 承担。
-        // 单栏瀑布墙（宽屏与移动同款）：右栏「活跃用户/热门话题」随「热门」tab 移除——
-        // 推荐用户/群组属发现语义，归首页「发现」段与附近枢纽；本页只做地理流。
-        // 注意：这里**不能**用裸 `{ }` 块包裹（2026-10-19 端上实测缺陷）：ArkUI 的块不是
-        // 容器，内部的 layoutWeight(1) 不会生效，Column 高度塌陷 → WaterFlow 高度为 0 →
-        // 页头计数正常但一条内容都不渲染（表现为"内容区全空"）。
+    NavDestination() {
+      PageShellContainer({ variant: 'feed-medium', currentBreakpoint: this.currentBreakpoint }) {
         Column() {
-          this.buildMomentFeed()
+          // 页头：返回 + 标题 + 行内定位胶囊（设计稿 87:3995：定位胶囊与标题同行）
+          SystemPageHeader({
+            title: '附近瞬间',
+            subtitle: this.getLocationSubtitle(),
+            subtitleIcon: AppIcon.LOCATION,
+            subtitleCapsule: true,
+            subtitleInline: true,
+            backgroundVariant: 'transparent',
+            showBackButton: this.showBackButton,
+            onBack: this.showBackButton ? () => { AppRouter.pop(); } : null
+          })
+
+          Column() {
+            // 筛选胶囊：全部 + 数据派生标签；选中 accent 实底（对齐 Android NearbyFilterChips）
+            Scroll() {
+              TabsPillGroup({
+                variant: 'filterSolid',
+                freeWidth: true,
+                tabs: [{ label: '全部' } as TabItem].concat(this.hotTags.map((tag: string): TabItem => ({ label: tag }))),
+                activeIndex: this.activeTag ? Math.max(0, this.hotTags.indexOf(this.activeTag) + 1) : 0,
+                actions: {
+                  onChange: (index: number) => { this.onFilterChange(index); }
+                }
+              })
+            }
+            .scrollable(ScrollDirection.Horizontal)
+            .scrollBar(BarState.Off)
+            .width('100%')
+            .align(Alignment.Start)
+            .margin({ top: DesignConstants.SPACING.XS })
+
+            if (this.isLoading) {
+              SystemLoadingView({ message: '正在寻找附近瞬间…' })
+                .layoutWeight(1)
+            } else if (!this.hasAnyData() && this.errorMessage) {
+              ErrorState({
+                message: this.errorMessage,
+                onRetry: () => { this.loadData(); }
+              })
+                .layoutWeight(1)
+                .margin({ top: DesignConstants.SPACING.LG })
+            } else if (this.getVisibleMoments().length === 0) {
+              // 空态：标签过滤后为空给「查看全部」；整片无内容给发布入口（对齐 Android 空态文案）
+              Column() {
+                if (this.activeTag) {
+                  EmptyState({
+                    icon: AppIcon.NEARBY,
+                    iconTone: 'accent',
+                    title: `「${this.activeTag}」标签下暂时没有瞬间`,
+                    message: '换个标签看看，或查看全部附近瞬间。',
+                    actionLabel: '查看全部',
+                    onAction: () => { this.onFilterChange(0); }
+                  })
+                } else {
+                  EmptyState({
+                    icon: AppIcon.NEARBY,
+                    iconTone: 'accent',
+                    title: '附近还没有瞬间',
+                    message: '去全景地图看看身边正在发生什么，或者发布属于你的第一条瞬间。',
+                    actionLabel: '发布第一条瞬间',
+                    actionVariant: 'primary',
+                    onAction: () => { AppRouter.push(PageNames.CREATE_MOMENT); }
+                  })
+                }
+              }
+              .width('100%')
+              .layoutWeight(1)
+            } else {
+              // 注意：这里**不能**用裸 `{ }` 块包裹（2026-10-19 端上实测缺陷）：ArkUI 的块不是
+              // 容器，内部的 layoutWeight(1) 不会生效，Column 高度塌陷 → WaterFlow 高度为 0 →
+              // 页头计数正常但一条内容都不渲染（表现为"内容区全空"）。
+              Column() {
+                this.buildMomentFeed()
+              }
+              .width('100%')
+              .layoutWeight(1)
+            }
+          }
+          .width('100%')
+          .layoutWeight(1)
         }
         .width('100%')
-        .layoutWeight(1)
+        .height('100%')
       }
     }
-    .width('100%')
-    .height('100%')
-    }
-  }
-  .hideTitleBar(true)
+    .hideTitleBar(true)
   }
 
-  // ==================== 动态瀑布墙（对齐前端 BSP 卡片墙：移动/平板 2 列，桌面 3 列） ====================
-  // tag 胶囊条固定在瀑布上方（不随流滚动）以保留 WaterFlow 虚拟化；无首卡 hero，全部项进统一墙。
+  // ==================== 瞬间墙（移动 / 平板 2 列，桌面 3 列） ====================
+  // 筛选胶囊固定在墙上方（不随流滚动）以保留 WaterFlow 虚拟化；无首卡 hero，全部项进统一墙。
   @Builder
   buildMomentFeed() {
     Column() {
-      // R7 内容进场（只包内容区，不含粘性头）
-      // 注意：web /nearby/moments 页头已有「附近瞬间」标题，正文不再重复一层分区标题
-      // （对齐 web：筛选胶囊后直接进入卡片墙）。
+      // R7 内容进场（只包内容区，不含页头与筛选行）
       Column() {
-      if (this.getVisibleMoments().length > 0) {
         // Refresh 直接包可滚动的 WaterFlow（子组件需为滚动组件下拉刷新才生效）
         Refresh({ refreshing: $$this.isRefreshing, builder: RefreshIndicator }) {
           Column() {
-            // Figma 87:3995 附近瞬间列表：与首页同款白卡（变高），WaterFlow 真瀑布流承载
-            WaterFlow({ scroller: this.backToTopScroller }) {
+            WaterFlow({
+              scroller: this.backToTopScroller,
+              footer: () => { this.buildFeedFooter(); }
+            }) {
               ForEach(this.getVisibleMoments(), (moment: MomentItem, index: number) => {
                 FlowItem() {
-                  MomentFeedCard({
+                  MomentWallCard({
                     moment: moment,
+                    cardWidth: this.getCardWidth(),
                     priority: index < this.getWallColumns(),
-                    onOpenDetail: (item: MomentItem) => this.openMomentDetail(item),
-                    onImagePreview: (momentId: string, images: string[], imageIndex: number) => {
-                      this.previewImage(momentId, images, imageIndex);
-                    }
+                    onOpenDetail: (item: MomentItem) => this.openMomentDetail(item)
                   })
                 }
               }, (moment: MomentItem) => moment.moment_id)
             }
             .columnsTemplate(this.getWallColumns() === 3 ? '1fr 1fr 1fr' : '1fr 1fr')
-            .columnsGap(DesignConstants.SPACING.MD2)
-            .rowsGap(DesignConstants.SPACING.MD2)
+            .columnsGap(DesignConstants.SPACING.MD)
+            .rowsGap(DesignConstants.SPACING.MD)
             .cachedCount(4)
             .width('100%')
             .layoutWeight(1)
             .padding({
-              bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, 0)
+              top: DesignConstants.SPACING.SM,
+              bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.XXL, 0)
             })
             .edgeEffect(EdgeEffect.None)
             .scrollBar(BarState.Off)
             .onReachEnd(() => { this.loadMoreMoments(); })
             .onDidScroll(() => { this.updateBackToTop(); })
-            .onAreaChange((oldArea: Area, newArea: Area) => { this.viewportHeight = Number(newArea.height); })
-
-            // 分页状态条（WaterFlow 外常驻，规避 FlowItem 跨列占位；照 NearbyUsersListPage 模式）
-            if (this.hasMore) {
-              LoadingMoreIndicator()
-            } else {
-              ListEnd()
-            }
+            .onAreaChange((_oldArea: Area, newArea: Area) => {
+              this.viewportHeight = Number(newArea.height);
+              this.wallWidth = Number(newArea.width);
+            })
           }
           .width('100%')
           .height('100%')
@@ -481,31 +439,6 @@ export struct MomentsFeedPage {
         .pullToRefresh(false)
         .refreshOffset(64)
         .onRefreshing(() => { this.loadData(true); })
-      } else {
-        // 空态（对齐前端 EmptyState：图标 + 文案）
-        if (this.activeTag) {
-          // 标签过滤后为空：提供「查看全部」退出过滤
-          EmptyState({
-            bare: true,
-            icon: AppIcon.RECOMMEND,
-            message: `「${this.activeTag}」标签下暂时没有动态`,
-            actionLabel: '查看全部',
-            onAction: () => { this.activeTag = ''; }
-          })
-            .layoutWeight(1)
-        } else {
-          EmptyState({
-            bare: true,
-            icon: AppIcon.RECOMMEND,
-            message: '附近暂时没有瞬间',
-            // 「刷新」对"这片区域暂时没人发"帮助有限；直接给发布入口，对齐 web 空态的引导
-            // 文案「去附近看看，或者发布第一条动态」（2026-10-21 端上走查）。
-            actionLabel: '发布瞬间',
-            onAction: () => { AppRouter.push(PageNames.CREATE_MOMENT); }
-          })
-            .layoutWeight(1)
-        }
-      }
       }
       .width('100%')
       .layoutWeight(1)
@@ -515,6 +448,29 @@ export struct MomentsFeedPage {
     .overlay(this.buildBackToTopOverlay(), { align: Alignment.BottomEnd })
     .width('100%')
     .height('100%')
+  }
+
+  /** 分页状态条（WaterFlow 跨列页脚，随内容滚动）：还有下一页显示加载更多，否则到底提示 */
+  @Builder
+  private buildFeedFooter() {
+    if (this.hasMore) {
+      LoadingMoreIndicator()
+    } else {
+      ListEnd()
+    }
+  }
+
+  /**
+   * 单卡宽（vp）=（墙宽 − 列间距）÷ 列数。
+   * 必须显式下发：FlowItem 子节点写 width('100%') 时以整条瀑布流为基准（端上实测 980 > 列宽 471，
+   * 左右两列互相压叠），不设宽度又退成按内容自适应。0 表示墙宽尚未测得（首帧），卡片退回 100%。
+   */
+  private getCardWidth(): number {
+    if (this.wallWidth <= 0) {
+      return 0;
+    }
+    const columns = this.getWallColumns();
+    return Math.max(0, (this.wallWidth - DesignConstants.SPACING.MD * (columns - 1)) / columns);
   }
 
   private getWallColumns(): number {
@@ -528,18 +484,9 @@ export struct MomentsFeedPage {
     params.momentId = moment.moment_id;
     AppRouter.push(PageNames.MOMENT_DETAIL, params);
   }
-
-  // 卡片图片点击直达全屏大图预览（与"我的瞬间"/详情页入口一致）
-  private previewImage(momentId: string, images: string[], index: number): void {
-    const previewParams = new PhotoPreviewRouteParam();
-    previewParams.momentId = momentId;
-    previewParams.images = images;
-    previewParams.index = index;
-    AppRouter.push(PageNames.PHOTO_PREVIEW, previewParams);
-  }
 }
 
 @Builder
 export function MomentsFeedPageBuilder() {
-  MomentsFeedPage({ showBackButton: false })
+  MomentsFeedPage({ showBackButton: true })
 }
