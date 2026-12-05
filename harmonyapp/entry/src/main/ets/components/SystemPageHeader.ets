@@ -10,7 +10,7 @@
  *   trailing          @BuilderParam 任意尾随内容（位置 chip/多按钮簇/头像），优先级高于 rightAction
  *   titleAlign        标题对齐（默认 Start，全站统一左对齐；Center 变体保留给 hero 封面页，2026-10-13 起标准二级页不再使用）
  *   titleSize/Weight  可覆盖（如 XL/LG/XXL 等 FONT.SIZE 档位）
- *   backgroundVariant 'bar'(默认全宽底栏) | 'transparent'(透明) | 'card'(浮动圆角卡)
+ *   backgroundVariant 'transparent'(默认，透出氛围层) | 'bar'(显式全宽同底色) | 'card'(浮动圆角卡)
  */
 
 import { DesignConstants, textLineHeight } from '../constants/DesignConstants';
@@ -66,8 +66,12 @@ export struct SystemPageHeader {
   @Prop titleSize: number = DesignConstants.FONT.SIZE.XL;
   /** 标题字重，默认 500（对齐前端 PageHeader font-medium）。 */
   @Prop titleWeight: number = DesignConstants.FONT.WEIGHT.SEMIBOLD;
-  /** 背景变体：bar(默认全宽底栏) / transparent / card(浮动圆角卡)。 */
-  @Prop backgroundVariant: HeaderBackgroundVariant = 'bar';
+  /**
+   * 背景变体：transparent(默认，透明、透出页面氛围层) / bar(显式全宽同底色，用于内容会滚到页头下方的场景) / card(浮动圆角卡)。
+   * 默认透明对齐 Web PageHeader（静止透明、滚动才 glass）与设计画板（TopNavBar 无填充）；页头在滚动容器之外时
+   * 铺同底色会把顶部氛围层截成一条平带，与其它页不一致。
+   */
+  @Prop backgroundVariant: HeaderBackgroundVariant = 'transparent';
   /** 滚动态（页面接滚动态传入）：静止无边线与页面融合，滚动后恢复边线并出现投影。 */
   @Prop elevated: boolean = false;
   /**
