@@ -411,7 +411,8 @@ export struct LoginPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(this.getCurrentThemePalette().pageBackground)
+    // 不铺 pageBackground：容器里已挂氛围画布（全站唯一装饰层），登录页与其它页同一世界层；
+    // 图设计稿 87:1818 也带氛围渐变层。此处铺实底会把画布整块盖成平色
     }
     }
     .hideTitleBar(true)
