@@ -39,7 +39,7 @@ ArkUI 性能清单四项实测结果与复核方法（改列表/图片相关代�
 |---|---|---|
 | LazyForEach/ForEach 键稳定性 | **全部稳定** | 键函数是 ForEach 块**收尾行**的 `(item) => 表达式`；逐一核对均为稳定 ID（user_id/moment_id/session_id/图片 url）。两类含 index 的属合法：静态 tab 配置（`` `${tab.label}-${index}` ``）、骨架占位（`conv-skeleton-${i}`，键=字符串项自身，HomePage 的 `(_, s) => s` 同理） |
 | cachedCount | 长列表全部配置（取值以复核命令现取为准） | `grep -oE 'cachedCount\([0-9]+\)' harmonyapp/entry/src/main/ets -r | sort | uniq -c` |
-| @Reusable | 高频卡组件均已标注（含 MomentFeedCard/UserCard/EmptyState） | `grep -rn '@Reusable' harmonyapp/entry/src/main/ets` |
+| @Reusable | 高频卡组件均已标注（含 MomentFeedCard/MomentWallCard/MomentGridTile/UserCard/EmptyState） | `grep -rn '@Reusable' harmonyapp/entry/src/main/ets` |
 | Image 尺寸约束 | **全部**有 objectFit + 宽高/aspectRatio | 动态图全用 `.width('100%') + .aspectRatio() + objectFit(Cover) + alt + onError` 契约 |
 | 事件生命周期 | **全部**组件 on/off 配对完整 | interactionEventHub 订阅组件 5 个（MomentFeedCard / MomentWallCard / MomentDetailPage / GroupCard / UserCard）+ ChatPage 9on/9off + ProfilePage 双事件双注销 + NativeMapComponent（清定时器/清聚合层/**release 全部 PixelMap**）；地图监听挂组件自有 controller 随组件销毁。新增订阅时必须在 aboutToDisappear 注销同 handler 引用 |
 

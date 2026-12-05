@@ -139,13 +139,17 @@ export enum AppIcon {
 
   // 时间图标
   TIME = 'sys.symbol.clock',
+  /** 日历（对齐前端 lucide Calendar、Android ic_calendar；系统符号 calendar） */
+  CALENDAR = 'sys.symbol.calendar',
 
   // 置顶/图钉图标
   PIN = 'sys.symbol.pin',
   PIN_FILL = 'sys.symbol.pin_fill',
 
   // 通用图标
-  ALL = 'sys.symbol.square_grid_2x2'
+  ALL = 'sys.symbol.square_grid_2x2',
+  /** 引号（对齐前端 lucide Quote；系统符号 quote） */
+  QUOTE = 'sys.symbol.quote'
 }
 
 // AppIconMap 用于在运行时通过 AppIcon 枚举值获取对应的资源字符串
@@ -229,10 +233,12 @@ export const AppIconMap: Map<AppIcon, string> = new Map<AppIcon, string>([
   [AppIcon.CODE, 'doc_text'],
   [AppIcon.BUG, 'exclamationmark'],
   [AppIcon.TIME, 'clock'],
+  [AppIcon.CALENDAR, 'calendar'],
   [AppIcon.MOON, 'moon'],
   [AppIcon.PIN, 'pin'],
   [AppIcon.PIN_FILL, 'pin_fill'],
-  [AppIcon.ALL, 'square_grid_2x2']
+  [AppIcon.ALL, 'square_grid_2x2'],
+  [AppIcon.QUOTE, 'quote']
 ]);
 
 /**

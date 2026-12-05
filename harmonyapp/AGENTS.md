@@ -55,7 +55,7 @@ Lint & Format: 依赖 DevEco Studio IDE 内置检查；`harmonyapp/code-linter.j
 - DevEco 会在材料失配时自动重生并重写该文件（`git status` 见 M 属正常）：本机能编能装就不用管；**不要把轮换后的口令反复提交**（纯噪音）。
 - 各 checkout 的隐藏由 `.husky/post-checkout` 自动完成（新建 worktree / 切分支即挂 `skip-worktree`，防切分支把文件还原成旧口令导致签名失配），一般不用手动执行；若标记丢失再手动补一次：
   `git update-index --skip-worktree harmonyapp/build-profile.json5`
-- 新 worktree 检出即带可用签名，开箱即用；若将来 DevEco 整体重生材料，各 checkout 打开一次即自动修复，互不干扰。
+- 新 worktree（`git worktree add`）检出的是仓库内的旧口令版本（钩子只挂 `skip-worktree`，不会把主树的本地文件带过去）：构建前先 `cp harmonyapp/build-profile.json5 <worktree>/harmonyapp/build-profile.json5`，否则 `SignHap` 报 `Init keystore failed / keystore password was incorrect`；worktree 里该文件已隐藏，拷贝不会进提交。
 - 生产/发布签名走正式证书流程，不在此文件里配明文。
 
 ## 技术栈（名称级）

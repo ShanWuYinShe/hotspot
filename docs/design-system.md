@@ -595,7 +595,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 | `layout/ambient/AmbientBackdrop` | `components/layout/AmbientBackdrop` | 氛围画布（三主题世界层，装饰层唯一实现）。鸿蒙为静态 Canvas 一次性绘制，挂载于 `PageShellContainer`；详见第 16 节 |
 | `data-display/EmptyState`（`spotlight` 开启） | `EmptyState`（`spotlight`）+ `components/states/EmptySpotlight` | 场景化空态装饰层（超大空态专用）。几何/token 见第 16.6 节，两端同一 spec |
 | `data-display/MetricRow` / `HeroStats` | `HomePage.buildHeroStats`（页面内 @Builder） | 统计段（只有首页一处消费，暂不抽独立组件） |
-| `routes/moments/shared/MomentCard` | `MomentFeedCard` / `MomentWallCard` | 动态卡片。网格/列表形态均为整卡图片 + 遮罩覆盖信息（3:4；首页 feed 由 `HomeFeedItem` ↔ `MomentFeedCard variant='overlay'` 4:5），spec 见 §17 |
+| `routes/moments/shared/MomentCard` | `MomentFeedCard` / `MomentWallCard` / `MomentGridTile` | 动态卡片三族：白卡 `MomentFeedCard`（首页 / 附近预览 / 搜索热门动态）、紧凑媒体卡 `MomentWallCard`（附近瞬间，封面 8:9 铺满 + 底部遮罩信息）、4:5 封面砖 `MomentGridTile`（我的瞬间），spec 见 §17 |
 | `auth/LoginPromptSheet` | `LoginPromptView` | 未登录引导 |
 | `messages/ChatView` 等 | `ChatPage` / `ChatPageHeader` | 聊天界面 |
 | `routes/(app)/nearby/+page.svelte`（附近聚合） | `features/nearby/pages/NearbyPage` | 附近聚合页（tab 式：附近的人/附近群组/附近瞬间三分区，各分区拉取并渲染内容）。手机/平板底栏「附近」tab |

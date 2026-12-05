@@ -53,7 +53,7 @@
 | 页面（鸿蒙） | 处理 | 采用 | 要点 / 冲突项 | 证据 |
 |---|---|---|---|---|
 | 首页 `HomePage` | 随壳层 | Figma = 鸿蒙 | 分段栏限宽 220 居中（Android 通栏，留待本批定）；卡片白卡族一致 | 三端并排 |
-| 瞬间详情 `MomentPage` | 随壳层 | Figma = 鸿蒙 | 已同构 | 初判（Android 缺页） |
+| 瞬间详情 `MomentDetailPage` | 随壳层 | Figma = 鸿蒙 | 已同构 | 初判（Android 缺页） |
 | 他人主页 `ProfilePage` 他人分支 + `ExternalProfileView` | 随壳层 | Figma = 鸿蒙 | 关注 / 私信改等宽；不显示内部 user id | 三端并排 |
 | 个人中心 `ProfilePage` | 随壳层 | Android | 标题 + 铃铛（Figma 已反向同步）；资料卡无封面带 | 三端并排 |
 | 消息列表 `MessagePage` | 随壳层 | Figma | 保留列表岛（既有决定，不来回改） | 初判（鸿蒙缺页） |
@@ -61,9 +61,9 @@
 | 附近枢纽 `NearbyPage` | 重写 | Android | 交互与三段分区跟 Android，统计卡 / 分区容器取卡片 token | 三端并排 |
 | 附近的人 `NearbyUsersListPage` + `UserCard` | 重写 | Android | Figma 画板滞后（仍带搜索 / 地图入口与底栏），先反向同步 | 三端并排 |
 | 附近群组 `NearbyGroupsListPage` + `GroupCard` | 重写 | Android | 同上 | 初判（鸿蒙缺页） |
-| 附近瞬间 `MomentsFeedPage` | 重写 | Android + Figma 白卡 | Android 仍是旧「图在上 + 作者行在下」卡，卡片取 Figma 白卡 | 初判（鸿蒙缺页） |
+| 附近瞬间 `MomentsFeedPage` | 重写 | Android 结构 + Figma 紧凑媒体卡 | Android `NearbyMomentCard` 是「图在上 + 作者行在下」；卡片取 Figma 87:3995 / Web `MomentCard`（封面铺满 8:9，正文与作者行压底部遮罩），交互与三态跟 Android | 改前/改后 + Figma 87:3995 |
 | 搜索 `SearchPage` + `SearchRows` | 重写 | Android | 发现态 / 结果态 / 空态跟 Android | 三端并排 |
-| 我的瞬间 `MomentsFeedPage` | 重写 | Android + Figma 白卡 | 同附近瞬间 | 三端并排 |
+| 我的瞬间 `MomentPage` | 重写 | Android + Figma 4:5 封面砖 | 两列 4:5 封面砖跟 Android `MomentGridTile` 与 Figma 87:3257（软删占位）；Android 外的「喜欢」档是鸿蒙既有能力，保留 | 改前/改后 + Figma 87:3257 |
 | 我的群组 `GroupPage` | 重写 | Android | — | 初判（鸿蒙缺页） |
 | 群详情 `GroupDetailPage` + 群组 sheets | 重写 | Android | — | 初判 |
 | 关系 `RelationshipHubPage` | 重写 | Android | 四 tab 计数 + 下划线选中 | 初判 |
@@ -73,9 +73,9 @@
 | 通知中心 `NotificationCenter` | 重写 | Android | 补「全部已读」与搜索；未读浅蓝卡与分组容器可取 Figma | 三端并排 |
 | 登录 / 注册 `LoginPage` | 重写 | Android | 分段三态（登录 / 注册 / 访客）与门禁 | 初判 |
 | 编辑资料 `ProfileEditPage` | 重写 | Android（表单结构） | 注销卡保留 Figma 内联卡；Android 确认弹窗为平台差异 | 三端并排 |
-| 发布 `CreateMomentPage` / `CreateMomentSheet` | 重写 | Android（无画板） | 改整页 Tab 根页，草稿保存并入页面后删除 Sheet | 初判（无 Figma 画板） |
+| 发布 `CreateMomentPage` | 重写 | Android（无画板） | 底栏中央「+」推入整页（Android 是第 5 个 Tab 根页，鸿蒙为整页 + 返回）；草稿并入页面后删除 `CreateMomentSheet` | 改前/改后 |
 | 建群 `CreateGroupPage` | 重写 | Android（无画板） | — | 初判（无 Figma 画板） |
-| 图片预览 `PhotoPreviewPage` | 重写 | Android（无画板） | — | 初判（无 Figma 画板） |
+| 图片预览 `PhotoPreviewPage` | 重写 | Android（无画板） | 右上关闭钮 + 多图底部页码胶囊；缩放 1–5 倍、放大后拖拽、双击 1↔2 倍、放大时禁止翻页 | 改前/改后 |
 | 地图选点 `LocationPickerPage` | 保留 | 鸿蒙原生 | 原生 MapKit 优于 Android 示意底图，只对齐外观框架 | 初判 |
 | 公告 `AnnouncementsPage`、订阅 `SubscriptionsPage`、管理后台概览 `AdminOverviewPage`、分享中转 `ShareResolutionPage`、调试面板、账号管理 | 保留 | — | 鸿蒙独有或工具页，只随原语更新 | — |
 
@@ -96,8 +96,6 @@ Figma 最新首页与 Android HomeScreen 对比：
 | 底栏 | 悬浮 Dock | 悬浮 Dock | 一致 |
 
 实现：`MomentFeedCard` 新增 `feedCard` 变体，首页由 `overlay` 切换为 `feedCard`；作者行只保留昵称，地点移到底部元信息行。
-
-未完成：新 HAP 已构建，设备锁屏，白卡端上截图待解锁验收。
 
 ## 附近枢纽 · 87:4409
 
@@ -138,18 +136,33 @@ Android MeMetrics 与 Figma 个人中心均无统计分隔线；鸿蒙资料卡�
 鸿蒙资料卡顶部有一条 92 高的空渐变「封面带」+ 头像压边环，是 web IdentityHero 的叙事封面母题；Android `MeProfileCard` 与 Figma `87:3393` 都没有——卡内 padding lg 后直接是头像行（Android 64 / Figma 72，垂直居中）。
 
 采用 Android/Figma：删除封面带与头像环/压边，头像行垂直居中，简介限 3 行。登录卡与游客卡同步。
-## 瞬间卡片统一 · 33:38424 / 87:3995 / 87:3257 / 87:4718
+## 瞬间卡族 · 33:38424 / 87:3995 / 87:3257 / 87:4718
 
-Figma 最新稿里所有瞬间卡都是同一族「白卡：作者行 → 图 → 正文 → 元信息 → 动作」：首页双列方图、附近瞬间双列、我的瞬间双列、搜索热门动态通栏（2.2:1 图）。Android 的 `NearbyMomentCard` 仍是旧「图在上 + 作者行在下」。
+Figma 与 Android 的瞬间卡按信息结构分三族，鸿蒙按用途分别同构；三族的取数口径都是「Figma 画板节点 + 对应端代码 + 端上实测」：
 
-取舍：卡片视觉按 Figma（与已合并的首页 feedCard 一致），状态/分页/下拉刷新保留 Android 行为。
+| 族 | 信息结构 | Figma | Android | 鸿蒙落点 | 用在哪 |
+|---|---|---|---|---|---|
+| 白卡 `feedCard` | 作者行 → 方图 → 正文 → 元信息 → 动作 | 33:38424 首页、87:4718 搜索热门动态（通栏 2.2:1 图） | HomeScreen（同构） | `MomentFeedCard` | 首页、附近枢纽预览、搜索热门动态 |
+| 紧凑媒体卡 | 封面铺满 8:9；无封面退文字卡（引号 + 正文）；正文与作者行压底部遮罩；标签 / 日期胶囊浮角 | 87:3995 | `NearbyMomentCard`（旧「图在上 + 作者行在下」，未跟进） | `MomentWallCard` | 附近瞬间 |
+| 封面砖 | 4:5 封面铺满、圆角 20；无图 4 行正文；软删占位；私密徽章 | 87:3257（画板只有软删占位砖） | MeMomentsScreen `MomentGridTile` | `MomentGridTile` | 我的瞬间 |
 
-- 附近枢纽预览、我的瞬间、附近瞬间列表、搜索热门动态全部切到 `MomentFeedCard.feedCard`；
-- 附近瞬间列表由「List 行切分 + 固定比例墙卡」改为 WaterFlow 真瀑布流承载变高卡；
-- 新增 `feedImageAspectRatio`（双列默认 1:1，搜索通栏 2.2）；
-- 删除旧实现：`MomentWallCard`、overlay 变体（`buildOverlayCard` / `buildOverlayTop` / `buildOverlayBottom` / `buildDenseTextCard` 及其 helper）、`dense` / `overlayAspectRatio` props、`MediaOverlayBadge`。
+取舍：紧凑媒体卡与封面砖的卡片视觉取 Figma（同一信息结构下层级更清楚：图上叠信息省掉整行作者托盘，4:5 砖比 1:1 多露出约 25% 画面）；三态、分页、下拉刷新、筛选与入口跟 Android。标签与日期胶囊跟 Web `MomentCard`：有封面用深色玻璃胶囊（`MEDIA_SCRIM_STRONG` 底 + 白字），文字卡用浅色描边胶囊；计数为 0 时显示「赞 / 评论」占位文案（同 Web `ImageCardActions.placeholderLabels`）。
 
-`MomentFeedCard` 的 default 变体（`cardContent` 等 7 个 builder 及 7 个 props）与仅它引用的 `IntelligentLocationCard` 已无调用方，一并删除；组件收敛为单一 `feedCard` 布局，`variant` prop 移除。
+`MomentFeedCard` 只有 `feedCard` 一种布局；`MomentWallCard`、`MomentGridTile` 是各自族的唯一实现，均以 `@Reusable` 供瀑布流复用。紧凑媒体卡与我的瞬间都在 WaterFlow 里使用，单卡宽由页面按实测墙宽均分后显式下发（`MomentWallCard.cardWidth`），不依赖 FlowItem 子节点的百分比宽度。
+
+## 内容链 · 发布 / 我的瞬间 / 附近瞬间 / 图片预览
+
+走查设备：模拟器 Mate X7 折叠态外屏（软件 7.0.0.106，API 26，1080×2444，`127.0.0.1:5555`），走查账号 `qa@hotspot.local`；改前包 = `main` 构建，改后包 = 本批构建，同账号同数据同深/浅主题。
+
+| 页 | 采用端 | 与 Android 的有意差异 | 关键实现 |
+|---|---|---|---|
+| 发布 `CreateMomentPage` | Android `PublishScreen`（无画板） | 鸿蒙整页推入带返回（Android 为第 5 个 Tab 根页、发布后留在页内）；编辑态只读图片条保留 | 页头「发布 / 分享此刻」→ 输入（最小 150）+ 计数 → 「图片 N/9」84 瓦片（圆角 12、右上 20 删除钮）→「此刻氛围 N/10」换行胶囊 → 「谁可以看到」分段控件 → 位置卡（点击地图选点）→ 底部通栏主按钮；草稿 `MomentDraftStore` 进入回填 / 写透 / 发布成功清空 |
+| 我的瞬间 `MomentPage` | Android `MeMomentsScreen` + Figma 87:3257 封面砖 | 保留鸿蒙已有的「喜欢」档（Android 只有发布 / 收藏）；保留下拉刷新；空态动作发布档为「发布瞬间」 | 页头返回 + 胶囊筛选（发布 N / 喜欢 N / 收藏 N）+ 日历图标「共 N 则记录」→ 两列 4:5 砖 → 跨列页脚（加载更多 / 失败重试 / 没有更多了）；切档回顶；私密徽章与 Android 同为 NEUTRAL（`subtle` 底 + 次要色字） |
+| 附近瞬间 `MomentsFeedPage` | Android 结构 + Figma 87:3995 紧凑媒体卡 | 定位胶囊与标题同行（Figma 的页头行内槽；Android 页头没有该槽，落到下一行）；保留下拉刷新与回顶钮；未登录空态动作「发布第一条瞬间」 | 二级页带返回、无底栏；筛选胶囊固定不随流滚动（全部 + 热门标签，选中 accent 实底）；两列紧凑媒体卡 WaterFlow → 跨列页脚 |
+| 图片预览 `PhotoPreviewPage` | Android `FullscreenImageViewer`（无画板） | 保留单击退出（业内惯例） | 纯黑底；右上关闭钮 44 热区（内容区已避开状态栏，只再内缩 8）；多图底部居中「N / M」半透明胶囊；双指 1–5 倍、放大后拖拽与边界回弹、双击 1↔2 倍、放大时禁止翻页 |
+
+端上修复的缺陷（本批范围内）：分页状态条移入 WaterFlow 跨列页脚（此前固定在滚动视口外，列表未到底就显示「没有更多了」）；`NearbyImageCard` 图片失败时补发 `onMediaStateChange(false)`（否则白字留在浅色兜底上不可读）；图片预览关闭钮改为顶对齐并去掉重复的状态栏内缩（此前落在屏幕右侧中部）；瀑布流卡宽显式下发（FlowItem 子节点的 `width('100%')` 以整条瀑布流为基准，左右两列压叠；`main` 上两页同样存在，本批一并修）。
+
 ## 发布页文案 · Android PublishScreen
 
 Android 发布页 PageHeader 为「发布 / 分享此刻」，正文占位「分享此刻的想法…」；鸿蒙此前为「发布瞬间」且占位是长句。

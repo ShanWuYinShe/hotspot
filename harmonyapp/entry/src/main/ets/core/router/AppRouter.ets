@@ -97,7 +97,6 @@ export class AppRouter {
    */
   private static readonly DOCK_VISIBLE_PAGES: string[] = [
     PageNames.NEARBY_USERS,
-    PageNames.NEARBY_MOMENTS,
     PageNames.NEARBY_GROUPS
   ];
 
