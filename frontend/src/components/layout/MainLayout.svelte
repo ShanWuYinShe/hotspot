@@ -3,6 +3,7 @@
 	import { platform } from '@/stores/platform.svelte';
 	import { loadShell, shellKindFor, type ShellComponent } from '@/lib/shell-loader';
 	import BootSplash from '@/components/shared/BootSplash.svelte';
+	import AmbientBackdrop from '@/components/layout/ambient/AmbientBackdrop.svelte';
 
 	// MainLayout — 四端壳分派：桌面 → DesktopLayout，平板 → TabletLayout，
 	// 移动横屏 → MobileLandscape，移动竖屏 → MobilePortrait。
@@ -49,8 +50,10 @@
 {#if Shell}
 	<Shell>{@render children()}</Shell>
 {:else}
-	<!-- 外壳 chunk 下载期间：与根布局启动占位同款（BootSplash 已在根布局静态依赖内，零额外体积） -->
+	<!-- 外壳 chunk 下载期间：与根布局启动占位同款（BootSplash 已在根布局静态依赖内，零额外体积）；
+	     氛围层与启动占位一致，避免弱网下这段窗口出现一块无氛围的平色 -->
 	<div class="fixed inset-0 isolate grid place-items-center overflow-hidden bg-surface-page">
+		<AmbientBackdrop />
 		<BootSplash />
 	</div>
 {/if}
