@@ -18,7 +18,9 @@
 	let { data }: { data: ChatListData } = $props();
 </script>
 
-<div class="flex flex-col flex-1 min-h-full bg-surface-page">
+<!-- 不铺 bg-surface-page：整层画布由外壳统一提供（--cst-surface-page 底座 + AmbientBackdrop），
+     页面根再铺一层不透明底色会把氛围天光整块盖掉，与首页/附近/我的不一致（design-system §16.3 不引入第二整层底色） -->
+<div class="flex flex-col flex-1 min-h-full">
 	<PageHeader title="消息" sticky titleSize="2xl">
 		{#snippet trailing()}
 			{#if !data.needsAuth}
