@@ -32,6 +32,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.hotspot.app.AppContainer
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.AdminUserItem
+import com.hotspot.app.ui.components.AmbientCanvas
 import com.hotspot.app.ui.components.Avatar
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.ListGroup
@@ -42,6 +43,7 @@ import com.hotspot.app.ui.theme.HotSpotColors
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
+import androidx.compose.ui.graphics.Color
 
 /**
  * 管理后台 · 用户详情（仅平台管理视角，只读）。
@@ -66,105 +68,108 @@ fun AdminUserDetailScreen(userId: String, onBack: () -> Unit) {
         loading = false
     }
 
-    Surface(Modifier.fillMaxSize(), color = colors.page) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            PageHeader(
-                title = "用户详情",
-                subtitle = "平台管理视角",
-                onBack = onBack,
-            )
-            when {
-                loading && user == null -> LoadingState(message = "正在加载用户详情…")
-                error != null && user == null -> ErrorState(
-                    message = error ?: "加载失败",
-                    onRetry = { reloadKey += 1 },
+    Box(Modifier.fillMaxSize()) {
+        AmbientCanvas(Modifier.fillMaxSize())
+        Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                PageHeader(
+                    title = "用户详情",
+                    subtitle = "平台管理视角",
+                    onBack = onBack,
                 )
-                user == null -> LoadingState()
-                else -> {
-                    val data = user ?: return@Column
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                            horizontal = Spacing.lg,
-                            vertical = Spacing.sm,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.md),
-                    ) {
-                        item {
-                            ListGroup {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(Spacing.md),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Avatar(
-                                        name = data.user.nickname,
-                                        imageUrl = data.user.avatarUrl,
-                                        size = Dimens.avatarLg,
-                                    )
-                                    Column(Modifier.weight(1f).padding(start = Spacing.sm2)) {
-                                        Text(
-                                            text = data.user.nickname.ifBlank { "用户" },
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = colors.textPrimary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
+                when {
+                    loading && user == null -> LoadingState(message = "正在加载用户详情…")
+                    error != null && user == null -> ErrorState(
+                        message = error ?: "加载失败",
+                        onRetry = { reloadKey += 1 },
+                    )
+                    user == null -> LoadingState()
+                    else -> {
+                        val data = user ?: return@Column
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                horizontal = Spacing.lg,
+                                vertical = Spacing.sm,
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                        ) {
+                            item {
+                                ListGroup {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(Spacing.md),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Avatar(
+                                            name = data.user.nickname,
+                                            imageUrl = data.user.avatarUrl,
+                                            size = Dimens.avatarLg,
                                         )
-                                        Text(
-                                            text = if (data.status == "banned") "已封禁" else "正常",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (data.status == "banned") colors.danger else colors.textSecondary,
-                                        )
-                                        Text(
-                                            text = data.bio?.takeIf { it.isNotBlank() } ?: "暂无简介",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = colors.textSecondary,
-                                            maxLines = 3,
-                                            overflow = TextOverflow.Ellipsis,
+                                        Column(Modifier.weight(1f).padding(start = Spacing.sm2)) {
+                                            Text(
+                                                text = data.user.nickname.ifBlank { "用户" },
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = colors.textPrimary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                text = if (data.status == "banned") "已封禁" else "正常",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (data.status == "banned") colors.danger else colors.textSecondary,
+                                            )
+                                            Text(
+                                                text = data.bio?.takeIf { it.isNotBlank() } ?: "暂无简介",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = colors.textSecondary,
+                                                maxLines = 3,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            item {
+                                SectionLabel("账号")
+                                ListGroup {
+                                    InfoRow("登录账号", data.loginId.ifBlank { "—" })
+                                    InfoDivider(colors)
+                                    InfoRow("用户 ID", data.user.userId)
+                                    InfoDivider(colors)
+                                    InfoRow("邮箱", data.email?.takeIf { it.isNotBlank() } ?: "未绑定")
+                                    InfoDivider(colors)
+                                    InfoRow("手机", data.phone?.takeIf { it.isNotBlank() } ?: "未绑定")
+                                    InfoDivider(colors)
+                                    InfoRow("隐私等级", privacyLevelLabel(data.privacyLevel))
+                                    InfoDivider(colors)
+                                    InfoRow("注册时间", TimeFormat.relative(data.createdAt))
+                                    InfoDivider(colors)
+                                    InfoRow("最近活跃", data.lastActiveAt?.let { TimeFormat.relative(it) } ?: "—")
+                                    if (data.status == "banned") {
+                                        InfoDivider(colors)
+                                        InfoRow(
+                                            "封禁到期",
+                                            data.bannedUntil?.let { TimeFormat.absolute(it) } ?: "永久",
+                                            valueColor = colors.danger,
                                         )
                                     }
                                 }
                             }
-                        }
-                        item {
-                            SectionLabel("账号")
-                            ListGroup {
-                                InfoRow("登录账号", data.loginId.ifBlank { "—" })
-                                InfoDivider(colors)
-                                InfoRow("用户 ID", data.user.userId)
-                                InfoDivider(colors)
-                                InfoRow("邮箱", data.email?.takeIf { it.isNotBlank() } ?: "未绑定")
-                                InfoDivider(colors)
-                                InfoRow("手机", data.phone?.takeIf { it.isNotBlank() } ?: "未绑定")
-                                InfoDivider(colors)
-                                InfoRow("隐私等级", privacyLevelLabel(data.privacyLevel))
-                                InfoDivider(colors)
-                                InfoRow("注册时间", TimeFormat.relative(data.createdAt))
-                                InfoDivider(colors)
-                                InfoRow("最近活跃", data.lastActiveAt?.let { TimeFormat.relative(it) } ?: "—")
-                                if (data.status == "banned") {
+                            item {
+                                SectionLabel("安全信息（需 admin.users.read_ip）")
+                                ListGroup {
+                                    InfoRow("注册 IP", data.registerIp?.takeIf { it.isNotBlank() } ?: "无权限或未记录")
                                     InfoDivider(colors)
-                                    InfoRow(
-                                        "封禁到期",
-                                        data.bannedUntil?.let { TimeFormat.absolute(it) } ?: "永久",
-                                        valueColor = colors.danger,
-                                    )
+                                    InfoRow("注册地点", data.registerLocation?.takeIf { it.isNotBlank() } ?: "无权限或未记录")
+                                    InfoDivider(colors)
+                                    InfoRow("最近登录 IP", data.lastLoginIp?.takeIf { it.isNotBlank() } ?: "无权限或未记录")
+                                    InfoDivider(colors)
+                                    InfoRow("最近登录地点", data.lastLoginLocation?.takeIf { it.isNotBlank() } ?: "无权限或未记录")
                                 }
                             }
-                        }
-                        item {
-                            SectionLabel("安全信息（需 admin.users.read_ip）")
-                            ListGroup {
-                                InfoRow("注册 IP", data.registerIp?.takeIf { it.isNotBlank() } ?: "无权限或未记录")
-                                InfoDivider(colors)
-                                InfoRow("注册地点", data.registerLocation?.takeIf { it.isNotBlank() } ?: "无权限或未记录")
-                                InfoDivider(colors)
-                                InfoRow("最近登录 IP", data.lastLoginIp?.takeIf { it.isNotBlank() } ?: "无权限或未记录")
-                                InfoDivider(colors)
-                                InfoRow("最近登录地点", data.lastLoginLocation?.takeIf { it.isNotBlank() } ?: "无权限或未记录")
+                            item {
+                                Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg))
                             }
-                        }
-                        item {
-                            Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg))
                         }
                     }
                 }

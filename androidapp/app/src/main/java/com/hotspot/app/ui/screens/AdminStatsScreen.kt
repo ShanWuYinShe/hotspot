@@ -40,6 +40,7 @@ import com.hotspot.app.data.model.AdminGeoDrilldownItem
 import com.hotspot.app.data.model.AdminGeoStatsResponse
 import com.hotspot.app.data.model.AdminPlaceRankItem
 import com.hotspot.app.data.model.AdminRegionRankItem
+import com.hotspot.app.ui.components.AmbientCanvas
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.components.EmptyState
@@ -57,6 +58,7 @@ import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.Color
 
 /**
  * 管理后台 · 统计分析（仅平台管理员）：全站存量、近 7 日新增趋势、热门地点与区域 Top。
@@ -275,121 +277,124 @@ fun AdminStatsScreen(onBack: () -> Unit) {
             onDismissRequest = { drilldownToken = null },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         ) {
-            Surface(Modifier.fillMaxSize(), color = colors.page) {
-                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                    PageHeader(
-                        title = "区域明细",
-                        subtitle = drilldownRegionLabel,
-                        onBack = { drilldownToken = null },
-                    )
-                    Column(Modifier.padding(horizontal = Spacing.lg)) {
-                        TabPills(
-                            options = listOf("用户", "群组", "瞬间"),
-                            selectedIndex = drilldownTypeIndex,
-                            onSelected = { drilldownTypeIndex = it },
+            Box(Modifier.fillMaxSize()) {
+                AmbientCanvas(Modifier.fillMaxSize())
+                Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
+                    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                        PageHeader(
+                            title = "区域明细",
+                            subtitle = drilldownRegionLabel,
+                            onBack = { drilldownToken = null },
                         )
-                        Spacer(Modifier.height(Spacing.sm))
-                        SearchInput(
-                            value = drilldownQuery,
-                            onValueChange = { drilldownQuery = it },
-                            placeholder = "搜索标题 / 对象 ID / 位置…",
-                        )
-                        if (drilldownTypeIndex != 2) {
-                            Text(
-                                text = "点击行查看" + if (drilldownTypeIndex == 0) "用户详情" else "群组详情",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.textSecondary,
-                                modifier = Modifier.padding(top = Spacing.xs, start = Spacing.xs),
+                        Column(Modifier.padding(horizontal = Spacing.lg)) {
+                            TabPills(
+                                options = listOf("用户", "群组", "瞬间"),
+                                selectedIndex = drilldownTypeIndex,
+                                onSelected = { drilldownTypeIndex = it },
                             )
-                        }
-                        Spacer(Modifier.height(Spacing.sm2))
-                    }
-                    when {
-                        drilldownLoading -> LoadingState(message = "正在加载区域明细…")
-                        drilldownError != null -> ErrorState(
-                            message = drilldownError ?: "加载失败",
-                            onRetry = { drilldownReloadKey += 1 },
-                        )
-                        drilldownItems.isEmpty() -> EmptyState(
-                            title = "该区域暂无明细",
-                            description = "切换用户/群组/瞬间，或换个网格看看。",
-                        )
-                        drilldownFiltered.isEmpty() -> EmptyState(
-                            title = "没有匹配的明细",
-                            description = "换个标题、对象 ID 或位置关键词试试。",
-                        )
-                        else -> LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                                horizontal = Spacing.lg,
-                                vertical = Spacing.sm,
-                            ),
-                        ) {
-                            item {
+                            Spacer(Modifier.height(Spacing.sm))
+                            SearchInput(
+                                value = drilldownQuery,
+                                onValueChange = { drilldownQuery = it },
+                                placeholder = "搜索标题 / 对象 ID / 位置…",
+                            )
+                            if (drilldownTypeIndex != 2) {
                                 Text(
-                                    text = "共 " + drilldownItems.size + " 条" +
-                                        if (drilldownQuery.isNotBlank()) " · 匹配 " + drilldownFiltered.size + " 条" else "",
+                                    text = "点击行查看" + if (drilldownTypeIndex == 0) "用户详情" else "群组详情",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = colors.textSecondary,
-                                    modifier = Modifier.padding(vertical = Spacing.sm, horizontal = Spacing.xs),
+                                    modifier = Modifier.padding(top = Spacing.xs, start = Spacing.xs),
                                 )
                             }
-                            item {
-                                ListGroup {
-                                    drilldownFiltered.forEachIndexed { index, item ->
-                                        Column(
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .clickable(enabled = drilldownTypeIndex != 2) {
-                                                    if (drilldownTypeIndex == 0) {
-                                                        drilldownUserId = item.objectId
-                                                    } else if (drilldownTypeIndex == 1) {
-                                                        drilldownGroupId = item.objectId
-                                                    }
-                                                }
-                                                .padding(horizontal = Spacing.md, vertical = Spacing.sm2),
-                                        ) {
-                                            Text(
-                                                text = item.title.ifBlank { item.objectId },
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                color = colors.textPrimary,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            Text(
-                                                text = (item.locationName?.takeIf { it.isNotBlank() } ?: "未知位置") +
-                                                    " · " + String.format("%.4f", item.latitude) + ", " +
-                                                    String.format("%.4f", item.longitude) +
-                                                    " · " + TimeFormat.relative(item.createdAt),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = colors.textSecondary,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                        if (index != drilldownFiltered.lastIndex) {
-                                            HorizontalDivider(color = colors.borderSubtle)
-                                        }
-                                    }
-                                }
-                            }
-                            if (drilldownSearchLoading) {
-                                item { InlineLoading(text = "正在加载全部明细用于搜索…") }
-                            } else if (drilldownQuery.isBlank() && drilldownCursor != null) {
+                            Spacer(Modifier.height(Spacing.sm2))
+                        }
+                        when {
+                            drilldownLoading -> LoadingState(message = "正在加载区域明细…")
+                            drilldownError != null -> ErrorState(
+                                message = drilldownError ?: "加载失败",
+                                onRetry = { drilldownReloadKey += 1 },
+                            )
+                            drilldownItems.isEmpty() -> EmptyState(
+                                title = "该区域暂无明细",
+                                description = "切换用户/群组/瞬间，或换个网格看看。",
+                            )
+                            drilldownFiltered.isEmpty() -> EmptyState(
+                                title = "没有匹配的明细",
+                                description = "换个标题、对象 ID 或位置关键词试试。",
+                            )
+                            else -> LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                    horizontal = Spacing.lg,
+                                    vertical = Spacing.sm,
+                                ),
+                            ) {
                                 item {
-                                    Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg)) {
-                                        SystemButton(
-                                            text = if (drilldownMoreLoading) "加载中…" else "加载更多",
-                                            onClick = { loadMoreDrilldown() },
-                                            variant = ButtonVariant.SECONDARY,
-                                            size = ButtonSize.SM,
-                                            enabled = !drilldownMoreLoading,
-                                            loading = drilldownMoreLoading,
-                                        )
+                                    Text(
+                                        text = "共 " + drilldownItems.size + " 条" +
+                                            if (drilldownQuery.isNotBlank()) " · 匹配 " + drilldownFiltered.size + " 条" else "",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.textSecondary,
+                                        modifier = Modifier.padding(vertical = Spacing.sm, horizontal = Spacing.xs),
+                                    )
+                                }
+                                item {
+                                    ListGroup {
+                                        drilldownFiltered.forEachIndexed { index, item ->
+                                            Column(
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .clickable(enabled = drilldownTypeIndex != 2) {
+                                                        if (drilldownTypeIndex == 0) {
+                                                            drilldownUserId = item.objectId
+                                                        } else if (drilldownTypeIndex == 1) {
+                                                            drilldownGroupId = item.objectId
+                                                        }
+                                                    }
+                                                    .padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+                                            ) {
+                                                Text(
+                                                    text = item.title.ifBlank { item.objectId },
+                                                    style = MaterialTheme.typography.bodyLarge,
+                                                    color = colors.textPrimary,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                Text(
+                                                    text = (item.locationName?.takeIf { it.isNotBlank() } ?: "未知位置") +
+                                                        " · " + String.format("%.4f", item.latitude) + ", " +
+                                                        String.format("%.4f", item.longitude) +
+                                                        " · " + TimeFormat.relative(item.createdAt),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = colors.textSecondary,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                            if (index != drilldownFiltered.lastIndex) {
+                                                HorizontalDivider(color = colors.borderSubtle)
+                                            }
+                                        }
                                     }
                                 }
-                            } else {
-                                item { Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg)) { ListEnd() } }
+                                if (drilldownSearchLoading) {
+                                    item { InlineLoading(text = "正在加载全部明细用于搜索…") }
+                                } else if (drilldownQuery.isBlank() && drilldownCursor != null) {
+                                    item {
+                                        Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg)) {
+                                            SystemButton(
+                                                text = if (drilldownMoreLoading) "加载中…" else "加载更多",
+                                                onClick = { loadMoreDrilldown() },
+                                                variant = ButtonVariant.SECONDARY,
+                                                size = ButtonSize.SM,
+                                                enabled = !drilldownMoreLoading,
+                                                loading = drilldownMoreLoading,
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    item { Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg)) { ListEnd() } }
+                                }
                             }
                         }
                     }

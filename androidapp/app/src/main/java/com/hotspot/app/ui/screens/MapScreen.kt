@@ -66,6 +66,7 @@ import com.hotspot.app.util.MapPlaceSearch
 import com.hotspot.app.util.MapProjection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.hotspot.app.ui.components.AmbientCanvas
 
 /**
  * 地图选点（Figma 87:1866「地图选点 · /map」，390×844）：
@@ -212,12 +213,13 @@ fun MapScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(colors.page)
             .imePadding(),
     ) {
-        // 底图：surface-page + 左侧淡蓝渐变（对齐 Figma MapTilesLayer + gradient overlay）。
+        // 氛围层：全屏浮层（全屏 Dialog 内嵌本页）不在 MainActivity 的画布覆盖范围内，需自挂同一装饰层；
+        // 地图只叠加自身淡渐变，不再铺第二层页面底色。
+        AmbientCanvas(Modifier.fillMaxSize())
+        // 左侧淡蓝渐变（对齐 Figma MapTilesLayer + gradient overlay）。
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(colors.page)
             if (warmLayer) {
                 drawRect(colors.ambient.glow1.copy(alpha = 0.5f))
             }
