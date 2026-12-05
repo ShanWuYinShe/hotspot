@@ -51,3 +51,11 @@
 - 判定：`uitest uiInput longClick` 注入的是「按压后抬起」的事件序列，能触发 `onTouch` 计时器，但不保证 ArkUI 手势识别器（LongPressGesture）判定成功；**LongPressGesture 写在 List/ListItem 内时更不稳定**（与列表滚动手势竞争、抬手即 Cancel 判定的时机差异）。
 - 需要「长按必须可端上验收」的场景，改用 `onTouch` 计时器：Down 起 500ms 计时器触发、`Move` 超过 10vp 取消、`Up/Cancel` 取消、`aboutToDisappear` 清理；`onClick` 里用 `longPressFired` 标记避免长按后再触发点按。实拍案例：ChatMessageItem 图片气泡（PR #271）。
 - 若坚持用 `LongPressGesture`：至少用 CUA/真实桌面点击或真机手动长按验收，不能只信 `uitest uiInput longClick` 的调用成功（它只表示事件已注入）。
+
+## 7. WaterFlow 的 FlowItem 子节点：百分比宽度与跨列页脚
+
+- 现象：`FlowItem` 本身是列宽，但子组件根写 `width('100%')` 会取**整条 WaterFlow 的宽**（端上实测卡片 980px vs 列宽 471px，左右两列互相压叠）；去掉根宽又会退成按内容自适应（文本卡 726px）。
+- 判定口径：`uitest dumpLayout` 逐层对比 —— `FlowItem [50,415][521,853]` 正常，但其子节点 `[50,415][1030,853]` 即为该坑。带 `aspectRatio` 的节点（如 4:5 封面砖 `width('100%') + aspectRatio`）会被尺寸计算夹回列宽而看似正常，**不要据此推断 `width('100%')` 在 FlowItem 里可用**。
+- 正确做法：卡片宽由页面按实测墙宽显式下发（vp 数值）——`WaterFlow.onAreaChange` 回写 `wallWidth`，`(wallWidth − gap × (cols − 1)) / cols` 作为 `@Prop cardWidth` 传给卡片，卡片根 `.width(cardWidth)`；首帧 `wallWidth` 为 0 时退回 `'100%'`，一帧内自动纠正。
+- 分页状态条（加载更多 / 失败重试 / 没有更多了）用 `WaterFlow` 原生跨列页脚 `WaterFlowOptions.footer`（API 9 起）：不要作为 `layoutWeight(1)` 瀑布流的兄弟节点挂在滚动容器外——那样列表未到底就固定显示「没有更多了」。
+- 自查：`grep -rn "WaterFlow(" harmonyapp/entry/src/main/ets --include=*.ets`，逐个检查 `FlowItem` 子节点是否写了 `width('100%')` 或未显式给宽。

@@ -29,7 +29,7 @@ $HDC -t <target> shell param get const.product.model
   走查记录与 PR 证据写设备型号（`param get const.product.model`）+ 系统版本 + target。
 - **形态/能力**：普通页面走查手机真机即可；**地图验收的前提是装 signed HAP 且 AGC Map Kit 已开通**（证书/Profile 须在开通后生成，见本文件「Map Kit 地图验收」）——模拟器装 signed HAP 实测可让 Map Kit `permission is granted: true` 并正常渲染（未签名包才失败），有真机时优先真机，但不把模拟器判死；相机/图库/系统分享/定位/输入法等真实硬件项优先真机。
 - **真机优势（对照本文件已有的模拟器限制）**：输入法可注入中文（`uitest uiInput text`；模拟器会先弹小艺输入法首次配置 Sheet）；
-  系统地理编码与地点搜索可用（模拟器恒「未找到该地点」、锚点名恒「未知位置」，见「走查流程」第 7 步）；
+  系统地理编码与地点搜索可用（模拟器在**系统定位开关关闭**时锚点名恒「未知位置」、地点搜索恒「未找到该地点」；打开定位开关并注入 GPS 后模拟器反向地理编码实测可用，见「环境准备」定位一节）；
   系统分享有可用目标（模拟器返回 `16000019`，见「陷阱与纪律」）；真实定位/电量/相机等硬件可用。
 - 选中后所有命令固定 `-t <target>`（下文 `hdc` 在真机/多设备场景一律补 `-t <target>`）。
 - 数据安全：不擅自卸载/清数据/改系统设置；用户日常机涉及这些操作前先征得同意。
@@ -123,6 +123,12 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 - 只读系统镜像在 `~/Library/Huawei/Sdk/system-image/...`，读不受限，无需搬运。
 - 若报 `EPERM ... Operation not permitted`（注意是 **EPERM 而非 EACCES**，属沙盒拒绝签名）：把报错路径加进 sandbox-extra-roots 的 `extraWritableRoots`（见 `sandbox-adaptation` skill），热生效后重试；配置不可用或仍失败时，按全局流程对单条命令申请更宽松权限（由用户审批），不要自行放宽沙盒。
 - **实例目录 EPERM 的具体形态**（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查，下面以 Pura 90 Pro 为例）：`Emulator -start "Pura 90 Pro"` 报 `Error opening logfile /Users/<me>/.Huawei/Emulator/deployed/Pura 90 Pro/Log//qemu.log: Operation not permitted` 且**进程直接没起来**（`pgrep -f Emulator` 为空）——但 hdc 可能仍留 `127.0.0.1:5555 Offline` 僵尸条目，别把它当「模拟器在启动中」等下去。实测实例目录 `touch` 也是 EPERM（沙盒拒绝签名，不是文件权限问题）；解法同上（把实例目录加进 `extraWritableRoots`）。
+
+### 1b) 折叠形态、实例稳定性与定位开关（模拟器）
+
+- **折叠形态**：`Emulator -instance "<实例名>" -foldedState open|close`。合法值按机型：WideFold（Mate X7）仅 `open | close`；Pura X Max / Foldable `open | half-open | close`；TripleFold `single | double | triple | …`。其它取值报 `Scenario simulation failed: Incorrect folding state: <值>, device type: foldable`（`folded` / `FOLDED` / `Expanded` 均无效）。取值清单现查：`strings /Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator | grep -i fold`。Mate X7 折到 `close` 后外屏 1080×2444（密度 3.125，44vp 热区 = 138px），截图尺寸用 `sips -g pixelWidth -g pixelHeight` 复核。
+- **实例稳定性**：Pura 90 Pro 实例启动约 150–180s 后 SceneBoard 崩溃循环并触发内核 panic（实例 `Log/Emulator.log` 有 `SceneBoard exits 4times in 240000ms`，`Log/kernel.log` 有 `Kernel panic - sysrq triggered crash`、`free mem is too low, remain ~49x M`；所有实例 `hw.ramSize=2048`），表现为 hdc 短暂 `Connected` 后反复 `Offline`。判据：`grep -i "SceneBoard exits\|Kernel panic" ~/.Huawei/Emulator/deployed/<实例>/Log/kernel.log`。遇到即换实例（本机 Mate X7 实例可稳定启动，约 1 分钟连上）。
+- **定位开关（默认关闭，会卡住附近 / 发布定位链路）**：不打开时日志为 `LocationUtil: 获取当前位置失败: {"code":3301100,"message":"BussinessError 3301100: The location switch is off."}`，附近页请求不带 `reference_point`（走服务端回退），「附近瞬间 → 查看全部」需 >3 条才出现、可能因此不可达。打开方式：下拉右侧控制中心 → 「位置」磁贴（dump 里文本「位置」，可点容器 id 含 `transition_toggleloc`，坐标按 `uitest dumpLayout` 现取，不要写死）。权限授予：`atm perm -g -i <tokenId> -p ohos.permission.APPROXIMATELY_LOCATION` / `ohos.permission.LOCATION`（tokenId 取 `bm dump -n <bundleName>` 的 `accessTokenId`；仅 debug hap 可改）。GPS 注入：`Emulator -instance "<实例名>" -gps -latitude <lat> -longitude <lon>`。**注意**：应用拿到定位后会 `ApiClient.updateLocation` 改写该账号在 dev 库 `users` 行的 `latitude/longitude/location_name/s2_cell_id`——走查前 `select row_to_json(u) from users where user_id='…'` 备份该行，结束后恢复（不擅自留改用户数据）。
 
 ### 2) 反向转发（rport）与热启动残留
 
