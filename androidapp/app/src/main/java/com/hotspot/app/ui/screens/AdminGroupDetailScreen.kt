@@ -35,6 +35,7 @@ import com.hotspot.app.AppContainer
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.AdminGroupItem
 import com.hotspot.app.data.model.GroupMemberItem
+import com.hotspot.app.ui.components.AmbientCanvas
 import com.hotspot.app.ui.components.Avatar
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.ListGroup
@@ -53,6 +54,7 @@ import com.hotspot.app.util.TimeFormat
 import com.hotspot.app.util.groupRoleLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.Color
 
 /**
  * 管理后台 · 群组详情（仅平台管理视角，只读）。
@@ -154,204 +156,207 @@ fun AdminGroupDetailScreen(groupId: String, onBack: () -> Unit) {
         loading = false
     }
 
-    Surface(Modifier.fillMaxSize(), color = colors.page) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            PageHeader(
-                title = "群组详情",
-                subtitle = "平台管理视角",
-                onBack = onBack,
-            )
-            when {
-                loading && group == null -> LoadingState(message = "正在加载群组详情…")
-                error != null && group == null -> ErrorState(
-                    message = error ?: "加载失败",
-                    onRetry = { reloadKey += 1 },
+    Box(Modifier.fillMaxSize()) {
+        AmbientCanvas(Modifier.fillMaxSize())
+        Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                PageHeader(
+                    title = "群组详情",
+                    subtitle = "平台管理视角",
+                    onBack = onBack,
                 )
-                group == null -> LoadingState()
-                else -> {
-                    val data = group ?: return@Column
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                            horizontal = Spacing.lg,
-                            vertical = Spacing.sm,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.md),
-                    ) {
-                        item {
-                            ListGroup {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(Spacing.md),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Avatar(
-                                        name = data.group.name,
-                                        imageUrl = data.group.avatarUrl,
-                                        size = Dimens.avatarLg,
-                                    )
-                                    Column(Modifier.weight(1f).padding(start = Spacing.sm2)) {
-                                        Text(
-                                            text = data.group.name.ifBlank { "未命名群组" },
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = colors.textPrimary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Text(
-                                            text = data.group.membersCount.toString() + " 位成员",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = colors.textSecondary,
-                                        )
-                                        Text(
-                                            text = data.group.groupId,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = colors.textSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        item {
-                            SectionLabel("群主")
-                            ListGroup {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(Spacing.md),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Avatar(
-                                        name = data.owner.nickname,
-                                        imageUrl = data.owner.avatarUrl,
-                                        size = Dimens.avatarSm,
-                                    )
-                                    Spacer(Modifier.width(Spacing.sm2))
-                                    Column(Modifier.weight(1f)) {
-                                        Text(
-                                            text = data.owner.nickname.ifBlank { "—" },
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = colors.textPrimary,
-                                        )
-                                        Text(
-                                            text = data.owner.userId.ifBlank { data.ownerId.orEmpty() },
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = colors.textSecondary,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        item {
-                            SectionLabel("成员（" + data.group.membersCount + "）")
-                            SearchInput(
-                                value = memberQuery,
-                                onValueChange = { memberQuery = it },
-                                placeholder = "搜索成员昵称…",
-                            )
-                            Spacer(Modifier.height(Spacing.sm))
-                            val searching = memberQuery.isNotBlank()
-                            val shownMembers = if (searching) searchMembers else members
-                            val shownLoading = if (searching) searchLoading else membersLoading
-                            val shownError = if (searching) searchError else membersError
-                            val shownCursor = if (searching) searchCursor else membersCursor
-                            ListGroup {
-                                when {
-                                    shownLoading -> InlineLoading(text = "正在加载成员…")
-                                    shownError != null -> Column(Modifier.fillMaxWidth().padding(Spacing.md)) {
-                                        Text(
-                                            text = shownError ?: "成员列表加载失败",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = colors.textSecondary,
-                                        )
-                                        Spacer(Modifier.height(Spacing.sm))
-                                        SystemButton(
-                                            text = "重试",
-                                            onClick = { if (searching) searchReloadKey += 1 else membersReloadKey += 1 },
-                                            variant = ButtonVariant.SECONDARY,
-                                            size = ButtonSize.SM,
-                                        )
-                                    }
-                                    shownMembers.isEmpty() -> Text(
-                                        text = if (searching) "没有找到匹配的成员" else "暂无成员",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = colors.textSecondary,
+                when {
+                    loading && group == null -> LoadingState(message = "正在加载群组详情…")
+                    error != null && group == null -> ErrorState(
+                        message = error ?: "加载失败",
+                        onRetry = { reloadKey += 1 },
+                    )
+                    group == null -> LoadingState()
+                    else -> {
+                        val data = group ?: return@Column
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                horizontal = Spacing.lg,
+                                vertical = Spacing.sm,
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                        ) {
+                            item {
+                                ListGroup {
+                                    Row(
                                         modifier = Modifier.fillMaxWidth().padding(Spacing.md),
-                                    )
-                                    else -> shownMembers.forEachIndexed { index, member ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm2),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Avatar(
-                                                name = member.user.nickname,
-                                                imageUrl = member.user.avatarUrl,
-                                                size = Dimens.avatarSm,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Avatar(
+                                            name = data.group.name,
+                                            imageUrl = data.group.avatarUrl,
+                                            size = Dimens.avatarLg,
+                                        )
+                                        Column(Modifier.weight(1f).padding(start = Spacing.sm2)) {
+                                            Text(
+                                                text = data.group.name.ifBlank { "未命名群组" },
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = colors.textPrimary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
                                             )
-                                            Spacer(Modifier.width(Spacing.sm2))
-                                            Column(Modifier.weight(1f)) {
-                                                Text(
-                                                    text = member.user.nickname.ifBlank { member.user.userId },
-                                                    style = MaterialTheme.typography.bodyLarge,
-                                                    color = colors.textPrimary,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
+                                            Text(
+                                                text = data.group.membersCount.toString() + " 位成员",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = colors.textSecondary,
+                                            )
+                                            Text(
+                                                text = data.group.groupId,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = colors.textSecondary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            item {
+                                SectionLabel("群主")
+                                ListGroup {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(Spacing.md),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Avatar(
+                                            name = data.owner.nickname,
+                                            imageUrl = data.owner.avatarUrl,
+                                            size = Dimens.avatarSm,
+                                        )
+                                        Spacer(Modifier.width(Spacing.sm2))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                text = data.owner.nickname.ifBlank { "—" },
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                color = colors.textPrimary,
+                                            )
+                                            Text(
+                                                text = data.owner.userId.ifBlank { data.ownerId.orEmpty() },
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = colors.textSecondary,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            item {
+                                SectionLabel("成员（" + data.group.membersCount + "）")
+                                SearchInput(
+                                    value = memberQuery,
+                                    onValueChange = { memberQuery = it },
+                                    placeholder = "搜索成员昵称…",
+                                )
+                                Spacer(Modifier.height(Spacing.sm))
+                                val searching = memberQuery.isNotBlank()
+                                val shownMembers = if (searching) searchMembers else members
+                                val shownLoading = if (searching) searchLoading else membersLoading
+                                val shownError = if (searching) searchError else membersError
+                                val shownCursor = if (searching) searchCursor else membersCursor
+                                ListGroup {
+                                    when {
+                                        shownLoading -> InlineLoading(text = "正在加载成员…")
+                                        shownError != null -> Column(Modifier.fillMaxWidth().padding(Spacing.md)) {
+                                            Text(
+                                                text = shownError ?: "成员列表加载失败",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = colors.textSecondary,
+                                            )
+                                            Spacer(Modifier.height(Spacing.sm))
+                                            SystemButton(
+                                                text = "重试",
+                                                onClick = { if (searching) searchReloadKey += 1 else membersReloadKey += 1 },
+                                                variant = ButtonVariant.SECONDARY,
+                                                size = ButtonSize.SM,
+                                            )
+                                        }
+                                        shownMembers.isEmpty() -> Text(
+                                            text = if (searching) "没有找到匹配的成员" else "暂无成员",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = colors.textSecondary,
+                                            modifier = Modifier.fillMaxWidth().padding(Spacing.md),
+                                        )
+                                        else -> shownMembers.forEachIndexed { index, member ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Avatar(
+                                                    name = member.user.nickname,
+                                                    imageUrl = member.user.avatarUrl,
+                                                    size = Dimens.avatarSm,
                                                 )
-                                                Text(
-                                                    text = (groupRoleLabel(member.role) ?: "成员") +
-                                                        " · 加入于 " + TimeFormat.relative(member.joinedAt),
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = colors.textSecondary,
-                                                )
+                                                Spacer(Modifier.width(Spacing.sm2))
+                                                Column(Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = member.user.nickname.ifBlank { member.user.userId },
+                                                        style = MaterialTheme.typography.bodyLarge,
+                                                        color = colors.textPrimary,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                    Text(
+                                                        text = (groupRoleLabel(member.role) ?: "成员") +
+                                                            " · 加入于 " + TimeFormat.relative(member.joinedAt),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = colors.textSecondary,
+                                                    )
+                                                }
+                                            }
+                                            if (index != shownMembers.lastIndex) {
+                                                HorizontalDivider(color = colors.borderSubtle)
                                             }
                                         }
-                                        if (index != shownMembers.lastIndex) {
-                                            HorizontalDivider(color = colors.borderSubtle)
-                                        }
+                                    }
+                                }
+                                if (shownCursor != null && shownError == null) {
+                                    Box(Modifier.fillMaxWidth().padding(vertical = Spacing.sm)) {
+                                        SystemButton(
+                                            text = if (membersMoreLoading) "加载中…" else "加载更多成员",
+                                            onClick = { loadMoreMembers() },
+                                            variant = ButtonVariant.SECONDARY,
+                                            size = ButtonSize.SM,
+                                            enabled = !membersMoreLoading,
+                                            loading = membersMoreLoading,
+                                        )
                                     }
                                 }
                             }
-                            if (shownCursor != null && shownError == null) {
-                                Box(Modifier.fillMaxWidth().padding(vertical = Spacing.sm)) {
-                                    SystemButton(
-                                        text = if (membersMoreLoading) "加载中…" else "加载更多成员",
-                                        onClick = { loadMoreMembers() },
-                                        variant = ButtonVariant.SECONDARY,
-                                        size = ButtonSize.SM,
-                                        enabled = !membersMoreLoading,
-                                        loading = membersMoreLoading,
+                            item {
+                                SectionLabel("基本信息")
+                                ListGroup {
+                                    InfoRow("群组 ID", data.group.groupId)
+                                    InfoDivider(colors)
+                                    InfoRow("成员数", data.group.membersCount.toString())
+                                    InfoDivider(colors)
+                                    InfoRow("创建时间", TimeFormat.relative(data.createdAt))
+                                    InfoDivider(colors)
+                                    InfoRow("最近活跃", data.lastActivityAt?.let { TimeFormat.relative(it) } ?: "—")
+                                    InfoDivider(colors)
+                                    InfoRow(
+                                        "标签",
+                                        if (data.tags.isEmpty()) "无" else data.tags.joinToString("、"),
                                     )
                                 }
                             }
-                        }
-                        item {
-                            SectionLabel("基本信息")
-                            ListGroup {
-                                InfoRow("群组 ID", data.group.groupId)
-                                InfoDivider(colors)
-                                InfoRow("成员数", data.group.membersCount.toString())
-                                InfoDivider(colors)
-                                InfoRow("创建时间", TimeFormat.relative(data.createdAt))
-                                InfoDivider(colors)
-                                InfoRow("最近活跃", data.lastActivityAt?.let { TimeFormat.relative(it) } ?: "—")
-                                InfoDivider(colors)
-                                InfoRow(
-                                    "标签",
-                                    if (data.tags.isEmpty()) "无" else data.tags.joinToString("、"),
-                                )
+                            item {
+                                SectionLabel("简介")
+                                ListGroup {
+                                    Text(
+                                        text = data.description?.takeIf { it.isNotBlank() } ?: "暂无简介",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.textPrimary,
+                                        modifier = Modifier.fillMaxWidth().padding(Spacing.md),
+                                    )
+                                }
                             }
+                            item { Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg)) }
                         }
-                        item {
-                            SectionLabel("简介")
-                            ListGroup {
-                                Text(
-                                    text = data.description?.takeIf { it.isNotBlank() } ?: "暂无简介",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colors.textPrimary,
-                                    modifier = Modifier.fillMaxWidth().padding(Spacing.md),
-                                )
-                            }
-                        }
-                        item { Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg)) }
                     }
                 }
             }
