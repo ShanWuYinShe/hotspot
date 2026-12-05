@@ -889,7 +889,13 @@ export struct ProfilePage {
 
   @Builder
   private buildProfileContent() {
-      PageShellContainer({ variant: 'default', currentBreakpoint: this.currentBreakpoint, ambientTabIndex: 4 }) {
+      // 推入的他人主页不是 Tab 页：按「推送页 ambientTabIndex = -1 全挂」的容器契约始终挂氛围层，
+      // 否则从非「我的」Tab 进入时会因索引不匹配而丢掉氛围层（整页变成平色）
+      PageShellContainer({
+        variant: 'default',
+        currentBreakpoint: this.currentBreakpoint,
+        ambientTabIndex: this.isExternalProfileMode() ? -1 : 4
+      }) {
         Stack({ alignContent: Alignment.Top }) {
           Column() {
           if (!this.isLoggedIn && !this.isExternalProfileMode() && !this.isLoading) {
@@ -989,7 +995,8 @@ export struct ProfilePage {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor(this.getCurrentThemePalette().pageBackground)
+      // 不铺 pageBackground：容器里已挂氛围画布（全站唯一装饰层），此处再铺一层实底会把画布整个盖掉，
+      // 页面顶部只剩一块与其它页不一致的平色（深色下最明显）
       .bindSheet($$this.showRemarkSheet, this.buildRemarkSheet(), {
         height: SheetSize.FIT_CONTENT,
         showClose: true,
