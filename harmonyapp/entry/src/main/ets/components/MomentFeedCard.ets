@@ -16,14 +16,19 @@ import { AppThemeManager } from '../core/theme/AppThemeManager';
 import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../core/theme/AppThemeTypes';
 import { LucideIcon } from '../components/LucideIcon';
 import { formatCardTime, formatFeedRelativeTime, cleanPlainText } from '../core/utils/FormatUtil';
-import { MediaActionButton } from './media/MediaOverlay';
+import {
+  CardFallbackBackground,
+  CardScrimBottom,
+  CardScrimTop,
+  MediaActionButton
+} from './media/MediaOverlay';
 
 @Reusable
 @Component
 export struct MomentFeedCard {
   @Prop moment: MomentItem;
-  /** feedCard 方图宽高比（宽/高）：双列 1:1；通栏紧凑卡（搜索热门动态）按 Figma 358:161≈2.2 */
-  @Prop feedImageAspectRatio: number = 1;
+  /** feedCard 宽高比（宽/高）：双列图卡 3:4（对齐 Figma 33:38424 174×232）；通栏紧凑卡（搜索热门动态）3.58:1.61≈2.2 走旧的图文分层卡 */
+  @Prop feedImageAspectRatio: number = 0.75;
   /** R6：首屏优先（首 2 张卡封面高清档 900，其余 720） */
   @Prop priority: boolean = false;
   onOpenDetail?: (moment: MomentItem) => void;
@@ -179,9 +184,9 @@ export struct MomentFeedCard {
     return this.formatCount(count);
   }
 
-  /** Figma 33:38424 首页白卡：作者行 → 方图 → 正文 → 标签/位置 → 动作 */
+  /** 通栏宽卡（搜索热门动态 2.2:1）：图文分层版式，保持原实现 */
   @Builder
-  private buildFeedCard(): void {
+  private buildStackedCard(): void {
     Column({ space: DesignConstants.SPACING.MD }) {
       Row({ space: DesignConstants.SPACING.SM }) {
         SystemAvatar({
@@ -333,6 +338,225 @@ export struct MomentFeedCard {
     .onClick(() => this.openMomentDetail(this.moment))
   }
 
+  // ==================== 图片优先叠层卡（Figma 33:38424 / web HomeFeedItem） ====================
+
+  private getCoverUrl(): string {
+    const images = this.moment.images ?? [];
+    return images.length > 0 ? (images[0].url ?? '') : '';
+  }
+
+  private hasCover(): boolean {
+    const url = this.getCoverUrl();
+    return url.length > 0 && !this.isImageFailed(url);
+  }
+
+  /** 压图文字恒白（web text-content-inverse 口径，与 MediaOverlay 白字一致）；无图走主题色 */
+  private overlayTextColor(): string {
+    return this.hasCover() ? DesignConstants.COLOR.WHITE : this.getPalette().textPrimary;
+  }
+
+  private overlayMutedColor(): string {
+    return this.hasCover() ? DesignConstants.COLOR.WHITE : this.getPalette().textSecondary;
+  }
+
+  /**
+   * 图片优先叠层卡：封面铺满整卡，作者行压顶部、正文/标签/动作压底部（顶/底遮罩），
+   * 卡高按 3:4 收敛（对齐 Figma 174×232 与 web HomeFeedItem 的 MediaCard 结构）。
+   */
+  @Builder
+  private buildOverlayCard(): void {
+    Stack({ alignContent: Alignment.TopStart }) {
+      // 封面层：加载中给主题占位，失败/无图切 fallback 渐变
+      if (this.hasCover()) {
+        Column() {
+          LucideIcon({
+            icon: AppIcon.PHOTO,
+            iconSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
+            color: this.getPalette().textSecondary
+          })
+            .opacity(DesignConstants.OPACITY.MUTED)
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.Center)
+        .backgroundColor(this.getPalette().surfaceSubtle)
+
+        Image(ImageUrlUtil.optimized(MediaUrlUtil.normalize(this.getCoverUrl()), this.getOptimizedCoverWidth()))
+          .width('100%')
+          .height('100%')
+          .objectFit(ImageFit.Cover)
+          .backgroundColor(this.getPalette().surfaceSubtle)
+          .opacity(this.isImageLoaded(this.getCoverUrl()) || MotionUtil.reduced() ? 1 : 0)
+          .animation({
+            duration: MotionUtil.reduced() ? 0 : DesignConstants.ANIMATION.DURATION_SHORT,
+            curve: DesignConstants.ANIMATION.CURVE_EASE_OUT
+          })
+          .onComplete(() => this.markImageLoaded(this.getCoverUrl()))
+          .onError(() => this.markImageFailed(this.getCoverUrl()))
+      } else {
+        CardFallbackBackground({ icon: AppIcon.QUOTE })
+      }
+
+      // 顶/底遮罩：纯装饰，不拦触摸、不进无障碍树
+      if (this.hasCover()) {
+        Column() {
+          CardScrimTop()
+          Blank()
+          CardScrimBottom({ heightRatio: '58%' })
+        }
+        .width('100%')
+        .height('100%')
+        .hitTestBehavior(HitTestMode.None)
+        .accessibilityLevel('no')
+      }
+
+      Column() {
+        // 顶部作者行：头像 + 昵称（可跳主页），右侧多图角标
+        Row() {
+          Row({ space: DesignConstants.SPACING.SM }) {
+            SystemAvatar({
+              avatarUrl: this.moment.user?.avatar_url ?? '',
+              name: this.moment.user?.nickname ?? '匿名用户',
+              avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.XXS,
+              shape: 'circle'
+            })
+            Text(this.moment.user?.nickname ?? '匿名用户')
+              .fontSize(DesignConstants.FONT.SIZE.XS)
+              .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+              .fontColor(this.overlayTextColor())
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
+          .layoutWeight(1)
+          .alignItems(VerticalAlign.Center)
+          .onTouch((event: TouchEvent) => {
+            event.stopPropagation();
+          })
+          .onClick(() => this.openUserProfile(this.moment.user))
+
+          if (this.moment.images && this.moment.images.length > 1) {
+            Text('1/' + this.moment.images.length)
+              .fontSize(DesignConstants.FONT.SIZE.XS2)
+              .fontColor(DesignConstants.COLOR.WHITE)
+              .backgroundColor(DesignConstants.COLOR.IMAGE_OVERLAY_END)
+              .borderRadius(DesignConstants.RADIUS.FULL)
+              .padding({
+                left: DesignConstants.SPACING.SM,
+                right: DesignConstants.SPACING.SM,
+                top: DesignConstants.SPACING.HALF,
+                bottom: DesignConstants.SPACING.HALF
+              })
+          }
+        }
+        .width('100%')
+        .padding({
+          left: DesignConstants.SPACING.MD2,
+          right: DesignConstants.SPACING.MD2,
+          top: DesignConstants.SPACING.MD2
+        })
+        .alignItems(VerticalAlign.Center)
+
+        Blank()
+
+        Column({ space: DesignConstants.SPACING.XS }) {
+          if (this.moment.description) {
+            Text(cleanPlainText(this.moment.description))
+              .fontSize(DesignConstants.FONT.SIZE.MD)
+              .fontColor(this.overlayTextColor())
+              .lineHeight(lineHeightFor(DesignConstants.FONT.SIZE.MD, DesignConstants.FONT.LINE_RATIO.CARD))
+              .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .width('100%')
+          }
+
+          if ((this.moment.tags && this.moment.tags.length > 0) || this.getOverlayLocationText().length > 0) {
+            Row({ space: DesignConstants.SPACING.XS }) {
+              if (this.moment.tags && this.moment.tags.length > 0) {
+                Text('#' + this.moment.tags[0])
+                  .fontSize(DesignConstants.FONT.SIZE.XS2)
+                  .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+                  .fontColor(this.overlayMutedColor())
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              if (this.getOverlayLocationText().length > 0) {
+                if (this.moment.tags && this.moment.tags.length > 0) {
+                  Text('·')
+                    .fontSize(DesignConstants.FONT.SIZE.XS2)
+                    .fontColor(this.overlayMutedColor())
+                }
+                LucideIcon({
+                  icon: AppIcon.LOCATION,
+                  iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
+                  color: this.overlayMutedColor()
+                })
+                Text(this.moment.location?.location_name ?? '')
+                  .fontSize(DesignConstants.FONT.SIZE.XS2)
+                  .fontColor(this.overlayMutedColor())
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .layoutWeight(1)
+              }
+            }
+            .width('100%')
+            .opacity(this.hasCover() ? DesignConstants.OPACITY.SUBTLE : 1)
+            .alignItems(VerticalAlign.Center)
+          }
+
+          Row() {
+            Row({ space: DesignConstants.SPACING.SM }) {
+              MediaActionButton({
+                icon: this.isLikedByMe() ? AppIcon.HEART_FILL : AppIcon.HEART,
+                label: this.overlayActionLabel(this.getOverlayLikeCount()),
+                active: this.isLikedByMe(),
+                activeColor: this.getPalette().error,
+                onMedia: this.hasCover(),
+                accessibilityLabel: '点赞',
+                onPress: () => this.onLikeClick(this.moment)
+              })
+              MediaActionButton({
+                icon: AppIcon.MESSAGE,
+                label: this.overlayActionLabel(this.getOverlayCommentCount()),
+                active: false,
+                onMedia: this.hasCover(),
+                accessibilityLabel: '查看评论',
+                onPress: () => this.openMomentDetail(this.moment)
+              })
+            }
+            .alignItems(VerticalAlign.Center)
+
+            Blank()
+
+            if (this.moment.created_at) {
+              Text(formatFeedRelativeTime(this.moment.created_at))
+                .fontSize(DesignConstants.FONT.SIZE.XS2)
+                .fontColor(this.overlayMutedColor())
+                .opacity(this.hasCover() ? DesignConstants.OPACITY.SUBTLE : 1)
+            }
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+        }
+        .width('100%')
+        .padding({
+          left: DesignConstants.SPACING.MD2,
+          right: DesignConstants.SPACING.MD2,
+          bottom: DesignConstants.SPACING.XS
+        })
+      }
+      .width('100%')
+      .height('100%')
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .aspectRatio(this.feedImageAspectRatio)
+    .borderRadius(DesignConstants.SHAPE.CARD)
+    .clip(true)
+    .shadow(this.getPalette().surfaceShadow)
+    .onClick(() => this.openMomentDetail(this.moment))
+  }
+
   private getMomentState(): MomentSocialState | undefined {
     return this.socialState;
   }
@@ -357,8 +581,12 @@ export struct MomentFeedCard {
     }
   }
 
-  /** 双列纯文字卡：由内容撑高（固定 3:4 会把长文/操作行挤出卡片） */
   build() {
-    this.buildFeedCard()
+    // 双列图卡走图片优先叠层（Figma 33:38424 174×232）；通栏宽卡（搜索热门动态）保持图文分层
+    if (this.feedImageAspectRatio > 1.2) {
+      this.buildStackedCard()
+    } else {
+      this.buildOverlayCard()
+    }
   }
 }
