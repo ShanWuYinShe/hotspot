@@ -37,6 +37,7 @@ import com.hotspot.app.ui.components.LoadingState
 import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
@@ -118,7 +119,7 @@ fun SessionManagementScreen(onBack: () -> Unit) {
                     )
                     Spacer(Modifier.height(Spacing.sm))
                 }
-                Spacer(Modifier.height(Spacing.xxl))
+                Spacer(Modifier.height(rememberBottomBandHeight()))
             }
         }
     }

@@ -157,7 +157,7 @@
 {#if meta}
 	<!-- 分区模式：StandardPageLayout + integrated PageHeader；
 	     Section 组件为纯内容（不自建滚动/gutter），gutter 由 ContentColumn 统一提供 -->
-	<StandardPageLayout contentMaxWidth="var(--cst-content-breath)" contentClassName="pt-4 pb-6">
+	<StandardPageLayout contentMaxWidth="var(--cst-content-breath)" contentClassName="pt-4 pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]">
 		{#snippet header()}
 			<PageHeader
 				variant="integrated"

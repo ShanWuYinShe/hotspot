@@ -135,7 +135,7 @@ export struct ShareResolutionPage {
       .height('100%')
       .padding({
         top: SafeAreaUtils.resolveTopPadding(this.safeAreaTop),
-        bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, 0, 0)
+        bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
       })
       }
     }

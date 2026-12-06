@@ -60,6 +60,7 @@ import com.hotspot.app.ui.components.NearbyFilterChips
 import com.hotspot.app.ui.components.NearbyGroupListCard
 import com.hotspot.app.ui.components.NearbyLocationChip
 import com.hotspot.app.ui.components.PageHeader
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.Spacing
@@ -243,7 +244,7 @@ private fun NearbyGroupsContent(
                 columns = GridCells.Fixed(2),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.xxl),
+                contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, bottom = rememberBottomBandHeight()),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {

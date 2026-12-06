@@ -66,6 +66,7 @@ import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.util.filterNotifyItems
 import com.hotspot.app.ui.components.SystemButton
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import com.hotspot.app.R
@@ -383,8 +384,10 @@ fun NotifyScreen(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                            horizontal = Spacing.lg,
-                            vertical = Spacing.sm,
+                            start = Spacing.lg,
+                            end = Spacing.lg,
+                            top = Spacing.sm,
+                            bottom = rememberBottomBandHeight(),
                         ),
                     ) {
                         item { AnnouncementsSection(visibleAnnouncements, showFooter = false) }
@@ -420,8 +423,10 @@ fun NotifyScreen(
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    horizontal = Spacing.lg,
-                    vertical = Spacing.sm,
+                    start = Spacing.lg,
+                    end = Spacing.lg,
+                    top = Spacing.sm,
+                    bottom = rememberBottomBandHeight(),
                 ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {

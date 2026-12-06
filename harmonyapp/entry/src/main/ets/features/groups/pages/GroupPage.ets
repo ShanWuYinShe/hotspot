@@ -1064,7 +1064,7 @@ export struct GroupPage {
     // 横向留白由外层 PageShellContainer 统一提供，这里不再叠加（否则双重 16vp 缩进）
     .padding({
       top: DesignConstants.SPACING.SM,
-      bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, 0)
+      bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
     })
     .scrollBar(BarState.Off)
     .cachedCount(5)

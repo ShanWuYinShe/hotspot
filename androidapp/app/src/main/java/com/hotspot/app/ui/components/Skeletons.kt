@@ -72,7 +72,7 @@ fun CardGridSkeleton(
         columns = GridCells.Fixed(columns),
         modifier = modifier.fillMaxSize(),
         userScrollEnabled = false,
-        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.xxl),
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, bottom = rememberBottomBandHeight()),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {

@@ -59,6 +59,7 @@ import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -359,7 +360,7 @@ fun MeGroupsScreen(
                         )
                         state.endReached -> ListEnd()
                     }
-                    Spacer(Modifier.height(Spacing.xl))
+                    Spacer(Modifier.height(rememberBottomBandHeight()))
                 }
             }
         }

@@ -354,7 +354,7 @@ export struct AccountsPage {
         .shadow(this.getCurrentThemePalette().surfaceShadow)
         .padding({
           top: DesignConstants.SPACING.SM,
-          bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, DesignConstants.SPACING.SM)
+          bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
         })
         .transition(
           TransitionEffect.OPACITY.animation({ duration: DesignConstants.ANIMATION.DURATION_SHEET, curve: DesignConstants.ANIMATION.CURVE_FAST_OUT_SLOW_IN })

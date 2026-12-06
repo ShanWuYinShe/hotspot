@@ -686,7 +686,7 @@ export struct ProfileEditPage {
           .width('100%')
           .padding({
             top: DesignConstants.SPACING.MD,
-            bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, DesignConstants.SPACING.LG)
+            bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
           })
           .backgroundColor(this.getCurrentThemePalette().pageBackground)
           .border({

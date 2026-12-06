@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,6 +69,7 @@ import com.hotspot.app.ui.components.ListRow
 import com.hotspot.app.ui.components.MomentCard
 import com.hotspot.app.ui.components.LoadingState
 import com.hotspot.app.ui.components.PageHeader
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.ui.theme.AppShapes
@@ -541,7 +543,10 @@ private fun SearchResultContainer(
             )
         }
         else -> Column(Modifier.padding(horizontal = Spacing.lg)) {
-            LazyColumn(Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = rememberBottomBandHeight()),
+            ) {
                 item { content() }
             }
         }
@@ -755,6 +760,6 @@ private fun SearchDiscovery(
                 }
             }
         }
-        Spacer(Modifier.height(Spacing.xl))
+        Spacer(Modifier.height(rememberBottomBandHeight()))
     }
 }

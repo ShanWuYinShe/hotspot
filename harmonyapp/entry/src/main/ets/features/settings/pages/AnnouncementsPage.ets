@@ -24,6 +24,9 @@ export struct AnnouncementsPage {
   @StorageProp('currentBreakpoint') currentBreakpoint: BreakpointType = 'sm';
   pathStack: NavPathStack = new NavPathStack();
   @StorageLink(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
+  /** 底部安全区（阻断带高度 = max(安全区, 12)） */
+  @StorageLink('safeAreaBottom') safeAreaBottom: number = 0;
+
   @State announcements: SystemAnnouncementItem[] = [];
   @State loading: boolean = false;
   @State refreshing: boolean = false;
@@ -149,7 +152,7 @@ export struct AnnouncementsPage {
             .padding({ top: DesignConstants.SPACING.LG, bottom: DesignConstants.SPACING.LG })
             }
             .width('100%')
-            .padding({ bottom: SafeAreaUtils.resolveBottomPadding(0, DesignConstants.SPACING.XXL, DesignConstants.SPACING.LG) })
+            .padding({ bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom) })
           }
             .edgeEffect(EdgeEffect.None)
             .scrollBar(BarState.Off)

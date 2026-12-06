@@ -22,7 +22,7 @@
 		children,
 		rail,
 		footer,
-		contentClassName = 'pt-4 pb-6',
+		contentClassName = 'pt-4 pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]',
 		contentMaxWidth,
 		edgeToEdgeMobile = false,
 		overlayHeaderMobile = false

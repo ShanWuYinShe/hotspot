@@ -78,6 +78,7 @@ import com.hotspot.app.ui.components.ReportDialog
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.SystemInput
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -220,7 +221,7 @@ fun UserProfileScreen(
                         start = Spacing.lg,
                         end = Spacing.lg,
                         top = 56.dp,
-                        bottom = Spacing.xxl,
+                        bottom = rememberBottomBandHeight(),
                     ),
                 ) {
                     item {

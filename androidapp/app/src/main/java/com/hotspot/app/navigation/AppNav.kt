@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import android.net.Uri
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -17,6 +18,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.hotspot.app.AppContainer
 import com.hotspot.app.ui.components.BottomNav
+import com.hotspot.app.ui.components.BottomTouchBlocker
 import com.hotspot.app.ui.screens.AdminAnnouncementsScreen
 import com.hotspot.app.ui.screens.AdminAuditScreen
 import com.hotspot.app.ui.screens.AdminRbacScreen
@@ -408,6 +410,12 @@ private fun MainScaffold() {
                         },
                     )
                 }
+            }
+            // 无 Dock 页面：透明阻断带贴屏幕底（高度 = max(系统导航栏/手势安全区, 12dp)），
+            // 吞掉落在底部的触摸，防止贴底列表末行/边角控件误触；滚动视口仍铺到屏幕底。
+            // 有 Dock 页面不叠加：Dock 面板下方留白本身就是同高度的不可点区域。
+            if (!showBottomBar) {
+                BottomTouchBlocker(Modifier.align(Alignment.BottomCenter))
             }
         }
         if (showBottomBar) {

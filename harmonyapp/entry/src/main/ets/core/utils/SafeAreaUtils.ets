@@ -16,6 +16,19 @@ export class SafeAreaUtils {
     return DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + Math.max(0, safeAreaBottom);
   }
 
+  /**
+   * 移动端页面底部「阻断带」高度（唯一来源）。
+   *
+   * 口径（仿照 Dock 底带）：页面滚动视口铺满到屏幕底，内容可在带下方透出；
+   * 带内为透明触摸阻断层，不响应点击（避免贴近系统手势条的误触）。
+   * 滚动内容末尾净空 = 本值（最后一项停在带上方，不会永久被遮）。
+   *
+   * 取值 = max(系统底部安全区, 12)：手势条设备约 28vp，无安全区设备保底 12vp。
+   */
+  static resolveBottomBand(safeAreaBottom: number): number {
+    return Math.max(Math.max(0, safeAreaBottom), DesignConstants.SPACING.MD);
+  }
+
   static resolveTopPadding(safeAreaTop: number, extra: number = DesignConstants.SPACING.SM,
     fallback: number = DesignConstants.SPACING.LG): number {
     const base = Math.max(safeAreaTop, fallback);

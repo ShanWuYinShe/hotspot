@@ -31,7 +31,7 @@
 	<title>编辑资料 · HotSpot</title>
 </svelte:head>
 
-<StandardPageLayout contentMaxWidth="var(--cst-content-form-narrow)" contentClassName="pt-3 lg:pt-2.5 pb-10">
+<StandardPageLayout contentMaxWidth="var(--cst-content-form-narrow)" contentClassName="pt-3 lg:pt-2.5 pb-10 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]">
 	{#snippet header()}
 		<PageHeader
 			variant="integrated"

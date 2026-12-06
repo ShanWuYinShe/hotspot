@@ -113,6 +113,18 @@
 			<!-- 氛围画布固定在外壳内容区（不随路由滚动） -->
 			<AmbientBackdrop />
 			<RoutedContentViewport contentClassName={!isSubPage ? 'pb-36' : ''}>{@render children()}</RoutedContentViewport>
+
+			<!-- 底部阻断带（所有移动页生效，含无 Dock 的推入式页面）：透明、全宽、贴屏幕底，
+			     高度 = max(系统手势/导航安全区, 12)——正好覆盖 Dock 面板下方的安全区条，以及
+			     无 Dock 页面滚动到尽头时的底部留白。pointer-events-auto 吞掉该区域的点击与
+			     触摸，防止在屏幕最下沿误触被半遮挡的内容（内容仍可从透明带下透出）。
+			     放在内容层（isolate）内部的 DOM 末尾：普通内容（z-auto）被它盖住，页面自带
+			     吸底栏（z-sticky / z-10）与外壳 Dock（本容器之后渲染）仍在它之上、可正常点击。 -->
+			<div
+				data-mobile-bottom-band
+				aria-hidden="true"
+				class="pointer-events-auto fixed bottom-0 inset-x-0 h-[max(12px,env(safe-area-inset-bottom,12px))] z-[var(--cst-z-fixed)]"
+			></div>
 		</div>
 
 		{#if !isSubPage}

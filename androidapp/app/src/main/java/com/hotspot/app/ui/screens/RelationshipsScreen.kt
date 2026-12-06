@@ -58,6 +58,7 @@ import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.SearchInput
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
@@ -276,7 +277,7 @@ private fun RelationshipListContent(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 start = Spacing.lg,
                 end = Spacing.lg,
-                bottom = Spacing.xxl,
+                bottom = rememberBottomBandHeight(),
             ),
         ) {
             item {
@@ -417,7 +418,7 @@ private fun BlockedRelationshipsContent(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 start = Spacing.lg,
                 end = Spacing.lg,
-                bottom = Spacing.xxl,
+                bottom = rememberBottomBandHeight(),
             ),
         ) {
             item {

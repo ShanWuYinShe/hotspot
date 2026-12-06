@@ -109,6 +109,8 @@ utilities.css 的全局规则会给**无 `bg-*` 且无 `hover:*` 类**的 `<butt
 | 横屏壳一级导航 | 固定 5 slot：首页 / 附近 / 发布(FAB) / 消息 / 我的 | Web 壳契约（鸿蒙端布局独立，不套用） |
 | admin 表格移动端列裁剪 | 低优先级列 `max-sm:hidden`（600px = platform 移动/平板阈值），只留主体/关键状态/操作三类列；共享常量 `admin/shared/table.ts` 的 `TH_SECONDARY`/`TD_SECONDARY` | Web admin 专属模式（鸿蒙 admin 为卡片页） |
 
+- **移动端底部阻断带（强制）**：`MobilePortrait` 内容层末尾有固定 `[data-mobile-bottom-band]`（高 `max(12px, env(safe-area-inset-bottom, 12px))`，透明、吞点击），页面滚动内容末尾净空 = 该高度；无 Dock 页面不要写 24–48 的额外 `pb-*`；吸底栏（聊天/评论输入条）保持 `z-sticky` 在带之上。
+
 **图标尺寸（强制）**：最小可见档 **14**（size-3.5）——行内元信息、卡片元信息、关注 chip、输入框清除钮统一 14；**禁止再用 size-2.5(10)/size-2(8) 承载语义**，压图/状态角标与分段选中勾允许 12（size-3，特例）。页头返回 iconSize={20}（36 视觉圆 + hit-slop 48）、页头图标动作 iconSize={24}（ActionIconButton 默认推导已改为 size>=36 → 24 / size>=32 → 18 / 其余 16，不要用小值覆盖）。自查：grep -rn 'size-2.5' frontend/src --include=*.svelte 只剩角标/装饰点；36px 返回钮均显式 iconSize={20}。
 
 **图标线宽四档**（Lucide strokeWidth；新增图标按档选，禁止引入第五档）：1.5 大尺寸/装饰性图标（size-5+，如 MomentCard 占位 MapPin 20）；1.75 标准 UI 图标（size-4/5 列表行、导航，全站默认）；2 小尺寸强调（size-3.5/4 状态类，如 Toast 状态图标）；2.5-3 极小可见性特例（size-3 选中态 Check，如 MenuPanel 选中勾）。跨端：harmonyapp 用系统符号（`sys.symbol.*`，线宽由 HarmonyOS 设计定，无 strokeWidth 参数），两端无法字面统一线宽，以「同尺寸视觉重量相当」为准。

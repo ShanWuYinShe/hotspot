@@ -56,6 +56,7 @@ import com.hotspot.app.ui.components.InlineLoading
 import com.hotspot.app.ui.components.ListEnd
 import com.hotspot.app.ui.components.LoadingState
 import com.hotspot.app.ui.components.PageHeader
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.ui.components.hotSpotFocusRing
 import com.hotspot.app.ui.theme.AppShapes
@@ -163,7 +164,7 @@ fun MeMomentsScreen(
                     start = GridGutter,
                     end = GridGutter,
                     top = Spacing.sm,
-                    bottom = Spacing.xxl,
+                    bottom = rememberBottomBandHeight(),
                 ),
                 horizontalArrangement = Arrangement.spacedBy(GridGap),
                 verticalArrangement = Arrangement.spacedBy(GridGap),

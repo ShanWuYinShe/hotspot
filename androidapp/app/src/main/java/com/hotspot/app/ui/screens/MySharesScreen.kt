@@ -44,6 +44,7 @@ import com.hotspot.app.ui.components.LoadingState
 import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
@@ -146,7 +147,12 @@ fun MySharesScreen(onBack: () -> Unit) {
             )
             else -> LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
+                contentPadding = PaddingValues(
+                    start = Spacing.lg,
+                    end = Spacing.lg,
+                    top = Spacing.xs,
+                    bottom = rememberBottomBandHeight(),
+                ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 items(visibleItems, key = { it.shareId }) { item ->

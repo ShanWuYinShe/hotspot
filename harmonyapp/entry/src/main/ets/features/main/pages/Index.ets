@@ -26,6 +26,7 @@ import { CacheManager } from '../../../core/cache/CacheManager';
 import { NotificationCenter } from '../../../components/NotificationCenter';
 import { PerformanceIndicator } from '../../../components/PerformanceIndicator';
 import { I18nManager } from '../../../core/i18n/I18nManager';
+import { SafeAreaUtils } from '../../../core/utils/SafeAreaUtils';
 import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';
 import { LoginPromptView } from '../../../components/LoginPromptView';
 import { NotificationRenderer } from '../../../core/services/notification/NotificationRenderer';
@@ -937,6 +938,23 @@ struct Index {
         .hideTitleBar(true)
         .mode(NavigationMode.Stack)
       }
+
+      // 全局底部阻断带（无 Dock 页面也生效）：
+      // 内容铺满到屏幕底、可在带下方透出；带内为透明触摸阻断层，仿照 PhoneLayout 的 Dock 底带，
+      // 避免贴近系统手势条点击时误触内容。Dock 页面本身已有等高的更深阻断带，这里只重叠其底部安全区。
+      Column() {
+        Row()
+          .width('100%')
+          .height(SafeAreaUtils.resolveBottomBand(this.safeAreaBottom))
+          .backgroundColor(DesignConstants.COLOR.TRANSPARENT)
+          // 仿照 Dock 底带：吞掉带内点击与触摸，避免贴近系统手势条时误触内容
+          .onClick(() => {})
+          .onTouch((event: TouchEvent) => { event.stopPropagation(); })
+      }
+      .width('100%')
+      .height('100%')
+      .justifyContent(FlexAlign.End)
+      .hitTestBehavior(HitTestMode.Transparent)
     }
     .opacity(this.themeFadeOpacity)
   }

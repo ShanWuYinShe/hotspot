@@ -751,7 +751,7 @@ export struct CreateMomentPage {
     .alignItems(HorizontalAlign.Start)
     .padding({
       top: DesignConstants.SPACING.MD,
-      bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.MD, 0)
+      bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
     })
   }
 }

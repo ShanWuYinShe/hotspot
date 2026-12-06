@@ -566,6 +566,16 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   `SHELL_DEFAULT_MAX 1180` / `SHELL_WIDE_MAX 1320`；feed：`FEED_NARROW_MAX 640` / `FEED_MEDIUM_MAX 960`。
   前端对应为 `ContentColumn` 的 `maxWidth` 档 + `--cst-content-*` 流式宽度（§12.1），无 `.page-shell` 常量类
 
+
+### 12.3 移动端底部阻断带（页面内容铺满屏底）
+
+移动端（Web 手机竖屏 / 鸿蒙手机 / Android 手机）**无底部 Dock 的页面**统一口径：
+
+- **内容铺到屏底**：页面滚动视口铺满到屏幕最底，内容从阻断带下方透出；滚动内容末尾净空 = **阻断带高度**（不再叠加 24–48 的额外留白），最后一项停在带上方不被永久遮挡。
+- **阻断带高度** = max(系统底部安全区, 12)：手势条设备约 28vp/28dp/34px，无安全区设备保底 12。Web 用 max(12px, env(safe-area-inset-bottom, 12px))；鸿蒙 `SafeAreaUtils.resolveBottomBand(safeAreaBottom)`；Android `rememberBottomBandHeight()`。
+- **阻断带吞掉点击/触摸**：透明、全宽、贴屏底的独立层（仿照 Dock 底带，鸿蒙 `HitTestMode.Block`、Web pointer-events-auto、Android pointerInput consume），带内点击与滑动手势不落到内容上，避免贴近系统手势条时误触；有 Dock 的 Tab 根页沿用 Dock 底带，不重复叠加。
+- **吸底栏优先级**：页面自带吸底栏（聊天/群聊输入条、瞬间详情评论条、发布页 CTA）保持在阻断带之上，交互区可正常点击；阻断带只覆盖它们下方的安全区留白。
+
 ---
 
 ## 13. 组件原语与跨端映射

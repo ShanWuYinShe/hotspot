@@ -250,7 +250,7 @@ export struct SubscriptionsPage {
         .borderRadius(DesignConstants.SHAPE.COMPACT_CARD)
         .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getCurrentThemePalette().borderColor })
         .shadow(this.getCurrentThemePalette().surfaceShadow)
-        .padding({ bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, DesignConstants.SPACING.LG) })
+        .padding({ bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom) })
       }
     }
     .width('100%')

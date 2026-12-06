@@ -57,6 +57,7 @@ import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -146,7 +147,7 @@ fun MeScreen(
                         onOpenGroups = onOpenGroups,
                         onOpenRelationships = onOpenRelationships,
                     )
-                    Spacer(Modifier.height(Spacing.xxl))
+                    Spacer(Modifier.height(rememberBottomBandHeight()))
                 }
             }
         }
