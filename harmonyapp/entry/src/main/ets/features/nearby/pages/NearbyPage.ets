@@ -35,6 +35,7 @@ import { GroupCard } from '../../groups/components/GroupCard';
 import { MomentFeedCard } from '../../../components/MomentFeedCard';
 import { EmptyState, RefreshIndicator, ErrorState } from '../../../components/EmptyState';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
+import { SafeAreaUtils } from '../../../core/utils/SafeAreaUtils';
 
 @Preview
 @Component
@@ -55,6 +56,7 @@ export struct NearbyPage {
   /** 统计卡（2026-10-19 由首页迁来）：位置与按压态 */
   @StorageLink(KEY_CURRENT_LOCATION) currentLocation: LocationInfo | null = null;
   @StorageLink(KEY_BROWSE_ANCHOR) browseAnchor: LocationInfo | null = null;
+  @StorageLink('safeAreaBottom') safeAreaBottom: number = 0;
 
   /** 分区预览条数（对齐 web 枢纽：人 4（行式）/ 瞬间 3（双列预览）/ 群组 4（横滑）） */
   private static readonly PREVIEW_USERS: number = 4;
@@ -317,7 +319,8 @@ export struct NearbyPage {
             }
 
             Row()
-              .height(DesignConstants.SPACING.XXL + DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET)
+              // Dock 覆盖内容：滚动内容末尾净空，滚到底最后一段停在 Dock 上方
+              .height(SafeAreaUtils.resolveDockContentInset(this.safeAreaBottom))
           }
           .width('100%')
         }

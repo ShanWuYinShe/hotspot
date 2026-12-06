@@ -59,3 +59,22 @@
 - 正确做法：卡片宽由页面按实测墙宽显式下发（vp 数值）——`WaterFlow.onAreaChange` 回写 `wallWidth`，`(wallWidth − gap × (cols − 1)) / cols` 作为 `@Prop cardWidth` 传给卡片，卡片根 `.width(cardWidth)`；首帧 `wallWidth` 为 0 时退回 `'100%'`，一帧内自动纠正。
 - 分页状态条（加载更多 / 失败重试 / 没有更多了）用 `WaterFlow` 原生跨列页脚 `WaterFlowOptions.footer`（API 9 起）：不要作为 `layoutWeight(1)` 瀑布流的兄弟节点挂在滚动容器外——那样列表未到底就固定显示「没有更多了」。
 - 自查：`grep -rn "WaterFlow(" harmonyapp/entry/src/main/ets --include=*.ets`，逐个检查 `FlowItem` 子节点是否写了 `width('100%')` 或未显式给宽。
+
+## 8. List/Scroll 自身 padding 会裁剪滚动内容（悬浮 Dock 净空写法的坑）
+
+- 现象：消息页会话列表在 Dock 上方被硬切出一条断带——列表内容滚到面板上方约 45vp 处就消失，
+  Dock 底下透不出内容；`uitest dumpLayout` 里 `ListItemGroup` 底边固定停在
+  `List` 内容区底边（屏幕高 − padding），与滚动位置无关。用户反馈形态是「内容显示被限制在 Dock 上方」。
+- 根因：把 Dock 避让净空写成了 `List` 自身的 `.padding({ bottom: ... })`。ArkUI 会把 List/Scroll 的
+  滚动内容裁剪在 padding 内（padding 是组件内容区的一部分），可视区因此少掉整段 padding 高度；
+  净空只应延长滚动范围，不应缩短可视区。
+- 实测口径（本机 1216×2688、密度 3.25、safeAreaBottom=28vp）：List 的 `padding-bottom` 为 132vp 时，
+  内容区底边 = 2688 − 132×3.25 ≈ 2259px，会话软岛在任意滚动位置都止于 2256px；
+  列表末尾没有占位项时，滚到底最后一条内容仍被 Dock 覆盖。
+- 正确做法：把净空加到**滚动内容末尾**——`Scroll` 内末尾 `Row().height(inset)` / 内容 Column 的底部
+  padding，或 `List` 末尾一个占位 `ListItem() { Row().width('100%').height(inset) }`；
+  `inset` 统一用 `SafeAreaUtils.resolveDockContentInset(safeAreaBottom)`（= Dock 底带高度），
+  详见 `docs/design-system.md` §27.2.1。
+- 自查：`grep -rn "MOBILE_DOCK_CONTENT_INSET\|resolveDockContentInset" harmonyapp/entry/src/main/ets`——
+  命中位置若出现在 `List`/`Scroll` 的 `.padding(` 里即为该坑；净空应出现在 Spacer、内容 Column
+  的 padding 或末尾 ListItem 上。

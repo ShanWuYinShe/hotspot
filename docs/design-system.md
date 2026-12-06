@@ -1461,6 +1461,20 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
 要求：颜色/字号/间距/圆角/动效一律走 token；触控热区 ≥44dp；焦点可见；尊重系统
 `animator_duration_scale`（减弱动态时位移/缩放归零）。
 
+#### 27.2.1 悬浮 Dock 覆盖内容的滚动净空（显示 Dock 的页面统一）
+
+- Dock 覆盖内容、不占布局高度：显示 Dock 的页面内容视口铺满整屏，滚动时内容可从 Dock 底下透出；
+  滚到底时最后一条内容完整停在 Dock 面板上方，不得被遮挡。
+- **底部净空只能加在滚动内容的末尾**：Web 用内容容器 `pb-36`；鸿蒙用 Scroll 内末尾 Spacer /
+  内容 Column 的底部 padding / List 末尾占位 ListItem，取值统一走
+  `SafeAreaUtils.resolveDockContentInset(safeAreaBottom)`（= `MOBILE_DOCK_CONTENT_INSET + 安全区`，
+  与 Dock 触摸阻断底带同高）。
+- **禁止把净空写成 `List` / `Scroll` 自身的 `padding`**：ArkUI 会把滚动内容裁剪在 padding 内，
+  Dock 上方出现一条内容断带（实测 List padding-bottom 132vp 时，内容在面板上方 45vp 处被硬切、
+  Dock 底下透不出内容）；排查与复现见 skill `hotspot-harmony-ui` 的 `references/layout-pitfalls.md` §8。
+- Android 当前 `MainScaffold` 的 `BottomNav` 占布局高度（内容区在 Dock 上方结束），不适用本契约；
+  若后续改为覆盖式 Dock，按同口径在滚动内容末尾补净空。
+
 ### 27.3 数据与调试
 
 - API：RPC + JSON（仅 POST），路径由 `data/api/Endpoints.kt` 统一维护，成功判定 `code === 0`，
@@ -1477,4 +1491,3 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
   发版前另跑 `./gradlew --no-daemon assembleRelease`（R8 + 资源压缩 + lintVital，产物未签名，
   `app-release-unsigned.apk`；CI 只跑 debug，release 由本地/发版流程覆盖）。
 - 端上走查（AVD 创建/启动、登录、控件定位、截图与清理）：`.agents/skills/hotspot-android-device-verify/SKILL.md`。
-
