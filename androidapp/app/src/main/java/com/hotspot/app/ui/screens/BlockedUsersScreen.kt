@@ -43,6 +43,7 @@ import com.hotspot.app.ui.components.LoadingState
 import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.SearchInput
 import com.hotspot.app.ui.components.SystemButton
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
@@ -173,8 +174,10 @@ fun BlockedUsersScreen(
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    horizontal = Spacing.lg,
-                    vertical = Spacing.sm,
+                    start = Spacing.lg,
+                    end = Spacing.lg,
+                    top = Spacing.sm,
+                    bottom = rememberBottomBandHeight(),
                 ),
             ) {
                 item {

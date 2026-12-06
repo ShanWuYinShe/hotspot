@@ -53,6 +53,7 @@ import com.hotspot.app.ui.components.LoadingState
 import com.hotspot.app.ui.components.MomentCard
 import com.hotspot.app.ui.components.SegmentedTabs
 import com.hotspot.app.ui.components.SystemButton
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -166,7 +167,7 @@ fun HomeScreen(
                         start = Spacing.lg,
                         end = Spacing.lg,
                         top = Spacing.sm,
-                        bottom = Spacing.xxl,
+                        bottom = rememberBottomBandHeight(),
                     ),
                     verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {

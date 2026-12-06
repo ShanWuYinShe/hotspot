@@ -523,7 +523,7 @@ export struct MomentPage {
     .scrollBar(BarState.Off)
     .padding({
       top: DesignConstants.SPACING.SM,
-      bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.XXL, 0)
+      bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
     })
     .onAppear(() => { this.gridMounted = true; })
     .onDisAppear(() => { this.gridMounted = false; })

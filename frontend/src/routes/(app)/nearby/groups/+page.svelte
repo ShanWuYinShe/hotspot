@@ -32,7 +32,7 @@
 	<title>附近群组 · HotSpot</title>
 </svelte:head>
 
-<StandardPageLayout contentClassName="pt-3 lg:pt-4 pb-6">
+<StandardPageLayout contentClassName="pt-3 lg:pt-4 pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]">
 	{#snippet header()}
 		<PageHeader
 			onBack={() => smartBack()}

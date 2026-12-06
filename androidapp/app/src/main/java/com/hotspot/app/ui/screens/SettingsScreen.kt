@@ -71,6 +71,7 @@ import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SegmentedTabs
 import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.SystemInput
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.DarkModePref
 import com.hotspot.app.ui.theme.Dimens
@@ -740,7 +741,7 @@ fun SettingsScreen(
                     onClick = { showLogoutConfirm = true },
                 )
             }
-            Spacer(Modifier.height(Spacing.xxl))
+            Spacer(Modifier.height(rememberBottomBandHeight()))
         }
     }
 

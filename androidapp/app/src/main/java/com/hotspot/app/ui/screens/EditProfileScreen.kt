@@ -58,6 +58,7 @@ import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.SystemInput
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -317,7 +318,7 @@ fun EditProfileScreen(onBack: () -> Unit) {
                     },
                 )
             }
-            Spacer(Modifier.height(Spacing.xl))
+            Spacer(Modifier.height(rememberBottomBandHeight()))
         }
         // 吸底保存（设计稿 87:3128 底部主按钮）
         Box(

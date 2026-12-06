@@ -420,7 +420,7 @@ export struct MomentsFeedPage {
             .layoutWeight(1)
             .padding({
               top: DesignConstants.SPACING.SM,
-              bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.XXL, 0)
+              bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
             })
             .edgeEffect(EdgeEffect.None)
             .scrollBar(BarState.Off)

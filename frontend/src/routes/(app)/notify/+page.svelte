@@ -66,7 +66,7 @@
 
 <svelte:window onkeydown={handleNotifyKeydown} />
 
-<SplitPageLayout contentClassName="pt-3 lg:pt-2 pb-6">
+<SplitPageLayout contentClassName="pt-3 lg:pt-2 pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]">
 	{#snippet header()}
 		<PageHeader
 			title="通知"

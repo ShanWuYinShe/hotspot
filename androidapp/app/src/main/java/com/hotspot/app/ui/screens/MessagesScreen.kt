@@ -69,6 +69,7 @@ import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.SearchInput
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -212,7 +213,7 @@ fun MessagesScreen(
                         start = Spacing.lg,
                         top = Spacing.xs,
                         end = Spacing.lg,
-                        bottom = Spacing.xxl,
+                        bottom = rememberBottomBandHeight(),
                     ),
                     verticalArrangement = Arrangement.spacedBy(Spacing.half),
                 ) {

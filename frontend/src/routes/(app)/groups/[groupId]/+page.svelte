@@ -10,7 +10,6 @@
 	import { formatCount } from '@/lib/utils';
 	import { ROUTES } from '@/lib/routes';
 	import { smartBack } from '@/lib/smart-back';
-	import { platform } from '@/stores/platform.svelte';
 
 	import { useGroupPageData, type GroupTab, type MemberSubTab } from './shared/useGroupPageData.svelte';
 	import GroupHero from './shared/GroupHero.svelte';
@@ -51,7 +50,7 @@
 	</div>
 {/snippet}
 
-<StandardPageLayout contentClassName={platform.platform === 'mobile' ? 'pb-8' : 'pb-6'}>
+<StandardPageLayout contentClassName="pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]">
 	{#snippet header()}
 		<DetailHeader
 			category="社群"

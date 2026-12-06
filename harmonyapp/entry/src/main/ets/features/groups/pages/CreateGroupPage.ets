@@ -789,7 +789,7 @@ export struct CreateGroupPage {
           // 横向留白只由 PageShellContainer gutter 提供，页面不再叠加 16vp（否则双重留白）
           .padding({
             top: DesignConstants.SPACING.SM,
-            bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, 0)
+            bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
           })
         }
         .layoutWeight(1)

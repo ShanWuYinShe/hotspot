@@ -93,7 +93,7 @@
 	);
 </script>
 
-<StandardPageLayout contentMaxWidth="var(--cst-content-breath)" contentClassName="pt-4 pb-6">
+<StandardPageLayout contentMaxWidth="var(--cst-content-breath)" contentClassName="pt-4 pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]">
 	{#snippet header()}
 		<!-- 岛 meta 收短为「平台管理」：完整 subtitle 含括号说明，进岛后会把 448px 岛挤满被截断；
 		     模块名已在 title，meta 只承担「这块是后台」的语境。 -->

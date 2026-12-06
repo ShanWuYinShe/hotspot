@@ -515,7 +515,7 @@ export struct MySharesPage {
     // 左右留白由 PageShellContainer gutter 承担（SKILL:44-48），List 不再自加横向外边距
     .padding({
       top: DesignConstants.SPACING.SM,
-      bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.SM, DesignConstants.SPACING.SM)
+      bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
     })
     .scrollBar(BarState.Off)
     .onReachEnd(() => { if (!this.searchKeyword.trim()) this.loadMoreShares(); })

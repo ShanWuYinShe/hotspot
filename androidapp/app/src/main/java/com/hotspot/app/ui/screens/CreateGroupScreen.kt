@@ -54,6 +54,7 @@ import com.hotspot.app.ui.components.SegmentedTabs
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.components.SystemTextArea
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -317,7 +318,7 @@ fun CreateGroupScreen(
                     color = colors.danger,
                 )
             }
-            Spacer(Modifier.height(Spacing.xxl))
+            Spacer(Modifier.height(rememberBottomBandHeight()))
         }
         Box(
             modifier = Modifier

@@ -34,7 +34,7 @@
 	<title>设置 · HotSpot</title>
 </svelte:head>
 
-<StandardPageLayout contentMaxWidth={device === 'desktop' ? '1040px' : 'var(--cst-content-form)'} contentClassName="pt-3 lg:pt-2.5 pb-12">
+<StandardPageLayout contentMaxWidth={device === 'desktop' ? '1040px' : 'var(--cst-content-form)'} contentClassName="pt-3 lg:pt-2.5 pb-12 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]">
 	{#snippet header()}
 		<PageHeader
 			variant="integrated"

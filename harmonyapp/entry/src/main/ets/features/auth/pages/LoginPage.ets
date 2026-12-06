@@ -393,7 +393,7 @@ export struct LoginPage {
               left: DesignConstants.SPACING.LG2,
               right: DesignConstants.SPACING.LG2,
               top: DesignConstants.SPACING.MD,
-              bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.XL, DesignConstants.SPACING.LG)
+              bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
             })
           }
           .width('100%')

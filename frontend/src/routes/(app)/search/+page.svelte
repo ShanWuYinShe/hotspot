@@ -211,7 +211,7 @@
 <div class="flex flex-col flex-1 min-h-full" data-search-root>
 	<!-- 桌面端自定义搜索岛不渲染 PageHeader，补唯一可访问 h1（移动端页头已有视觉 h1，此处 display:none 不重复） -->
 	<h1 class="sr-only hidden lg:block">搜索</h1>
-	<StandardPageLayout contentClassName="pt-3 lg:pt-2.5 pb-6">
+	<StandardPageLayout contentClassName="pt-3 lg:pt-2.5 pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]">
 		{#snippet header()}
 			{#if device !== 'desktop'}
 				<PageHeader

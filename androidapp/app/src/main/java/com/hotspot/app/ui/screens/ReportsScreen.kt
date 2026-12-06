@@ -46,6 +46,7 @@ import com.hotspot.app.ui.components.LoadingState
 import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.SearchInput
 import com.hotspot.app.ui.components.SystemCard
+import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
@@ -226,7 +227,7 @@ private fun ReportsContent(status: String?) {
                     start = Spacing.lg,
                     end = Spacing.lg,
                     top = Spacing.xs,
-                    bottom = Spacing.xxl,
+                    bottom = rememberBottomBandHeight(),
                 ),
             ) {
                 item {

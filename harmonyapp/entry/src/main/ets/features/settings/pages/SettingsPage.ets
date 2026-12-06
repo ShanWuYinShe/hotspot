@@ -62,6 +62,8 @@ export struct SettingsPage {
   @StorageLink(KEY_THEME_MODE) themeMode: ThemeMode = 'follow_system';
   @StorageLink(KEY_DARK_MODE_PREFERENCE) darkModePreference: DarkModePreference = 'auto';
   @StorageLink(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
+  /** 底部安全区（阻断带高度 = max(安全区, 12)） */
+  @StorageLink('safeAreaBottom') safeAreaBottom: number = 0;
   @State systemMeta: ApiVersionMeta | null = null;
   @State appVersionName: string = '';
   @State systemMetaLoading: boolean = false;
@@ -1064,7 +1066,7 @@ export struct SettingsPage {
           }
           .edgeEffect(EdgeEffect.None)
           .scrollBar(BarState.Off)
-          .padding({ bottom: SafeAreaUtils.resolveBottomPadding(0, DesignConstants.SPACING.XXL, DesignConstants.SPACING.LG) })
+          .padding({ bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom) })
           .onDidScroll(() => { this.updateBackToTop(); })
         }
         .pullToRefresh(false)
@@ -1139,7 +1141,7 @@ export struct SettingsPage {
       left: DesignConstants.SPACING.LG,
       right: DesignConstants.SPACING.LG,
       top: DesignConstants.SPACING.LG,
-      bottom: SafeAreaUtils.resolveBottomPadding(0, DesignConstants.SPACING.XXL, DesignConstants.SPACING.LG)
+      bottom: SafeAreaUtils.resolveBottomBand(this.safeAreaBottom)
     })
     .backgroundColor(this.getThemeSheetPalette().sheetBackground)
   }
