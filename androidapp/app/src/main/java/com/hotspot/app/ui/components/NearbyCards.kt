@@ -105,7 +105,7 @@ fun NearbyLocationChip(text: String, modifier: Modifier = Modifier) {
         Icon(
             imageVector = Icons.Filled.Place,
             contentDescription = null,
-            modifier = Modifier.size(12.dp),
+            modifier = Modifier.size(Dimens.icon2xs),
             tint = colors.textSecondary,
         )
         Spacer(Modifier.width(Spacing.xs))
@@ -248,7 +248,7 @@ fun NearbySectionHead(
                 Icon(
                     painter = painterResource(R.drawable.ic_chevron_right),
                     contentDescription = null,
-                    modifier = Modifier.size(12.dp),
+                    modifier = Modifier.size(Dimens.icon2xs),
                     tint = colors.accent,
                 )
             }
@@ -544,7 +544,7 @@ fun NearbyGroupCard(
                             Icon(
                                 imageVector = Icons.Filled.Place,
                                 contentDescription = null,
-                                modifier = Modifier.size(12.dp),
+                                modifier = Modifier.size(Dimens.icon2xs),
                                 tint = colors.textSecondary,
                             )
                             Spacer(Modifier.width(2.dp))
@@ -678,7 +678,7 @@ fun NearbyGroupListCard(
                         Icon(
                             imageVector = Icons.Filled.Place,
                             contentDescription = null,
-                            modifier = Modifier.size(12.dp),
+                            modifier = Modifier.size(Dimens.icon2xs),
                             tint = colors.textSecondary,
                         )
                         Spacer(Modifier.width(2.dp))

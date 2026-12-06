@@ -1183,6 +1183,9 @@ export struct ProfilePage {
         accessibilityLabel: '通知',
         kind: 'neutral',
         buttonSize: 36,
+        // 页头动作字形 24（`docs/harmony-rebuild-decisions.md` 页头契约：36 视觉圆 + 24 图标）；
+        // 此前未传 glyphSize，走 0.42 默认推导只有 15vp，与全站页头图标明显不一致。
+        glyphSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
         onPress: () => AppStorage.setOrCreate<boolean>('openNotificationCenter', true)
       })
     }

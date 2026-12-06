@@ -490,7 +490,7 @@ private fun ConversationRow(
                             painter = painterResource(R.drawable.ic_pin),
                             contentDescription = "已置顶",
                             tint = colors.accent,
-                            modifier = Modifier.size(12.dp),
+                            modifier = Modifier.size(Dimens.icon2xs),
                         )
                     }
                     if (entry.muted) {
@@ -499,7 +499,7 @@ private fun ConversationRow(
                             painter = painterResource(R.drawable.ic_bell_off),
                             contentDescription = "消息免打扰",
                             tint = colors.textSecondary,
-                            modifier = Modifier.size(12.dp),
+                            modifier = Modifier.size(Dimens.icon2xs),
                         )
                     }
                 }

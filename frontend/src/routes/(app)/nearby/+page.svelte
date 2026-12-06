@@ -141,7 +141,7 @@
 				<Compass class="size-3.5 text-accent-default" strokeWidth={1.75} />
 			{/snippet}
 			{#snippet subtitleIcon()}
-				<MapPin class="size-2.5 text-accent-default" strokeWidth={1.75} />
+				<MapPin class="size-3.5 text-accent-default" strokeWidth={1.75} />
 			{/snippet}
 			{#snippet trailing()}
 				<!-- 页面级工具只在移动/平板出现：桌面顶栏已有搜索、左侧栏 LocationCard 常驻地图入口，

@@ -309,6 +309,7 @@
 					label="返回"
 					onClick={onBack}
 					size={42}
+					iconSize={20}
 					variant="ghost"
 					tone="current"
 					class="shrink-0"

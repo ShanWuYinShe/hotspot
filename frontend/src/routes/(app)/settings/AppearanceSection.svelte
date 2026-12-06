@@ -94,7 +94,7 @@
 								</div>
 								{#if isSelected}
 									<span class="flex size-4 sm:size-4.5 items-center justify-center rounded-full bg-accent-default text-content-inverse shadow-2xs shrink-0" aria-hidden="true">
-										<Check class="size-2.5 sm:size-3" strokeWidth={2.5} />
+										<Check class="size-3" strokeWidth={2.5} />
 									</span>
 								{:else}
 									<span class="size-4 sm:size-4.5 rounded-full border border-border-default/60 group-hover:border-accent-default/60 group-hover:bg-accent-soft/30 transition-colors shrink-0" aria-hidden="true"></span>
@@ -148,7 +148,7 @@
 								</div>
 								{#if isSelected}
 									<span class="flex size-4 sm:size-4.5 items-center justify-center rounded-full bg-accent-default text-content-inverse shadow-2xs shrink-0" aria-hidden="true">
-										<Check class="size-2.5 sm:size-3" strokeWidth={2.5} />
+										<Check class="size-3" strokeWidth={2.5} />
 									</span>
 								{:else}
 									<span class="size-4 sm:size-4.5 rounded-full border border-border-default/60 group-hover:border-accent-default/60 group-hover:bg-accent-soft/30 transition-colors shrink-0" aria-hidden="true"></span>

@@ -31,7 +31,7 @@
 		variant?: 'surface' | 'overlay' | 'ghost';
 		tone?: 'muted' | 'accent' | 'inverse' | 'current';
 		size?: 32 | 34 | 36 | 42 | 44;
-		/** 图标像素尺寸；0 = 按 size×0.42 推导 */
+		/** 图标像素尺寸；0 = 按按钮档位推导（size≥36 → 24 / size≥32 → 18 / 其余 → 16） */
 		iconSize?: number;
 		disabled?: boolean;
 		type?: 'button' | 'submit' | 'reset';
@@ -51,6 +51,13 @@
 					? 'currentColor'
 					: 'var(--cst-content-secondary)'
 	);
+
+	const resolvedIconSize = $derived.by(() => {
+		if (iconSize > 0) return iconSize;
+		if (size >= 36) return 24;
+		if (size >= 32) return 18;
+		return 16;
+	});
 
 	const style = $derived.by(() => {
 		if (variant === 'overlay') {
@@ -78,7 +85,7 @@
 	}}
 	{disabled}
 >
-	<Icon size={iconSize > 0 ? iconSize : Math.round(size * 0.42)} color={iconColor} strokeWidth={1.75} />
+	<Icon size={resolvedIconSize} color={iconColor} strokeWidth={1.75} />
 	{#if badge > 0}
 		<span class="absolute -right-1 -top-1 z-1">
 			<UnreadBadge count={badge} />

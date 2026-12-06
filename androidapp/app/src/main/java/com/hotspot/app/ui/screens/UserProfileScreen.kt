@@ -683,7 +683,7 @@ private fun ProfileCard(
                         Icon(
                             imageVector = Icons.Filled.Place,
                             contentDescription = null,
-                            modifier = Modifier.size(12.dp),
+                            modifier = Modifier.size(Dimens.icon2xs),
                             tint = colors.textSecondary,
                         )
                         Spacer(Modifier.width(2.dp))
@@ -741,7 +741,7 @@ private fun ProfileCard(
                     Icon(
                         painter = painterResource(R.drawable.ic_nav_messages),
                         contentDescription = null,
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(Dimens.iconXs),
                         tint = colors.textPrimary,
                     )
                 },
@@ -847,29 +847,37 @@ private fun GlassCircleButton(
     back: Boolean = false,
 ) {
     val colors = HotSpotTheme.colors
+    // 42 视觉圆钮 + 44 触控热区（mobile-ui-conventions：纯图标控件热区 ≥44dp）。
     Box(
         modifier = Modifier
-            .size(Dimens.backButton)
-            .shadow(1.dp, CircleShape, ambientColor = colors.shadowDark, spotColor = colors.shadowDark)
+            .size(Dimens.minTouchTarget)
             .clip(CircleShape)
-            .background(colors.island)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        if (back) {
-            Icon(
-                imageVector = Icons.Filled.ArrowBack,
-                contentDescription = contentDescription,
-                modifier = Modifier.size(Dimens.iconSm),
-                tint = colors.textPrimary,
-            )
-        } else if (iconRes != null) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = contentDescription,
-                modifier = Modifier.size(Dimens.iconSm),
-                tint = colors.textPrimary,
-            )
+        Box(
+            modifier = Modifier
+                .size(Dimens.backButton)
+                .shadow(1.dp, CircleShape, ambientColor = colors.shadowDark, spotColor = colors.shadowDark)
+                .clip(CircleShape)
+                .background(colors.island),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (back) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowBack,
+                    contentDescription = contentDescription,
+                    modifier = Modifier.size(Dimens.iconSm),
+                    tint = colors.textPrimary,
+                )
+            } else if (iconRes != null) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = contentDescription,
+                    modifier = Modifier.size(Dimens.iconSm),
+                    tint = colors.textPrimary,
+                )
+            }
         }
     }
 }

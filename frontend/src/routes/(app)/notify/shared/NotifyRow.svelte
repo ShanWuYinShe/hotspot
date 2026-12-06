@@ -60,7 +60,7 @@
 				class="absolute -bottom-0.5 -right-0.5 flex size-4.5 items-center justify-center rounded-full shadow-xs"
 				style="background:{cfg.color};border:var(--cst-border-width-strong) solid var(--cst-surface-primary);"
 			>
-				<cfg.icon class="size-2.5 text-text-on-accent" strokeWidth={2.5} />
+				<cfg.icon class="size-3 text-text-on-accent" strokeWidth={2.5} />
 			</div>
 		{:else}
 			<div class="flex size-11 items-center justify-center rounded-full" style="background:{cfg.bg};">

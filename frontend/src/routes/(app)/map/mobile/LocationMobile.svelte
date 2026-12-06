@@ -447,6 +447,7 @@
 						label="返回"
 						onClick={() => smartBack()}
 						size={36}
+						iconSize={20}
 						variant="ghost"
 						tone="current"
 						class="shrink-0"

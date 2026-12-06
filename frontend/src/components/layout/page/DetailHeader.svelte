@@ -211,6 +211,7 @@
 							variant="ghost"
 							tone="current"
 							size={36}
+							iconSize={20}
 							class="shrink-0"
 						/>
 
@@ -261,6 +262,7 @@
 						variant="ghost"
 						tone="muted"
 						size={32}
+						iconSize={20}
 						class="shrink-0"
 					/>
 

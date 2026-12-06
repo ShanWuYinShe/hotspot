@@ -110,13 +110,13 @@
 		<span class="inline-flex items-center gap-1" use:popOn={followPop}>
 		{#if active}
 			{#if labelActive === '已关注'}
-				<UserCheck class="size-2.5" strokeWidth={1.5} />
+				<UserCheck class="size-3.5" strokeWidth={1.5} />
 			{:else}
-				<Check class="size-2.5" strokeWidth={2.5} />
+				<Check class="size-3.5" strokeWidth={2.5} />
 			{/if}
 			{labelActive}
 		{:else}
-			<UserPlus class="size-2.5" strokeWidth={2} />
+			<UserPlus class="size-3.5" strokeWidth={2} />
 			{labelInactive}
 		{/if}
 		</span>

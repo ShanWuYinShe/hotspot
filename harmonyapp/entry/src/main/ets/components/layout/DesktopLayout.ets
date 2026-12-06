@@ -224,12 +224,14 @@ export struct DesktopLayout {
 
       Blank().layoutWeight(1)
 
-      // 右侧动作（统一 36 圆钮 + 16 glyph，对齐前端桌面顶栏）
+      // 右侧动作（统一 36 圆钮 + 16 glyph，对齐前端桌面顶栏；显式传 glyphSize，
+      // 不依赖 0.42 默认推导——那会得到 15，与注释和前端顶栏差一档）
       Row({ space: DesignConstants.SPACING.XS }) {
         SurfaceIconButton({
           icon: AppIcon.SEARCH,
           accessibilityLabel: '搜索',
           kind: 'neutral',
+          glyphSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
           onPress: () => AppRouter.push(PageNames.SEARCH)
         })
 
@@ -238,6 +240,7 @@ export struct DesktopLayout {
           icon: AppIcon.ADD,
           accessibilityLabel: '新建',
           kind: 'primary',
+          glyphSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
           onPress: () => this.openCreate()
         })
 
@@ -245,6 +248,7 @@ export struct DesktopLayout {
           icon: AppIcon.PALETTE,
           accessibilityLabel: '切换主题色板',
           kind: 'neutral',
+          glyphSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
           onPress: () => { this.showThemeSheet = true; }
         })
 
@@ -252,6 +256,7 @@ export struct DesktopLayout {
           icon: AppIcon.SETTINGS,
           accessibilityLabel: '设置',
           kind: 'neutral',
+          glyphSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
           onPress: () => AppRouter.push(PageNames.SETTINGS)
         })
 

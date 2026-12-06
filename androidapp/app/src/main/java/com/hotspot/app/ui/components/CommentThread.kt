@@ -445,7 +445,7 @@ private fun CommentActions(
                 Icon(
                     imageVector = if (comment.liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                     contentDescription = null,
-                    modifier = Modifier.size(Dimens.icon2xs),
+                    modifier = Modifier.size(Dimens.iconXs),
                     tint = tint,
                 )
                 Spacer(Modifier.width(Spacing.xs))

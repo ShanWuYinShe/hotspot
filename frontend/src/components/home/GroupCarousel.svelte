@@ -67,9 +67,9 @@
 					aria-hidden="true"
 				>
 					{#if g.privacy === 'private'}
-						<Lock class="size-2.5 text-content-inverse" strokeWidth={2} />
+						<Lock class="size-3 text-content-inverse" strokeWidth={2} />
 					{:else}
-						<Globe class="size-2.5 text-content-inverse" strokeWidth={2} />
+						<Globe class="size-3 text-content-inverse" strokeWidth={2} />
 					{/if}
 				</div>
 
@@ -78,11 +78,11 @@
 						<p class="truncate text-sm font-semibold {onImage ? 'text-content-inverse drop-shadow-xs' : 'text-text-primary'}">{g.name}</p>
 						<div class="mt-1 flex items-center justify-between gap-1">
 							<span class="flex min-w-0 items-center gap-1 text-xs tabular-nums {onImage ? 'text-content-inverse/80' : 'text-text-secondary'}">
-								<Users class="size-2.5 shrink-0" strokeWidth={2} />
+								<Users class="size-3.5 shrink-0" strokeWidth={2} />
 								{g.members} 成员
 							</span>
 							<span class="flex shrink-0 items-center gap-0.5 text-xs tabular-nums {onImage ? 'text-content-inverse' : 'text-accent-default'}">
-								<MapPin class="size-2.5 shrink-0" strokeWidth={2} />
+								<MapPin class="size-3.5 shrink-0" strokeWidth={2} />
 								{g.distance}
 							</span>
 						</div>

@@ -631,7 +631,8 @@ export struct SearchPage {
           icon: AppIcon.BACK,
           kind: 'surface',
           buttonSize: DesignConstants.LAYOUT.ICON_BUTTON_SIZE,
-          glyphSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
+          // 返回字形 20（页头返回契约：42 圆钮 + 20 图标；此处 36 视觉圆沿用搜索页头，字形同档）
+          glyphSize: DesignConstants.COMPONENT.ICON_SIZE_SM,
           accessibilityLabel: '返回',
           onPress: () => { AppRouter.pop(); }
         })

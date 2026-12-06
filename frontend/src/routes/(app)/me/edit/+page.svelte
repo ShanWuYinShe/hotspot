@@ -115,7 +115,7 @@
 						disabled={page.uploadingAvatar}
 						onclick={() => avatarInput?.click()}
 					>
-						<Camera class="size-3 text-text-on-accent" strokeWidth={2} />
+						<Camera class="size-4 text-text-on-accent" strokeWidth={2} />
 					</button>
 				</div>
 				<input

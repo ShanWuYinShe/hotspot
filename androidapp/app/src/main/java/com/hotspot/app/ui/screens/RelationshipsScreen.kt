@@ -569,7 +569,7 @@ private fun RelationshipRow(
                     Icon(
                         imageVector = Icons.Filled.MailOutline,
                         contentDescription = null,
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(Dimens.iconXs),
                         tint = colors.textAccentOnSoft,
                     )
                 },

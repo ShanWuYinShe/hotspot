@@ -194,7 +194,7 @@ export struct GroupCard {
         if (this.hasJoined()) {
           LucideIcon({
             icon: AppIcon.CHECK,
-            iconSize: DesignConstants.FONT.SIZE.XS,
+            iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
             color: this.getJoinForeground()
           })
         }
@@ -301,7 +301,7 @@ export struct GroupCard {
         Row({ space: DesignConstants.SPACING.HALF }) {
           LucideIcon({
             icon: AppIcon.GROUP,
-            iconSize: DesignConstants.FONT.SIZE.XS,
+            iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
             color: this.getPalette().textSecondary
           })
           Text(`${this.formatMembers()} 人`)
@@ -318,7 +318,7 @@ export struct GroupCard {
           Row({ space: DesignConstants.SPACING.HALF }) {
             LucideIcon({
               icon: AppIcon.LOCATION,
-              iconSize: DesignConstants.FONT.SIZE.XS,
+              iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
               color: this.getPalette().accentBackground
             })
             Text(this.getDistanceText())
@@ -345,7 +345,7 @@ export struct GroupCard {
         Row({ space: DesignConstants.SPACING.HALF }) {
           LucideIcon({
             icon: AppIcon.TIME,
-            iconSize: DesignConstants.FONT.SIZE.XS2,
+            iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
             color: this.getPalette().online
           })
           Text(this.getActivityText())
@@ -409,7 +409,7 @@ export struct GroupCard {
         Row({ space: DesignConstants.SPACING.HALF }) {
           LucideIcon({
             icon: AppIcon.GROUP,
-            iconSize: DesignConstants.FONT.SIZE.XS2,
+            iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
             color: this.isOnMedia() ? DesignConstants.COLOR.WHITE : this.getPalette().textSecondary
           })
           Text(`${this.formatMembers()} 成员`)
@@ -427,7 +427,7 @@ export struct GroupCard {
           Row({ space: DesignConstants.SPACING.HALF }) {
             LucideIcon({
               icon: AppIcon.LOCATION,
-              iconSize: DesignConstants.FONT.SIZE.XS2,
+              iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
               color: this.isOnMedia() ? DesignConstants.COLOR.WHITE : this.getPalette().accentBackground
             })
             Text(this.getDistanceText())
