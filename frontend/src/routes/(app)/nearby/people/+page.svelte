@@ -45,7 +45,7 @@
 				<Users class="size-3.5 text-accent-default" strokeWidth={1.75} />
 			{/snippet}
 			{#snippet subtitleIcon()}
-				<MapPin class="size-2.5 text-accent-default" strokeWidth={1.75} />
+				<MapPin class="size-3.5 text-accent-default" strokeWidth={1.75} />
 			{/snippet}
 			{#snippet islandExpanded()}
 				<div class="flex flex-col gap-3">

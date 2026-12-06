@@ -82,4 +82,10 @@ describe('MomentActionMenu 动态操作菜单', () => {
 		await fireEvent.click(screen.getByText('编辑动态'));
 		expect(onEdit).toHaveBeenCalledTimes(1);
 	});
+
+	it('更多操作触发钮默认 36px：图标 24（详情页头动作契约）', () => {
+		render(MomentActionMenu, { props: { isAuthor: false } });
+		const trigger = screen.getByRole('button', { name: '更多操作' });
+		expect(trigger.querySelector('svg')?.getAttribute('width')).toBe('24');
+	});
 });

@@ -71,6 +71,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -1176,6 +1177,7 @@ private fun MomentTopOverlay(
             icon = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = "返回",
             onClick = onBack,
+            iconSize = Dimens.iconSm,
         )
         Spacer(Modifier.weight(1f))
         if (showMore) {
@@ -1194,49 +1196,57 @@ private fun MomentTopOverlay(
     }
 }
 
-/** 36 玻璃圆钮：island 底 92% + 发丝边 + 轻投影（hero 上可读；对齐 Web DetailHeader 圆钮）。 */
+/** 36 玻璃圆钮 + 44 触控热区：island 底 92% + 发丝边 + 轻投影（hero 上可读；对齐 Web DetailHeader 圆钮）。 */
 @Composable
 private fun GlassCircleButton(
     contentDescription: String,
     onClick: () -> Unit,
     icon: ImageVector? = null,
     iconRes: Int? = null,
+    iconSize: Dp = Dimens.iconMd,
 ) {
     val colors = HotSpotTheme.colors
     Box(
         modifier = Modifier
-            .size(36.dp)
-            .shadow(
-                elevation = 2.dp,
-                shape = CircleShape,
-                ambientColor = colors.shadowDark,
-                spotColor = colors.shadowDark,
-            )
+            .size(Dimens.minTouchTarget)
             .clip(CircleShape)
-            .background(colors.island.copy(alpha = 0.92f))
-            .border(1.dp, colors.border, CircleShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
             )
-            .hotSpotFocusRing(cornerRadius = 18.dp),
+            .hotSpotFocusRing(cornerRadius = 22.dp),
         contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                modifier = Modifier.size(18.dp),
-                tint = colors.textPrimary,
-            )
-        } else if (iconRes != null) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = contentDescription,
-                modifier = Modifier.size(18.dp),
-                tint = colors.textPrimary,
-            )
+        Box(
+            modifier = Modifier
+                .size(Dimens.iconButton)
+                .shadow(
+                    elevation = 2.dp,
+                    shape = CircleShape,
+                    ambientColor = colors.shadowDark,
+                    spotColor = colors.shadowDark,
+                )
+                .clip(CircleShape)
+                .background(colors.island.copy(alpha = 0.92f))
+                .border(1.dp, colors.border, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = contentDescription,
+                    modifier = Modifier.size(iconSize),
+                    tint = colors.textPrimary,
+                )
+            } else if (iconRes != null) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = contentDescription,
+                    modifier = Modifier.size(iconSize),
+                    tint = colors.textPrimary,
+                )
+            }
         }
     }
 }
@@ -1505,4 +1515,3 @@ private fun MomentEditDialog(
         },
     )
 }
-

@@ -272,7 +272,7 @@
 			{#if imageCount > 1}
 				<div class="pointer-events-none flex shrink-0 items-center">
 					<span class="pointer-events-none media-badge gap-0.5 sm:gap-1 text-xxs sm:text-xs whitespace-nowrap">
-						<Images class="size-2.5 sm:size-3" strokeWidth={1.75} aria-hidden="true" />
+						<Images class="size-3" strokeWidth={1.75} aria-hidden="true" />
 						1/{imageCount}
 					</span>
 				</div>

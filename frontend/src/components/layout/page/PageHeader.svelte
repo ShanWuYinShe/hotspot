@@ -394,6 +394,7 @@ import {
 								label={backLabel}
 								onClick={onBack}
 								size={36}
+								iconSize={20}
 								class="shrink-0"
 							/>
 						</div>
@@ -436,6 +437,7 @@ import {
 							variant="ghost"
 							tone="current"
 							size={36}
+							iconSize={20}
 							class="shrink-0"
 						/>
 					</div>
@@ -462,6 +464,7 @@ import {
 							variant="ghost"
 							tone="current"
 							size={36}
+							iconSize={20}
 							class="shrink-0"
 						/>
 					</div>

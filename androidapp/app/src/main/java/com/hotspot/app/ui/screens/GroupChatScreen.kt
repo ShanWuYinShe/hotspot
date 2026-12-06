@@ -835,7 +835,7 @@ fun GroupChatScreen(
                     )
                     Box(
                         modifier = Modifier
-                            .size(28.dp)
+                            .size(Dimens.minTouchTarget)
                             .clip(CircleShape)
                             .clickable { replyTarget = null },
                         contentAlignment = Alignment.Center,
@@ -929,30 +929,37 @@ fun GroupChatScreen(
                 val canSend = input.isNotBlank() && !sending
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(Dimens.minTouchTarget)
                         .clip(CircleShape)
-                        .background(if (canSend) colors.accent else colors.surface)
-                        .border(
-                            1.dp,
-                            if (canSend) androidx.compose.ui.graphics.Color.Transparent else colors.border,
-                            CircleShape,
-                        )
                         .clickable(enabled = canSend) { send() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (sending) {
-                        androidx.compose.material3.CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            strokeWidth = 2.dp,
-                            color = colors.accent,
-                        )
-                    } else {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_send),
-                            contentDescription = "发送",
-                            modifier = Modifier.size(18.dp),
-                            tint = if (canSend) colors.textOnAccent else colors.textSecondary,
-                        )
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(if (canSend) colors.accent else colors.surface)
+                            .border(
+                                1.dp,
+                                if (canSend) androidx.compose.ui.graphics.Color.Transparent else colors.border,
+                                CircleShape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (sending) {
+                            androidx.compose.material3.CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = colors.accent,
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_send),
+                                contentDescription = "发送",
+                                modifier = Modifier.size(Dimens.iconSm),
+                                tint = if (canSend) colors.textOnAccent else colors.textSecondary,
+                            )
+                        }
                     }
                 }
             }

@@ -469,7 +469,7 @@
 										}}
 									>
 										<span class="inline-flex" use:popOn={commentPops[c.id] ?? 0}>
-											<Heart class="size-3.5" strokeWidth={1.5} fill={c.liked ? 'currentColor' : 'none'} />
+											<Heart class="size-4" strokeWidth={1.5} fill={c.liked ? 'currentColor' : 'none'} />
 										</span>
 										<span use:countPop={commentPops[c.id] ?? 0} class="text-xs font-medium tabular-nums">{c.likes}</span>
 									</button>

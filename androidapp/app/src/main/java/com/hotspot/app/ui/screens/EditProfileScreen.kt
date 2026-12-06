@@ -59,6 +59,7 @@ import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.theme.AppShapes
+import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -187,29 +188,37 @@ fun EditProfileScreen(onBack: () -> Unit) {
                         Box(
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .size(22.dp)
+                                .size(Dimens.minTouchTarget)
                                 .clip(CircleShape)
-                                .background(colors.accent)
                                 .clickable(enabled = !avatarUploading) {
                                     avatarPicker.launch(
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                                     )
                                 },
-                            contentAlignment = Alignment.Center,
+                            contentAlignment = Alignment.BottomEnd,
                         ) {
-                            if (avatarUploading) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(12.dp),
-                                    strokeWidth = 2.dp,
-                                    color = colors.textOnAccent,
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Filled.Edit,
-                                    contentDescription = "更换头像",
-                                    modifier = Modifier.size(12.dp),
-                                    tint = colors.textOnAccent,
-                                )
+                            // 视觉徽章保持 22，外圈 44 透明热区承接点击（图标 ≥16）。
+                            Box(
+                                modifier = Modifier
+                                    .size(Dimens.avatarXxs)
+                                    .clip(CircleShape)
+                                    .background(colors.accent),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (avatarUploading) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(12.dp),
+                                        strokeWidth = 2.dp,
+                                        color = colors.textOnAccent,
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Filled.Edit,
+                                        contentDescription = "更换头像",
+                                        modifier = Modifier.size(Dimens.iconXs),
+                                        tint = colors.textOnAccent,
+                                    )
+                                }
                             }
                         }
                     }

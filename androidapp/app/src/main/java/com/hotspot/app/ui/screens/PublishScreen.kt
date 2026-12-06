@@ -216,18 +216,25 @@ fun PublishScreen() {
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(4.dp)
-                                .size(20.dp)
-                                .clip(CircleShape)
-                                .background(colors.overlayStrong)
+                                .size(Dimens.minTouchTarget)
                                 .clickable { images.removeAt(index) },
-                            contentAlignment = Alignment.Center,
+                            contentAlignment = Alignment.TopEnd,
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Close,
-                                contentDescription = "移除图片",
-                                modifier = Modifier.size(12.dp),
-                                tint = colors.contentInverse,
-                            )
+                            // 视觉徽章保持 20，外圈 44 透明热区承接点击（图标 ≥16）。
+                            Box(
+                                modifier = Modifier
+                                    .size(Dimens.badgeSm)
+                                    .clip(CircleShape)
+                                    .background(colors.overlayStrong),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Close,
+                                    contentDescription = "移除图片",
+                                    modifier = Modifier.size(Dimens.iconXs),
+                                    tint = colors.contentInverse,
+                                )
+                            }
                         }
                     }
                 }

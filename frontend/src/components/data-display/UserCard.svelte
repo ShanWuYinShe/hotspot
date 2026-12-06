@@ -83,13 +83,13 @@
 		<!-- 顶栏：左推荐徽章，右距离与在线状态 -->
 		<div class="relative z-10 flex items-center justify-between gap-2">
 			<Badge tone="accent" size="sm" class="gap-1 font-semibold shadow-xs">
-				<Sparkles class="size-2.5 text-accent-default" />
+				<Sparkles class="size-3.5 text-accent-default" />
 				推荐邻居
 			</Badge>
 			<div class="flex items-center gap-2 text-xxs text-text-secondary font-medium">
 				{#if user.distance}
 					<span class="inline-flex items-center gap-0.5">
-						<MapPin class="size-2.5 text-accent-default" />
+						<MapPin class="size-3.5 text-accent-default" />
 						{user.distance}
 					</span>
 				{/if}
@@ -141,7 +141,7 @@
 				{/if}
 				{#if user.mutual}
 					<span class="inline-flex items-center gap-0.5 text-xxs text-accent-default font-medium shrink-0 ml-0.5">
-						<Users class="size-2.5" />
+						<Users class="size-3.5" />
 						{user.mutual}位好友
 					</span>
 				{/if}
@@ -282,7 +282,7 @@
 			{/if}
 			{#if user.distance}
 				<span class="shrink-0 flex items-center gap-0.5 font-medium">
-					<MapPin class="size-2 text-accent-default" />
+					<MapPin class="size-3.5 text-accent-default" />
 					{user.distance}
 				</span>
 			{/if}

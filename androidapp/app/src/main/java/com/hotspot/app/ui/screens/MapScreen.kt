@@ -58,6 +58,7 @@ import com.hotspot.app.data.location.BrowseAnchor
 import com.hotspot.app.data.model.GeoPoint
 import com.hotspot.app.data.model.MapHotspotItem
 import com.hotspot.app.ui.theme.AppShapes
+import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
@@ -232,19 +233,19 @@ fun MapScreen(
             )
         }
 
-        // 顶部浮动操作条：返回（42 圆钮）+ 右侧筛选胶囊（80×36）。
+        // 顶部浮动操作条：返回（42 圆钮，44 热区）+ 右侧筛选胶囊（80×36）。
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 14.dp, end = 14.dp, top = 15.dp)
-                .height(42.dp),
+                .height(Dimens.minTouchTarget),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MapGlassCircle(size = 42.dp, onClick = onBack) {
                 Icon(
                     painter = painterResource(R.drawable.ic_map_back),
                     contentDescription = "返回",
-                    modifier = Modifier.size(15.dp),
+                    modifier = Modifier.size(Dimens.iconSm),
                     tint = colors.textSecondary,
                 )
             }
@@ -265,7 +266,7 @@ fun MapScreen(
                     Icon(
                         painter = painterResource(R.drawable.ic_map_filter),
                         contentDescription = null,
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(Dimens.iconXs),
                         tint = colors.textSecondary,
                     )
                     Spacer(Modifier.width(6.dp))
@@ -298,8 +299,8 @@ fun MapScreen(
         ) {
             Column(
                 modifier = Modifier
-                    .width(42.dp)
-                    .height(82.dp)
+                    .width(Dimens.minTouchTarget)
+                    .height(88.dp)
                     .shadow(4.dp, AppShapes.card)
                     .clip(AppShapes.card)
                     .background(colors.surface)
@@ -316,7 +317,7 @@ fun MapScreen(
                     Icon(
                         painter = painterResource(R.drawable.ic_map_zoom_in),
                         contentDescription = "放大地图",
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(Dimens.iconSm),
                         tint = colors.textSecondary,
                     )
                 }
@@ -330,7 +331,7 @@ fun MapScreen(
                     Icon(
                         painter = painterResource(R.drawable.ic_map_zoom_out),
                         contentDescription = "缩小地图",
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(Dimens.iconSm),
                         tint = colors.textSecondary,
                     )
                 }
@@ -340,7 +341,7 @@ fun MapScreen(
                 Icon(
                     painter = painterResource(R.drawable.ic_map_locate),
                     contentDescription = if (pickMode) "回到瞬间位置" else "回到默认位置",
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(Dimens.iconSm),
                     tint = colors.textSecondary,
                 )
             }
@@ -350,7 +351,7 @@ fun MapScreen(
                     Icon(
                         painter = painterResource(R.drawable.ic_map_layers),
                         contentDescription = "切换底图",
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(Dimens.iconSm),
                         tint = colors.textSecondary,
                     )
                 }
@@ -666,17 +667,25 @@ private fun MapGlassCircle(
     content: @Composable () -> Unit,
 ) {
     val colors = HotSpotTheme.colors
+    // 视觉圆保持设计尺寸，外扩 44 触控热区（mobile-ui-conventions：纯图标控件热区 ≥44dp）。
     Box(
         modifier = Modifier
-            .size(size)
-            .shadow(3.dp, CircleShape)
+            .size(Dimens.minTouchTarget)
             .clip(CircleShape)
-            .background(colors.surface.copy(alpha = 0.86f))
-            .border(1.dp, colors.interactionActive, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        content()
+        Box(
+            modifier = Modifier
+                .size(size)
+                .shadow(3.dp, CircleShape)
+                .clip(CircleShape)
+                .background(colors.surface.copy(alpha = 0.86f))
+                .border(1.dp, colors.interactionActive, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            content()
+        }
     }
 }
 

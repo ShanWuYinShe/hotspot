@@ -534,7 +534,7 @@ private fun SearchResultContainer(
                         painter = painterResource(R.drawable.ic_search),
                         contentDescription = null,
                         tint = HotSpotTheme.colors.accent,
-                        modifier = Modifier.size(Dimens.iconMd),
+                        modifier = Modifier.size(Dimens.iconLg),
                     )
                 },
                 extra = chips,
@@ -593,7 +593,7 @@ private fun DiscoverySectionHead(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
                     tint = colors.accent,
-                    modifier = Modifier.size(12.dp),
+                    modifier = Modifier.size(Dimens.icon2xs),
                 )
             }
         }

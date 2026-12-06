@@ -539,6 +539,11 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   `ICON_SIZE_MD 24` / `ICON_SIZE_LG 32` / `ICON_SIZE_EMPTY 48`（与 `FONT.SIZE` 解耦的独立
   ICON 刻度，图标尺寸一律走此档，不用字号 token）/ `STATUS_ICON_SIZE 28` /
   `LOADING_ICON_SIZE 20` / `LOADING_GLYPH_SIZE 24` / `BRAND_ICON_SIZE 38`；
+  **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
+  输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；
+  **页头**：返回 20 字形（42 视觉圆 + 44 热区）、图标动作 24 字形（36 视觉圆 + 44 热区），
+  三端同一口径，不得用 0.42 之类的自动推导把页头图标缩到 15；
+  **纯图标可点控件**热区一律 >=44，视觉字形可以小于热区但不得小于 14；
   容器 `EMPTY_ICON_SIZE 64` / `BANNER_HEIGHT 140` /
   `SKELETON_CARD_HEIGHT 100` / `PLACEHOLDER_AREA_HEIGHT 120` / `IMAGE_PLACEHOLDER_HEIGHT 110` /
   `SHARE_CARD_HEIGHT 130` / `LOG_AREA_HEIGHT 300` / `PROGRESS_STROKE_WIDTH 2`

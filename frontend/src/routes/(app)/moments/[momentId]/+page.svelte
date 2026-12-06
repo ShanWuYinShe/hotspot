@@ -13,6 +13,7 @@
 	import DeleteMomentDialog from './shared/DeleteMomentDialog.svelte';
 	import CommentInputBar from './shared/CommentInputBar.svelte';
 	import MomentActionMenu from './shared/MomentActionMenu.svelte';
+	import ActionIconButton from '@/components/navigation/ActionIconButton.svelte';
 	import MomentEditDialog from '@/components/overlays/MomentEditDialog.svelte';
 	import ReportDialog from '@/components/overlays/ReportDialog.svelte';
 	import ConfirmDialog from '@/components/overlays/ConfirmDialog.svelte';
@@ -66,19 +67,22 @@
 {/snippet}
 
 {#snippet headerActions()}
-	<button
-		type="button"
-		class="hit-slop relative flex size-9 items-center justify-center rounded-full text-text-primary hover:bg-interactive-hover focus-ring"
-		aria-label={d.shareStatus === 'copied' ? '已复制动态链接' : '分享动态'}
-		onclick={() => void d.copyMomentLink()}
-	>
-		<Link2 class="size-4" strokeWidth={1.75} />
+	<div class="relative">
+		<ActionIconButton
+			icon={Link2}
+			label={d.shareStatus === 'copied' ? '已复制动态链接' : '分享动态'}
+			onClick={() => void d.copyMomentLink()}
+			size={36}
+			variant="ghost"
+			tone="current"
+			class="text-text-primary"
+		/>
 		{#if d.shareStatus === 'copied'}
-			<span class="absolute -top-7 right-0 rounded-sm bg-surface-primary px-2 py-0.5 text-xxs font-medium text-text-primary shadow-raised-sm whitespace-nowrap">
+			<span class="pointer-events-none absolute -top-7 right-0 rounded-sm bg-surface-primary px-2 py-0.5 text-xxs font-medium text-text-primary shadow-raised-sm whitespace-nowrap">
 				已复制
 			</span>
 		{/if}
-	</button>
+	</div>
 	<MomentActionMenu
 		isAuthor={d.isAuthor}
 		onReload={() => {

@@ -153,8 +153,9 @@ export struct UserCard {
         LucideIcon({
           // 图标语义对齐前端 FollowButton：未关注 UserPlus、已关注 Check
           icon: this.isFollowing() ? AppIcon.CHECK : AppIcon.PERSON_ADD,
-          // 与同档文字（XS=11）并排时允许用字号档作图标尺寸（skill 已登记例外）
-          iconSize: DesignConstants.FONT.SIZE.XS,
+          // 图标走独立 ICON 刻度（最小档 14）：与 11 号文字并排时不再借用字号档，
+          // 10–11 号字形在 3.25 密度下只有 ~33px，实测明显小于相邻文字与其它页图标。
+          iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
           color: this.getFollowForeground()
         })
         Text(this.isFollowing() ? '已关注' : '关注')
@@ -207,7 +208,7 @@ export struct UserCard {
         Row({ space: DesignConstants.SPACING.HALF }) {
           LucideIcon({
             icon: AppIcon.LOCATION,
-            iconSize: DesignConstants.FONT.SIZE.XS2,
+            iconSize: DesignConstants.COMPONENT.ICON_SIZE_2XS,
             color: this.getPalette().accentBackground
           })
           Text(this.getDistanceText())

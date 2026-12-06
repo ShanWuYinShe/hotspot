@@ -142,6 +142,7 @@
 				variant="ghost"
 				tone="muted"
 				size={32}
+				iconSize={20}
 			/>
 			<div class="mx-1 h-3 w-px shrink-0 bg-border-default/40" aria-hidden="true"></div>
 		{:else if author}

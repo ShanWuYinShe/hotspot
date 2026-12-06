@@ -34,4 +34,23 @@ describe('ActionIconButton', () => {
 		const btn = container.querySelector('button') as HTMLButtonElement;
 		expect(btn.style.background).toContain('var(--cst-surface-overlay)');
 	});
+
+	it('默认图标尺寸按按钮档位推导：36→24 / 32→18', () => {
+		const { container: c36 } = render(ActionIconButton, {
+			props: { icon: ArrowLeft, label: '返回', size: 36 }
+		});
+		expect(c36.querySelector('svg')?.getAttribute('width')).toBe('24');
+
+		const { container: c32 } = render(ActionIconButton, {
+			props: { icon: ArrowLeft, label: '返回', size: 32 }
+		});
+		expect(c32.querySelector('svg')?.getAttribute('width')).toBe('18');
+	});
+
+	it('显式 iconSize 优先于档位推导', () => {
+		const { container } = render(ActionIconButton, {
+			props: { icon: ArrowLeft, label: '返回', size: 36, iconSize: 20 }
+		});
+		expect(container.querySelector('svg')?.getAttribute('width')).toBe('20');
+	});
 });
