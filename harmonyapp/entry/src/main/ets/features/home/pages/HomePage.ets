@@ -37,6 +37,7 @@ import { MomentFeedCard } from '../../../components/MomentFeedCard';
 import { TabsPillGroup, TabItem } from '../../../components/TabsPillGroup';
 import { Skeleton } from '../../../components/states/Skeleton';
 import { SkeletonShimmer } from '../../../components/states/SkeletonShimmer';
+import { SafeAreaUtils } from '../../../core/utils/SafeAreaUtils';
 
 const DOMAIN_NUMBER: number = 0xFF10;
 const TAG: string = 'HomePage';
@@ -549,7 +550,8 @@ export struct HomePage {
       }
       .width('100%')
       .alignItems(VerticalAlign.Top)
-      .padding({ top: DesignConstants.SPACING.XS, bottom: DesignConstants.SPACING.XL + DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET })
+      // Dock 覆盖内容：净空只加在滚动内容末尾（内容可透到 Dock 底下），滚到底最后一张卡停在 Dock 上方
+      .padding({ top: DesignConstants.SPACING.XS, bottom: SafeAreaUtils.resolveDockContentInset(this.safeAreaBottom) })
     }
     .width('100%')
     .height('100%')

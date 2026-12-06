@@ -1215,7 +1215,7 @@ export struct ProfilePage {
       .width('100%')
       .padding({
         top: DesignConstants.PAGE_SHELL.PAGE_TOP_GAP,
-        bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.XL, DesignConstants.SPACING.LG)
+        bottom: SafeAreaUtils.resolveDockContentInset(this.safeAreaBottom)
       })
       .alignItems(HorizontalAlign.Start)
     }
@@ -1396,7 +1396,11 @@ export struct ProfilePage {
           .alignItems(HorizontalAlign.Center)
           // 横向留白统一由容器 gutter 提供，这里只保留纵向节奏
           // （顶部 PAGE_TOP_GAP(16) 对齐前端 pt-4：卡片顶边距页头分隔线 16）
-          .padding({ top: DesignConstants.PAGE_SHELL.PAGE_TOP_GAP, bottom: DesignConstants.SPACING.XL })
+          // 底部 Dock 覆盖内容：净空加在滚动内容末尾，滚到底最后一张卡完整停在 Dock 上方
+          .padding({
+            top: DesignConstants.PAGE_SHELL.PAGE_TOP_GAP,
+            bottom: SafeAreaUtils.resolveDockContentInset(this.safeAreaBottom)
+          })
         }
         .layoutWeight(1)
         .scrollBar(BarState.Off)
@@ -1495,7 +1499,8 @@ export struct ProfilePage {
       .width('100%')
       // 升级表单无卡片外框 → 横向留白由容器 gutter 提供（此前自带 XXL 32 会叠成 52，
       // 比页头多缩进一大截）；只保留纵向节奏
-      .padding({ top: DesignConstants.SPACING.XL })
+      // 底部 Dock 覆盖内容：净空加在滚动内容末尾，表单滚到底停在 Dock 上方
+      .padding({ top: DesignConstants.SPACING.XL, bottom: SafeAreaUtils.resolveDockContentInset(this.safeAreaBottom) })
     }
     .layoutWeight(1)
     // 内容短于视口时 Scroll 默认垂直居中——表单会飘在页中段，

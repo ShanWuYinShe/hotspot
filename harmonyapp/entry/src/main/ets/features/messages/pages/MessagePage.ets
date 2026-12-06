@@ -920,11 +920,19 @@ export struct MessagePage {
                   .margin({ top: DesignConstants.SPACING.MD, bottom: DesignConstants.SPACING.MD })
               }
             }
+
+            // Dock 覆盖内容的滚动净空：必须作为列表末尾占位项，禁止写成 List.padding——
+            // ArkUI 会把列表内容裁剪在 padding 内，实测内容在 Dock 上方 45vp 处被截断（Dock 底下透不出内容），
+            // 正是「内容显示被限制在 Dock 上方」的根因。末尾占位项只延长滚动范围，不裁剪可视区。
+            if (this.filteredChatItems.length > 0) {
+              ListItem() {
+                Row()
+                  .width('100%')
+                  .height(SafeAreaUtils.resolveDockContentInset(this.safeAreaBottom))
+              }
+            }
           }
           .width('100%')
-          .padding({
-            bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, 0) + DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET
-          })
           .scrollBar(BarState.Off)
           .edgeEffect(EdgeEffect.None)
           // 与 ChatPage 会话/消息列表同档预加载

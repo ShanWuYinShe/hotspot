@@ -47,6 +47,7 @@ import { AppRouter } from '../../core/router/AppRouter';
 import { PageNames, StorageKeys } from '../../constants/AppConstants';
 import { AmbientBackdrop } from './AmbientBackdrop';
 import { DEFAULT_RESOLVED_THEME_ID } from '../../core/theme/AppThemeTypes';
+import { SafeAreaUtils } from '../../core/utils/SafeAreaUtils';
 
 interface TabItem {
   label: string;
@@ -243,8 +244,8 @@ export struct PhoneLayout {
             this.buildFloatingTabletNav()
           }
           .width('100%')
-          .height(DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom)
-          .position({ x: 0, y: this.rootHeightVp - (DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom) })
+          .height(SafeAreaUtils.resolveDockContentInset(this.safeAreaBottom))
+          .position({ x: 0, y: this.rootHeightVp - SafeAreaUtils.resolveDockContentInset(this.safeAreaBottom) })
         } else if (!this.hideMainTabBar) {
           Stack({ alignContent: Alignment.Bottom }) {
             Column()
@@ -257,8 +258,8 @@ export struct PhoneLayout {
             this.buildFloatingMobileNav()
           }
           .width('100%')
-          .height(DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom)
-          .position({ x: 0, y: this.rootHeightVp - (DesignConstants.LAYOUT.MOBILE_DOCK_CONTENT_INSET + this.safeAreaBottom) })
+          .height(SafeAreaUtils.resolveDockContentInset(this.safeAreaBottom))
+          .position({ x: 0, y: this.rootHeightVp - SafeAreaUtils.resolveDockContentInset(this.safeAreaBottom) })
           .onClick(() => {})
           .onTouch((event: TouchEvent) => { event.stopPropagation(); })
         }
