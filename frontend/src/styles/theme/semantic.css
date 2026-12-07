@@ -76,6 +76,18 @@
   --cst-text-status-warning-on-soft: color-mix(in srgb, var(--cst-palette-warning) 80%, var(--cst-text-primary) 20%);
   --cst-text-status-danger-on-soft: color-mix(in srgb, var(--cst-palette-hot) 80%, var(--cst-text-primary) 20%);
 
+  /* ── 媒体降级态（无图 / 加载失败）────────────────────────────────────
+     三端「此处本应有图」的统一卡面底：135° 三段渐变
+     cardFallbackStart(0%) → cardFallbackMid(55%) → surfaceBackground(100%)。
+     与鸿蒙 CardFallbackBackground 同一口径同一色值（start/mid 由
+     check-cross-platform-colors.mjs 逐值校验；Android 由
+     scripts/design-tokens/gen-android.mjs 从本调色板生成同值 token）。
+     旧实现是纯色 surface-primary：暗色主题下与卡面同色 → 读成「破洞」，
+     现在是一块可辨认的降级面；纯文字卡再叠前景引号，普通卡叠居中水印图标。 */
+  --cst-surface-card-fallback-start: var(--cst-palette-card-fallback-start);
+  --cst-surface-card-fallback-mid: var(--cst-palette-card-fallback-mid);
+  --cst-surface-card-fallback: linear-gradient(135deg, var(--cst-surface-card-fallback-start) 0%, var(--cst-surface-card-fallback-mid) 55%, var(--cst-surface-primary) 100%);
+
   /* Map markers */
   --cst-marker-user: var(--cst-palette-map-user);
   --cst-marker-group: var(--cst-palette-map-group);

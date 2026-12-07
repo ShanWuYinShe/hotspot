@@ -394,7 +394,8 @@ export struct MomentFeedCard {
           .onComplete(() => this.markImageLoaded(this.getCoverUrl()))
           .onError(() => this.markImageFailed(this.getCoverUrl()))
       } else {
-        CardFallbackBackground({ icon: AppIcon.QUOTE })
+        // 纯文字卡：降级面不叠引号水印（正文即视觉，与 Web/Android 同构）
+        CardFallbackBackground({ icon: AppIcon.QUOTE, showIcon: false })
       }
 
       // 顶/底遮罩：纯装饰，不拦触摸、不进无障碍树

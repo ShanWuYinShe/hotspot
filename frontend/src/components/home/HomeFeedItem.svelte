@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { MapPin, Images, Quote } from '@lucide/svelte';
+	import { MapPin, Images } from '@lucide/svelte';
 	import Avatar from '@/components/shared/Avatar.svelte';
 	import Badge from '@/components/data-display/Badge.svelte';
 	import ImageCardActions from '@/components/data-display/ImageCardActions.svelte';
@@ -208,6 +208,7 @@
 	     - 非交互元素（徽章/文字/胶囊/间距）经 data-card-children / data-card-footer 严格 pointer-events-none，
 	       点击百分百直透整卡 data-cover，绝无“仅有交互样式却无实际动作”的吃点击现象；
 	     - 交互元素（头像/关注/点赞/评论/分享）由卡根统一恢复 auto 并抬升至 z-20 保持独立响应。 -->
+	<!-- 纯文字卡：传空 watermark 片段关闭卡面水印（正文即视觉，压字水印会被判为「灰影费眼」） -->
 	<MediaCard
 		imageSrc={coverUrl}
 		imageAlt={ariaLabel ?? (moment.user?.nickname ? `查看${moment.user.nickname}的瞬间详情` : (moment.description || '查看瞬间详情'))}
@@ -217,6 +218,7 @@
 		onImageError={() => (coverError = true)}
 		topScrim
 		class="aspect-[3/4] rounded-lg shadow-xs sm:aspect-[4/5]"
+		hideWatermark={true}
 	>
 		<!-- 顶部：极简作者行（左侧头像 + 昵称，右侧多图角标；彻底移除时间与地点，移至底部，杜绝重叠） -->
 		<div class="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-2.5 sm:p-4">
@@ -282,8 +284,7 @@
 		<!-- 无图/加载失败降级：纯色底 + 主题色正文；纯文字瞬间走「文字优先海报」，
 		     小引号 + 放大的正文居中排版，避免整卡读成「缺图/骨架」；不叠加大面积半透明水印。 -->
 		{#if useFallback && moment.description}
-			<div class="pointer-events-none absolute inset-x-0 top-14 bottom-32 z-[1] flex flex-col justify-center gap-2 px-4 sm:top-16 sm:bottom-36 sm:px-5">
-				<Quote class="size-5 shrink-0 text-accent-default/70 sm:size-6" strokeWidth={1.75} aria-hidden="true" />
+			<div class="pointer-events-none absolute inset-x-0 top-14 bottom-32 z-[1] flex flex-col justify-center px-4 sm:top-16 sm:bottom-36 sm:px-5">
 				<p class="pointer-events-none line-clamp-5 text-lg font-semibold leading-snug text-text-primary sm:text-xl">
 					{moment.description}
 				</p>

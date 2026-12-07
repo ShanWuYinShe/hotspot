@@ -27,6 +27,10 @@ interface SemanticPalette {
     val fieldBorderHover: Color
     val fieldRing: Color
     val fieldRingDanger: Color
+    /** 媒体降级底（无图/加载失败）三段渐变的起点色（--cst-surface-card-fallback-start） */
+    val surfaceCardFallbackStart: Color
+    /** 媒体降级底三段渐变的中段色（--cst-surface-card-fallback-mid） */
+    val surfaceCardFallbackMid: Color
     val glowAccent: Color
     val glowDanger: Color
     val interactiveActive: Color

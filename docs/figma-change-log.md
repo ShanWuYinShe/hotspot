@@ -2208,6 +2208,16 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - 截图核验（`exportAsync` 导出节点）：主组件、规范页示例 `1213:273`、平板「底图不可用状态」`1210:242`、桌面「搜索无结果」`1204:192` 的同步前 / 同步后各一张，无重叠、无裁切。
 - 未处理（设计稿内部既有不一致，另立事项）：按容器名匹配「顶部导航栏 / 页头 / 导航栏」内的 20px 标题，Medium 与 Regular 混用；首字母头像占位的字号与字重各异（三端为 14 基准 semibold）；另有 9 个结构不同的「空态」画板不在本次范围。
 
+## 媒体降级态（无图 / 加载失败）· 设计稿不改稿 · 2026-12-08
+
+- 改动内容：统一三端「媒体降级态」视觉——降级底 = 135° 三段渐变（`cardFallbackStart` → `cardFallbackMid` →
+  `surfaceBackground`），纯文字卡不叠引号/水印装饰，仅「图片位无正文」时给居中 accent 8% 水印图标。
+- **设计稿不改稿**：降级态是运行时失败态（图片 404 / 无图），设计稿只表达正常态，不存在对应节点，
+  无「稿码不一致」需要收敛；色值直接沿用**鸿蒙端上已验收实现**（`ColorConfig.cardFallbackStart/Mid`），
+  web / Android 对齐该值并由 CI 逐值锁定（`check-cross-platform-colors.mjs`）。
+- 待办（需具备 Figma MCP 的会话）：若要在设计系统规范页登记 `cardFallbackStart/Mid` 两个变量并示例色值，
+  需在规范页新增变量条并跑一次 `audit-figma-design.js`；本轮未改稿，故无新增巡检违规。
+
 ## 内容链卡片与筛选选中态 · 87:3995 / 87:3257
 
 - 附近瞬间 `87:3995`：筛选选中胶囊 `BadgeBg`（87:4003）为 `accent-soft` @10% + `text-accent-on-soft` 文字，与三端代码（鸿蒙 `TabsPillGroup variant='filterSolid'`、Android `NearbyFilterChips`、Web 筛选胶囊均为 accent 实底 + 反色字）不一致。改为 `accent-default` 实底（opacity 1）、「全部」文字绑 `text-on-accent`，两处均保留变量绑定。

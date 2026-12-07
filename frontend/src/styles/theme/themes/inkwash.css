@@ -18,6 +18,10 @@
   --cst-palette-bg: #FBF9F3;
   --cst-palette-page-bg: #F5F2EA;
   --cst-palette-chat-bg: #F1EDE3;
+  /* 媒体降级底（无图/加载失败）三段渐变的起点/中段色：与鸿蒙 cardFallback* 同值，
+     由 check-cross-platform-colors.mjs 逐值校验（改一端必须同步另一端） */
+  --cst-palette-card-fallback-start: #E8CFC8;
+  --cst-palette-card-fallback-mid: #F5ECE5;
   --cst-palette-text: #2B2A26;
   /* text-muted 两轮加深（#6E6A60→#6B675D→#5D594F）：首轮修 surface-subtle 合成底 4.41（<4.5）；二轮提升卡片次要文字区分度（画布 6.24） */
   --cst-palette-text-muted: #5D594F;
@@ -134,7 +138,6 @@
      色值为主题化深色（三主题各自色调），alpha 固定以保证压图白字对比度；组件只消费 token。 */
   --cst-surface-card-scrim-top: linear-gradient(to bottom, rgba(22, 18, 14, 0.86) 0%, rgba(22, 18, 14, 0.64) 40%, transparent 100%);
   --cst-surface-card-scrim-bottom: linear-gradient(to top, rgba(22, 18, 14, 0.94) 0%, rgba(22, 18, 14, 0.86) 30%, rgba(22, 18, 14, 0.64) 60%, transparent 90%);
-  --cst-surface-card-fallback: var(--cst-surface-primary);
   /* 无封面占位底（inkwash 纸面语言：朱砂淡底纯色，无渐变） */
   --cst-surface-cover-placeholder: var(--cst-accent-soft-bg);
   --cst-surface-gallery-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.48));
@@ -222,6 +225,9 @@
   --cst-palette-bg: #212426;
   --cst-palette-page-bg: #181A1C;
   --cst-palette-chat-bg: #1D2022;
+  /* 媒体降级底（暗色档） */
+  --cst-palette-card-fallback-start: #433432;
+  --cst-palette-card-fallback-mid: #2C292A;
   --cst-palette-text: #EAE6DA;
   --cst-palette-text-muted: #B7B3A8;
   /* accent 提亮（#D07763→#DF7F6A）：深色下原值压 accent 淡底仅 4.10（<4.5）；
@@ -297,7 +303,6 @@
   --cst-ambient-vignette: rgba(0, 0, 0, 0.20);
   --cst-surface-card-scrim-top: linear-gradient(to bottom, rgba(18, 14, 11, 0.86) 0%, rgba(18, 14, 11, 0.64) 40%, transparent 100%);
   --cst-surface-card-scrim-bottom: linear-gradient(to top, rgba(18, 14, 11, 0.96) 0%, rgba(18, 14, 11, 0.88) 30%, rgba(18, 14, 11, 0.68) 60%, transparent 90%);
-  --cst-surface-card-fallback: var(--cst-surface-primary);
 
   /* ── shadcn 桥接（dark，同上）── */
   --cst-background: var(--cst-surface-primary);

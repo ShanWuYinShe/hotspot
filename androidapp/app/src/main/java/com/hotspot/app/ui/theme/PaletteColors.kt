@@ -14,6 +14,10 @@ interface PaletteColors {
     val bg: Color
     val border: Color
     val borderPressed: Color
+    /** 媒体降级底（无图/加载失败）三段渐变的起点色 */
+    val cardFallbackStart: Color
+    /** 媒体降级底三段渐变的中段色 */
+    val cardFallbackMid: Color
     val chatBg: Color
     val glow: Color
     val hot: Color

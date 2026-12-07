@@ -70,6 +70,12 @@ export struct CardScrimBottom {
 export struct CardFallbackBackground {
   /** 居中主题水印图标（对齐 fe 终稿：opacity ≤0.10，主题色，不抢文字） */
   @Prop icon: AppIcon = AppIcon.PHOTO;
+  /**
+   * 是否绘制水印图标：默认绘制（图片位加载/失败时的占位提示）；
+   * 纯文字卡传 false —— 正文即视觉，压字水印会被判为「灰影费眼」，
+   * 与 Web MomentCard/HomeFeedItem、Android MomentCard 同构。
+   */
+  @Prop showIcon: boolean = true;
   @StorageProp(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
 
   build() {
@@ -86,12 +92,14 @@ export struct CardFallbackBackground {
           ]
         })
 
-      LucideIcon({
-        icon: this.icon,
-        iconSize: DesignConstants.COMPONENT.EMPTY_ICON_SIZE,
-        color: AppThemeManager.getPaletteById(this.resolvedThemeId).accentBackground
-      })
-      .opacity(0.08)
+      if (this.showIcon) {
+        LucideIcon({
+          icon: this.icon,
+          iconSize: DesignConstants.COMPONENT.EMPTY_ICON_SIZE,
+          color: AppThemeManager.getPaletteById(this.resolvedThemeId).accentBackground
+        })
+        .opacity(0.08)
+      }
     }
     .width('100%')
     .height('100%')

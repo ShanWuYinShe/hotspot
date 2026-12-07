@@ -19,6 +19,8 @@ object Tokens {
             override val bg: Color = Color(0xFFFFFFFF) // --cst-palette-bg
             override val border: Color = Color(0x2E2B5EB2) // --cst-palette-border
             override val borderPressed: Color = Color(0x522B5EB2) // --cst-palette-border-pressed
+            override val cardFallbackMid: Color = Color(0xFFEEF2F9) // --cst-palette-card-fallback-mid
+            override val cardFallbackStart: Color = Color(0xFFC8D5EB) // --cst-palette-card-fallback-start
             override val chatBg: Color = Color(0xFFEDF3FC) // --cst-palette-chat-bg
             override val glow: Color = Color(0x00000000) // --cst-palette-glow
             override val hot: Color = Color(0xFFC81E4E) // --cst-palette-hot
@@ -45,6 +47,8 @@ object Tokens {
             override val bg: Color = Color(0xFF121622) // --cst-palette-bg
             override val border: Color = Color(0x1CA0B9DC) // --cst-palette-border
             override val borderPressed: Color = Color(0x38A0B9DC) // --cst-palette-border-pressed
+            override val cardFallbackMid: Color = Color(0xFF1B2A42) // --cst-palette-card-fallback-mid
+            override val cardFallbackStart: Color = Color(0xFF273F61) // --cst-palette-card-fallback-start
             override val chatBg: Color = Color(0xFF0E121B) // --cst-palette-chat-bg
             override val glow: Color = Color(0x00000000) // --cst-palette-glow
             override val hot: Color = Color(0xFFF87171) // --cst-palette-hot
@@ -71,6 +75,8 @@ object Tokens {
             override val bg: Color = Color(0xFFF6F7F3) // --cst-palette-bg
             override val border: Color = Color(0x3D2A4934) // --cst-palette-border
             override val borderPressed: Color = Color(0x612A4934) // --cst-palette-border-pressed
+            override val cardFallbackMid: Color = Color(0xFFE7ECE6) // --cst-palette-card-fallback-mid
+            override val cardFallbackStart: Color = Color(0xFFC9D7CC) // --cst-palette-card-fallback-start
             override val chatBg: Color = Color(0xFFF2F3F2) // --cst-palette-chat-bg
             override val glow: Color = Color(0x00000000) // --cst-palette-glow
             override val hot: Color = Color(0xFFA04B37) // --cst-palette-hot
@@ -97,6 +103,8 @@ object Tokens {
             override val bg: Color = Color(0xFF161A16) // --cst-palette-bg
             override val border: Color = Color(0x2EA9C7B2) // --cst-palette-border
             override val borderPressed: Color = Color(0x4DA9C7B2) // --cst-palette-border-pressed
+            override val cardFallbackMid: Color = Color(0xFF1A231C) // --cst-palette-card-fallback-mid
+            override val cardFallbackStart: Color = Color(0xFF223A2A) // --cst-palette-card-fallback-start
             override val chatBg: Color = Color(0xFF0E100E) // --cst-palette-chat-bg
             override val glow: Color = Color(0x00000000) // --cst-palette-glow
             override val hot: Color = Color(0xFFD97C5A) // --cst-palette-hot
@@ -123,6 +131,8 @@ object Tokens {
             override val bg: Color = Color(0xFFFBF9F3) // --cst-palette-bg
             override val border: Color = Color(0x332B2A26) // --cst-palette-border
             override val borderPressed: Color = Color(0x522B2A26) // --cst-palette-border-pressed
+            override val cardFallbackMid: Color = Color(0xFFF5ECE5) // --cst-palette-card-fallback-mid
+            override val cardFallbackStart: Color = Color(0xFFE8CFC8) // --cst-palette-card-fallback-start
             override val chatBg: Color = Color(0xFFF1EDE3) // --cst-palette-chat-bg
             override val glow: Color = Color(0x00000000) // --cst-palette-glow
             override val hot: Color = Color(0xFF9E2140) // --cst-palette-hot
@@ -149,6 +159,8 @@ object Tokens {
             override val bg: Color = Color(0xFF212426) // --cst-palette-bg
             override val border: Color = Color(0x29EAE6DA) // --cst-palette-border
             override val borderPressed: Color = Color(0x47EAE6DA) // --cst-palette-border-pressed
+            override val cardFallbackMid: Color = Color(0xFF2C292A) // --cst-palette-card-fallback-mid
+            override val cardFallbackStart: Color = Color(0xFF433432) // --cst-palette-card-fallback-start
             override val chatBg: Color = Color(0xFF1D2022) // --cst-palette-chat-bg
             override val glow: Color = Color(0x00000000) // --cst-palette-glow
             override val hot: Color = Color(0xFFDE8496) // --cst-palette-hot
@@ -220,6 +232,8 @@ object Tokens {
             override val statusWarning: Color = Color(0xFF9C4708) // --cst-status-warning
             override val statusWarningBg: Color = Color(0x219C4708) // --cst-status-warning-bg
             override val statusWarningBorder: Color = Color(0x3D9C4708) // --cst-status-warning-border
+            override val surfaceCardFallbackMid: Color = Color(0xFFEEF2F9) // --cst-surface-card-fallback-mid
+            override val surfaceCardFallbackStart: Color = Color(0xFFC8D5EB) // --cst-surface-card-fallback-start
             override val surfaceCardMenu: Color = Color(0xFFFFFFFF) // --cst-surface-card-menu
             override val surfaceChat: Color = Color(0xFFEDF3FC) // --cst-surface-chat
             override val surfaceGlassBadge: Color = Color(0x2EFFFFFF) // --cst-surface-glass-badge
@@ -299,6 +313,8 @@ object Tokens {
             override val statusWarning: Color = Color(0xFFFBBF24) // --cst-status-warning
             override val statusWarningBg: Color = Color(0x24FBBF24) // --cst-status-warning-bg
             override val statusWarningBorder: Color = Color(0x47FBBF24) // --cst-status-warning-border
+            override val surfaceCardFallbackMid: Color = Color(0xFF1B2A42) // --cst-surface-card-fallback-mid
+            override val surfaceCardFallbackStart: Color = Color(0xFF273F61) // --cst-surface-card-fallback-start
             override val surfaceCardMenu: Color = Color(0xFF121622) // --cst-surface-card-menu
             override val surfaceChat: Color = Color(0xFF0E121B) // --cst-surface-chat
             override val surfaceGlassBadge: Color = Color(0x2EFFFFFF) // --cst-surface-glass-badge
@@ -378,6 +394,8 @@ object Tokens {
             override val statusWarning: Color = Color(0xFF7E602B) // --cst-status-warning
             override val statusWarningBg: Color = Color(0x1F7E602B) // --cst-status-warning-bg
             override val statusWarningBorder: Color = Color(0x387E602B) // --cst-status-warning-border
+            override val surfaceCardFallbackMid: Color = Color(0xFFE7ECE6) // --cst-surface-card-fallback-mid
+            override val surfaceCardFallbackStart: Color = Color(0xFFC9D7CC) // --cst-surface-card-fallback-start
             override val surfaceCardMenu: Color = Color(0xFFF6F7F3) // --cst-surface-card-menu
             override val surfaceChat: Color = Color(0xFFF2F3F2) // --cst-surface-chat
             override val surfaceGlassBadge: Color = Color(0x2EFFFFFF) // --cst-surface-glass-badge
@@ -457,6 +475,8 @@ object Tokens {
             override val statusWarning: Color = Color(0xFFC4A75A) // --cst-status-warning
             override val statusWarningBg: Color = Color(0x24C4A75A) // --cst-status-warning-bg
             override val statusWarningBorder: Color = Color(0x47C4A75A) // --cst-status-warning-border
+            override val surfaceCardFallbackMid: Color = Color(0xFF1A231C) // --cst-surface-card-fallback-mid
+            override val surfaceCardFallbackStart: Color = Color(0xFF223A2A) // --cst-surface-card-fallback-start
             override val surfaceCardMenu: Color = Color(0xFF161A16) // --cst-surface-card-menu
             override val surfaceChat: Color = Color(0xFF0E100E) // --cst-surface-chat
             override val surfaceGlassBadge: Color = Color(0x2EFFFFFF) // --cst-surface-glass-badge
@@ -536,6 +556,8 @@ object Tokens {
             override val statusWarning: Color = Color(0xFF7F6422) // --cst-status-warning
             override val statusWarningBg: Color = Color(0x1F7F6422) // --cst-status-warning-bg
             override val statusWarningBorder: Color = Color(0x387F6422) // --cst-status-warning-border
+            override val surfaceCardFallbackMid: Color = Color(0xFFF5ECE5) // --cst-surface-card-fallback-mid
+            override val surfaceCardFallbackStart: Color = Color(0xFFE8CFC8) // --cst-surface-card-fallback-start
             override val surfaceCardMenu: Color = Color(0xFFFBF9F3) // --cst-surface-card-menu
             override val surfaceChat: Color = Color(0xFFF1EDE3) // --cst-surface-chat
             override val surfaceGlassBadge: Color = Color(0x2EFFFFFF) // --cst-surface-glass-badge
@@ -615,6 +637,8 @@ object Tokens {
             override val statusWarning: Color = Color(0xFFD6A54E) // --cst-status-warning
             override val statusWarningBg: Color = Color(0x24D6A54E) // --cst-status-warning-bg
             override val statusWarningBorder: Color = Color(0x47D6A54E) // --cst-status-warning-border
+            override val surfaceCardFallbackMid: Color = Color(0xFF2C292A) // --cst-surface-card-fallback-mid
+            override val surfaceCardFallbackStart: Color = Color(0xFF433432) // --cst-surface-card-fallback-start
             override val surfaceCardMenu: Color = Color(0xFF212426) // --cst-surface-card-menu
             override val surfaceChat: Color = Color(0xFF1D2022) // --cst-surface-chat
             override val surfaceGlassBadge: Color = Color(0x2EFFFFFF) // --cst-surface-glass-badge

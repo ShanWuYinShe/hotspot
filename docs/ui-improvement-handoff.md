@@ -440,6 +440,33 @@
 43. **allowlist 维护（R22）**：6 条规则（地图 marker/面板拖拽/地图筛选/pressed chip/表单/skip link）以稳定 selector 匹配；
     页面结构大改后若规则失配，脚本会报未登记离群，按「先确认是否合理例外，再决定修元素或改 allowlist」处理。
 
+### 2026-12-08 媒体降级态三端统一（无图 / 加载失败）
+
+- **问题**：浏览器巡检（27 页桌面 + 5 页移动）发现首页/搜索/详情右栏/资料页多处「图片位是空黑矩形」。
+  根因：web 降级底是纯色 `--cst-surface-primary`（与卡面 `surface-island` 近乎同色，暗色主题读成破洞），
+  鸿蒙是三段渐变 + 8% 水印，Android 是纯色 island → 三端三种表现。
+- **规范**：`docs/design-system.md` §15/§17 写死唯一口径——降级底 = 135° 三段渐变
+  （cardFallbackStart 0% → cardFallbackMid 55% → surfaceBackground 100%）；
+  **纯文字卡不叠任何引号/水印装饰**（正文即视觉；用户此前明确反馈压字水印「灰影费眼」），
+  仅「图片位无正文」时给居中 accent 8% 水印图标。
+- **Web**：新增 `--cst-palette-card-fallback-start/mid`（三主题×明暗，与鸿蒙同 hex）+ 语义派生 +
+  `.surface-card-fallback`；`MediaCard` 加载中/无图/失败三态统一降级面（移除名不副实的
+  `surface-accent-gradient`），水印三态（默认 Photo / 自定义 / `hideWatermark` 关闭）；
+  `.media-placeholder` 小槽位自动获得渐变底 → 破洞消失。
+- **Harmony**：`CardFallbackBackground` 增 `showIcon` 开关，纯文字卡（`MomentFeedCard`）传 false；
+  端上已验收的渐变色值作为三端共享源。
+- **Android**：token 生成器加 `surface-card-fallback-start/mid` → `Tokens.kt`/`design-tokens.json` 重新生成；
+  `HotSpotColors` 增两色；`MomentCard` 无图/失败态改三段渐变底并移除前景彩色引号。
+- **CI**：`check-cross-platform-colors.mjs` 增 cardFallbackStart/Mid 映射（16 组），
+  跨端色值由「人工核对例外」升级为逐值机器校验。
+- **验证**：web `bun run check` 0 error、`bun run test` 全过；Android `assembleDebug` BUILD SUCCESSFUL；
+  鸿蒙 hvigor 走到 PackageHap（ArkTS 编译 + 打包通过），SignHap 因本机签名材料失败（与改动无关）。
+- **环境事实（可复现）**：dev 库残留旧版种子格式媒体行（`storage_key = published/...`），对象早已不在
+  SeaweedFS → S3 返回 403、前端显示破图位。复现与修复：`docker compose exec -T postgres psql -U postgres
+  -d hotspot -c "select storage_key from media_upload_sessions where storage_key like 'published/%'"`；
+  修复执行 `./scripts/seed-dev.sh --reset`（按固定前缀清空 seed 数据后重建，legacy 行随 seed 用户一并清掉）。
+  该格式不会再由现行种子写入（现行 key = `uploads/<user_id>/<upload_id>.<ext>`）。
+
 ## 遗留观察（已评估，保留现状；非缺陷）
 
 - **`ContextRail` rail 分区间距 16**（共享原语 `gap:1rem`）：rail 是紧凑侧栏，16 为有意设计；
