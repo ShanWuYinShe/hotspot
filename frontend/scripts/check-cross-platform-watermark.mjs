@@ -2,9 +2,9 @@
 //
 // 两端都是单品值（当前 0.08），用于无图卡片 / 装饰水印槽位；场景少但一旦单端调整
 // 就会静默漂移（同一视觉语义两端带宽不同），故纳入 check:theme 逐值校验。
-// 无图 fallback 渐变不在此脚本内：鸿蒙 cardFallback* 是 App 端专属三段渐变
-// （accent 与 page/surface 预混，各主题比例不同），web 侧仅纯色 surface-primary，
-// 无共享公式，登记为人工视觉核对（见 docs/design-system.md §15）。
+// 无图 fallback 渐变的色值不在此脚本内（属颜色维度）：web --cst-palette-card-fallback-start/mid
+// ↔ 鸿蒙 cardFallbackStart/cardFallbackMid 已由 check-cross-platform-colors.mjs 逐值校验；
+// 本脚本只管透明度档（两端单品值 0.08）。
 //
 // 用法：node scripts/check-cross-platform-watermark.mjs（由 `bun run check:theme` 串联）
 import { readFileSync } from 'node:fs';

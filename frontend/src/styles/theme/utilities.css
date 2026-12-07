@@ -276,6 +276,11 @@
     background-color: var(--cst-surface-island);
   }
 
+  /* 媒体降级面（无图 / 加载失败）：三段渐变底，与鸿蒙 CardFallbackBackground 同口径 */
+  .surface-card-fallback {
+    background: var(--cst-surface-card-fallback);
+  }
+
   /* 浮层内嵌面板：surface-primary 微混 surface-page 提亮（CreateSheet/AppearanceMenu 等） */
   .surface-tinted {
     background-color: color-mix(in srgb, var(--cst-surface-primary) 94%, var(--cst-surface-page) 6%);

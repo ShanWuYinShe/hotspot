@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { Image as ImageIcon } from '@lucide/svelte';
 	import { cn } from '@/lib/utils';
 	import { presetImageUrl, presetSrcSet } from '@/lib/images';
 	import { cardPress } from '@/lib/motion';
@@ -22,6 +23,7 @@
 		onImageError,
 		placeholder,
 		watermark,
+		hideWatermark = false,
 		footer,
 		children,
 		class: className = '',
@@ -39,8 +41,10 @@
 		onImageError?: () => void;
 		/** 无图时的占位内容 */
 		placeholder?: Snippet;
-		/** 无图时的低透明度水印装饰 */
+		/** 无图/加载失败时的卡面水印：默认 Photo 图标（accent 8%）；传 snippet 自定义 */
 		watermark?: Snippet;
+		/** 关闭卡面水印：纯文字卡用（正文即视觉，压字水印会被判为「灰影费眼」） */
+		hideWatermark?: boolean;
 		/** footer 内容：onImage=true 表示有图；horizontal=false 时才走压图白字 */
 		footer?: Snippet<[{ onImage: boolean; horizontal: boolean }]>;
 		children?: Snippet;
@@ -96,7 +100,7 @@
 >
 	{#if hasImage}
 		{#if !imageLoaded}
-			<div class="surface-accent-gradient media-placeholder--pulse pointer-events-none {imageBox}" aria-hidden="true"></div>
+			<div class="surface-card-fallback media-placeholder--pulse pointer-events-none {imageBox}" aria-hidden="true"></div>
 		{/if}
 		<img
 			bind:this={imgEl}
@@ -129,15 +133,23 @@
 			{/if}
 		{/if}
 	{:else}
-		<!-- 无图卡：轮廓由 MediaCard 根的 ring 统一承担，内层不再重复描边 -->
-		<div class="surface-accent-gradient pointer-events-none {imageBox} flex flex-col items-center justify-center">
-			{#if watermark}
+		<!-- 无图/加载失败卡：降级面（cardFallback 三段渐变，与鸿蒙 CardFallbackBackground 同口径）；
+		     轮廓由 MediaCard 根的 ring 统一承担，内层不再重复描边。
+		     水印三态：默认 Photo 图标（accent 8%）/ 自定义 snippet / 显式 null 关闭
+		     （纯文字卡关闭——正文即视觉，压字水印会被用户判为「灰影费眼」）。 -->
+		<div class="surface-card-fallback pointer-events-none {imageBox} flex flex-col items-center justify-center">
+			{#if hideWatermark}
+				<!-- 纯文字卡：不叠水印，正文直接落在降级面上 -->
+			{:else if watermark}
 				<div
-					class="absolute inset-0 flex items-center justify-center text-text-secondary/30 opacity-watermark"
+					class="absolute inset-0 flex items-center justify-center text-accent-default opacity-watermark"
 					aria-hidden="true"
 				>
 					{@render watermark()}
 				</div>
+			{:else}
+				<!-- 未传水印：默认 Photo 图标（accent 8%），提示「此处本应有图」 -->
+				<ImageIcon class="size-10 text-accent-default opacity-watermark" strokeWidth={1.5} aria-hidden="true" />
 			{/if}
 			{#if placeholder}
 				<div class="absolute inset-0 flex items-center justify-center">{@render placeholder()}</div>

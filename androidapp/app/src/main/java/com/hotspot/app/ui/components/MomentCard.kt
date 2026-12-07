@@ -105,7 +105,17 @@ fun MomentCard(
             .fillMaxWidth()
             .aspectRatio(aspectRatio)
             .clip(AppShapes.card)
-            .background(if (showImage) colors.subtle else colors.island)
+            // 无图/加载失败：降级面 = cardFallback 三段渐变（起止色 + 卡面底），
+            // 与鸿蒙 CardFallbackBackground、Web .surface-card-fallback 同口径同色值。
+            .background(if (showImage) colors.subtle else colors.surface)
+            .then(
+                if (showImage) Modifier
+                else Modifier.background(
+                    Brush.linearGradient(
+                        listOf(colors.cardFallbackStart, colors.cardFallbackMid, colors.surface)
+                    )
+                )
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -147,19 +157,15 @@ fun MomentCard(
                     ),
             )
         } else {
-            // 文字优先海报：保持卡位不变，读作文本卡而不是缺图骨架
+            // 文字优先海报：保持卡位不变，读作文本卡而不是缺图骨架。
+            // 不叠引号装饰（前景彩色引号与正文抢视觉重心；卡面水印压字会被判为「灰影费眼」），
+            // 与 Web MomentCard / HomeFeedItem、鸿蒙 MomentFeedCard 同构。
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(if (compact) Spacing.sm else Spacing.lg2),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_quote),
-                    contentDescription = null,
-                    modifier = Modifier.size(if (compact) Dimens.iconXs else Dimens.iconSm),
-                    tint = colors.accent,
-                )
                 Text(
                     text = moment.description.ifBlank { "内容已删除" },
                     style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleMedium,

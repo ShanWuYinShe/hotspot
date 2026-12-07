@@ -122,8 +122,8 @@ describe('HomeFeedItem', () => {
 		expect(placeholder).not.toBeNull();
 		expect(placeholder?.className).not.toContain('animate-pulse');
 		expect(placeholder?.getAttribute('aria-hidden')).toBe('true');
-		// 占位底色仍是主题 accent 渐变（与中性灰骨架屏区分）
-		expect(placeholder?.className).toContain('surface-accent-gradient');
+		// 占位底色是主题降级面（cardFallback 渐变，与中性灰骨架屏区分）
+		expect(placeholder?.className).toContain('surface-card-fallback');
 	});
 
 	it('压图角标统一用 media-badge（多图/状态标识）', () => {

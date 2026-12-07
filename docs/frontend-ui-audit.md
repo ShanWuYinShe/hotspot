@@ -645,6 +645,54 @@ Web 端分享管理页（对齐鸿蒙/Android「我的分享」）：类型 Tab�
 - 首页去掉搜索/通知的圆形底，附近页搜索/地图加大到 24；SystemPageHeader 所有右侧动作默认 ghost、44 热区、22 图标。
 - Android HeaderIconButton 去掉 subtle 圆底、图标 20→24；Web ActionIconButton 新增 iconSize，首页/附近页 44 热区 + 22 图标。三端与 Figma ghost 图标契约一致。
 
+## 2026-12-08 补充（媒体降级态三端统一：无图 / 加载失败）
+
+### 背景与问题
+
+浏览器巡检（27 页桌面 + 5 页移动，seed 账号登录态）发现首页 / 我的瞬间 / 搜索结果 / 详情右栏多处
+「图片位是一块空黑矩形」——例如 `/moments/moment_seed_01` 右栏「更多动态」首条的缩略图、`/users/user_seed_lumos`
+的瞬间网格首格、首页信息流首卡的图片位。根因分两层：
+
+1. **视觉层**：web 端降级底是 `--cst-surface-card-fallback` = `--cst-surface-primary`（纯色），与卡片自身的
+   `bg-surface-island` 几乎同色 → 暗色主题下读成「破洞」；鸿蒙是三段渐变 + 8% 水印图标，Android 是纯色 island
+   → **三端三种表现**，且 web 侧 `.surface-accent-gradient`（实为 `background-color: surface-island`）名不副实。
+2. **数据层**：dev 库残留旧版种子格式的媒体行（`storage_key = published/user_seed_lumos/upload_<hash>.jpg`，
+   对象早已不在 SeaweedFS）→ S3 返回 403，前端 `fadeImage` 保持 opacity 0 → 用户看到破图位。
+
+### 改动
+
+- **规范**：`docs/design-system.md` §15/§17 写死「媒体降级态」唯一口径——降级底 = 135° 三段渐变
+  （cardFallbackStart 0% → cardFallbackMid 55% → surfaceBackground 100%）；纯文字卡**不叠任何引号/水印装饰**
+  （正文即视觉；用户此前明确反馈压字水印「灰影费眼」），仅「图片位无正文」时给居中 accent 8% 水印图标。
+- **Web**：新增 `--cst-palette-card-fallback-start/mid`（三主题×明暗，与鸿蒙 ColorConfig 同 hex）+
+  `--cst-surface-card-fallback-start/mid`，`--cst-surface-card-fallback` 改为三段渐变；新增
+  `.surface-card-fallback` 工具类；`MediaCard` 加载中/无图/失败三态统一走降级面（旧的
+  `surface-accent-gradient` 移除），水印三态（默认 Photo 图标 / 自定义 / `watermark={null}` 关闭）；
+  `.media-placeholder`（列表小缩略图槽）自动获得渐变底 → 「破洞」消失。
+- **Harmony**：`CardFallbackBackground` 增 `showIcon` 开关，纯文字卡（`MomentFeedCard`）传 `showIcon: false`，
+  与 web/Android 的「正文即视觉」同构；渐变色值沿用端上已验收实现，作为三端共享源。
+- **Android**：token 生成器新增 `surface-card-fallback-start/mid` → `Tokens.kt` / `design-tokens.json` 重新生成；
+  `HotSpotColors` 增两色；`MomentCard` 无图/失败态改三段渐变底（原来是纯色 island），并移除前景彩色引号。
+- **CI**：`check-cross-platform-colors.mjs` 新增 cardFallbackStart/Mid 映射（16 组映射），
+  跨端色值逐值校验从「人工核对例外」升级为机器校验；`check-cross-platform-watermark.mjs` 注释同步。
+
+### 验证
+
+- 前端 `bun run check` 0 error；`bun run test` 163 文件 / 1005 用例全过（改 4 条契约用例 + 新增 1 条
+  「纯文字卡 watermark={null} 不渲染水印」）。
+- 跨端脚本：主题一致性 OK、跨端色彩 16 组 OK、跨端刻度 OK、氛围画布 OK、整卡遮罩 OK、水印透明度 OK、
+  Android token 逐值 OK（3 主题 × 明暗 × 语义色 78 项）。
+- Android `assembleDebug` 通过；鸿蒙 `hvigor assembleApp`（buildMode=debug）TYPE CHECK + BUILD SUCCESSFUL。
+- 浏览器巡检复跑：首页 / 搜索 / 详情右栏 / 资料页的降级位改为「有色可辨的降级面 + 纯文字卡正文直落」，
+  无破图位、无破图标。
+
+### 未验证 / 后续
+
+- **鸿蒙真机像素未复核**（本轮只做构建 + 布局树）：`showIcon: false` 的文字卡观感需真机确认；
+  端上回归清单沿用 `docs/ui-improvement-handoff.md` 的 harmony checklist。
+- **Figma 未改稿**：降级态是运行时失败态，设计稿不表达该状态，色值沿用鸿蒙已验收实现；
+  若要在规范页登记 cardFallback 变量，需在具备 Figma MCP 的会话补做（见 `docs/figma-change-log.md` 本轮条目）。
+
 ### 图标与正文行的硬约束
 
 - 圆形/圆角图标容器内，图标字形包围盒中心必须与容器中心重合（误差 ≤0.5px），不能只对齐图标 Frame。

@@ -27,7 +27,10 @@ const MAPPING = [
 	['--cst-palette-map-group', ['mapGroup']],
 	['--cst-palette-map-moment', ['mapMoment']],
 	['--cst-palette-overlay-strong', ['overlayStrong']],
-	['--cst-palette-border', ['borderColor']]
+	['--cst-palette-border', ['borderColor']],
+	// 媒体降级底（无图/加载失败）三段渐变的起止色：两端同值，改一端必须同步另一端
+	['--cst-palette-card-fallback-start', ['cardFallbackStart']],
+	['--cst-palette-card-fallback-mid', ['cardFallbackMid']]
 ];
 
 // ── 合成色规则：ets 侧为不透明 hex = CSS 半透明色按 alpha 叠加底色的结果 ──

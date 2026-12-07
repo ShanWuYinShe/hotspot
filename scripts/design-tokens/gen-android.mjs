@@ -47,6 +47,8 @@ export const SEMANTIC_TOKENS = [
   'surface-raised', 'surface-overlay', 'surface-overlay-strong', 'surface-scrim', 'surface-nav-glass',
   'surface-card-menu', 'surface-toggle-off', 'surface-toggle-thumb', 'surface-glass-badge',
   'surface-media-scrim-strong',
+  // 媒体降级底（无图/加载失败）三段渐变的起止色：与鸿蒙 cardFallback* 同值
+  'surface-card-fallback-start', 'surface-card-fallback-mid',
   // 品牌
   'accent-default', 'accent-soft', 'accent-border', 'accent-soft-bg', 'accent-border-soft',
   // 描边

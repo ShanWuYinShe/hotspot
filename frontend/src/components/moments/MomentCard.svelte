@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { MapPin, Quote } from '@lucide/svelte';
+	import { MapPin } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import Avatar from '@/components/shared/Avatar.svelte';
 	import MediaCard from '@/components/data-display/MediaCard.svelte';
@@ -108,6 +108,7 @@
 	}
 </script>
 
+<!-- 纯文字卡：传空 watermark 片段关闭卡面水印（正文即视觉，压字水印会被判为「灰影费眼」） -->
 <MediaCard
 	imageSrc={item.image}
 	imageAlt={cardLabel}
@@ -116,6 +117,7 @@
 	onImageError={() => (imageFailed = true)}
 	horizontal={isHorizontal}
 	class={className}
+	hideWatermark={true}
 >
 	<!-- Tag chip：左上角类别/标签 -->
 	{#if item.tag}
@@ -134,8 +136,7 @@
 	<!-- 纯文字动态主体（仅在无图时渲染）：文字优先海报式排版（大引号 + 放大正文），
 	     让无图卡读作「文字卡」而不是「缺图卡」；仍保持 4:5 / 3:4 卡位不变。 -->
 	{#if !hasCover && item.content}
-		<div class="pointer-events-none absolute inset-x-0 top-9 bottom-14 z-[1] flex flex-col justify-center gap-1.5 px-3.5 sm:top-10 sm:gap-2 sm:px-4">
-			<Quote class="size-4 shrink-0 text-accent-default/70 sm:size-5" strokeWidth={1.75} aria-hidden="true" />
+		<div class="pointer-events-none absolute inset-x-0 top-9 bottom-14 z-[1] flex flex-col justify-center px-3.5 sm:top-10 sm:px-4">
 			<p class="pointer-events-none line-clamp-3 text-sm font-semibold leading-relaxed text-text-primary text-balance sm:line-clamp-5 sm:text-base">
 				{item.content}
 			</p>

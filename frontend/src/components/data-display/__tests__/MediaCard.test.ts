@@ -11,11 +11,11 @@ describe('MediaCard', () => {
 		expect(container.querySelector('img')?.getAttribute('alt')).toBe('群组封面');
 	});
 
-	it('无图片时渲染渐变占位层', () => {
+	it('无图片时渲染降级面（cardFallback 渐变，与鸿蒙同口径）', () => {
 		const { container } = render(MediaCard, {
 			props: { imageSrc: '', placeholder: (() => null) as never }
 		});
-		expect(container.querySelector('.surface-accent-gradient')).not.toBeNull();
+		expect(container.querySelector('.surface-card-fallback')).not.toBeNull();
 		expect(container.querySelector('img')).toBeNull();
 	});
 
@@ -28,7 +28,7 @@ describe('MediaCard', () => {
 			{ imageSrc: 'https://example.com/a.jpg' }
 		] as never[]) {
 			const { container, unmount } = render(MediaCard, { props });
-		for (const layer of Array.from(container.querySelectorAll('.surface-accent-gradient'))) {
+		for (const layer of Array.from(container.querySelectorAll('.surface-card-fallback'))) {
 				expect(layer.className).not.toMatch(/(?:^|\s)z-(?:\[|\d)/);
 			}
 			unmount();
@@ -128,10 +128,18 @@ describe('MediaCard', () => {
 	});
 
 	// §17.2：无图降级层可渲染 64px 主题水印（snippet 由调用方提供，MediaCard 统一承载颜色/透明度 token）。
-	it('watermark snippet 渲染在渐变降级层内（无图卡主题水印）', () => {
+	it('watermark snippet 渲染在降级面内（无图卡主题水印）', () => {
 		const { container } = render(MediaCard, {
 			props: { imageSrc: '', watermark: (() => null) as never }
 		});
-		expect(container.querySelector('.surface-accent-gradient .opacity-watermark')).not.toBeNull();
+		expect(container.querySelector('.surface-card-fallback .opacity-watermark')).not.toBeNull();
+	});
+
+	it('纯文字卡可用 hideWatermark 关闭卡面水印（正文即视觉）', () => {
+		const { container } = render(MediaCard, {
+			props: { imageSrc: '', hideWatermark: true }
+		});
+		expect(container.querySelector('.surface-card-fallback')).not.toBeNull();
+		expect(container.querySelector('.opacity-watermark')).toBeNull();
 	});
 });

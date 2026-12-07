@@ -649,7 +649,16 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 ## 15. 已登记例外与平台适配
 
 - `FONT.SIZE.LG = 16`：HarmonyOS 标准正文尺寸，平台有意差异（跨端刻度脚本豁免项；前端无 16px 档）。
-- **无图 fallback 渐变（鸿蒙 `cardFallback*`）不纳入跨端逐值校验**：web `--cst-surface-card-fallback` 是纯色（= `--cst-surface-primary`），鸿蒙 `MediaOverlay` 用 App 端专属三段渐变（`cardFallbackStart` → `cardFallbackMid` → `surfaceBackground`，135°），色标为 accent 与 page/surface 的预混且各主题比例不同（按色板反解：亮色约 20%/24%/18%，暗色档为手调值），两端无共享公式，无法机器同步；保持人工视觉核对（背景色随主题、边缘边界清晰、不压白字）。水印透明度已有 `check-cross-platform-watermark.mjs` 覆盖。
+- **媒体降级底（无图 / 加载失败）已统一为三端同口径，并纳入跨端逐值校验**（旧例外已取消）：
+  web `--cst-surface-card-fallback` = 135° 三段渐变（`--cst-surface-card-fallback-start` 0% →
+  `--cst-surface-card-fallback-mid` 55% → `--cst-surface-primary` 100%），与鸿蒙 `CardFallbackBackground`
+  （`cardFallbackStart` → `cardFallbackMid` → `surfaceBackground`）**同色值同角度**。
+  起止色由 `check-cross-platform-colors.mjs` 逐值校验（web `--cst-palette-card-fallback-start/mid` ↔ 鸿蒙
+  `ColorConfig.cardFallbackStart/cardFallbackMid`，3 主题 × 明暗）；Android 由
+  `scripts/design-tokens/gen-android.mjs` 从同一调色板生成（`check-cross-platform-android.mjs` 复核）。
+  改任一端必须同步另两端。旧实现是 web 纯色（= `--cst-surface-primary`），暗色主题下与卡面同色 → 读成「破洞」。
+- **降级水印图标**（纯文字卡的引号 / 无正文卡的图片图标）：accent 色 + `--cst-opacity-watermark`（0.08）居中；
+  透明度由 `check-cross-platform-watermark.mjs` 校验（web ↔ 鸿蒙 `OPACITY.WATERMARK`）。
 - `BORDER_WIDTH.SUBPIXEL 0.5`：鸿蒙仅有的亚像素档（前端无对应，用于极细分割）。
 - `RADIUS.FULL`：前端 9999 / 鸿蒙 999，均为胶囊语义，数值差异不判漂移。
 - `XS_MINUS`（9px）档不存在：两端最小字号档为 10px（`XS2`）。
@@ -817,7 +826,11 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   （正文 `text-sm`=12 / 作者 `text-md`=14，避免 16px 两行挤压操作行）；元信息 `text-xs`=11（非 12，
   以 `theme-registry.css` 实际刻度为准）。
 - 多图：封面取首图 + 右上「1/N」计数徽章（详情页仍可看全部）。
-- 无图/加载失败 fallback：`--cst-surface-card-fallback` 纯色底 + **主题色文字**（不得压白字），边缘用 `border-strong` 明确轮廓（浅画布上不糊边），不叠加低透明度大面积水印/装饰层（与正文混读、费眼）；**纯文字瞬间**走「文字优先海报」——小引号 + 放大的正文居中排版（`MomentCard` / `HomeFeedItem` 同源），保持 3:4/4:5 卡位不变，不再读成缺图骨架。
+- 无图/加载失败 fallback（**三端统一**，见 §15）：`--cst-surface-card-fallback` 135° 三段渐变底 + 边缘
+  `border-strong` 轮廓（浅画布上不糊边），降级面上不压白字；**纯文字瞬间**走「文字优先海报」——正文用
+  `text-primary` 居中排版，引号作为**卡面水印**（accent 8%，与鸿蒙 `CardFallbackBackground(QUOTE)` 同构），
+  不再在正文上方叠前景彩色引号（与正文抢视觉重心）；无正文时用居中图片水印图标提示「此处本应有图」。
+  `MomentCard` / `HomeFeedItem` / Android `MomentCard` / 鸿蒙 `MomentFeedCard` 同源，卡位保持 3:4/4:5 不变。
 - 骨架屏：整卡图片占位 + 顶部作者行/底部文本条占位，与真实卡同比例、同文字位置（零位移）。
 - 覆盖态按钮（`onMedia` 变体）：关注/加入/已加入/审核中等压图按钮 = 深色强遮罩胶囊 + 白字 + 白描边
   （未加入主按钮可用 accent 实底 + `text-on-accent`）；亮图/暗图都稳。
