@@ -140,7 +140,7 @@
 					variant="feed"
 					count={4}
 					label="加载动态中…"
-					class="grid grid-cols-2 gap-2.5 px-2.5 pt-2 sm:grid-cols-3 sm:gap-4 sm:px-0 lg:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]"
+					class="grid grid-cols-2 gap-2.5 px-2.5 pt-2 sm:grid-cols-3 sm:gap-4 sm:px-0 lg:grid-cols-[repeat(auto-fill,minmax(18.75rem,1fr))]"
 				/>
 			{:else if data.currentError && data.currentItems.length === 0}
 				<LoadError message={data.currentError} onRetry={() => void data.reload()} />
@@ -159,7 +159,7 @@
 				{:else}
 					<AdaptiveCardGrid
 						count={data.currentItems.length}
-						minTrackRem={20}
+						minTrackRem={18.75}
 						gapRem={[0.625, 1, 1]}
 						class="px-2.5 pt-2 sm:px-0"
 					>
