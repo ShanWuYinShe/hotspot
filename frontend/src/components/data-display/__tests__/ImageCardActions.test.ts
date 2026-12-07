@@ -67,9 +67,12 @@ describe('ImageCardActions', () => {
 		expect(onShare).toHaveBeenCalledTimes(1);
 	});
 
-	it('计数为 0 且 placeholderLabels 时显示「赞/评论」文案', () => {
+	// 零计数一律显示数字 0（跨端同口径：鸿蒙 MomentFeedCard.formatCount / Android 首页信息流）；
+	// 旧的「赞 / 评论」占位文案会让 web 首页大卡与网格卡表现分裂、且与鸿蒙/Android 不一致。
+	it('计数为 0 时显示 0，不显示「赞/评论」占位文案', () => {
 		render(ImageCardActions, { props: { ...base, likes: 0, comments: 0 } });
-		expect(screen.getByText('赞')).toBeTruthy();
-		expect(screen.getByText('评论')).toBeTruthy();
+		expect(screen.getAllByText('0').length).toBe(2);
+		expect(screen.queryByText('赞')).toBeNull();
+		expect(screen.queryByText('评论')).toBeNull();
 	});
 });

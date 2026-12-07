@@ -316,8 +316,7 @@
 							comments={moment.comments_count}
 							{liked}
 							size="sm"
-							placeholderLabels={false}
-							onImage={onCover}
+								onImage={onCover}
 							onLike={(next) => void handleLike(next)}
 							onComment={handleCommentClick}
 						/>

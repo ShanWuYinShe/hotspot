@@ -146,7 +146,7 @@ Figma 与 Android 的瞬间卡按信息结构分三族，鸿蒙按用途分别�
 | 紧凑媒体卡 | 封面铺满 8:9；无封面退文字卡（引号 + 正文）；正文与作者行压底部遮罩；标签 / 日期胶囊浮角 | 87:3995 | `NearbyMomentCard`（旧「图在上 + 作者行在下」，未跟进） | `MomentWallCard` | 附近瞬间 |
 | 封面砖 | 4:5 封面铺满、圆角 20；无图 4 行正文；软删占位；私密徽章 | 87:3257（画板只有软删占位砖） | MeMomentsScreen `MomentGridTile` | `MomentGridTile` | 我的瞬间 |
 
-取舍：紧凑媒体卡与封面砖的卡片视觉取 Figma（同一信息结构下层级更清楚：图上叠信息省掉整行作者托盘，4:5 砖比 1:1 多露出约 25% 画面）；三态、分页、下拉刷新、筛选与入口跟 Android。标签与日期胶囊跟 Web `MomentCard`：有封面用深色玻璃胶囊（`MEDIA_SCRIM_STRONG` 底 + 白字），文字卡用浅色描边胶囊；计数为 0 时显示「赞 / 评论」占位文案（同 Web `ImageCardActions.placeholderLabels`）。
+取舍：紧凑媒体卡与封面砖的卡片视觉取 Figma（同一信息结构下层级更清楚：图上叠信息省掉整行作者托盘，4:5 砖比 1:1 多露出约 25% 画面）；三态、分页、下拉刷新、筛选与入口跟 Android。标签与日期胶囊跟 Web `MomentCard`：有封面用深色玻璃胶囊（`MEDIA_SCRIM_STRONG` 底 + 白字），文字卡用浅色描边胶囊；计数为 0 时显示数字 0（与 Web `ImageCardActions`、Android 首页信息流同口径；早期「赞 / 评论」占位文案口径已废弃）。
 
 `MomentFeedCard` 只有 `feedCard` 一种布局；`MomentWallCard`、`MomentGridTile` 是各自族的唯一实现，均以 `@Reusable` 供瀑布流复用。紧凑媒体卡与我的瞬间都在 WaterFlow 里使用，单卡宽由页面按实测墙宽均分后显式下发（`MomentWallCard.cardWidth`），不依赖 FlowItem 子节点的百分比宽度。
 

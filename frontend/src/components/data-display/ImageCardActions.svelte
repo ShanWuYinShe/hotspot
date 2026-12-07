@@ -16,6 +16,9 @@
 	//
 	// onImage：压在图片遮罩上（白字 + 白描边）；false = 无图 fallback/实底（主题色）。
 	// likes/saved 传入的是「服务端基数」，组件按 liked 自行 +1 显示（调用方不要重复加）。
+	// 零计数一律显示数字 0（不显示「赞 / 评论」占位文案）：与鸿蒙 MomentFeedCard.formatCount、
+	// Android 首页信息流同口径（此前只有首页大卡传 placeholderLabels={false}，网格卡仍显示占位文案，
+	// 造成 web 内部两种表现 + 三端不一致）。
 
 	let {
 		likes,
@@ -28,7 +31,6 @@
 		onComment,
 		onSave,
 		onShare,
-		placeholderLabels = true,
 		size = 'md',
 		class: className = ''
 	}: {
@@ -47,8 +49,6 @@
 		onSave?: (next: boolean) => void;
 		/** 分享：不传时不展示 */
 		onShare?: () => void;
-		/** 计数为 0 时显示「赞/评论」文案（大卡友好）；false 时显示 0 */
-		placeholderLabels?: boolean;
 		/** 档位：md = 大卡（信息流/桌面瓦片）；sm = 手机 2 列窄卡（操作行必须四类操作都放下） */
 		size?: 'md' | 'sm';
 		class?: string;
@@ -104,7 +104,7 @@
 				/>
 			</span>
 			<span use:countPop={likePop} class="{labelSize} font-medium tabular-nums">
-				{displayLikes > 0 || !placeholderLabels ? displayLikes : '赞'}
+				{displayLikes}
 			</span>
 		</button>
 
@@ -119,7 +119,7 @@
 			}}
 		>
 			<MessageCircle class="{iconSize} shrink-0" strokeWidth={1.5} />
-			<span class="{labelSize} font-medium tabular-nums">{comments > 0 || !placeholderLabels ? comments : '评论'}</span>
+			<span class="{labelSize} font-medium tabular-nums">{comments}</span>
 		</button>
 	</div>
 
