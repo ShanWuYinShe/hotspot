@@ -184,7 +184,8 @@
 	     属于样板 pt-4 pb-6 的可登记变体。 -->
 	<StandardPageLayout contentMaxWidth="var(--cst-content-breath)" contentClassName="pt-4 lg:pt-2.5 pb-8">
 		{#snippet header()}
-			<!-- 页头不放操作按钮：编辑资料/设置统一收在身份卡的动作区，
+			<!-- 页头不放第二个同义入口：桌面端「编辑资料」只出现在顶栏胶囊（常驻可见的主操作），
+			     身份卡只留「设置」（平板/移动端两个都在身份卡的拇指操作区）。
 			     同一页同一功能只允许一个入口。外观控制不进身份卡：桌面顶栏已有常驻
 			     「外观设置」，其余设备走设置页「外观与显示」。
 			     R17：页头与正文共用 1280 宽屏呼吸档（此前正文在 1440/1920 居中收窄而页头
@@ -377,15 +378,20 @@
 						metrics={metricItems}
 					>
 						{#snippet actions()}
-							<Button
-								variant={device === 'desktop' ? 'soft' : 'primary'}
-								size="md"
-								class="hit-slop-44 flex-1 gap-1.5 sm:flex-none"
-								onclick={() => void goto(ROUTES.meEdit)}
-							>
-								<Pencil class="size-4" strokeWidth={1.75} />
-								编辑资料
-							</Button>
+							<!-- 「编辑资料」在桌面端由顶栏胶囊承载（layout skill：页面工具放进 islandTrailing，
+							     胶囊常驻可见且是页面主操作），身份卡不再重复同一入口；平板/移动没有顶栏胶囊，
+							     仍由身份卡的拇指操作区提供（ProfileMobile 同口径）。 -->
+							{#if device !== 'desktop'}
+								<Button
+									variant="primary"
+									size="md"
+									class="hit-slop-44 flex-1 gap-1.5 sm:flex-none"
+									onclick={() => void goto(ROUTES.meEdit)}
+								>
+									<Pencil class="size-4" strokeWidth={1.75} />
+									编辑资料
+								</Button>
+							{/if}
 							<Button
 								variant="soft"
 								size="md"
