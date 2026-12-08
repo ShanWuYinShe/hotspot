@@ -212,6 +212,10 @@ StandardPageLayout                     # 全站唯一外层布局（components/l
 
 - **统一组件**：`components/layout/AdaptiveCardGrid.svelte` + `lib/adaptive-grid.ts`（判断口径纯函数，已单测）。
   - auto 模式：手机 2 列 / 平板 3 列 / 桌面按 `minTrackRem` 反推 auto-fill 列数；
+  - **调用方不得为「仅 1 条」另起放大分支**：首页 feed 曾为孤卡单走 `max-w-md`（448px），
+    第二条到达后缩回密排轨道宽 → 整卡宽度跳变。卡片尺寸必须恒定，只改排列（`AdaptiveCardGrid`
+    的稀疏分支已负责「整行居中 + 轨道宽 = 密排轨道宽」）。端差异登记：**移动/平板**信息流保留
+    「孤卡满宽」形态（移动 2 列轨道仅 171px，孤卡缩到该宽会读成残缺）；**桌面**一律走网格原语。
   - **桌面最小轨宽不得让主列退化成 1 列巨卡**：≥1280 右 rail 出现后主列会被压窄（1280 视口 → 主列 ~618px），
     轨宽 ≥20rem(320px) 时 auto-fill 只排得下 1 列 → 620×770 的「巨卡」，标题与操作行整块落到首屏外。
     首页 feed 因此用 **18.75rem**（与 `AdaptiveCardGrid` 默认一致）：1280 → 2 列 ×301、1440 → 2 列 ×380、

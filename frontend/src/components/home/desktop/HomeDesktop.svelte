@@ -145,34 +145,27 @@
 			{:else if data.currentError && data.currentItems.length === 0}
 				<LoadError message={data.currentError} onRetry={() => void data.reload()} />
 			{:else if data.currentItems.length > 0}
-				{#if data.currentItems.length === 1}
-					<div class="mx-auto w-full max-w-md px-2.5 pt-2 sm:px-0">
-						{#each data.currentItems as moment (moment.moment_id)}
-							<HomeFeedItem
-								{moment}
-								showDistance={false}
-								priority={true}
-								onClick={() => void goto(ROUTES.moment(moment.moment_id))}
-							/>
-						{/each}
-					</div>
-				{:else}
-					<AdaptiveCardGrid
-						count={data.currentItems.length}
-						minTrackRem={18.75}
-						gapRem={[0.625, 1, 1]}
-						class="px-2.5 pt-2 sm:px-0"
-					>
-						{#each data.currentItems as moment, index (moment.moment_id)}
-							<HomeFeedItem
-								{moment}
-								showDistance={false}
-								priority={index < 2}
-								onClick={() => void goto(ROUTES.moment(moment.moment_id))}
-							/>
-						{/each}
-					</AdaptiveCardGrid>
-				{/if}
+				<!-- 单一入口：1 条与多条都走 AdaptiveCardGrid —— 稀疏时由原语负责
+				     「整行居中 + 轨道宽 = 密排轨道宽」（不放大）。
+				     旧实现在仅 1 条时另走 max-w-md（448px）分支：卡片被放大，第二条动态
+				     到达后又缩回密排轨道宽（1280 视口 301 / 1440 视口 380），整卡宽度跳变。
+				     首页 feed 是自适应网格（layout skill「数据量自适应」的既定接入面），
+				     卡片尺寸必须恒定，只改变排列。 -->
+				<AdaptiveCardGrid
+					count={data.currentItems.length}
+					minTrackRem={18.75}
+					gapRem={[0.625, 1, 1]}
+					class="px-2.5 pt-2 sm:px-0"
+				>
+					{#each data.currentItems as moment, index (moment.moment_id)}
+						<HomeFeedItem
+							{moment}
+							showDistance={false}
+							priority={index < 2}
+							onClick={() => void goto(ROUTES.moment(moment.moment_id))}
+						/>
+					{/each}
+				</AdaptiveCardGrid>
 
 				{#if data.hasMore}
 					<InfiniteSentinel
