@@ -1095,5 +1095,20 @@ Round 17 在前端复检时发现 dev 环境 **SeaweedFS 内全部媒体对象 4
   ```
 
 - `docker compose config -q`（base / +dev / +prod）三组合仍全部通过。
-- 端到端复核（dev 环境）：重建 seaweedfs 容器（换卷）→ 重跑 `./scripts/seed-dev.sh` 补齐对象
-  → 再次重建容器 → 对象仍在（`<image URL>` 不再 404），详见 PR #678。
+- 端到端复核（dev 环境，已实测通过）：
+
+  ```
+  $ docker inspect hotspot-seaweedfs-1 --format '{{range .Mounts}}{{.Type}} {{.Name}} -> {{.Destination}}{{end}}'
+  volume hotspot_seaweedfs_data -> /data
+  $ docker compose up -d --force-recreate seaweedfs   # 强制重建容器
+  $ ./scripts/seed-dev.sh                            # 38 个媒体对象全部 PUT 成功
+  重建后复检（浏览器探针 naturalWidth 统计）：
+    /moments/moment_seed_01  total=15 loaded=15 failed=0
+    /users/user_seed_lumos   total=9  loaded=9  failed=0
+    /                       total=41 loaded=33 failed=0（12 张为懒加载未进视口）
+  ```
+
+  → **容器重建不再丢媒体**成立（此前同一操作会让全站图片 404）。
+- 附带发现与处置：该具名卷里残留着 11 月遗留的**旧 master 元数据**（`/data/m9333`），master 据此
+  认为「无可写卷」，seed 写入全部 500。处置是**只删 master 元数据、保留 volume 数据文件**，
+  让 master 按磁盘上的 volume 文件重新注册（详见 `docs/backup-restore.md` 第 4 节排障段）。
