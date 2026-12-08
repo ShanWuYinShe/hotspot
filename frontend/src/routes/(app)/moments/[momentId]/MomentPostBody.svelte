@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { MapPin, Heart, MessageCircle, Bookmark } from '@lucide/svelte';
+	import { MapPin, Heart, MessageCircle, Bookmark, Image as ImageIcon } from '@lucide/svelte';
 	import Avatar from '@/components/shared/Avatar.svelte';
 	import Badge from '@/components/data-display/Badge.svelte';
 	import EmptyState from '@/components/data-display/EmptyState.svelte';
@@ -15,6 +15,7 @@
 	let savePop = $state(0);
 	let commentPops = $state<Record<string, number>>({});
 	import { ROUTES } from '@/lib/routes';
+	import FallbackImage from '@/components/data-display/FallbackImage.svelte';
 	import { platform } from '@/stores/platform.svelte';
 	import { auth } from '@/stores/auth.svelte';
 
@@ -141,6 +142,7 @@
 			clearTimeout(crossfadeTimer);
 			crossfadeTimer = null;
 		}
+		imageFailed = false;
 		outgoingImage = currentImage;
 		outgoingSize = currentSize;
 		outgoingBackdrop = presetImageUrl(currentImage, 'cover', 800);
@@ -164,12 +166,16 @@
 		}, 140);
 	}
 
-	/** 画廊图片加载失败兜底：隐藏破图图标，但保留 img 的 width/height 比例占位，
-	 *  避免容器高度塌陷成「一长条」后覆盖层（「共 N 张」角标）错位。
-	 *  2026-10-29 用户实测复现：图片请求失败时容器高度 587px→18px、角标跑到容器外。 */
-	function onGalleryImageError(event: Event) {
-		const el = event.currentTarget as HTMLImageElement;
-		el.classList.add('opacity-0');
+	/** 画廊图片加载失败兜底：改由状态驱动隐藏破图图标——不再命令式追加 opacity-0：
+	 *  Tailwind 生成顺序里 opacity-100 排在 opacity-0 之后，两个类同挂时 opacity-100
+	 *  恒胜出，破图照样裸露（2026-12 实测复现：dev 媒体对象缺失时详情页顶部破图）。
+	 *  img 仍留在 DOM 且 opacity-0：保留 width/height 比例占位（避免容器高度塌陷成
+	 *  「一长条」后「共 N 张」角标错位）与 alt 文本可访问性；可见层改由 cardFallback
+	 *  降级面承接（与 MediaCard / 鸿蒙同口径）。 */
+	let imageFailed = $state(false);
+
+	function onGalleryImageError() {
+		imageFailed = true;
 	}
 	// moment.likes 由父页维护（服务端快照 + 本页乐观增量，已含本人状态），
 	// 这里不能再按 liked 叠加——否则刷新后计数双倍。
@@ -214,10 +220,18 @@
 						aria-hidden="true"
 						loading="lazy"
 						decoding="async"
-						class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover transition-opacity duration-rapid ease-standard {incomingReady ? 'opacity-soft' : 'opacity-0'}"
+						class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover transition-opacity duration-rapid ease-standard {imageFailed ? 'opacity-0' : incomingReady ? 'opacity-soft' : 'opacity-0'}"
 						style="filter:blur(var(--cst-blur-lg));"
 					/>
 					<div class="pointer-events-none absolute inset-0" style="background:var(--cst-surface-media-scrim-card);"></div>
+					{#if imageFailed}
+						<!-- 图片加载失败：可见层改由 cardFallback 降级面 + Photo 水印承接（与 MediaCard /
+						     鸿蒙 CardFallbackBackground 同口径）；主图与 ambient matte 同时隐藏，
+						     不再露出浏览器原生破图图标与 alt 文本。 -->
+						<div class="surface-card-fallback absolute inset-0 flex items-center justify-center">
+							<ImageIcon class="size-10 text-accent-default opacity-watermark" strokeWidth={1.5} aria-hidden="true" />
+						</div>
+					{/if}
 					<button
 						type="button"
 						class="relative z-10 block w-full cursor-zoom-in focus-ring"
@@ -252,10 +266,10 @@
 							loading={imageIndex === 0 ? 'eager' : 'lazy'}
 							fetchpriority={imageIndex === 0 ? 'high' : 'auto'}
 							decoding="async"
-							class="block h-auto w-full object-contain transition-opacity duration-rapid ease-standard {incomingReady ? 'opacity-100' : 'opacity-0'}"
+							class="block h-auto w-full object-contain transition-opacity duration-rapid ease-standard {imageFailed ? 'opacity-0' : incomingReady ? 'opacity-100' : 'opacity-0'}"
 							onload={() => onIncomingReady()}
-							onerror={(e) => {
-								onGalleryImageError(e);
+							onerror={() => {
+								onGalleryImageError();
 								onIncomingReady();
 							}}
 						/>
@@ -283,12 +297,12 @@
 								: 'opacity-dim hover:opacity-100'}"
 							onclick={() => switchImage(i)}
 						>
-							<img
-								src={presetImageUrl(img, 'thumb', 200)}
+							<FallbackImage
+								src={img}
 								alt=""
-								loading="lazy"
-								decoding="async"
-								class="h-full w-full object-cover"
+								preset="thumb"
+								width={200}
+								class="size-full"
 							/>
 						</button>
 					{/each}

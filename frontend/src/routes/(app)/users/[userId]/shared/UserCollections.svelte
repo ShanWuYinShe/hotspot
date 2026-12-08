@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Heart, Users } from '@lucide/svelte';
 	import InlineLoading from '@/components/data-display/InlineLoading.svelte';
+	import FallbackImage from '@/components/data-display/FallbackImage.svelte';
 	import { ROUTES } from '@/lib/routes';
 	import { formatCardTime } from '@/lib/utils';
 	import type { GroupItem, MomentItem } from '@/api/types';
@@ -28,6 +29,15 @@
 	const visibleMoments = $derived(reactedMoments.slice(0, 6));
 </script>
 
+<!-- 降级内容（图片加载失败时与「无图」态完全一致：图标位语义，比图片水印更准） -->
+{#snippet groupAvatarFallback()}
+	<Users class="size-4 text-text-secondary" strokeWidth={1.75} />
+{/snippet}
+
+{#snippet momentThumbFallback()}
+	<Heart class="size-5 text-text-secondary" strokeWidth={1.5} />
+{/snippet}
+
 <section class="mt-6 grid gap-6 lg:grid-cols-2" data-user-collections>
 	<div>
 		<h2 class="mb-2 flex items-center gap-2 text-sm font-medium text-text-primary">
@@ -53,9 +63,14 @@
 						>
 							<span class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-subtle">
 								{#if item.group.avatar_url}
-									<img src={item.group.avatar_url} alt="" class="size-full object-cover" loading="lazy" />
+									<FallbackImage
+										src={item.group.avatar_url}
+										alt=""
+										class="size-full"
+										fallback={groupAvatarFallback}
+									/>
 								{:else}
-									<Users class="size-4 text-text-secondary" strokeWidth={1.75} />
+									{@render groupAvatarFallback()}
 								{/if}
 							</span>
 							<span class="min-w-0 flex-1">
@@ -93,11 +108,14 @@
 						>
 							<span class="block aspect-square overflow-hidden bg-surface-subtle">
 								{#if moment.images?.[0]?.url}
-									<img src={moment.images[0].url} alt="" class="size-full object-cover" loading="lazy" />
+									<FallbackImage
+										src={moment.images[0].url}
+										alt=""
+										class="size-full"
+										fallback={momentThumbFallback}
+									/>
 								{:else}
-									<span class="flex size-full items-center justify-center text-text-secondary">
-										<Heart class="size-5" strokeWidth={1.5} />
-									</span>
+									{@render momentThumbFallback()}
 								{/if}
 							</span>
 							<span class="block px-2 py-1.5">

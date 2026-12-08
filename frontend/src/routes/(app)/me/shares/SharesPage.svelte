@@ -10,6 +10,7 @@
 	import EmptyState from '@/components/data-display/EmptyState.svelte';
 	import Badge from '@/components/data-display/Badge.svelte';
 	import InlineLoading from '@/components/data-display/InlineLoading.svelte';
+	import FallbackImage from '@/components/data-display/FallbackImage.svelte';
 	import InfiniteSentinel from '@/components/list/InfiniteSentinel.svelte';
 	import LoadError from '@/components/data-display/LoadError.svelte';
 	import ListEnd from '@/components/data-display/ListEnd.svelte';
@@ -160,6 +161,11 @@
 	}
 </script>
 
+<!-- 降级内容（图片加载失败时与「无图」态一致：分享图标位语义） -->
+{#snippet shareThumbFallback()}
+	<Share2 class="size-5 text-text-secondary" strokeWidth={1.5} />
+{/snippet}
+
 <svelte:head>
 	<title>我的分享 · HotSpot</title>
 </svelte:head>
@@ -237,9 +243,14 @@
 					<div class="flex min-w-0 flex-1 items-start gap-3 py-1">
 						<div class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-subtle">
 							{#if item.preview?.cover_url}
-								<img src={item.preview.cover_url} alt="" class="size-full object-cover" loading="lazy" />
+								<FallbackImage
+									src={item.preview.cover_url}
+									alt=""
+									class="size-full"
+									fallback={shareThumbFallback}
+								/>
 							{:else}
-								<Share2 class="size-5 text-text-secondary" strokeWidth={1.5} />
+								{@render shareThumbFallback()}
 							{/if}
 						</div>
 						<div class="flex min-w-0 flex-1 flex-col gap-1">
