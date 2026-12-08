@@ -148,6 +148,15 @@ SeaweedFS stores uploaded images/videos as files under `/data` in the
 **not** rely on S3-level tooling, because the volume also holds SeaweedFS's
 internal metadata that is not exposed via the S3 API.
 
+> **2026-12-08 修正（此前是假持久化）**：`docker-compose.yml` 的 `seaweedfs` 服务
+> 一直没有挂载这个具名卷 —— 镜像自带 `VOLUME /data`，未显式挂载时 Docker 会自动建
+> **匿名卷**，容器一重建（换镜像 / `compose down` / Docker 崩溃恢复）对象全部丢失，
+> 而 Postgres 行仍在（`postgres_data` 具名卷）→ DB 指向不存在的对象 → 全站图片 404。
+> 也就是说：备份脚本一直在打包一块**没人用的空卷**，活对象躺在会被丢弃的匿名卷里。
+> 现已挂载 `seaweedfs_data:/data`，并由 `scripts/check-compose-persistence.sh`
+> （CI `Infra (Compose & Nginx Config)` job 调用）持续校验两条不变量：
+> 有状态服务的数据目录必须挂顶层声明过的具名卷、顶层声明的卷不得「声明了却没人挂」。
+
 ### Option A: 定时脚本（推荐，`scripts/backup-seaweedfs.sh`）
 
 定时打包见第 2 节 crontab；脚本经一次性只读挂载容器执行 tar，不写入业务卷。

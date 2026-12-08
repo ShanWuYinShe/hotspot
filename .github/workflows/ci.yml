@@ -128,6 +128,12 @@ jobs:
           docker compose -f docker-compose.yml -f docker-compose.dev.yml config -q
           docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q
 
+      # 有状态服务的持久化挂载校验：拦「数据目录落在匿名卷 → 容器重建即丢数据」与
+      # 「顶层卷声明了却没人挂」两类回归（2026-12 实测事故：seaweedfs 媒体对象全丢，
+      # 而备份脚本一直按具名卷写 —— 备份的却是另一块没人用的卷）。
+      - name: compose 持久卷校验（防容器重建丢数据）
+        run: bash scripts/check-compose-persistence.sh
+
       # promtool 校验 Prometheus 主配置与告警规则语法（规则文件改动时防漂移）。
       # 镜像 tag 与 docker-compose.yml 的 PROMETHEUS_VERSION 默认值一致。
       - name: prometheus config (promtool)
