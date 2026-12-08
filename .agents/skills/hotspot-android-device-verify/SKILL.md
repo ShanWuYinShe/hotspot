@@ -31,9 +31,9 @@ $ADB -s "$SERIAL" shell getprop ro.build.version.release # 系统版本（与型
   新增 native 依赖后按 APK 的 `native-code` 与设备 `ro.product.cpu.abilist` 比对。
 - 数据安全：不擅自卸载/清数据/改系统设置；用户日常机涉及这些操作前先征得同意。
 - 无合格真机 → 用下文 `HotSpotPhone` AVD 兜底，并在走查记录/PR 写明原因（未连接 / 未授权 / API 不符 / 形态不符 / 需隔离数据）。
-- **本文件的 1080×2400 布局坐标、`10.0.2.2` 可达判据、AVD 设备档经验均为模拟器基线**（连接超时的结论仅成立于 macOS 本机 AVD，Windows 原生 AVD 未复核、按「网络联调」现测）；真机分辨率/密度/系统版本不同，
+- **本文件的 1080×2400 布局坐标、`10.0.2.2` 可达判据、AVD 设备档经验均为模拟器基线**（连接超时的结论仅适用于 macOS 本机 AVD，Windows 原生 AVD 未复核、按「网络联调」现测）；真机分辨率/密度/系统版本不同，
   坐标必须重新 `uiautomator dump` 标定，模拟器结论不得当作真机结论（反之亦然）。
-- 下文命令里的 `adb` 在真机/多设备场景一律写成 `$ADB -s "$SERIAL"`（只跑一个模拟器时可省略）。
+- 后文所有 `adb` 命令按设备替换前缀：真机/多设备一律 `$ADB -s "$SERIAL"`；Windows AVD 一律 `~/.local/bin/win-adb -s emulator-5554`（**不能省成 Mac adb**，两边 adb server 不互通）。
 
 ## 项目事实（唯一维护处）
 
@@ -70,8 +70,9 @@ ssh liyou@192.168.2.3 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
   可见挖孔——截图会表现为「顶部安全区过大」的假象（App 本身是按系统 inset 布局的）。判据：
   `~/.local/bin/win-adb -s emulator-5554 shell dumpsys window | grep "type=statusBars frame"` 应为
   `[0,0][1080,63]`（24dp）；若为 136 则 AVD 档位不对。
-- 同一时间只跑一个模拟器（与鸿蒙模拟器互斥，16G 内存机器上同时开会挤；Windows 侧内存另见
-  `android-emulator-debug` skill）。
+- Windows 侧同一时间只跑一个 Android AVD；用
+  `ssh liyou@192.168.2.3 'schtasks /Query /FO CSV | findstr /I AndroidEmulator'` 确认是否已有实例；
+  内存按 Windows 15.9GB 与 AVD 2048（`hw.ramSize=2048`，2GB）计（另见 `android-emulator-debug` skill）。
 
 ## 网络联调（真机走 Mac adb；Windows AVD 走 win-adb）
 
