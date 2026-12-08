@@ -46,7 +46,14 @@ import { describe, it, expect } from 'vitest';
 			expect(img.className.split(/\s+/)).not.toContain('opacity-0');
 		});
 
-		it('失败后元素仍留在 DOM（保留占位尺寸与 alt 可访问性）', async () => {
+		it('src 为空时不渲染 img（避免浏览器拿当前页 URL 发请求）', () => {
+		const { container } = render(FallbackImage, { props: { src: '' } });
+		expect(container.querySelector('img')).toBeNull();
+		// 降级面照常呈现
+		expect(container.querySelector('.surface-card-fallback')).not.toBeNull();
+	});
+
+	it('失败后元素仍留在 DOM（保留占位尺寸与 alt 可访问性）', async () => {
 			const { container } = render(FallbackImage, {
 				props: { src: 'https://example.com/a.jpg', alt: '封面' }
 			});
