@@ -23,6 +23,16 @@
       "reason": "相邻多选 TagPill（r5 22 例，视觉高 28）：同一行相邻胶囊间距 8px，扩到 44 会强制 26px+ 间距导致横向溢出/误触；视觉高 ≥24 满足 WCAG 2.2 2.5.8。"
     },
     {
+      "id": "notify-filter-tab",
+      "selector": ".tab-filter-item",
+      "reason": "通知页过滤 Tab（24×27，命中区 24×44）：同一行相邻文字 Tab，横向扩到 44 会与相邻 Tab 热区重叠并误触；宽 24 满足 WCAG 2.2 2.5.8 最小 24。"
+    },
+    {
+      "id": "chat-reaction-chip",
+      "selector": "button[aria-label^=\"表情反应\"]",
+      "reason": "聊天气泡内表情反应 chip（43×24）：气泡内的次级计数 chip，紧贴正文；24 满足 WCAG 2.2 2.5.8 最小 24，扩大会挤压气泡排版。"
+    },
+    {
       "id": "form-controls",
       "selector": "input, select, textarea",
       "exclude": true,
