@@ -62,6 +62,21 @@ describe('MomentPostBody 详情媒体与布局契约', () => {
 		expect(box.className).not.toContain('rounded-lg');
 	});
 
+	it('图片加载失败：主图隐藏并落到 cardFallback 降级面（不再露原生破图图标）', async () => {
+		// 回归防线（2026-12 实测：dev 媒体对象缺失时详情页顶部裸露破图图标 + alt 文本）：
+		// 旧实现命令式 classList.add('opacity-0')，而元素上同时挂着 Tailwind 的 opacity-100
+		// —— 同属性工具类按生成顺序决胜，opacity-100 排在后面恒胜出 → 隐藏等于没做。
+		// 现在不透明度只由状态派生：失败态永远只有一个 opacity 类。
+		const { container } = render(MomentPostBody, { props: baseProps });
+		const img = container.querySelector('[data-gallery-image]') as HTMLImageElement;
+		await fireEvent.error(img);
+		expect(img.className.split(/\s+/)).toContain('opacity-0');
+		expect(img.className.split(/\s+/)).not.toContain('opacity-100');
+		// 可见层改由 cardFallback 降级面 + Photo 水印承接（与 MediaCard / 鸿蒙同口径）
+		expect(container.querySelector('.surface-card-fallback')).not.toBeNull();
+		expect(container.querySelector('.surface-card-fallback .opacity-watermark')).not.toBeNull();
+	});
+
 	it('图片加载失败兜底：同图模糊铺底（ambient matte）仍保留', () => {
 		const { container } = render(MomentPostBody, { props: baseProps });
 		const backdrop = container.querySelector('[data-gallery-backdrop]') as HTMLImageElement;
