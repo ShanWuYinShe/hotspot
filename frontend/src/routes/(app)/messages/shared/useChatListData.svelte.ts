@@ -4,6 +4,7 @@ import { goto } from '$app/navigation';
 import { getPrivateChats, deletePrivateChat, listMyGroups, markPrivateRead, markGroupRead, updatePrivateChatPreferences, updateGroupPreferences, netError } from '@/api';
 import { showToast } from '@/stores/toast.svelte';
 import { formatChatListTime } from '@/lib/chat.svelte';
+import { groupChatPreview, privateChatPreview } from '@/lib/chat-preview';
 import { chatDraftKey, clearChatDraft } from '@/lib/chat-draft';
 import { compareChatItems, type ChatItem } from '@/lib/chat-list';
 import { presence, watchPresence, seedOnline } from '@/stores/presence.svelte';
@@ -86,7 +87,7 @@ export function useChatListData() {
 					peerUserId: c.other_user?.user_id ?? '',
 					name: c.other_user?.nickname ?? '',
 					avatar: c.other_user?.avatar_url ?? '',
-					lastMessage: c.last_message?.content ?? '',
+					lastMessage: privateChatPreview(c.last_message),
 					time: formatChatListTime(c.last_message?.sent_at ?? c.last_activity_at),
 					timestamp: c.last_message?.sent_at ?? c.last_activity_at ?? '',
 					unread: c.unread_count ?? 0,
@@ -103,7 +104,7 @@ export function useChatListData() {
 						peerUserId: '',
 						name: g.name,
 						avatar: g.avatar_url ?? '',
-						lastMessage: c.last_message?.content ?? '',
+						lastMessage: groupChatPreview(c.last_message),
 						time: formatChatListTime(c.last_message?.sent_at ?? c.last_activity_at ?? ''),
 						timestamp: c.last_message?.sent_at ?? c.last_activity_at ?? '',
 						unread: c.viewer_state?.unread_count ?? 0,

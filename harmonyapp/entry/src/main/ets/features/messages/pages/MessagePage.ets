@@ -303,7 +303,7 @@ export struct MessagePage {
               type: 'private',
               name: item.other_user.nickname ?? '',
               avatarUrl: item.other_user.avatar_url,
-              lastMessage: this.formatLastMessage(item.last_message),
+              lastMessage: this.formatLastMessage(item.last_message, true),
               lastTime: item.last_message?.sent_at ?? item.last_activity_at,
               lastTimestamp: this.parseTimestamp(item.last_message?.sent_at ?? item.last_activity_at),
               isPinned: item.is_pinned ?? false,
@@ -387,19 +387,44 @@ export struct MessagePage {
     }
   }
 
-  private formatLastMessage(message: Object | null | undefined): string {
-    if (!message) return '';
+  /**
+   * 会话列表摘要（跨端唯一口径，对齐 Web lib/chat-preview.ts 与 Android MessagesScreen）：
+   * - 非文本消息显示类型占位（[图片]/[视频]/[语音]/[文件]/[分享]/[系统消息]），未知类型兜底 [消息]；
+   * - 群聊行带发送者前缀「昵称：」（与 Android groupPreview 同口径）；
+   * - 无消息时私聊给「开始聊天」、群聊给「群聊已创建」。
+   */
+  private formatLastMessage(message: Object | null | undefined, group: boolean = false): string {
+    if (!message) {
+      return group ? '群聊已创建' : '开始聊天';
+    }
     const msgRecord = message as Record<string, Object>;
     const msgType = String(msgRecord.type || '');
+    let body: string;
     if (msgType === 'text') {
       const content = msgRecord.content;
-      return content ? String(content) : '';
+      body = content ? String(content) : '';
+    } else if (msgType === 'image') {
+      body = '[图片]';
+    } else if (msgType === 'video') {
+      body = '[视频]';
+    } else if (msgType === 'audio') {
+      body = '[语音]';
+    } else if (msgType === 'file') {
+      body = '[文件]';
+    } else if (msgType === 'share') {
+      body = '[分享]';
+    } else if (msgType === 'system') {
+      const content = msgRecord.content;
+      body = content ? String(content) : '[系统消息]';
+    } else {
+      body = '[消息]';
     }
-    if (msgType === 'image') return '[图片]';
-    if (msgType === 'video') return '[视频]';
-    if (msgType === 'audio') return '[语音]';
-    if (msgType === 'file') return '[文件]';
-    return '[消息]';
+    if (!group) {
+      return body;
+    }
+    const senderRecord = msgRecord.sender as Record<string, Object> | undefined;
+    const sender = senderRecord ? String(senderRecord.nickname ?? '').trim() : '';
+    return sender ? sender + '：' + body : body;
   }
 
   private extractPinnedFromData(type: 'private' | 'group', data: PrivateChatItem | GroupItem): boolean {

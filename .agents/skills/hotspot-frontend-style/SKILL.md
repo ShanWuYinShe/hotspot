@@ -137,6 +137,14 @@ utilities.css 的全局规则会给**无 `bg-*` 且无 `hover:*` 类**的 `<butt
 - **内容轴**：页面不得自设页面级 `max-w-*`，正文/页头/粘底条同轴（规则见 skill `hotspot-frontend-layout`「内容轴」）。
 - **页面级容器与分组**：页面级去边框/连续画布、内容软岛、页头与分区硬线清零见 skill `hotspot-frontend-layout`；导航三态 token 与灰度验收口径见 skill `hotspot-frontend-theme`。
 
+## 会话列表摘要口径（跨端唯一）
+
+- 会话行摘要 = 非文本消息按类型占位（`[图片]/[视频]/[语音]/[文件]/[分享]/[系统消息]`）、
+  群聊行带发送者前缀「昵称：内容」、无消息时私聊「开始聊天」/ 群聊「群聊已创建」；
+  web 走 `lib/chat-preview.ts`（纯函数 + 单测），Android `MessagesScreen.previewText/groupPreview`、
+  鸿蒙 `MessagePage.formatLastMessage` 同口径。
+- **禁止直接拿 `last_message.content` 当摘要**：非文本消息 content 恒为 null → 会话行摘要整行空白。
+
 ## 消息页排版与降噪
 
 - 正文 `text-md`(14) + `leading-card`；时间戳 `text-xs`(11)；群聊发送者名 `text-sm`(12)；输入框 `text-md`(14)、高 44。
