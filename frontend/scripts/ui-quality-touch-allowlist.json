@@ -33,6 +33,11 @@
       "reason": "聊天气泡内表情反应 chip（43×24）：气泡内的次级计数 chip，紧贴正文；24 满足 WCAG 2.2 2.5.8 最小 24，扩大会挤压气泡排版。"
     },
     {
+      "id": "chat-quote-chip",
+      "selector": "button[aria-label^=\"跳转到引用消息\"]",
+      "reason": "聊天气泡内引用消息 chip（75×24）：气泡内的次级跳转入口，紧贴被引用内容；高度 24 满足 WCAG 2.2 2.5.8 最小 24，扩到 44 会把气泡撑高、破坏对话排版。"
+    },
+    {
       "id": "form-controls",
       "selector": "input, select, textarea",
       "exclude": true,
