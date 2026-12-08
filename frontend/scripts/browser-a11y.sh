@@ -176,6 +176,20 @@ run_page() { # $1=route $2=vw $3=vh
     ab wait 1200 >/dev/null 2>&1
     axe_ready="$(ab eval 'typeof axe' 2>/dev/null | tail -1 | tr -d '"')"
   fi
+  # 兜底：--init-script 在长跑（多页累积标签）与重页面上偶发未注册到当前文档，
+  # 导致后续页面批量报 axe-not-loaded（实测 31 页里 8 例、且 0 条违规 = 工具侧失败）。
+  # 这里把 axe 直接注入当前文档再验一次；仍不可用才按错误记录（不静默跳过）。
+  if [ "$axe_ready" != "function" ] && [ "$axe_ready" != "object" ]; then
+    ab eval --stdin < "$AXE_TOOL" >/dev/null 2>&1 || true
+    ab wait 800 >/dev/null 2>&1
+    axe_ready="$(ab eval 'typeof axe' 2>/dev/null | tail -1 | tr -d '"')"
+    if [ "$axe_ready" != "function" ] && [ "$axe_ready" != "object" ]; then
+      # 再试一次（重页面 eval 可能与页面自身初始化竞争）
+      ab eval --stdin < "$AXE_TOOL" >/dev/null 2>&1 || true
+      ab wait 1200 >/dev/null 2>&1
+      axe_ready="$(ab eval 'typeof axe' 2>/dev/null | tail -1 | tr -d '"')"
+    fi
+  fi
   if [ "$axe_ready" != "function" ] && [ "$axe_ready" != "object" ]; then
     printf '{"slug":"%s","route":"%s","vw":%s,"theme":"%s","mode":"%s","axe":{"error":"axe-not-loaded"}}\n' "$idx" "$route" "$vw" "$CUR_THEME" "$CUR_MODE" >> "$RAW_FILE"
     return
