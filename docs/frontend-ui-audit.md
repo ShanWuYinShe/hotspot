@@ -966,6 +966,82 @@ WCAG 2.2 2.5.8 的 24×24 最小目标）、**本来即非缺陷的排除**（�
 - 正文起点 ≥ 图标容器右缘 + 8px；标题与明细使用同一左基线，不允许绝对坐标压到图标底圆。
 - 设计稿与三端实现按此复核；文本、日期右对齐不挤占图标安全区。
 
+## 2026-12-08 补充（Round 17：分享页真实分享码巡检 + 媒体失败态破图裸露）
+
+### 分享码落地页（/share/:code）真实分享码覆盖
+
+此前只验证过无效码错误态。本轮从 dev 库 `shares` 表取真实分享码，覆盖三种类型（桌面 1440 + 移动 390）：
+
+| 分享码 | 落地目标 | 结论 |
+|---|---|---|
+| `SEEDUSERPAGE` | 用户主页 /users/user_seed_lumos | 正常 —— 身份卡 + 最近瞬间 + 群组 + 反应过的瞬间四区结构完整，无横向溢出 |
+| `SEEDSUNSET23` | 瞬间详情 /moments/moment_seed_01 | 正常 —— 画廊 + 作者行 + 正文 + 评论楼中楼 + 常驻输入栏 |
+| `AJAM6PHPBC35` | 群组主页 /groups/group_97f0dbb8e57e69bd6ccf1cbe | 正常 —— 封面 + 简介/成员/公告 Tab + 加入群组 CTA + 统计行 |
+
+三态在两个断点下均**无横向溢出**，标题分别渲染为「用户主页 / 瞬间详情 / 群组主页」，文案与距离/成员数等数据正常。
+
+### 缺陷：图片加载失败时裸露浏览器原生破图图标（4 处）
+
+巡检中用探针扫描全站 `img` 的 `naturalWidth/computed opacity`，发现 4 处失败图片仍以
+`opacity: 1` 渲染 —— 即浏览器原生破图图标（含 alt 文本）直接露在页面上：
+
+| 位置 | 组件 | 改前表现 |
+|---|---|---|
+| 瞬间详情画廊主图 | `MomentPostBody.svelte` | 页面顶部一块空白媒体区，左上角裸破图图标 + 「动态图片」alt 文本 |
+| 用户主页群组头像 | `UserCollections.svelte` | 36px 圆形头像位内一块破图方块 |
+| 用户主页「反应过的瞬间」卡图 | `UserCollections.svelte` | 120/175px 缩略图位内破图方块 |
+| 我的分享条目缩略图 | `SharesPage.svelte` | 48px 缩略图位内破图方块 |
+
+根因有两层：
+
+1. **画廊主图**的兜底是命令式 `classList.add('opacity-0')`，而元素上同时挂着 Tailwind 的
+   `opacity-100` —— 同属性工具类按**样式表生成顺序**决胜，`opacity-100` 排在 `opacity-0`
+   之后恒胜出，「隐藏」等于没做（实测：改前元素 class 为
+   `... opacity-100 opacity-0`，计算 opacity 仍为 1）。
+2. 其余三处是**裸 `<img>`**：既无 `onerror` 兜底、也无 `use:fadeImage`（后者靠
+   `img-fade/img-loaded` 类对失败图保持 opacity-0），失败即露原生破图图标。
+
+### 改动
+
+- 新增共享原语 `components/data-display/FallbackImage.svelte`：失败即落到降级面
+  （默认 cardFallback 三段渐变 + Photo 图标水印，与 MediaCard / 鸿蒙 CardFallbackBackground 同口径）；
+  不透明度**只由状态派生**（`loaded ? 'opacity-100' : 'opacity-0'`），禁止命令式追加同属性工具类；
+  失败后元素仍留在 DOM 且 opacity-0，保留占位尺寸与 alt 可访问性；可传 `fallback` 片段自定义降级内容。
+- 画廊主图：改为状态驱动（`imageFailed`），失败时主图与 ambient matte 同时隐藏，可见层由
+  cardFallback 降级面 + Photo 水印承接；多图缩略图改走 FallbackImage。
+- 群组头像 / 反应卡 / 分享缩略图：改走 FallbackImage，失败态与「无图」态完全一致（群图标 / 心形 / 分享图标）。
+
+### 验证
+
+- 改前失败、改后通过：`MomentPostBody.test.ts` 新增用例在改前代码上失败
+  （`expected [...] to not include 'opacity-100'`），改后通过。
+- 新增 `FallbackImage.test.ts`（5 例）与 `UserCollections.test.ts`（3 例）；全量
+  `bun run test`：167 文件 / 1025 用例全过；`bun run check`（svelte-check + lint + 主题/跨端一致性）全绿。
+- 端上复检（桌面 1440 / 移动 390）：上述 4 处失败图片计算 opacity 全部为 0，页面不再出现原生破图图标。
+- **全量静态审计（收口口径）**：对 `frontend/src` 全部 `<img>` 逐处核查兜底覆盖 ——
+  改前有 4 处用户内容图（瞬间画廊主图、群头像、反应卡、分享缩略图）既无 `onerror` 也无
+  `use:fadeImage`（后者靠 `img-fade/img-loaded` 类让失败图保持 opacity-0），失败即露原生破图图标；
+  改后这 4 处全部纳入 FallbackImage，**用户内容图已无裸 img**。
+  余下 4 处 `<img>` 是打包内置静态资源（`imgHotSpot` logo ×3）与本地 blob 预览（ImagePicker），
+  不存在 404 风险，无需兜底。
+
+### 独立发现：dev 环境媒体对象全部 404（环境问题，另行修复）
+
+本轮取证时发现 dev 环境 **SeaweedFS 内全部媒体对象 404**（首页/详情/头像/缩略图无一例外），
+导致 dev 上任何带图页面都显示破图。根因不在前端：
+
+- `docker-compose.yml` 的 `seaweedfs` 服务**没有挂载 `seaweedfs_data` 具名卷**（顶层声明了却没用），
+  `/data` 落在**匿名卷**上 → 容器一重建（换镜像 / `compose down` / Docker 崩溃恢复）全部对象丢失，
+  而 Postgres 行仍在（`postgres_data` 具名卷）→ DB 指向不存在的对象 → 全站 404；
+- `docker compose -f docker-compose.yml -f docker-compose.prod.yml config` 确认**生产同样没有该映射**
+  → 生产也存在「容器重建即丢全部用户媒体」的暴露面；
+- 具名卷 `hotspot_seaweedfs_data` 里确实有 14.4MB 历史数据（Nov 26 前），当前容器用的匿名卷只有 232KB
+  且几乎为空 —— 与「容器重建换卷」的判断一致。
+
+结论：dev 媒体缺失是**基础设施缺陷**（与本轮前端修复无关），已单独立项修复（compose 挂具名卷 +
+CI 防复发校验 + 重建容器后 `seed-dev.sh --reset` 恢复对象）。在此之前，dev 上的带图页面视觉结论
+均需按「媒体缺失」状态解读。
+
 ## 2026-12-08 补充（Round 18：基础设施缺陷 —— 对象存储未挂具名卷，媒体随容器重建全丢）
 
 ### 现象与根因
