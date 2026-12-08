@@ -118,7 +118,11 @@
 				onImageError?.();
 			}}
 		/>
-		{#if imageLoaded}
+		<!-- 遮罩跟随「有图」而不是「图已加载」：加载中占位底（surface-card-fallback 渐变）
+		     此刻就代替图片承托压图文字，若等图加载完才铺遮罩，加载期白字会直接压在浅色
+		     渐变上（浅色主题对比度 ≈1.1:1，不可读）。遮罩只做「有图时的压暗」，
+		     无图/加载失败态不铺遮罩、走主题文字色。 -->
+		{#if hasImage}
 			{#if !horizontal}
 				<!-- 顶部默认不铺全宽遮罩：角标/徽章（media-badge）自带深色强底；只有
 				     HomeFeedItem 这类顶部压图作者行需要 h-14 局部遮罩（topScrim）。

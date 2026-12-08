@@ -149,7 +149,7 @@
 				disabled={disabled}
 				onclick={() => onChange(tab.id)}
 				aria-pressed={isActive}
-				class="hit-slop-y-44 relative flex shrink-0 items-center gap-1 pb-1.5 text-sm focus-ring transition-colors duration-standard disabled:cursor-not-allowed disabled:opacity-dim {isActive
+				class="hit-slop-y-44 relative flex min-h-[27px] shrink-0 items-center gap-1 pb-1.5 text-sm focus-ring transition-colors duration-standard disabled:cursor-not-allowed disabled:opacity-dim {isActive
 					? 'font-semibold text-text-primary'
 					: 'font-normal text-text-secondary hover:text-text-primary'}"
 			>

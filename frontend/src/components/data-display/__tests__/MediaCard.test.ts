@@ -135,6 +135,18 @@ describe('MediaCard', () => {
 		expect(container.querySelector('.surface-card-fallback .opacity-watermark')).not.toBeNull();
 	});
 
+	// 回归（2026-12-08 浅色主题实测）：图片加载中，占位底是浅色 cardFallback 渐变，
+	// 而压图文字（标题/作者/操作行）此时已按「压在图上」用白色 → 白字压浅色渐变 ≈1.1:1 不可读。
+	// 遮罩必须跟随「有图」而不是「图已加载」：加载期就先铺 scrim，文字始终有底。
+	it('图片加载中即铺压图遮罩（浅色主题白字不压浅色占位渐变）', () => {
+		const { container } = render(MediaCard, {
+			props: { imageSrc: 'https://example.com/a.jpg', imageAlt: '封面' }
+		});
+		// jsdom 不会真的加载图片 → imageLoaded 恒 false，正好覆盖「加载中」这一态
+		expect(container.querySelector('.media-placeholder--pulse')).not.toBeNull();
+		expect(container.querySelector('[style*="card-scrim-bottom"]')).not.toBeNull();
+	});
+
 	it('纯文字卡可用 hideWatermark 关闭卡面水印（正文即视觉）', () => {
 		const { container } = render(MediaCard, {
 			props: { imageSrc: '', hideWatermark: true }
