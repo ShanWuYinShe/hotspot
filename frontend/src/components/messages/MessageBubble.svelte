@@ -159,7 +159,7 @@
 		{#if onJumpToReply}
 			<button
 				type="button"
-				class="mb-1 max-w-chat-bubble rounded-sm bg-surface-subtle/60 px-2 py-1 text-left text-xs text-text-secondary hover:bg-surface-subtle focus-ring"
+				class="mb-1 min-h-[24px] max-w-chat-bubble rounded-sm bg-surface-subtle/60 px-2 py-1 text-left text-xs text-text-secondary hover:bg-surface-subtle focus-ring"
 				aria-label={`跳转到引用消息：${replyTo.preview}`}
 				onclick={() => onJumpToReply?.(replyTo.id)}
 			>
