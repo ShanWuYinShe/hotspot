@@ -162,6 +162,14 @@ internal metadata that is not exposed via the S3 API.
 > `scripts/migrate-seaweedfs-volume.sh` 负责这一步：停服把旧卷整体拷进具名卷（filer
 > 元数据与 bucket 定义随 `/data` 一并迁移），幂等、可重复执行；`scripts/deploy-production.sh`
 > 在滚动更新前自动调用它，失败即中止部署。
+>
+> **排障：写入报 500 且日志有 `No writable volumes and no free volumes left`**
+> —— 卷里残留着**另一套集群的旧 master 元数据**（`/data/m9333`，记录了当时的 volume 列表与
+> 归属），master 启动后据此认为没有可写卷，任何 PUT 都失败。处置：停掉 seaweedfs，删掉
+> `/data/m9333`（**只删 master 元数据，volume 数据文件 `*.dat` 必须保留**），再启动 ——
+> master 会按磁盘上的 volume 文件重新注册，容量与归属自愈；随后重跑 seed 或重新上传即可。
+> 2026-12-08 dev 环境实测：该卷是 11 月遗留的空挂载卷，删除 `m9333` 后 seed 的 38 个媒体
+> 对象全部写入成功。
 
 ### Option A: 定时脚本（推荐，`scripts/backup-seaweedfs.sh`）
 
