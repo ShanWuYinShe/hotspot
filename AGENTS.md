@@ -25,7 +25,7 @@
 | `hotspot-frontend-prod-console` | 线上控制台报错分诊：CF beacon、Firefox preload/CSS 告警、弱网 chunk 失败 |
 | `hotspot-harmony-ui` | 鸿蒙端设计 token、原语与跨端同步机制 |
 | `hotspot-harmony-device-verify` | 鸿蒙端端上实测（真机优先、模拟器兜底）：设备选择、hdc + uitest 走查流程、模拟器坐标基线、走查账号与陷阱 |
-| `hotspot-android-device-verify` | Android 端端上实测（真机优先、模拟器兜底）：设备选择、AVD/adb reverse 联调、10.0.2.2 超时判据、登录与截图走查、造数与清理 |
+| `hotspot-android-device-verify` | Android 端端上实测（真机优先、模拟器兜底）：设备选择、Windows 原生 AVD（`win-adb`）与 adb reverse 联调、平台限定的 10.0.2.2 可达判据、登录与截图走查、造数与清理 |
 | `hotspot-worktree-debug` | worktree 内 compose 隔离调试、端口重映射与清理 |
 | `hotspot-reception-bot` | 接待机器人运行、人格与线上接入（运行时位置见该 skill 内说明） |
 | `hotspot-figma-automation` | Figma 设计稿云端自动化修改、清洗、去系统化与闭环截图同步规程 |
@@ -40,8 +40,9 @@
 完整流程见全局 skill `github-ci-flow`：开发分支推送 → `gh pr create` → `gh pr checks --watch`
 全绿 → `gh pr merge --rebase --delete-branch` → 本地 `git pull --ff-only` 并清理 worktree。
 
-- 本地（提交前，秒级）：`git commit` 的 husky 钩子按改动路径跑对应门禁（`frontend/` → `bun run check`；`backend-go/` → gofmt + 受影响包 `go build`/`go vet`/`go test -short`；`harmonyapp/` → hvigor `assembleApp`，工具链缺失时告警跳过），另有 `gofmt -l backend-go`、`go vet -C backend-go ./...` 等秒级复核命令。**不跑**：`go test ./...`（全量/含 `-race`）、`bun run test`、`bun run build`、生产镜像构建（`docker compose --profile prod build`）；本地 dev 容器（`docker-compose.dev.yml`）仅在交互式调试时按需构建/启动。
+- 本地（提交前，秒级）：`git commit` 的 husky 钩子按改动路径跑对应门禁（`frontend/` → `bun run check`；`backend-go/` → gofmt + 受影响包 `go build`/`go vet`/`go test -short`；`harmonyapp/` → hvigor `assembleApp`，工具链缺失时告警跳过），另有 `gofmt -l backend-go`、`go vet -C backend-go ./...` 等秒级复核命令。**不跑**：`go test ./...`（全量/含 `-race`）、生产镜像构建（`docker compose --profile prod build`）；前端 `bun run test`/`bun run build` 仅在本地复现失败或截图取证需要时允许、**不作为合并门禁**，全量以 CI 为准；本地 dev 容器（`docker-compose.dev.yml`）仅在交互式调试时按需构建/启动。
 - CI 覆盖（`.github/workflows/ci.yml`，`push: main` + `pull_request: main`；job 列表与数量以该文件为准，数量用 `yq '.jobs | keys | length' .github/workflows/ci.yml` 现取）：
+  - `证据图不得入库（no-evidence-images）`：禁止一次性证据图（如 `pr-evidence/`）提交进仓库，PR 截图用 `gh --attach`。
   - `Go Backend (Unit Tests)`：go build、gofmt、go vet、govulncheck、staticcheck、gosec、迁移序号校验、`go test` + 覆盖率门禁。
   - `Go Backend (Postgres Integration)`：真实 Postgres 迁移与 schema/索引校验、迁移幂等、真实库 repository 集成测试、模块覆盖率 ≥90%、SeaweedFS、后端 + nginx 网关 HTTP E2E。
   - `Frontend (SvelteKit)`：`bun install`、svelte-check、vitest、`bun build`。
@@ -99,6 +100,8 @@ CI 覆盖不到、必须本地/端上验证的：鸿蒙端 `harmonyapp/` 的构�
 
 不要直接启动前端 dev server 直连浏览器。前端是纯 UI，必须配合后端服务。
 
+**Docker 执行端**：默认 daemon 在 WSL（`win-docker` / `DOCKER_HOST=ssh://dsh-wsl`），本机 OrbStack 仅 fallback（手动开启，用完退出）。接远程 dev 栈时 Mac 的 `8888/8025/5432/8081/8333/6379` 由 `win-hotspot-tunnel` 转发，没有该隧道就没有 `http://localhost:8888`；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。带 bind mount 的 compose 必须在 WSL 内执行（`offload sync` 后 `ssh dsh-wsl`），详见 `docker-workflow` skill。
+
 | 项目 | 调试方式 | 入口 |
 |------|----------|------|
 | 前端 | docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d | http://localhost:8888（nginx 网关） |
@@ -127,7 +130,7 @@ CI 覆盖不到、必须本地/端上验证的：鸿蒙端 `harmonyapp/` 的构�
 
 ## worktree 调试与清理
 
-worktree 内调试同样通过 Docker Compose，与主工作树自动隔离。
+worktree 内调试同样通过 Docker Compose，与主工作树自动隔离（以下按**本机 OrbStack** 执行；默认 Docker 在 WSL 时 bind mount 不成立，见 `docker-workflow`「远程 Docker」）。
 **完整操作细则见 skill hotspot-worktree-debug**（compose 隔离与端口、目录名同名冲突时的
 显式项目名与端口重映射、合并后重启主容器、清理顺序）。要点速记：
 
