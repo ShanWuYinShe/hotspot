@@ -114,6 +114,14 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+    # /data 必须挂顶层声明过的具名卷：镜像自带 VOLUME /data，不显式挂载时 Docker 会
+    # 建匿名卷 —— 容器一重建（换镜像 / compose down / Docker 崩溃恢复）对象全部丢失，
+    # 而 Postgres 行仍在（postgres_data 具名卷）→ DB 指向不存在的对象 → 全站图片 404
+    # （2026-12 实测事故：dev 媒体对象全丢，生产 compose 同样无映射）。
+    # 备份/恢复规程（docs/backup-restore.md 第 4 节、scripts/backup-seaweedfs.sh）
+    # 一直按 seaweedfs_data 具名卷编写，此前备份的却是另一块没人用的卷。
+    volumes:
+      - seaweedfs_data:/data
     deploy:
       resources:
         limits:

@@ -965,3 +965,54 @@ WCAG 2.2 2.5.8 的 24×24 最小目标）、**本来即非缺陷的排除**（�
 - 圆形/圆角图标容器内，图标字形包围盒中心必须与容器中心重合（误差 ≤0.5px），不能只对齐图标 Frame。
 - 正文起点 ≥ 图标容器右缘 + 8px；标题与明细使用同一左基线，不允许绝对坐标压到图标底圆。
 - 设计稿与三端实现按此复核；文本、日期右对齐不挤占图标安全区。
+
+## 2026-12-08 补充（Round 18：基础设施缺陷 —— 对象存储未挂具名卷，媒体随容器重建全丢）
+
+### 现象与根因
+
+Round 17 在前端复检时发现 dev 环境 **SeaweedFS 内全部媒体对象 404**（首页/详情/头像/缩略图
+无一例外），导致 dev 上任何带图页面都显示破图。排查结论：**不在前端**。
+
+- `docker-compose.yml` 的 `seaweedfs` 服务**没有挂载 `seaweedfs_data` 具名卷**（顶层
+  `volumes:` 段声明了，却从未被任何服务引用）；镜像自带 `VOLUME /data`，未显式挂载时
+  Docker 会自动建**匿名卷** → 容器一重建（换镜像 / `compose down` / Docker 崩溃恢复）全部
+  对象丢失，而 Postgres 行仍在（`postgres_data` 是具名卷）→ DB 指向不存在的对象 → 全站 404。
+- `docker compose -f docker-compose.yml -f docker-compose.prod.yml config` 确认**生产同样
+  没有该映射**（prod 覆盖只改 networks）→ 生产同样暴露在「容器重建即丢全部用户媒体」的风险里。
+- 佐证：具名卷 `hotspot_seaweedfs_data` 里确实有 14.4MB 历史数据（Nov 26 前），而当前容器
+  用的匿名卷只有 232KB 且几乎为空 —— 与「容器重建换卷」完全吻合。
+- 更严重的是**文档与备份规程早已按具名卷编写**（`docs/backup-restore.md` 第 4 节、
+  `scripts/backup-seaweedfs.sh` 打包 `hotspot_seaweedfs_data`）→ 备份一直在打包一块没人用的
+  空卷，活对象在被丢弃的匿名卷里。实现与文档契约长期不一致，没有任何校验拦过。
+
+### 改动
+
+- `docker-compose.yml`：`seaweedfs` 服务挂 `seaweedfs_data:/data`（dev 与 prod 同时生效）。
+- 新增 `scripts/check-compose-persistence.sh`：对 base / base+dev / base+prod 三种叠加组合校验
+  两条不变量 ——
+  1. 有状态服务（postgres/redis/seaweedfs/prometheus/grafana）的数据目录必须挂**顶层
+     `volumes:` 里声明过的具名卷**（缺挂载即匿名卷 → 容器重建即丢数据）；
+  2. 顶层声明的每个具名卷都必须被至少一个服务引用（**「声明了却没用」= 假持久化**，
+     正是本次事故的成因）。
+
+  脚本从**源 YAML** 抽顶层卷声明（`docker compose config` 会剔除未被引用的卷，合并后的配置里
+  看不见死声明），因此第 2 条能真正拦住本次事故。
+- CI `Infra (Compose & Nginx Config)` job 增加一步调用该脚本。
+- 文档：`AGENTS.md`（种子数据段补「DB 行在但图片 404 = 对象丢了，重跑 seed 即可补齐，
+  不用 --reset」）、`docs/backup-restore.md` 第 4 节（补历史与现状说明）。
+
+### 验证
+
+- 校验脚本在**改前** compose 上按预期失败（两种叠加组合 × 两条不变量共 6 条错误），改后通过：
+
+  ```
+  改前：✗ compose 持久卷校验失败：
+    - base: 服务 seaweedfs 的数据目录 /data 未挂具名卷 —— Docker 会建匿名卷，容器重建即丢数据
+    - base: 顶层卷 seaweedfs_data 声明了却没有任何服务引用（假持久化：备份脚本按它写，实际数据不在里面）
+    - base+dev / base+prod：同上
+  改后：✓ compose 持久卷校验通过：有状态服务数据目录均挂具名卷，且无「声明未用」的死卷
+  ```
+
+- `docker compose config -q`（base / +dev / +prod）三组合仍全部通过。
+- 端到端复核（dev 环境）：重建 seaweedfs 容器（换卷）→ 重跑 `./scripts/seed-dev.sh` 补齐对象
+  → 再次重建容器 → 对象仍在（`<image URL>` 不再 404），详见 PR #678。

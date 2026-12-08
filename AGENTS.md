@@ -120,6 +120,13 @@ CI 覆盖不到、必须本地/端上验证的：鸿蒙端 `harmonyapp/` 的构�
 ./scripts/seed-dev.sh --dry-run # 只打印写入计划
 ```
 
+> **媒体对象与 DB 行是双写的**：seed 每次执行都会把 `devdata/seed/media/` 的素材按固定 key
+> PUT 进对象存储（幂等，同 key 覆盖），DB 行则按 `ON CONFLICT DO NOTHING` 保留开发中产生的互动。
+> 因此「DB 行在、页面图片全 404」= **对象存储侧的对象丢了**（换卷 / 重建容器），重跑
+> `./scripts/seed-dev.sh` 即可补齐对象，**不必用 `--reset`**（那会清掉开发中产生的互动）。
+> 根治口径：对象存储必须挂具名卷（`seaweedfs_data`），CI 由
+> `scripts/check-compose-persistence.sh` 持续校验（详见 `docs/frontend-ui-audit.md` Round 18）。
+
 | 账号 | login_id | 口令（`.env` 可覆盖） | 角色 |
 |------|----------|------------------------|------|
 | 鹿鸣 | `qa@hotspot.local` | `SEED_QA_PASSWORD`（默认 `Qa12345678`） | 普通用户，QA 巡检主账号 |
