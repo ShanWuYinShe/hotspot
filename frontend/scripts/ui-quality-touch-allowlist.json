@@ -33,6 +33,11 @@
       "selector": "a[href=\"#main-content\"]",
       "exclude": true,
       "reason": "skip link 为 sr-only 1×1，聚焦时展开为常规按钮，排除出分母。"
+    },
+    {
+      "id": "feed-author-name-link",
+      "selector": "article button.hit-slop-44.truncate",
+      "reason": "信息流卡作者昵称文字链（14×22×18，命中区高 44 达标、宽随昵称长度 40~48）：卡片内次级入口，同排头像按钮为 50×50、整卡是主目标；视觉高 ≥24 满足 WCAG 2.2 2.5.8。"
     }
   ]
 }
