@@ -115,20 +115,23 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 
 ## 环境准备（模拟器兜底路径：实例、反向转发与恢复）
 
+> 鸿蒙模拟器当前只有本机 macOS DevEco 模拟器这条可用路径；Windows 端待用户重启/登录并准备实例镜像后再启用。
+> `Emulator` 不在 PATH，先 `export EMULATOR=/Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator`（下文 `$EMULATOR` 指它）。
+
 ### 1) 启动模拟器（无合格真机时；沙盒内直接直启）
 
-`~/.Huawei/Emulator/deployed`（实例镜像，含 `*.qcow2`/`ram.bin`）已由 DSH sandbox-extra-roots 插件放行，沙盒内直接 `Emulator -start <实例名>` 即可（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查；就绪判据以 `hdc list targets -v` 出现 `Connected` 为准，不固定等待时间）。**不要把实例克隆到 `.workwork/` 或改 `config.ini` 重定向路径**。
+`~/.Huawei/Emulator/deployed`（实例镜像，含 `*.qcow2`/`ram.bin`）已由 DSH sandbox-extra-roots 插件放行，沙盒内直接 `"$EMULATOR" -start <实例名>` 即可（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查；就绪判据以 `hdc list targets -v` 出现 `Connected` 为准，不固定等待时间）。**不要把实例克隆到 `.workwork/` 或改 `config.ini` 重定向路径**。
 
-- `-stop` 可能 hang，清场用 `pkill -9 -f Emulator`。
+- `-stop` 可能 hang，清场用 `pkill -9 -f "$EMULATOR"`。
 - 只读系统镜像在 `~/Library/Huawei/Sdk/system-image/...`，读不受限，无需搬运。
 - 若报 `EPERM ... Operation not permitted`（注意是 **EPERM 而非 EACCES**，属沙盒拒绝签名）：把报错路径加进 sandbox-extra-roots 的 `extraWritableRoots`（见 `sandbox-adaptation` skill），热生效后重试；配置不可用或仍失败时，按全局流程对单条命令申请更宽松权限（由用户审批），不要自行放宽沙盒。
-- **实例目录 EPERM 的具体形态**（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查，下面以 Pura 90 Pro 为例）：`Emulator -start "Pura 90 Pro"` 报 `Error opening logfile /Users/<me>/.Huawei/Emulator/deployed/Pura 90 Pro/Log//qemu.log: Operation not permitted` 且**进程直接没起来**（`pgrep -f Emulator` 为空）——但 hdc 可能仍留 `127.0.0.1:5555 Offline` 僵尸条目，别把它当「模拟器在启动中」等下去。实测实例目录 `touch` 也是 EPERM（沙盒拒绝签名，不是文件权限问题）；解法同上（把实例目录加进 `extraWritableRoots`）。
+- **实例目录 EPERM 的具体形态**（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查，下面以 Pura 90 Pro 为例）：`"$EMULATOR" -start "Pura 90 Pro"` 报 `Error opening logfile /Users/<me>/.Huawei/Emulator/deployed/Pura 90 Pro/Log//qemu.log: Operation not permitted` 且**进程直接没起来**（`pgrep -f "$EMULATOR"` 为空）——但 hdc 可能仍留 `127.0.0.1:5555 Offline` 僵尸条目，别把它当「模拟器在启动中」等下去。实测实例目录 `touch` 也是 EPERM（沙盒拒绝签名，不是文件权限问题）；解法同上（把实例目录加进 `extraWritableRoots`）。
 
 ### 1b) 折叠形态、实例稳定性与定位开关（模拟器）
 
-- **折叠形态**：`Emulator -instance "<实例名>" -foldedState open|close`。合法值按机型：WideFold（Mate X7）仅 `open | close`；Pura X Max / Foldable `open | half-open | close`；TripleFold `single | double | triple | …`。其它取值报 `Scenario simulation failed: Incorrect folding state: <值>, device type: foldable`（`folded` / `FOLDED` / `Expanded` 均无效）。取值清单现查：`strings /Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator | grep -i fold`。Mate X7 折到 `close` 后外屏 1080×2444（密度 3.125，44vp 热区 = 138px），截图尺寸用 `sips -g pixelWidth -g pixelHeight` 复核。
+- **折叠形态**：`"$EMULATOR" -instance "<实例名>" -foldedState open|close`。合法值按机型：WideFold（Mate X7）仅 `open | close`；Pura X Max / Foldable `open | half-open | close`；TripleFold `single | double | triple | …`。其它取值报 `Scenario simulation failed: Incorrect folding state: <值>, device type: foldable`（`folded` / `FOLDED` / `Expanded` 均无效）。取值清单现查：`strings /Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator | grep -i fold`。Mate X7 折到 `close` 后外屏 1080×2444（密度 3.125，44vp 热区 = 138px），截图尺寸用 `sips -g pixelWidth -g pixelHeight` 复核。
 - **实例稳定性**：Pura 90 Pro 实例启动约 150–180s 后 SceneBoard 崩溃循环并触发内核 panic（实例 `Log/Emulator.log` 有 `SceneBoard exits 4times in 240000ms`，`Log/kernel.log` 有 `Kernel panic - sysrq triggered crash`、`free mem is too low, remain ~49x M`；所有实例 `hw.ramSize=2048`），表现为 hdc 短暂 `Connected` 后反复 `Offline`。判据：`grep -i "SceneBoard exits\|Kernel panic" ~/.Huawei/Emulator/deployed/<实例>/Log/kernel.log`。遇到即换实例（本机 Mate X7 实例可稳定启动，约 1 分钟连上）。
-- **定位开关（默认关闭，会卡住附近 / 发布定位链路）**：不打开时日志为 `LocationUtil: 获取当前位置失败: {"code":3301100,"message":"BussinessError 3301100: The location switch is off."}`，附近页请求不带 `reference_point`（走服务端回退），「附近瞬间 → 查看全部」需 >3 条才出现、可能因此不可达。打开方式：下拉右侧控制中心 → 「位置」磁贴（dump 里文本「位置」，可点容器 id 含 `transition_toggleloc`，坐标按 `uitest dumpLayout` 现取，不要写死）。权限授予：`atm perm -g -i <tokenId> -p ohos.permission.APPROXIMATELY_LOCATION` / `ohos.permission.LOCATION`（tokenId 取 `bm dump -n <bundleName>` 的 `accessTokenId`；仅 debug hap 可改）。GPS 注入：`Emulator -instance "<实例名>" -gps -latitude <lat> -longitude <lon>`。**注意**：应用拿到定位后会 `ApiClient.updateLocation` 改写该账号在 dev 库 `users` 行的 `latitude/longitude/location_name/s2_cell_id`——走查前 `select row_to_json(u) from users where user_id='…'` 备份该行，结束后恢复（不擅自留改用户数据）。
+- **定位开关（默认关闭，会卡住附近 / 发布定位链路）**：不打开时日志为 `LocationUtil: 获取当前位置失败: {"code":3301100,"message":"BussinessError 3301100: The location switch is off."}`，附近页请求不带 `reference_point`（走服务端回退），「附近瞬间 → 查看全部」需 >3 条才出现、可能因此不可达。打开方式：下拉右侧控制中心 → 「位置」磁贴（dump 里文本「位置」，可点容器 id 含 `transition_toggleloc`，坐标按 `uitest dumpLayout` 现取，不要写死）。权限授予：`atm perm -g -i <tokenId> -p ohos.permission.APPROXIMATELY_LOCATION` / `ohos.permission.LOCATION`（tokenId 取 `bm dump -n <bundleName>` 的 `accessTokenId`；仅 debug hap 可改）。GPS 注入：`"$EMULATOR" -instance "<实例名>" -gps -latitude <lat> -longitude <lon>`。**注意**：应用拿到定位后会 `ApiClient.updateLocation` 改写该账号在 dev 库 `users` 行的 `latitude/longitude/location_name/s2_cell_id`——走查前 `select row_to_json(u) from users where user_id='…'` 备份该行，结束后恢复（不擅自留改用户数据）。
 
 ### 2) 反向转发（rport）与热启动残留
 
@@ -150,7 +153,7 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 - 影响面：**所有需认证的请求全线 `code=10100`**——登录本身可能成功（`signin` 367ms ✓），但随后 `getToken()` 读不到 Asset 而 401 → 管理入口不渲染、需登录的页面拿不到数据。**游客态流程不受影响**（走 public 端点）。
 - 排查：`hilog -x | grep -iE 'TokenAssetStore|rbac|code=10100'`——看到 `TokenAssetStore … not found/cryptography` 紧接 `响应 code=10100` 即可判定是 Asset 故障，不是账号权限或后端问题（同一账号 `curl /admin/api/v1/rbac/me` 返回 `permissions:["*"]` ✓）。
 - 轻形态（`file operation failed`）：`hdc uninstall com.lsyb.social` + 重装后恢复正常（错误回到 `not found` 常态）。强形态（`cryptography operation failed`）：重装/重启均不恢复，按下面的修法处理。
-- **修法**：`bm clean -n com.lsyb.social -d`（清 app 数据）不解决（登录后紧跟的认证请求仍 `code=10100`）；需更换实例的系统状态：`pkill -9 -f Emulator` → 新建一个模拟器实例（Device Manager，旧实例保留；或备份后重置实例快照）→ `Emulator -start <实例名>` → `hdc shell reboot` 后重设 rport。**判据**：TokenAssetStore 无报错、登录后认证请求全部 `code=0` 即修复。**根因**：坏的是**实例的系统状态**（Asset/HUKS 层），与 app 数据无关，也不是「模拟器不支持」。
+- **修法**：`bm clean -n com.lsyb.social -d`（清 app 数据）不解决（登录后紧跟的认证请求仍 `code=10100`）；需更换实例的系统状态：`pkill -9 -f "$EMULATOR"` → 新建一个模拟器实例（Device Manager，旧实例保留；或备份后重置实例快照）→ `"$EMULATOR" -start <实例名>` → `hdc shell reboot` 后重设 rport。**判据**：TokenAssetStore 无报错、登录后认证请求全部 `code=0` 即修复。**根因**：坏的是**实例的系统状态**（Asset/HUKS 层），与 app 数据无关，也不是「模拟器不支持」。
 
 ### 5) 登录态可直接看文件
 

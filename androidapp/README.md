@@ -38,8 +38,9 @@ cd frontend && bun run check:theme                  # CSS ↔ JSON ↔ Tokens.kt
   `.agents/skills/hotspot-android-device-verify/SKILL.md`「设备选择」）
 - 模拟器/真机联调：`adb reverse tcp:8888 tcp:8888`，并通过 Gradle 属性覆盖
   `-PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888`
-  （模拟器基线：本机 API 36 AVD 上直接访问 `10.0.2.2` 会连接超时，且 `adb shell nc` 可连通不代表端内可达；
-  判据见同一 skill）
+  （平台限定：`10.0.2.2` 连接超时仅是 macOS 本机 AVD 基线；模拟器已默认 Windows 原生 AVD，用 `win-adb` 现测
+  `~/.local/bin/win-adb -s emulator-5554 shell 'nc -z -w 3 10.0.2.2 8888; echo $?'` 或直接 reverse。
+  `adb shell nc` 可连通不代表端内可达，判据见同一 skill）
 - release：`-PHOTSPOT_BASE_URL=https://chaoset.com`（默认线上站点）
 - debug 允许明文 HTTP（network security config，仅本机地址）；release 禁止明文
 

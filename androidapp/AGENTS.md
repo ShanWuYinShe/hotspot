@@ -220,9 +220,11 @@ app/src/main/java/com/hotspot/app/
   `private_messages/send` / `group_messages/send` 的 `type=file` + `file_id`；气泡展示文件名/大小，点击 `ACTION_VIEW` 打开签名 URL。
 - **设置·地图与位置**：展示当前浏览锚点（自定义地点 + 坐标；未设置时回退默认位置）；
   「去地图选点」跳转 `/map`，选点保存后回到设置并刷新；「恢复默认」清除本地锚点；「同步当前位置」把锚点上报为真实位置（`users/update_location`，影响附近发现与主页大致位置）。
-- **模拟器网络判据（模拟器基线；真机同样走 adb reverse）**：本机 API 36 AVD 上端内请求 `10.0.2.2:8888`
-  会连接超时（nginx 无访问日志），而 `adb shell nc 10.0.2.2 8888` 可连通——**shell 连通性不能证明端内可达**。
-  验证端内可达看 `docker logs hotspot-nginx-1` 是否有对应 POST；走查流程见 skill `hotspot-android-device-verify`。
+- **模拟器网络判据（平台限定）**：`10.0.2.2:8888` 连接超时是 **macOS 本机 AVD**（API 36 arm64）的基线；模拟器已默认
+  迁 Windows 原生 AVD（`win-adb`），该结论未在 Windows AVD 上复核，**不要断言必超时**。Windows AVD 现测：
+  `~/.local/bin/win-adb -s emulator-5554 shell 'nc -z -w 3 10.0.2.2 8888; echo $?'` 与
+  `~/.local/bin/win-adb -s emulator-5554 reverse tcp:8888 tcp:8888`。无论哪端，**shell 连通性不能证明端内可达**：
+  端内可达看 `docker logs hotspot-nginx-1` 是否有对应 POST + 截图真实数据；走查流程见 skill `hotspot-android-device-verify`。
 
 ## UI 契约
 
@@ -248,21 +250,11 @@ app/src/main/java/com/hotspot/app/
 - 主题：3 主题（vibrant/forest/inkwash）× 明暗三档（跟随系统/浅/深），系统栏颜色随主题。
 - 新增页面前先对照设计稿（Figma）移动端对应画板与 `docs/ui-components.md` 的同类契约。
 
-## 已知待办（首版登记）
+## 未接入项
 
-1. 管理后台（举报审核、用户管理、群组管理、系统公告、统计分析、权限与角色、标签管理、审计日志已接入；
-   RBAC 角色权限仅支持权限字典内 key，superadmin 的 `'*'` 未在 App 暴露）；
-   群聊会话页已接入 WebSocket 实时新消息/编辑/撤回/已读数刷新、输入中提示与 @提及；
-   私聊/群聊已接入图片消息（相册选图 → chat_image 上传 → type=image 发送 + 图片气泡展示）；
-   通知中心点击已按 payload 跳转（含 @提及瞬间/群聊）；语音消息已接入（录制 + 播放，chat_audio）；
-   群管理已接入（owner/admin）：群信息编辑、群设置、公告管理、成员管理（角色/禁言/移除/封禁）、
-   转让群主、入群申请审批与邀请成员；
-   举报已覆盖用户/瞬间/评论/群组/消息（群组举报在群详情更多菜单，消息举报走长按操作面板）；
-   消息长按操作面板已接入：复制文本 / 编辑自己的文本消息（已编辑标记）/ 撤回自己未超时消息 / 举报他人消息；
-   评论已补：删除自己的评论（comments/delete 软删，仅作者；确认后展示「该评论已删除」占位）、
-   查看全部回复（comments/fetch_replies 展开 top_replies 预览之外的回复）、
-   举报评论（reports/create target_type=comment，复用 ReportDialog）与楼中楼回复点赞。
-2. 端上走查：真机优先，无合格真机才用模拟器兜底（设备判定与走查流程见 skill
-   `hotspot-android-device-verify`；`assembleRelease` 已在本地验证通过，CI 仍只跑 debug）。
-3. 地图真实底图（高德/OSM 瓦片）、地理编码搜索与设备定位未接：底图暂为示意底色，搜索候选来自
-   `map/canvas` hotspots + 「纬度,经度」坐标，版权标为「示意底图」而非地图服务商。
+功能清单见上文「定位与范围」，不在文末重复；构建/联调命令见「技术栈与构建」「API 与网络」两节。
+
+- 地图真实底图（高德/OSM 瓦片）、地理编码搜索与设备定位未接：底图暂为示意底色，搜索候选来自
+  `map/canvas` hotspots + 「纬度,经度」坐标，版权标为「示意底图」而非地图服务商。
+- 端上走查：真机优先，无合格真机才用模拟器兜底（设备判定与走查流程见 skill
+  `hotspot-android-device-verify`；`assembleRelease` 已在本地验证通过，CI 仍只跑 debug）。

@@ -1510,12 +1510,14 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
 - 调试拓扑：默认基址 `http://10.0.2.2:8888`（指向宿主 nginx 网关）；模拟器/真机联调统一
   `adb reverse tcp:8888 tcp:8888` + `-PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888`；debug 允许明文、
   release 仅 HTTPS。
-- 本机 API 36 AVD（`HotSpotPhone`）实测：端内请求 `10.0.2.2:8888` 会在 connectTimeout 后报
+- macOS 本机 AVD（`HotSpotPhone`，API 36 arm64）基线：端内请求 `10.0.2.2:8888` 会在 connectTimeout 后报
   「网络超时」且 nginx 无访问日志；同期 `adb shell nc 10.0.2.2 8888` 可连通——**shell 连通性不能作为
-  端内可达判据**。复现：默认基址装包 → 登录页提交后看 `docker logs hotspot-nginx-1` 是否有
+  端内可达判据**。模拟器已默认迁 Windows 原生 AVD（`win-adb`），该结论未在 Windows AVD 复核，先现测
+  `~/.local/bin/win-adb -s emulator-5554 shell 'nc -z -w 3 10.0.2.2 8888; echo $?'` 或直接 reverse。
+  复现：默认基址装包 → 登录页提交后看 `docker logs hotspot-nginx-1` 是否有
   `POST /public/v1/auth/signin`；改用 reverse + `127.0.0.1` 覆盖基址后请求即达。
 - 验证：`cd androidapp && JAVA_HOME="<Android Studio JBR>" ANDROID_HOME="$HOME/Library/Android/sdk"
   ./gradlew --no-daemon assembleDebug testDebugUnitTest`；CI job `Android (Compose Build)` 兜底。
   发版前另跑 `./gradlew --no-daemon assembleRelease`（R8 + 资源压缩 + lintVital，产物未签名，
   `app-release-unsigned.apk`；CI 只跑 debug，release 由本地/发版流程覆盖）。
-- 端上走查（AVD 创建/启动、登录、控件定位、截图与清理）：`.agents/skills/hotspot-android-device-verify/SKILL.md`。
+- 端上走查（Windows 原生 AVD 启动、登录、控件定位、截图与清理）：`.agents/skills/hotspot-android-device-verify/SKILL.md`。

@@ -105,8 +105,8 @@
   Android Studio JBR、ANDROID_HOME=`~/Library/Android/sdk`）；CI `Android (Compose Build)` 兜底。
 - **调试拓扑**：默认基址 `http://10.0.2.2:8888`（指向宿主 nginx 网关）；模拟器/真机联调统一
   `adb reverse tcp:8888 tcp:8888` + 以 `-PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888` 覆盖构建
-  （本机 AVD 上端内直连 `10.0.2.2` 会超时且 nginx 无日志，判据与完整走查见
-  skill `hotspot-android-device-verify`）；debug 放开 cleartext、release 禁止。
+  （`10.0.2.2` 超时仅是 macOS 本机 AVD 基线；模拟器已默认 Windows 原生 AVD，先按
+  skill `hotspot-android-device-verify`「网络联调」现测）；debug 放开 cleartext、release 禁止。
 
 | 概念 | Web | HarmonyOS | Android（现行） |
 |---|---|---|---|

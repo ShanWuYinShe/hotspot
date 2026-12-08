@@ -15,6 +15,8 @@ worktree 内调试同样通过 Docker Compose，与主工作树自动隔离。�
 - 在对应 worktree 根目录执行（`docker-compose.yml` 在 worktree 内同样存在），cwd 必须是该目录
 - 默认端口映射（8888 网关 / 8081 后端直连 / 5432 postgres / 8333 seaweedfs / 6379 redis / 8025 mailpit）与主实例相同，同一时间只允许一套 dev 环境运行；需要并行时按下方「目录名同名冲突」节重映射端口
 
+**环境前提**：本 skill 的 compose 命令按**本机 OrbStack** 编写——dev compose 把本机主工作树路径 bind mount 进容器。当前默认 Docker daemon 在 WSL（`win-docker`，`DOCKER_HOST=ssh://dsh-wsl`），直接对远程 daemon 执行这些命令时本机路径在 WSL 内不存在或指向错误目录，容器挂载为空、`air` 看不到改动。要按本 skill 调试需手动打开本机 OrbStack；要用远程栈则先 `offload sync <本地项目>` 把代码同步到 WSL，再 `ssh dsh-wsl 'cd /home/liyou/work/<项目> && docker compose ...'`。远程 dev 栈的 8888 等端口由 `win-hotspot-tunnel` 转发；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。
+
 
 自动隔离依赖「worktree 目录名 ≠ `hotspot`」。若 worktree 目录名恰为 `hotspot`
 （目录名取分支名末段，如分支 `feat/hotspot` → `.agents/worktrees/feat/hotspot`），compose 项目名会与主工作树同名，
@@ -153,9 +155,10 @@ hvigorw 构建（含 `.husky/pre-commit` 钩子触发的 harmonyapp 门禁）直
 dev 的 backend 容器把**主工作树**目录挂进容器（`docker inspect hotspot-backend-1` 可见
 `/Users/<me>/work/hotspot/backend-go -> /src`）+ `air` 热重载。因此：
 
+- **本流程要求本机 OrbStack（手动开启）**：bind mount 的源是本机主工作树绝对路径；远程 WSL daemon 上该路径不存在，容器里没有源码可看。走远程栈要先把代码同步到 WSL 并在 WSL 内起 compose（见文首「环境前提」）。
 - 在 `.agents/worktrees/<分支名>/backend-go` 里改了代码、`docker compose up -d --build backend` 甚至重启容器，
   **容器里跑的仍是主工作树的旧代码**——接口行为完全不变，很容易误判"改动没生效/逻辑写错"；
-- 正确顺序：**先把后端改动合并进 `main`**（`git merge --ff-only`），主环境容器热重载后
+- 正确顺序：**先让后端改动经 PR 合入 `main`**，再在本地主工作树 `git pull --ff-only`，主环境容器热重载后
   再 `docker compose restart backend nginx` 并验证（重建容器后 nginx 上游 DNS 可能过期，502 时一并重启 nginx）；
 - 或者在本 worktree 起独立 compose（见上文端口重映射），但注意 dev 端口会与主环境冲突；
 - 判断"容器看的是哪份源码"：`docker inspect <backend container> --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'`。

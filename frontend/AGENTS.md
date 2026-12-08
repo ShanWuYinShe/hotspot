@@ -32,6 +32,8 @@ API 契约见 `spec/api_spec_*.md`（`spec/` 目录只读权威）。
 
 ### 正确流程
 
+**执行端前提**：默认 Docker daemon 在 WSL（`win-docker` / `DOCKER_HOST=ssh://dsh-wsl`），本机 OrbStack 仅 fallback（手动开启，用完退出）。远程 dev 栈需要 `win-hotspot-tunnel` 才有 `http://localhost:8888`；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。带 bind mount 时在 WSL 内跑 compose（`offload sync` + `ssh dsh-wsl`），详见 `docker-workflow` skill。
+
 ```bash
 # 1. 启动全部服务（含前端 Vite dev server + 后端 + DB + nginx）
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
@@ -70,7 +72,9 @@ HTTPS（OrbStack 自带受信任的开发证书）：
   与 worktree 的 `nginx.<目录名>.orb.local` 全部返回 403
   `Blocked request. This host ... is not allowed`。
 
-### 宿主机上允许的调试操作
+### 宿主机上允许的调试操作（按需，非合并门禁）
+
+> 以下仅用于本地复现失败或截图取证；全量测试与构建以 CI 为准（见根 `AGENTS.md`「CI 门禁与本地验证分工」）。
 
 - 类型检查：`bun run check`（svelte-check）
 - 测试：`bun run test`（vitest，不依赖 Docker）

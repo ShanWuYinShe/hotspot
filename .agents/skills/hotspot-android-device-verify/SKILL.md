@@ -1,6 +1,6 @@
 ---
 name: hotspot-android-device-verify
-description: hotspot Android 端实测流程（真机优先、模拟器兜底）：设备选择判据、AVD 创建与启动、adb reverse 联调（含端内 10.0.2.2 超时判据）、登录与页面走查（uiautomator dump + input + screencap）、造数与清理。触发：需要在 Android 真机/模拟器上安装运行 hotspot Android 客户端并截图走查；验证 androidapp 某页面 UI（首页/详情/评论/我的/设置）；排查模拟器网络不通、请求超时、登录失败；需要端上复现设计稿契约。
+description: hotspot Android 端实测流程（真机优先、模拟器兜底）：设备选择判据、Windows 原生 AVD（win-adb）启动、adb reverse 联调（含平台限定的 10.0.2.2 可达判据）、登录与页面走查（uiautomator dump + input + screencap）、造数与清理。触发：需要在 Android 真机/模拟器上安装运行 hotspot Android 客户端并截图走查；验证 androidapp 某页面 UI（首页/详情/评论/我的/设置）；排查模拟器网络不通、请求超时、登录失败；需要端上复现设计稿契约。
 ---
 
 # hotspot Android 端实测（真机优先 + 模拟器兜底；emulator + adb + uiautomator）
@@ -31,7 +31,7 @@ $ADB -s "$SERIAL" shell getprop ro.build.version.release # 系统版本（与型
   新增 native 依赖后按 APK 的 `native-code` 与设备 `ro.product.cpu.abilist` 比对。
 - 数据安全：不擅自卸载/清数据/改系统设置；用户日常机涉及这些操作前先征得同意。
 - 无合格真机 → 用下文 `HotSpotPhone` AVD 兜底，并在走查记录/PR 写明原因（未连接 / 未授权 / API 不符 / 形态不符 / 需隔离数据）。
-- **本文件的 1080×2400 布局坐标、`10.0.2.2` 超时结论、AVD 设备档经验均为模拟器基线**；真机分辨率/密度/系统版本不同，
+- **本文件的 1080×2400 布局坐标、`10.0.2.2` 可达判据、AVD 设备档经验均为模拟器基线**（连接超时的结论仅成立于 macOS 本机 AVD，Windows 原生 AVD 未复核、按「网络联调」现测）；真机分辨率/密度/系统版本不同，
   坐标必须重新 `uiautomator dump` 标定，模拟器结论不得当作真机结论（反之亦然）。
 - 下文命令里的 `adb` 在真机/多设备场景一律写成 `$ADB -s "$SERIAL"`（只跑一个模拟器时可省略）。
 
@@ -40,70 +40,76 @@ $ADB -s "$SERIAL" shell getprop ro.build.version.release # 系统版本（与型
 | 项 | 值 |
 |---|---|
 | applicationId / 入口 Activity | `com.hotspot.app` / `.MainActivity` |
-| 调试后端 | 宿主 dev compose 网关 `http://127.0.0.1:8888`（nginx） |
-| 端内基址 | 默认 `http://10.0.2.2:8888`（模拟器语义）；联调固定用 `adb reverse` + `-PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888` 覆盖构建（真机/模拟器同一套） |
+| 调试后端 | dev compose 网关 `http://127.0.0.1:8888`（nginx；Mac 侧由 `win-hotspot-tunnel` 转发到 WSL 栈，无隧道则无 8888） |
+| 端内基址 | 默认 `http://10.0.2.2:8888`（QEMU 模拟器语义，Windows AVD 指向 Windows 宿主）；联调固定用 `adb reverse` + `-PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888` 覆盖构建（真机/模拟器同一套） |
 | 走查账号 | `qa@hotspot.local` / `Qa12345678`（seed 普通用户；`moment_seed_01` 自带评论供评论区走查） |
 | 造数 | 主库；用 `client_type=web` 身份 curl 造评论，避免影响设备内的 App 会话 |
 | 截图 / dump 落盘 | `.workwork/android-verify/`（任务收尾删除） |
-| AVD（无合格真机时的兜底） | `HotSpotPhone`（`system-images;android-36;google_apis;arm64-v8a` + **`pixel_2` 设备档**，面板覆写为 1080×2400/420dpi；无挖孔） |
+| AVD（无合格真机时的兜底） | Windows 原生 AVD `HotSpotPhone`（**`pixel_2` 设备档**，1080×2400/420dpi，API 36 x86_64；无挖孔），Mac 侧统一用 `~/.local/bin/win-adb` 操作 |
 
-## 环境准备（模拟器兜底路径）
+## 环境准备（模拟器兜底路径：Windows 原生 AVD）
 
-### 系统镜像与 AVD（一次性）
-
-```bash
-export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "system-images;android-36;google_apis;arm64-v8a"
-echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
-  -n HotSpotPhone -k "system-images;android-36;google_apis;arm64-v8a" -d pixel_2 --force
-# 设备档 pixel_2 无挖孔；面板覆写为 1080×2400/420dpi（与设计 390 宽同密度）
-CFG=~/.android/avd/HotSpotPhone.avd/config.ini
-sed -i '' -E 's/^hw\.lcd\.height *=.*/hw.lcd.height = 2400/' "$CFG"
-sed -i '' -E 's/^hw\.lcd\.width *=.*/hw.lcd.width = 1080/' "$CFG"
-sed -i '' -E 's/^hw\.lcd\.density *=.*/hw.lcd.density = 420/' "$CFG"
-```
-
-镜像解压后约 4.3G；同一时间只跑一个模拟器（与鸿蒙模拟器互斥，16G 内存机器上同时开会挤）。
-
-**设备档不要用 `pixel_7`**：其挖孔 cutout 会让系统把状态栏高度报成 136px（52dp），而 `-no-window` 又不渲染
-可见挖孔——截图会表现为「顶部安全区过大」的假象（App 本身是按系统 inset 布局的）。判据：
-`adb shell dumpsys window | grep "type=statusBars frame"` 应为 `[0,0][1080,63]`（24dp）；若为 136 则 AVD 档位不对。
+本机 Mac 不再跑 Android 模拟器：AVD 在 Windows（`192.168.2.3`），SDK 在
+`C:\Users\liyou\dsh\android`，Mac 侧经 `win-adb`（SSH 隧道 `127.0.0.1:15037` → Windows `5037`）操作。
+本机 `adb`（`$HOME/Library/Android/sdk/platform-tools/adb`）只留给 Mac 真机，**不要**对 Windows AVD 用本机 adb。
 
 ### 启动与等待 boot（仅在无合格真机时）
 
 ```bash
-"$ANDROID_HOME/emulator/emulator" -avd HotSpotPhone \
-  -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot \
-  -netdelay none -netspeed full      # 首次 / 需要重置状态时加 -wipe-data
-# 就绪判据：轮询 adb shell getprop sys.boot_completed 输出 1（带超时上限；冷启动耗时不固定）
+# Windows 计划任务启动（interactive 模式，断开 SSH 也不停；要求 liyou 保持 Windows 登录）
+ssh liyou@192.168.2.3 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
+
+~/.local/bin/win-adb devices -l
+~/.local/bin/win-adb -s emulator-5554 shell getprop sys.boot_completed   # 轮询到 1 即 boot 完成
 ```
 
-## 网络联调（模拟器基线；真机同样走 adb reverse）
+- 无人登录 Windows 时任务不会真正拉起模拟器；先让用户登录或手动运行该计划任务。
+- AVD 规格（`pixel_2`、1080×2400/420dpi、API 36 x86_64）以 Windows 侧 `config.ini` 为准；改 `hw.lcd.*`
+  后必须重启模拟器，旧实例未退会拿不到 AVD 锁。
+- **设备档不要用 `pixel_7`**：其挖孔 cutout 会让系统把状态栏高度报成 136px（52dp），而 `-no-window` 又不渲染
+  可见挖孔——截图会表现为「顶部安全区过大」的假象（App 本身是按系统 inset 布局的）。判据：
+  `~/.local/bin/win-adb -s emulator-5554 shell dumpsys window | grep "type=statusBars frame"` 应为
+  `[0,0][1080,63]`（24dp）；若为 136 则 AVD 档位不对。
+- 同一时间只跑一个模拟器（与鸿蒙模拟器互斥，16G 内存机器上同时开会挤；Windows 侧内存另见
+  `android-emulator-debug` skill）。
 
-**本机 API 36 AVD 实测**：端内直接请求 `http://10.0.2.2:8888` 会在 connectTimeout 后报「网络超时」，
-且宿主 nginx **没有**对应访问日志；同期 `adb shell nc 10.0.2.2 8888` 可连通——**shell 连通性不能作为
-端内可达判据**。复现：默认基址构建安装 → 登录页提交 → 看 `docker logs --since 60s hotspot-nginx-1 |
-grep 'POST /public/v1/auth/signin'`（无输出即未到达）。
+## 网络联调（真机走 Mac adb；Windows AVD 走 win-adb）
+
+**平台限定**：`10.0.2.2` 连接超时是 **macOS 本机 AVD**（API 36 arm64）的基线，不是通用结论；模拟器已默认迁
+Windows 原生 AVD，该结论未在 Windows AVD 上复核，**不要断言必超时**。Windows AVD 现测命令：
+
+```bash
+~/.local/bin/win-adb -s emulator-5554 shell 'nc -z -w 3 10.0.2.2 8888; echo $?'
+~/.local/bin/win-adb -s emulator-5554 reverse tcp:8888 tcp:8888
+```
+
+无论哪一端，**shell 连通性都不能作为端内可达判据**：端内可达看 `docker logs --since 60s hotspot-nginx-1 |
+grep -E 'POST /(public|api)/v1'` 是否出现请求 + 截图是否出现真实数据（首页信息流、详情评论列表）。macOS AVD
+基线复现：默认基址构建安装 → 登录页提交 → nginx 无访问日志。
 
 联调固定走反向转发：
 
 ```bash
-adb reverse tcp:8888 tcp:8888          # 设备重启/重连、adb server 重启后需重设
+# 真机（Mac adb）：设备重启/重连、adb server 重启后需重设
+$ADB -s "$SERIAL" reverse tcp:8888 tcp:8888
+# Windows 原生 AVD
+~/.local/bin/win-adb -s emulator-5554 reverse tcp:8888 tcp:8888
+
 cd androidapp
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
 ANDROID_HOME="$HOME/Library/Android/sdk" \
 ./gradlew --no-daemon assembleDebug testDebugUnitTest \
   -PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888
+
+# 安装/拉起：真机用 "$ADB -s $SERIAL"，Windows AVD 用 ~/.local/bin/win-adb -s emulator-5554
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am force-stop com.hotspot.app
 adb shell am start -W -n com.hotspot.app/.MainActivity
 ```
 
-端内可达判据：`docker logs --since 60s hotspot-nginx-1 | grep -E 'POST /(public|api)/v1'` 出现请求 +
-截图出现真实数据（首页信息流、详情评论列表）。
-
 ## 安装、拉活、截图
+
+下文 `adb` 按设备替换前缀：真机 `$ADB -s "$SERIAL"`，Windows AVD `~/.local/bin/win-adb -s emulator-5554`。
 
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -138,13 +144,15 @@ curl -s -b /tmp/c.txt -X POST "$BASE/api/v1/comments/create" -H 'Content-Type: a
 ## 清理（收尾必做）
 
 ```bash
-$ADB -s <emulator-serial> emu kill             # 仅模拟器；真机跳过（输出 OK: killing emulator, bye bye）
-$ADB -s "$SERIAL" reverse --remove-all         # 真机/模拟器都清反向转发
+# Windows 原生 AVD：必须用 Windows adb 停止（Mac adb 的 emu kill 因 console token 不一致会失败）
+ssh liyou@192.168.2.3 '"C:\Users\liyou\dsh\android\sdk\platform-tools\adb.exe" -s emulator-5554 emu kill'
+~/.local/bin/win-adb -s emulator-5554 reverse --remove-all
+$ADB -s "$SERIAL" reverse --remove-all         # 真机（仅真机走查时执行）：清反向转发
 pgrep -fl 'GradleDaemon|KotlinCompileDaemon'   # 应为空（构建一律 --no-daemon）
 rm -rf .workwork/android-verify                # 截图 / 布局 dump 属中间产物
 ```
 
-真机走查的截图/布局 dump 与模拟器不同尺寸，断言以该设备截图为准；不执行 `adb emu kill`。
+真机走查的截图/布局 dump 与模拟器不同尺寸，断言以该设备截图为准；真机不执行 `emu kill`。
 
 ## 聊天输入框点击：底部导航区坐标陷阱
 
