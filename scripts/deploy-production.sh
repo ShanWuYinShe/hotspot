@@ -16,6 +16,8 @@
 #   运行中容器，探测不到时回退 hotspot-postgres-1，与 scripts/backup-postgres.sh
 #   的 CONTAINER 对应）；DEPLOY_FRONTEND_VOLUME 覆盖前端静态卷名（默认
 #   hotspot_frontend_build，更新前会幂等迁移卷属主，见下文非 root 说明）；
+#   DEPLOY_SEAWEEDFS_VOLUME 覆盖对象存储具名卷名（默认 hotspot_seaweedfs_data，
+#   更新前由 scripts/migrate-seaweedfs-volume.sh 做一次性旧卷 → 具名卷迁移）；
 #   DEPLOY_KEEP_IMAGES 服务器旧镜像保留个数（默认 3，0 = 不清理）；
 #   DEPLOY_LOCK_TTL_HOURS 并发锁陈旧判定小时数（默认 6）；
 #   ROLLBACK_OF=<被回滚掉的原版本> 由 scripts/rollback-production.sh 传入，只影响
@@ -278,7 +280,7 @@ echo "==> 从 tag ${TARGET} 导出部署配置（与镜像同源）…"
 CONFIG_STAGING="$STAGING/config"
 rm -rf "$CONFIG_STAGING"
 mkdir -p "$CONFIG_STAGING"
-CONFIG_PATHS="docker-compose.yml docker-compose.prod.yml docker/nginx.main.conf docker/nginx.headers.inc docker/nginx.csp.inc docker/nginx.proxy.inc docker/nginx.prod-tls.conf docker/prod-server.inc docker/prometheus.yml docker/prometheus-alerts.yml docker/grafana-provisioning scripts/health-check.sh scripts/backup-postgres.sh scripts/backup-seaweedfs.sh"
+CONFIG_PATHS="docker-compose.yml docker-compose.prod.yml docker/nginx.main.conf docker/nginx.headers.inc docker/nginx.csp.inc docker/nginx.proxy.inc docker/nginx.prod-tls.conf docker/prod-server.inc docker/prometheus.yml docker/prometheus-alerts.yml docker/grafana-provisioning scripts/health-check.sh scripts/backup-postgres.sh scripts/backup-seaweedfs.sh scripts/migrate-seaweedfs-volume.sh"
 ARCHIVE_PATHS=""
 for p in $CONFIG_PATHS; do
   if git -C "$REPO_ROOT" cat-file -e "${TARGET}:${p}" 2>/dev/null; then
@@ -301,7 +303,7 @@ done
 # health-check.sh 与 backup-seaweedfs.sh 在服务器上根本不存在（巡检从未运行），
 # backup-postgres.sh 是 9/13 的旧版（含 $VAR 紧跟中文被并入变量名的缺陷，恰恰会在
 # 检出问题时崩溃）。脚本与镜像同源，行为才可复现。
-for f in health-check.sh backup-postgres.sh backup-seaweedfs.sh; do
+for f in health-check.sh backup-postgres.sh backup-seaweedfs.sh migrate-seaweedfs-volume.sh; do
   [ -f "$CONFIG_STAGING/scripts/$f" ] && SCP_LIST="$SCP_LIST $CONFIG_STAGING/scripts/$f"
 done
 ssh "$SERVER" "mkdir -p $REMOTE_DIR/tmp-deploy-incoming"
@@ -323,7 +325,7 @@ done
 if [ -d "$CONFIG_STAGING/docker/grafana-provisioning" ]; then
   REMOTE_MOVE="$REMOTE_MOVE && mkdir -p docker/grafana-provisioning && cp -R tmp-deploy-incoming/grafana-provisioning/. docker/grafana-provisioning/"
 fi
-for f in health-check.sh backup-postgres.sh backup-seaweedfs.sh; do
+for f in health-check.sh backup-postgres.sh backup-seaweedfs.sh migrate-seaweedfs-volume.sh; do
   if [ -f "$CONFIG_STAGING/scripts/$f" ]; then
     REMOTE_MOVE="$REMOTE_MOVE && mkdir -p scripts && mv tmp-deploy-incoming/$f scripts/$f && chmod +x scripts/$f"
   fi
@@ -509,6 +511,17 @@ echo "==> 独立迁移 job（一次性容器；失败则中止，不切换 backe
 # 新容器 crash-loop 后再触发自动回滚。server 启动期仍保留 EnsureSchema 兜底。
 ssh "$SERVER" "cd $REMOTE_DIR && IMAGE_TAG='$TARGET' docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile migrate run --rm -T migrate" \
   || rollback "独立迁移 job 失败（backend 未切换；检查迁移输出与备份）"
+# 对象存储卷一次性迁移（匿名卷 → 具名卷 seaweedfs_data）：2026-12-08 起 seaweedfs
+# 服务挂具名卷（此前镜像自带 VOLUME /data 落在 Docker 自动创建的匿名卷上，容器一重建
+# 即丢全部媒体对象）。线上现存媒体仍在旧匿名卷里 —— 不迁移就滚动更新，容器换到空的
+# 具名卷后线上媒体全部失联（且新卷没有 bucket，用户上传直接失败）。脚本幂等：已在
+# 具名卷 / 目标卷已有内容都跳过；失败即中止部署（此时容器尚未切换，线上仍在旧卷上，
+# 且拷贝是复制不是移动，回滚不受影响）。
+echo "==> 对象存储卷一次性迁移（旧卷 → 具名卷）…"
+SEAWEEDFS_VOLUME="${DEPLOY_SEAWEEDFS_VOLUME:-hotspot_seaweedfs_data}"
+SEAWEEDFS_CONTAINER="$(container_of seaweedfs)"
+ssh "$SERVER" "cd $REMOTE_DIR && CONTAINER='$SEAWEEDFS_CONTAINER' TARGET_VOLUME='$SEAWEEDFS_VOLUME' sh scripts/migrate-seaweedfs-volume.sh" \
+  || rollback "对象存储卷迁移失败（媒体对象将随换卷失联；容器尚未切换，线上仍在旧卷）"
 echo "==> 滚动更新（IMAGE_TAG=${TARGET}；frontend 容器启动时自刷新静态卷）…"
 ssh "$SERVER" "cd $REMOTE_DIR && IMAGE_TAG='$TARGET' $COMPOSE up -d --scale frontend-build=0"
 reload_nginx_when_ready || rollback "nginx reload 失败：容器重建后 30s 内未就绪（pid 缺失或 reload 报错）"

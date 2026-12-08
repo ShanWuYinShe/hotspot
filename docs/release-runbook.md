@@ -71,6 +71,7 @@ gh run watch <run-id> --exit-status
   `IMAGE_TAG=<tag> docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile migrate run --rm -T migrate`
   （同镜像内 `./migrate` 二进制，幂等：pending 应用 + checksum/pending/schema manifest 校验）；
   失败直接中止（此时 backend 尚未切换），不把迁移失败留给新容器 crash-loop；
+- **对象存储卷一次性迁移**（2026-12-08 起）：`seaweedfs` 服务改为挂具名卷 `seaweedfs_data`（此前镜像自带 `VOLUME /data` 落在 Docker 自动创建的**匿名卷**上，容器一重建即丢全部媒体对象）。线上现存媒体仍在旧匿名卷里，因此滚动更新**之前**先跑 `scripts/migrate-seaweedfs-volume.sh`：停服把旧卷整体拷进具名卷（SeaweedFS 的 filer 元数据与 bucket 定义都在 `/data` 里，只拷业务对象会丢掉 bucket，用户上传随即失败）。脚本幂等：已在具名卷 / 目标卷已有内容都跳过；失败即中止部署（此时容器尚未切换，线上仍在旧卷上，且拷贝是复制不是移动，回滚不受影响）；
 - **滚动更新**：`IMAGE_TAG=<tag> compose --profile prod up -d --scale frontend-build=0` + `nginx -s reload`（软重载，不中断在途 HTTP/WS 连接）；容器 `stop_grace_period: 30s` 覆盖应用侧排水预算；
 - **三级版本校验**：后端 health 版本、前端静态卷 `version.json`、**nginx 容器内**真实响应（`/version.json` 与 `/healthz`）——容器里的文件对不等于网关服务得出去；
 - **就绪探针口径**：容器 healthcheck 用 `GET /readyz`——数据库不可达返回 503（实例摘流量），Redis 不可达仅 `degraded`（200，限流/幂等 fail-open 仍可服务）；`GET /healthz` 保留为纯存活探针。
