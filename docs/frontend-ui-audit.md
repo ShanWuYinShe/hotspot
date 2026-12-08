@@ -1076,6 +1076,11 @@ Round 17 在前端复检时发现 dev 环境 **SeaweedFS 内全部媒体对象 4
 - CI `Infra (Compose & Nginx Config)` job 增加一步调用该脚本。
 - 文档：`AGENTS.md`（种子数据段补「DB 行在但图片 404 = 对象丢了，重跑 seed 即可补齐，
   不用 --reset」）、`docs/backup-restore.md` 第 4 节（补历史与现状说明）。
+- **部署侧一次性迁移**（单独 PR）：切到具名卷意味着生产容器会换卷 —— 线上现存媒体仍在旧匿名卷里，
+  不迁移就直接滚动更新，线上媒体会全部失联（新卷还没有 bucket，用户上传随即失败）。
+  新增 `scripts/migrate-seaweedfs-volume.sh`：停服把旧卷整体拷进具名卷（filer 元数据与 bucket
+  定义都在 `/data` 里），幂等；`scripts/deploy-production.sh` 在滚动更新前自动调用，失败即中止。
+  脚本随 tag 一起分发到服务器（与 `backup-seaweedfs.sh` 同批）。
 
 ### 验证
 

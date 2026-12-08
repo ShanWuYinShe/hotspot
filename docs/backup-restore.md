@@ -156,6 +156,12 @@ internal metadata that is not exposed via the S3 API.
 > 现已挂载 `seaweedfs_data:/data`，并由 `scripts/check-compose-persistence.sh`
 > （CI `Infra (Compose & Nginx Config)` job 调用）持续校验两条不变量：
 > 有状态服务的数据目录必须挂顶层声明过的具名卷、顶层声明的卷不得「声明了却没人挂」。
+>
+> **一次性切换（已在生产部署链路里自动化）**：线上现存媒体仍在旧匿名卷里，直接把容器
+> 换到空的具名卷会让线上媒体全部失联（且新卷没有 bucket，用户上传直接失败）。
+> `scripts/migrate-seaweedfs-volume.sh` 负责这一步：停服把旧卷整体拷进具名卷（filer
+> 元数据与 bucket 定义随 `/data` 一并迁移），幂等、可重复执行；`scripts/deploy-production.sh`
+> 在滚动更新前自动调用它，失败即中止部署。
 
 ### Option A: 定时脚本（推荐，`scripts/backup-seaweedfs.sh`）
 
