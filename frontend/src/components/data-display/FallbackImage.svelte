@@ -84,23 +84,27 @@
 			<div class="surface-card-fallback absolute inset-0"></div>
 		{/if}
 	</div>
-	<img
-		src={resolvedSrc}
-		srcset={resolvedSrcSet}
-		{sizes}
-		{alt}
-		{loading}
-		fetchpriority={priority ? 'high' : 'auto'}
-		decoding="async"
-		class={cn(
-			'absolute inset-0 h-full w-full object-cover transition-opacity duration-standard',
-			loaded ? 'opacity-100' : 'opacity-0',
-			imgClass
-		)}
-		onload={() => (loaded = true)}
-		onerror={() => {
-			loaded = false;
-			failed = true;
-		}}
-	/>
+	{#if resolvedSrc}
+		<!-- src 为空时不渲染 img：空 src 会被浏览器解析成当前页 URL，白白发一次请求，
+		     且 alt 文本会占位。降级面照常呈现。 -->
+		<img
+			src={resolvedSrc}
+			srcset={resolvedSrcSet}
+			{sizes}
+			{alt}
+			{loading}
+			fetchpriority={priority ? 'high' : 'auto'}
+			decoding="async"
+			class={cn(
+				'absolute inset-0 h-full w-full object-cover transition-opacity duration-standard',
+				loaded ? 'opacity-100' : 'opacity-0',
+				imgClass
+			)}
+			onload={() => (loaded = true)}
+			onerror={() => {
+				loaded = false;
+				failed = true;
+			}}
+		/>
+	{/if}
 </div>
