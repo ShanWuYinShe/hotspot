@@ -68,7 +68,7 @@
 - 根因：把 Dock 避让净空写成了 `List` 自身的 `.padding({ bottom: ... })`。ArkUI 会把 List/Scroll 的
   滚动内容裁剪在 padding 内（padding 是组件内容区的一部分），可视区因此少掉整段 padding 高度；
   净空只应延长滚动范围，不应缩短可视区。
-- 实测口径（本机 1216×2688、密度 3.25、safeAreaBottom=28vp）：List 的 `padding-bottom` 为 132vp 时，
+- 实测口径（示例实例 1216×2688、密度 3.25、safeAreaBottom=28vp；当前实例按 `hw.lcd.density/160` 现算）：List 的 `padding-bottom` 为 132vp 时，
   内容区底边 = 2688 − 132×3.25 ≈ 2259px，会话软岛在任意滚动位置都止于 2256px；
   列表末尾没有占位项时，滚到底最后一条内容仍被 Dock 覆盖。
 - 正确做法：把净空加到**滚动内容末尾**——`Scroll` 内末尾 `Row().height(inset)` / 内容 Column 的底部

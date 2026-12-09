@@ -136,16 +136,16 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 ### 2) 反向转发（rport）与热启动残留
 
 - 热启动快照（`isHotBoot=true`）会带回上次会话的 8888 反向转发：`hdc rport tcp:8888 tcp:8888` → `[Fail]TCP Port listen failed at 8888`；`hdc shell "netstat -tlnp | grep 8888"` → `127.0.0.1:8888 LISTEN`（占用者是 `hdcd`）。该残留监听**不再转发**：app 打 127.0.0.1:8888 会 15s 超时（hilog 里 `tcpConnE:115`、`lastRecvE:0`）。
-- **解法（实测）**：`hdc shell reboot` → 等 `Connected`（约 42s）→ 再 `rport tcp:8888 tcp:8888` 即 OK（冷启动清掉残留套接字）。别用 `rport tcp:8899 tcp:8888` 绕——app 的 `DEV_SERVER` 固定 `http://127.0.0.1:8888`，且 `server_base_url` 偏好**没有 UI 写入入口**、shell 非 root 改不了 app 沙箱内的 preferences 文件（属主是 app uid，权限 660）。
+- **解法（实测）**：`hdc shell reboot` → 等 `Connected`（约 42s）→ 再 `rport tcp:8888 tcp:8888` 即 OK（冷启动清掉残留套接字）。别用 `rport tcp:8899 tcp:8888` 绕——当前 App 的 `DEV_SERVER` 已按设备选择（`AppConstants.ets:12`：模拟器 `10.0.2.2:8888`、真机局域网 IP）；rport 仍用于动态封面的 `127.0.0.1:8888` S3 预签名 URL（见本节开头 :51），不是 API 请求路径。`server_base_url` 偏好**没有 UI 写入入口**、shell 非 root 改不了 app 沙箱内的 preferences 文件（属主是 app uid，权限 660）。
 - 连通性判据（设备内无 curl）：app 起来后 `hdc shell "hilog -x | grep A0FF08 | grep -E '响应 code|请求成功'"` 出现 `响应 code=0 (55ms)` 即通。
 
 ### 3) 仍连不上 dev 后端时（现象与排查顺序）
 
 现象：App 停在「加载中…」或各页报「加载…失败」，而宿主 `docker compose ps` 全 healthy、`curl localhost:8888/healthz` 正常。原因通常不在后端：
 
-- App 的开发接口常量是 `DEV_SERVER = 'http://127.0.0.1:8888'`（`constants/AppConstants.ets`），在模拟器里 `127.0.0.1` 指模拟器自身，到达不了宿主；rport 失效时（如上述残留监听）请求就会超时。
+- App 的开发接口常量按设备选择（`constants/AppConstants.ets:12`：模拟器 `10.0.2.2:8888`、真机局域网 IP）；当前值以该文件为准。旧构建若仍是 `127.0.0.1:8888`，模拟器里的 `127.0.0.1` 指模拟器自身，rport 失效时请求就会超时。
 - 排查顺序：先 `ping 10.0.2.2`（通=模拟器网络没问题）→ 再 `hdc fport ls`/`netstat` 看 rport → 再核对常量值 → 最后才怀疑后端。
-- **可用做法（临时）**：把 `DEV_SERVER` 临时改成 `http://10.0.2.2:8888`（QEMU 宿主别名，模拟器内 `ping 10.0.2.2` 通）→ 构建安装 → 验证完**还原常量、不提交**（worktree 内改动，验证后删 worktree）。
+- **可用做法**：当前分支已按设备选择 `10.0.2.2:8888`（模拟器内 `ping 10.0.2.2` 通），无需再手改；若仍是旧常量，先更新到按设备选择，不要提交临时改码。API 仍超时则按本节顺序查 rport 与封面 URL 的 host。
 
 ### 4) 重启后 Asset Store 故障（认证全挂、游客不受影响）
 
@@ -172,7 +172,7 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
    - 模拟器**系统地理编码无数据**：地点搜索（geocodeMultiple 走系统 geocoder）对任何关键词都返回「未找到该地点」，且锚点名只会是「未知位置」——这是模拟器环境限制，真机不受影响；历史锚点持久化在偏好文件 `anchor_history`；
    - **地图画布在模拟器空白是服务权限问题，不是渲染/模拟器问题**：地图页（附近 → 右上地图）只有顶栏/缩放/底部选点面板，画布灰白。取证命令：`hdc shell hilog -x | grep OHMapSDK`，命中 `The app does not have map permission` / `checkMapPermission:false` 即 Map Kit 未开通（AGC 侧需按调试证书指纹开通 Map Kit 服务）；与模拟器无关，真机同样会空白。此时不要继续按「marker 偏移」排查——marker 用 `iconKey` + 经纬度投影，画布不渲染就看不到任何 marker。
    - 快速体验游客的**会话 token 持久化在 Asset Store**，冷启动由 `Index.validateSessionOnColdStart` 校验并恢复 profile；判断是否有会话必须用 `HttpUtil.getToken()`（Asset）；Preferences 的 `access_token` 不参与会话判断（恒为空，会让 UI 显示未登录而 WebSocket 仍带旧 token）。**重置登录态**：`bm clean` 不清 Asset Store 里的 token，需 `hdc uninstall com.lsyb.social` 后重装；登录页邮箱/密码为自定义安全输入，`uitest uiInput inputText` 不写入，QA/管理员登录需人工输入。锚点与 AppStorage 瞬态仍可能冷启动清空，重装(-r)保留偏好但锚点需重设；暗色等偏好（`dark_mode_preference`）在 `geotalk` 偏好文件中持久化。
-8. **密度/尺寸标定**：密度随实例/分辨率变化，先 `uitest dumpLayout` 取屏幕像素宽，再按设计 vp 宽反推（本机某实例曾为 ≈3.917，仅作示例）；dump bounds 换算 vp 用实测密度，不要想当然用 3.25（密度误算会误判骨架卡/空态过大）。
+8. **密度/尺寸标定**：密度随实例/分辨率变化，先 `uitest dumpLayout` 取屏幕像素宽，再按设计 vp 宽反推（Pura 90 Pro 为 3.5）；dump bounds 换算 vp 用实测密度，不要想当然用 3.25/3.917（密度误算会误判骨架卡/空态过大）。
 
 ## 聊天与氛围画布回归清单
 

@@ -8,7 +8,7 @@
 
 - **内容填充率全部 0.97**（页面内容横向占满可用区域，侧栏宽度扣除后计算）；
 - **无横向滚动**（`scrollWidth <= innerWidth + 2`）；
-- `/search` **1920 下不是左右双列**：`SearchDiscovery.svelte:97` 为 `md:grid-cols-2 2xl:flex 2xl:flex-col`，1920 ≥ `2xl`(1792) 后变成**单列纵向**，内部卡片区 :98 转 `2xl:grid-cols-4`（4 列卡墙）。断点是 `md`(960) 起双列、`2xl`(1792) 起改单列，不是 `lg`。
+- `/search` 在 1920 下按自适应网格摊平：`SearchDiscovery.svelte:102` 为 `md:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]`，不再有 `2xl` 单列切换；断点值以 `hotspot-frontend-layout/SKILL.md` 为准（`md=960`、`2xl=1536`，不是 1792）。
 
 ## 视口 1397×750（同口径）
 
