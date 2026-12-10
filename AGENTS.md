@@ -67,6 +67,10 @@ CI 覆盖不到、必须本地/端上验证的：鸿蒙端 `harmonyapp/` 的构�
    大小上限以 GitHub 附件为准（图片 10MB / 视频 100MB / 单次 50 个），压到 540 宽只为加快加载；
    body 里照常写本地路径 `![改前](./before.png)`，建 PR 时 `gh pr create --body-file body.md --attach 'before.png#改前' --attach 'after.png#改后'`，
    gh 会把本地路径替换成附件地址。**证据图不提交进仓库，`.github/pr-evidence/` 不再使用**。
+   ⚠️ **正文里的路径必须与 `--attach` 传的路径逐字一致**（同相对形式或同绝对路径）：gh 按**字符串精确匹配**
+   替换，不一致就会原样留在正文里 → GitHub 上显示破图（2026-12-10 实测：正文写 `./x.png`、
+   `--attach` 传 `/tmp/.../x.png` → 三个 PR 的证据图全裂）。建 PR 后用
+   `gh pr view <n> --json body --jq .body | grep -cE '\]\(\./'` 自检：应为 0。
 4. **验证**：CI 结论（job 数 / 是否全绿）+ 本地构建/单测结论 + 端上走查要点。
 
 纯文档/注释类 PR 可省略截图，但「背景/问题」与「验证」两段不可省。

@@ -118,6 +118,15 @@
   --cst-surface-raised: var(--cst-surface-primary);
   /* 浮层顶边内高光（材质三档 L2）：主题可覆写；默认取亮色档的极淡暗线。 */
   --cst-surface-panel-highlight: rgba(0, 0, 0, 0.045);
+  /* 交互幅度（Round 20 · L4）：此前 hover 缩放散落 1.10 / 1.18 / 1.20 三档、按下深浅
+     0.84 / 0.94 两档，同类动作在不同上下文幅度不一（顶栏按钮按下去陷得特别深）。
+     收敛成两族：状态动作（点赞/关注/收藏）与控件（顶栏/胶囊/圆形按钮）。
+     动作族的 hover 幅度取 1.15 —— 与鸿蒙激活 pop（MotionUtil.popScale 1→1.15→1）同幅，
+     两端手感一致。 */
+  --cst-hover-scale-action: 1.15;
+  --cst-hover-scale-control: 1.1;
+  --cst-press-scale-action: 0.95;
+  --cst-press-scale-control: 0.94;
   --cst-surface-hover: color-mix(in srgb, var(--cst-accent-default) 7%, var(--cst-surface-primary));
   --cst-content-secondary: var(--cst-text-secondary);
   /* Navigation states derive exclusively from the active theme/mode palette. */

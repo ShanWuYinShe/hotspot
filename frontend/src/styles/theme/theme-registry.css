@@ -190,6 +190,9 @@
   --tracking-label: 0.12em;
   --tracking-field: 0.08em;
   --tracking-title: -0.01em;
+  /* 大标题（≥24px）光学字距：字越大越需要收紧负字距，否则标题显得松散不精致。
+     display（-0.02em）用于页面级大标题与封面标题；title（-0.01em）用于 18~24px。 */
+  --tracking-display: -0.02em;
 
   /* Line-height scale — 正文行高档位。禁止 leading-[N] arbitrary 类与内联 line-height。
      card=1.7 卡片正文（原 1.55,阅读疲劳修复）、chat=1.43 聊天气泡（14→20，避免

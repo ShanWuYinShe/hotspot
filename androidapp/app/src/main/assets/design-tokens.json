@@ -121,7 +121,7 @@
         "interaction": {
           "card-tap-scale": 1,
           "hover-image-zoom": 1.045,
-          "hover-lift": 2
+          "hover-lift": 1
         },
         "ambient": {
           "dot": "#2b5eb22e",
@@ -249,7 +249,7 @@
         "interaction": {
           "card-tap-scale": 1,
           "hover-image-zoom": 1.045,
-          "hover-lift": 2
+          "hover-lift": 1
         },
         "ambient": {
           "dot": "#5b9cf638",
@@ -379,7 +379,7 @@
         "interaction": {
           "card-tap-scale": 1,
           "hover-image-zoom": 1.045,
-          "hover-lift": 0
+          "hover-lift": 1
         },
         "ambient": {
           "dot": "#39714f24",
@@ -507,7 +507,7 @@
         "interaction": {
           "card-tap-scale": 1,
           "hover-image-zoom": 1.045,
-          "hover-lift": 0
+          "hover-lift": 1
         },
         "ambient": {
           "dot": "#52b8782e",
@@ -637,7 +637,7 @@
         "interaction": {
           "card-tap-scale": 1,
           "hover-image-zoom": 1.045,
-          "hover-lift": 0
+          "hover-lift": 1
         },
         "ambient": {
           "dot": "#2b2a2614",
@@ -765,7 +765,7 @@
         "interaction": {
           "card-tap-scale": 1,
           "hover-image-zoom": 1.045,
-          "hover-lift": 0
+          "hover-lift": 1
         },
         "ambient": {
           "dot": "#eae6da1f",
