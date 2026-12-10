@@ -183,7 +183,7 @@
 			<div
 				class="pointer-events-none absolute inset-x-0 bottom-0 {hasImage ? 'pt-7' : ''}"
 				style={hasImage
-					? 'background: linear-gradient(to top, var(--cst-surface-card-scrim-base) 0, var(--cst-surface-card-scrim-base) calc(100% - 28px), transparent 100%);'
+					? 'background: linear-gradient(to top, var(--cst-surface-card-scrim-base) 0, var(--cst-surface-card-scrim-base) calc(100% - 44px), transparent 100%);'
 					: undefined}
 				data-card-footer
 			>

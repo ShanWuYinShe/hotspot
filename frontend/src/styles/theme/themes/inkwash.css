@@ -145,7 +145,7 @@
   --cst-surface-card-scrim-bottom: linear-gradient(to top, rgba(22, 18, 14, 0.94) 0%, rgba(22, 18, 14, 0.86) 30%, rgba(22, 18, 14, 0.64) 60%, transparent 90%);
   /* 压图底色基准（Round 20 · L3）：底部压图渐变改为「贴合内容」后用，
      取 scrim 最强档作实底，保证标题永远落在实底区（见 MediaCard footer）。 */
-  --cst-surface-card-scrim-base: rgba(22, 18, 14, 0.95);
+  --cst-surface-card-scrim-base: rgba(22, 18, 14, 0.86);
   /* 影像统一调色（Photo grade）：把异质照片收敛成同一套视觉语言。
      inkwash 亮色：纸面水墨语言 —— 近乎单色（饱和压到 0.72）+ 微暖偏，照片读成「印在纸上」。
      只作用在 <img> 上（容器加 filter 会创建包含块并影响其上的文字/遮罩层）。 */
@@ -320,7 +320,7 @@
   --cst-ambient-vignette: rgba(0, 0, 0, 0.20);
   --cst-surface-card-scrim-top: linear-gradient(to bottom, rgba(18, 14, 11, 0.86) 0%, rgba(18, 14, 11, 0.64) 40%, transparent 100%);
   --cst-surface-card-scrim-bottom: linear-gradient(to top, rgba(18, 14, 11, 0.96) 0%, rgba(18, 14, 11, 0.88) 30%, rgba(18, 14, 11, 0.68) 60%, transparent 90%);
-  --cst-surface-card-scrim-base: rgba(18, 14, 11, 0.96);
+  --cst-surface-card-scrim-base: rgba(18, 14, 11, 0.86);
   /* 影像统一调色（Photo grade）：把异质照片收敛成同一套视觉语言。
      inkwash 暗色：单色化最强的一档（饱和 0.66），与墨色纸面对齐。
      只作用在 <img> 上（容器加 filter 会创建包含块并影响其上的文字/遮罩层）。 */
