@@ -14,6 +14,11 @@
 .vibrant {
   /* 内容岛表面（Round 3）：开放页面内容分组软岛底（无描边，靠表面+阴影表达层级） */
   --cst-surface-island: color-mix(in srgb, var(--cst-surface-primary) 86%, transparent);
+  /* 材质三档（Round 20 · L2）：浮层面板档。亮色下画布已是灰底、面板保持近白，
+     层次靠顶边内高光与投影表达；暗色档见下方 .vibrant.dark（那里才是同色扁平的重灾区）。 */
+  --cst-surface-panel: var(--cst-surface-primary);
+  --cst-surface-raised: var(--cst-surface-primary);
+  --cst-surface-panel-highlight: rgba(0, 0, 0, 0.045);
   /* ── 原始色板 --cst-palette-* ── */
   /* 表面分层：画布（page）灰蓝底 + 卡片（bg）纯白，卡片靠底色差与阴影自然浮起，
      取代旧的"同色 + 1px 描边"贴皮方案 */
@@ -207,6 +212,11 @@
 .vibrant.dark {
   /* 内容岛表面（深邃曜石雅墨）：保持柔和的层级纵深 */
   --cst-surface-island: #181E2B;
+  /* 材质三档（L2）：浮层不再与画布同色 —— 向文字色提 10%（面板）/ 14%（抬升档），
+     顶边加 1px 内高光（inset 0 1px 0），dialog/sheet/menu 才有「浮在页面上」的厚度。 */
+  --cst-surface-panel: color-mix(in srgb, var(--cst-surface-primary) 90%, var(--cst-text-primary));
+  --cst-surface-raised: color-mix(in srgb, var(--cst-surface-primary) 86%, var(--cst-text-primary));
+  --cst-surface-panel-highlight: rgba(255, 255, 255, 0.07);
   /* ── 原始色板 --cst-palette-* ── */
   --cst-palette-bg: #121622;
   --cst-palette-page-bg: #0B0E14;

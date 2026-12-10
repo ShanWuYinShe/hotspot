@@ -116,6 +116,8 @@
 :root {
   --cst-surface-panel: var(--cst-surface-primary);
   --cst-surface-raised: var(--cst-surface-primary);
+  /* 浮层顶边内高光（材质三档 L2）：主题可覆写；默认取亮色档的极淡暗线。 */
+  --cst-surface-panel-highlight: rgba(0, 0, 0, 0.045);
   --cst-surface-hover: color-mix(in srgb, var(--cst-accent-default) 7%, var(--cst-surface-primary));
   --cst-content-secondary: var(--cst-text-secondary);
   /* Navigation states derive exclusively from the active theme/mode palette. */

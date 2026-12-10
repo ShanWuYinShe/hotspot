@@ -14,6 +14,11 @@
      仅靠阴影分层。改为 92% surface-primary + 8% text-primary（合成 #E4E6E2），岛/画布亮度比 1.17，
      纸面气质保留、层级更明确；仅本主题亮色覆写，其余主题/暗色不变。 */
   --cst-surface-island: color-mix(in srgb, var(--cst-surface-primary) 92%, var(--cst-text-primary) 8%);
+  /* 材质三档（Round 20 · L2）：浮层面板档。亮色下画布是灰底、面板保持近白，
+     层次靠顶边内高光与投影表达（暗色档才是同色扁平的重灾区，见下方 .dark）。 */
+  --cst-surface-panel: var(--cst-surface-primary);
+  --cst-surface-raised: var(--cst-surface-primary);
+  --cst-surface-panel-highlight: rgba(0, 0, 0, 0.045);
   /* ── 原始色板 --cst-palette-* ── */
   --cst-palette-bg: #F6F7F3;
   --cst-palette-page-bg: #F6F7F3;
@@ -232,6 +237,11 @@
 .forest.dark {
   /* 内容岛表面（Round 3）：暗色提到 92% 保证软岛与画布的层级可读 */
   --cst-surface-island: color-mix(in srgb, var(--cst-surface-primary) 94%, var(--cst-text-primary) 6%);
+  /* 材质三档（L2）：浮层不再与画布同色 —— 向文字色提 10%（面板）/ 14%（抬升档），
+     顶边加 1px 内高光，dialog/sheet/menu 才有「浮在页面上」的厚度。 */
+  --cst-surface-panel: color-mix(in srgb, var(--cst-surface-primary) 90%, var(--cst-text-primary));
+  --cst-surface-raised: color-mix(in srgb, var(--cst-surface-primary) 86%, var(--cst-text-primary));
+  --cst-surface-panel-highlight: rgba(255, 255, 255, 0.07);
   /* ── 原始色板 --cst-palette-* ── */
   --cst-palette-bg: #161A16;
   --cst-palette-page-bg: #161A16;
