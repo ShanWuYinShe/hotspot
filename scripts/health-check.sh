@@ -7,6 +7,7 @@
 #   1. 后端 health 端点可达且返回版本号（容器网络内直连，不依赖域名/CF）
 #   1.5 就绪探针 /readyz：DB 不可达=失败；Redis 降级=告警（fail-open 状态可见）
 #   2. 核心容器（postgres/redis/seaweedfs/backend/nginx/frontend）在运行
+#   2.6 数据卷持久化断言：有状态容器的数据目录必须挂具名卷（匿名卷 = 容器重建即丢数据）
 #   2.7 Prometheus firing alerts（OBSERVABILITY_ENABLED=1 时随巡检推送）
 #   3. 磁盘水位：< 80% 正常，80-89% 告警，>= 90% 失败
 #   4. 备份新鲜度：backups/ 下最新 .sql.gz/.dump 距今 < BACKUP_MAX_AGE_HOURS（默认 25h）
@@ -112,6 +113,39 @@ if [ -n "$CERT_FILE" ] && [ -f "$CERT_FILE" ]; then
 elif [ -n "$CERT_FILE" ]; then
   mark_fail "cert FAIL: 证书文件不存在: $CERT_FILE"
 fi
+
+# 2.6 数据卷持久化断言：有状态容器的数据目录必须挂**具名卷**。镜像自带 VOLUME 而
+#     compose 未显式挂载时，Docker 会自动建匿名卷（64 位十六进制名）——容器在跑、数据也在，
+#     但容器一重建（换镜像 / compose down / 宿主崩溃恢复）卷即被丢弃，DB 行还在而对象没了。
+#     2026-12 实测（远程 dev 栈）：14.5MB 真实媒体躺在具名卷里，容器却挂着 280KB 的空匿名卷
+#     （连 bucket 都没有）→ 全站图片 404，而容器状态巡检全绿。这类「看起来正常、数据随时会没」
+#     的状态必须判失败。具名卷名带项目前缀（如 hotspot_seaweedfs_data），匿名卷是纯十六进制。
+check_persistent_volume() { # $1=容器名 $2=数据目录
+  _c="$1"
+  _path="$2"
+  if [ "$(docker inspect -f '{{.State.Running}}' "$_c" 2>/dev/null)" != "true" ]; then
+    return 0
+  fi
+  _m="$(docker inspect --format "{{range .Mounts}}{{if eq .Destination \"$_path\"}}{{.Type}}|{{.Name}}{{end}}{{end}}" "$_c" 2>/dev/null || true)"
+  case "$_m" in
+    volume\|*)
+      _name="${_m#volume|}"
+      if [ -z "$_name" ]; then
+        mark_fail "volume FAIL: $_c 的 $_path 没有挂载具名卷"
+      elif printf '%s' "$_name" | grep -Eq '^[0-9a-f]{64}$'; then
+        mark_fail "volume FAIL: $_c 的 $_path 挂在匿名卷 $_name 上（容器重建即丢数据，需在 compose 里改挂具名卷）"
+      else
+        echo "$(date '+%F %T') volume ok: $_c 的 $_path → 具名卷 $_name"
+      fi
+      ;;
+    *)
+      mark_fail "volume FAIL: $_c 的 $_path 未挂载卷（mount=${_m:-none}）"
+      ;;
+  esac
+}
+check_persistent_volume "$DB_CONTAINER" "/var/lib/postgresql"
+check_persistent_volume "$REDIS_CONTAINER" "/data"
+check_persistent_volume "$SEAWEEDFS_CONTAINER" "/data"
 
 # 2.7 Prometheus firing alerts：告警规则的投递通道（无 Alertmanager 时的
 #     单机方案，随本巡检 cron 通过 ALERT_WEBHOOK 送达；最坏延迟=巡检周期）。

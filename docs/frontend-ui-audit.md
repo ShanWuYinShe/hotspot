@@ -1112,3 +1112,83 @@ Round 17 在前端复检时发现 dev 环境 **SeaweedFS 内全部媒体对象 4
 - 附带发现与处置：该具名卷里残留着 11 月遗留的**旧 master 元数据**（`/data/m9333`），master 据此
   认为「无可写卷」，seed 写入全部 500。处置是**只删 master 元数据、保留 volume 数据文件**，
   让 master 按磁盘上的 volume 文件重新注册（详见 `docs/backup-restore.md` 第 4 节排障段）。
+
+## 2026-12-10 补充（Round 19：远程正主栈媒体恢复 + 压图文字对比度实测 + 环境口径更正）
+
+### 一、环境口径更正（先看这条，避免下轮再踩）
+
+**hotspot 的正主 dev 栈在远程 WSL（192.168.2.3:2222，源码 `/home/liyou/work/hotspot`）**，
+Mac 侧 `8888/8025/5432/8081/8333/6379` 由 `win-hotspot-tunnel`（launchd `com.chaoset.hotspot-tunnel`）转发。
+本机 OrbStack 只是**兜底**，且启动前必须先 `win-hotspot-tunnel stop`（两者都占 8888）。
+
+- Round 17/18 的验证跑在了**本机那套重复栈**上（它与隧道抢同一个 8888，探针命中的未必是正主）；
+  本轮已在远程正主栈把全部结论重做一遍，**结论一致**，并以下文远程数据为准。
+- 本机 OrbStack 已停（本轮起不再使用），远程 `win-docker` / `ssh dsh-wsl` 才是执行端；
+  远程 compose 带 bind mount，必须在远端执行（`offload sync` → `ssh dsh-wsl 'cd /home/liyou/work/hotspot && docker compose …'`）。
+
+### 二、远程正主栈的媒体：14.5MB 真媒体躺在具名卷里，容器却挂着空匿名卷
+
+Round 18（PR #678）在远程栈落地后实测到**真正的故障现场**（此前只在本机重复栈上见过症状）：
+
+```
+$ docker inspect hotspot-seaweedfs-1 --format '{{range .Mounts}}{{.Type}} {{.Name}} -> {{.Destination}}{{end}}'
+volume b1d64230c218c679d1d39069967101c9f88ce5c6fd47643f8cf7950c6c90da92 -> /data   ← 匿名卷
+
+具名卷 hotspot_seaweedfs_data  : 14.5M   ← 真实媒体（一直躺在里面，没人用）
+容器当前匿名卷                  : 280.0K  ← 几乎为空，连 bucket 都没有
+```
+
+- 容器在跑、探针全绿，但**全站没有一张图**：保留期清扫的列举直接报 `media object storage list failed: status 404`
+  （bucket 不存在）。这正是 PR #678 要修的形态；#679 的迁移脚本在真实环境也验证了它的保护分支 ——
+  **「目标卷已有内容 → 不覆盖」** 拦住了本次拷贝（否则会用 280KB 空卷盖掉 14.5MB 真媒体），
+  随后仅靠 compose 切卷即恢复：
+
+```
+切换后：/  41 张图（33 已加载 / 0 失败 / 12 懒加载未进视口），S3 图片请求全 200
+        /moments/moment_seed_01  15/15 loaded，failed=0
+        /users/user_seed_lumos    9/9  loaded，failed=0
+```
+
+- **归因更正（上一轮口头判断有误）**：本机栈上「seed 对象消失」**不是**保留期清扫删的 ——
+  远程实测：bucket 存在后清扫正常执行且 0 删除（行引用保护成立：`media_upload_sessions` 任意状态的行
+  都算引用，见 `media/retention.go` 注释），对象跨过 2 天保留期仍存活。本机栈的丢失应归因于
+  **容器/卷层面的丢失**（具名卷体量从 14.4M 降到 11.7M，差值与 38 个种子对象体量吻合）。
+
+### 三、压图文字对比度实测（补 axe 的盲区）
+
+axe 无法合成「图片 + 兄弟遮罩」，此前只验证过**加载期/降级态**的白字底。媒体恢复后用真实照片实测：
+把照片按 `object-fit: cover` 画进 canvas，叠加 `--cst-surface-card-scrim-bottom` 渐变后，
+取标题文字盒内每个像素与白字（`text-content-inverse` = rgb(255,255,255)）算 WCAG 对比度，取最小值。
+
+| 主题 / 明暗 | 有图大卡 | 最小对比度 | 平均 |
+|---|---|---|---|
+| vibrant / light | 9 | **10.91** | 12.54 |
+| vibrant / dark | 9 | **12.32** | 13.72 |
+| forest / light | 9 | **10.38** | 12.03 |
+| forest / dark | 9 | **11.71** | 13.15 |
+| inkwash / light | 9 | **10.05** | 11.70 |
+| inkwash / dark | 9 | **11.49** | 12.95 |
+
+- 六个组合全部 **≥ 10:1**，远超 WCAG AA(4.5:1) 与 AAA(7:1) → 深色高 alpha 的底部 scrim 档位成立；
+- 结论：压图标题在**真实照片**上可读，此前「浅色主题加载期白字压浅色渐变 ≈1.1:1」的问题（Round 7 修复）
+  只存在于**加载期占位面**，图片就位后不存在。
+
+### 四、线上巡检补一条：数据卷持久化断言
+
+上述故障在容器巡检下是**全绿**的（容器在跑、health 通、备份新鲜），只有「卷挂错」这一层没被任何巡检覆盖。
+`scripts/health-check.sh` 新增 **2.6 数据卷持久化断言**：有状态容器（postgres/redis/seaweedfs）的数据目录
+必须挂**具名卷**；匿名卷（Docker 自动创建，64 位十六进制名）= 容器重建即丢数据，判失败并给出整改提示。
+真实环境三分支实测：
+
+```
+ok: hotspot-postgres-1 的 /var/lib/postgresql → 具名卷 hotspot_postgres_data
+ok: hotspot-redis-1 的 /data → 具名卷 hotspot_redis_data
+ok: hotspot-seaweedfs-1 的 /data → 具名卷 hotspot_seaweedfs_data
+FAIL: vol-test-anon4 的 /data 挂在匿名卷 d8aa9b5b…（容器重建即丢数据）
+FAIL: hotspot-mailpit-1 的 /data 未挂载卷（mount=none）
+```
+
+### 五、远程正主栈的门禁复跑
+
+- `audit:a11y`：**39/39 页 PASS**，impact minor/moderate/serious/critical 全 0（真实照片下复跑）。
+- `audit:touch`：**39 页 PASS**（扫描 969 元素 / 计入分母 908 / ≥44 通过 662 / 登记例外 246 / 排除 61），无未登记离群。
