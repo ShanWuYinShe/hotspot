@@ -14,6 +14,7 @@
 		"browser:qa:mobile": "bash scripts/browser-qa.sh --mobile",
 		"audit:a11y": "bash scripts/browser-a11y.sh",
 		"audit:touch": "bash scripts/browser-touch.sh",
+		"audit:overlay": "bash scripts/browser-overlay-contrast.sh",
 		"audit:keyboard": "bash scripts/keyboard-nav.sh",
 		"audit:permission": "bash scripts/permission-ui.sh",
 		"perf:baseline": "node scripts/perf-baseline.mjs",

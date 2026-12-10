@@ -147,6 +147,27 @@ describe('MediaCard', () => {
 		expect(container.querySelector('[style*="card-scrim-bottom"]')).not.toBeNull();
 	});
 
+	// Round 20 · L3：压图文字可读性由 footer 自带的「贴合内容实底」承担 ——
+	// 固定高度底部遮罩在小卡（移动端 174×232）上会让标题落到遮罩顶缘（渐变近乎透明），
+	// 实测对比度仅 1.2:1（不可读）；改为 footer 实底后升至 18.6:1。
+	it('有图且带 footer 时，footer 自带贴合式压图实底（保证标题落在实底区）', () => {
+		const { container } = render(MediaCard, {
+			props: {
+				imageSrc: 'https://example.com/a.jpg',
+				imageAlt: '封面',
+				footer: (() => null) as never
+			}
+		});
+		expect(container.querySelector('[style*="card-scrim-base"]')).not.toBeNull();
+	});
+
+	it('无图时 footer 不铺深色底（无图卡正文是深色，压深底会读不出来）', () => {
+		const { container } = render(MediaCard, {
+			props: { imageSrc: '', footer: (() => null) as never }
+		});
+		expect(container.querySelector('[style*="card-scrim-base"]')).toBeNull();
+	});
+
 	it('纯文字卡可用 hideWatermark 关闭卡面水印（正文即视觉）', () => {
 		const { container } = render(MediaCard, {
 			props: { imageSrc: '', hideWatermark: true }
