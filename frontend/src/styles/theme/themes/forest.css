@@ -144,6 +144,10 @@
      色值为主题化深色（三主题各自色调），alpha 固定以保证压图白字对比度；组件只消费 token。 */
   --cst-surface-card-scrim-top: linear-gradient(to bottom, rgba(10, 18, 12, 0.86) 0%, rgba(10, 18, 12, 0.64) 40%, transparent 100%);
   --cst-surface-card-scrim-bottom: linear-gradient(to top, rgba(10, 18, 12, 0.94) 0%, rgba(10, 18, 12, 0.86) 30%, rgba(10, 18, 12, 0.64) 60%, transparent 90%);
+  /* 影像统一调色（Photo grade）：把异质照片收敛成同一套视觉语言。
+     forest 亮色：偏自然青绿（降饱和 + 微冷色偏），贴合森林主题。
+     只作用在 <img> 上（容器加 filter 会创建包含块并影响其上的文字/遮罩层）。 */
+  --cst-media-grade-filter: saturate(0.9) contrast(1.05) brightness(1) sepia(0.06) hue-rotate(-6deg);
   /* 无封面占位底（forest 纸面语言：纯色淡底，无渐变） */
   --cst-surface-cover-placeholder: var(--cst-accent-soft-bg);
   --cst-surface-gallery-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.48));
@@ -310,6 +314,10 @@
   --cst-ambient-vignette: rgba(0, 0, 0, 0.20);
   --cst-surface-card-scrim-top: linear-gradient(to bottom, rgba(8, 15, 10, 0.86) 0%, rgba(8, 15, 10, 0.64) 40%, transparent 100%);
   --cst-surface-card-scrim-bottom: linear-gradient(to top, rgba(8, 15, 10, 0.96) 0%, rgba(8, 15, 10, 0.88) 30%, rgba(8, 15, 10, 0.68) 60%, transparent 90%);
+  /* 影像统一调色（Photo grade）：把异质照片收敛成同一套视觉语言。
+     forest 暗色：同色偏再压一档饱和与亮度。
+     只作用在 <img> 上（容器加 filter 会创建包含块并影响其上的文字/遮罩层）。 */
+  --cst-media-grade-filter: saturate(0.86) contrast(1.08) brightness(0.95) sepia(0.07) hue-rotate(-8deg);
 
   /* ── shadcn 桥接（dark，同上）── */
   --cst-background: var(--cst-surface-primary);

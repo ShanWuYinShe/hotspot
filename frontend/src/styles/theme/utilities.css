@@ -90,6 +90,14 @@
     background: var(--cst-surface-card-fallback);
   }
 
+  /* 影像统一调色（Photo grade，Round 20）：把不同来源的照片收敛成同一套视觉语言。
+     只作用在 <img> 元素上 —— 容器加 filter 会创建包含块，其上的文字/遮罩层会被一起
+     变换（压图白字会跟着调色，等于毁掉已验证的对比度）。
+     档位按主题 × 明暗定义在 themes/*.css 的 --cst-media-grade-filter。 */
+  .media-grade {
+    filter: var(--cst-media-grade-filter);
+  }
+
   /* 媒体加载占位脉冲（R17，限时）：慢图/懒加载卡片在图片未就绪时的占位反馈。
      旧实现用 Tailwind animate-pulse（2s / infinite）——首屏之外 lazy 卡的占位也会
      常驻播放（390 移动首页加载完成后实测仍有 7 个 pulse 动画在跑，持续合成耗电），

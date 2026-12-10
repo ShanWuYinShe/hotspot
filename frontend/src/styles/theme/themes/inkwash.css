@@ -138,6 +138,10 @@
      色值为主题化深色（三主题各自色调），alpha 固定以保证压图白字对比度；组件只消费 token。 */
   --cst-surface-card-scrim-top: linear-gradient(to bottom, rgba(22, 18, 14, 0.86) 0%, rgba(22, 18, 14, 0.64) 40%, transparent 100%);
   --cst-surface-card-scrim-bottom: linear-gradient(to top, rgba(22, 18, 14, 0.94) 0%, rgba(22, 18, 14, 0.86) 30%, rgba(22, 18, 14, 0.64) 60%, transparent 90%);
+  /* 影像统一调色（Photo grade）：把异质照片收敛成同一套视觉语言。
+     inkwash 亮色：纸面水墨语言 —— 近乎单色（饱和压到 0.72）+ 微暖偏，照片读成「印在纸上」。
+     只作用在 <img> 上（容器加 filter 会创建包含块并影响其上的文字/遮罩层）。 */
+  --cst-media-grade-filter: saturate(0.72) contrast(1.03) brightness(1.02) sepia(0.1) hue-rotate(-10deg);
   /* 无封面占位底（inkwash 纸面语言：朱砂淡底纯色，无渐变） */
   --cst-surface-cover-placeholder: var(--cst-accent-soft-bg);
   --cst-surface-gallery-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.48));
@@ -303,6 +307,10 @@
   --cst-ambient-vignette: rgba(0, 0, 0, 0.20);
   --cst-surface-card-scrim-top: linear-gradient(to bottom, rgba(18, 14, 11, 0.86) 0%, rgba(18, 14, 11, 0.64) 40%, transparent 100%);
   --cst-surface-card-scrim-bottom: linear-gradient(to top, rgba(18, 14, 11, 0.96) 0%, rgba(18, 14, 11, 0.88) 30%, rgba(18, 14, 11, 0.68) 60%, transparent 90%);
+  /* 影像统一调色（Photo grade）：把异质照片收敛成同一套视觉语言。
+     inkwash 暗色：单色化最强的一档（饱和 0.66），与墨色纸面对齐。
+     只作用在 <img> 上（容器加 filter 会创建包含块并影响其上的文字/遮罩层）。 */
+  --cst-media-grade-filter: saturate(0.66) contrast(1.06) brightness(0.97) sepia(0.12) hue-rotate(-12deg);
 
   /* ── shadcn 桥接（dark，同上）── */
   --cst-background: var(--cst-surface-primary);
