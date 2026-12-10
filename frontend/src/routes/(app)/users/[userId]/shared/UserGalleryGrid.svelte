@@ -42,7 +42,7 @@
 						loading={i < 2 ? 'eager' : 'lazy'}
 						fetchpriority={i < 2 ? 'high' : undefined}
 						decoding="async"
-						class="image-hover-frame__image h-full w-full object-cover"
+						class="image-hover-frame__image media-grade h-full w-full object-cover"
 						use:fadeImage
 					/>
 					{#if g.time}

@@ -164,7 +164,7 @@ const CUSTOM_STEMS = [
 	'scrollbar', 'link-btn', 'header-action', 'input-surface', 'icon-badge',
 	'circle-hover', 'sticky-header', 'ambient-glow', 'tab-item', 'context-rail',
 	'rail-icon', 'eyebrow', 'badge', 'spinner', 'desktop-', 'tablet-', 'content-mode-',
-	'page-canvas', 'no-scrollbar'
+	'page-canvas', 'no-scrollbar', 'media-'
 ];
 
 /** 项目样式层定义的全部 .class 名（含 .svelte 内 scoped <style> 块）。 */

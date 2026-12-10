@@ -22,7 +22,7 @@
 			loading="eager"
 			fetchpriority="high"
 			decoding="async"
-			class="h-full w-full object-cover"
+			class="media-grade h-full w-full object-cover"
 			use:fadeImage
 		/>
 		<div class="absolute inset-0" style="background:var(--cst-surface-cover-scrim);"></div>

@@ -1,5 +1,5 @@
 {
-  "count": 251,
+  "count": 255,
   "combos": [
     "vibrant-light",
     "vibrant-dark",
@@ -247,8 +247,8 @@
         "color": "rgba(22, 35, 58, 1.000)"
       },
       "--cst-text-secondary": {
-        "raw": "#52647F",
-        "color": "rgba(82, 100, 127, 1.000)"
+        "raw": "#47586F",
+        "color": "rgba(71, 88, 111, 1.000)"
       },
       "--cst-text-on-accent": {
         "raw": "#FFFFFF",
@@ -398,6 +398,18 @@
         "raw": "color-mix(in srgb, #C81E4E 80%, #16233A 20%)",
         "color": "rgba(164, 31, 74, 1.000)"
       },
+      "--cst-surface-card-fallback-start": {
+        "raw": "#C8D5EB",
+        "color": "rgba(200, 213, 235, 1.000)"
+      },
+      "--cst-surface-card-fallback-mid": {
+        "raw": "#EEF2F9",
+        "color": "rgba(238, 242, 249, 1.000)"
+      },
+      "--cst-surface-card-fallback": {
+        "raw": "linear-gradient(135deg, #C8D5EB 0%, #EEF2F9 55%, #FFFFFF 100%)",
+        "color": null
+      },
       "--cst-marker-user": {
         "raw": "#2B5EB2",
         "color": "rgba(43, 94, 178, 1.000)"
@@ -451,12 +463,12 @@
         "color": "rgba(240, 244, 250, 1.000)"
       },
       "--cst-content-secondary": {
-        "raw": "#52647F",
-        "color": "rgba(82, 100, 127, 1.000)"
+        "raw": "#47586F",
+        "color": "rgba(71, 88, 111, 1.000)"
       },
       "--cst-navigation-content": {
-        "raw": "#52647F",
-        "color": "rgba(82, 100, 127, 1.000)"
+        "raw": "#47586F",
+        "color": "rgba(71, 88, 111, 1.000)"
       },
       "--cst-navigation-content-active": {
         "raw": "#2B5EB2",
@@ -510,13 +522,21 @@
         "raw": "#EDF3FC",
         "color": "rgba(237, 243, 252, 1.000)"
       },
+      "--cst-palette-card-fallback-start": {
+        "raw": "#C8D5EB",
+        "color": "rgba(200, 213, 235, 1.000)"
+      },
+      "--cst-palette-card-fallback-mid": {
+        "raw": "#EEF2F9",
+        "color": "rgba(238, 242, 249, 1.000)"
+      },
       "--cst-palette-text": {
         "raw": "#16233A",
         "color": "rgba(22, 35, 58, 1.000)"
       },
       "--cst-palette-text-muted": {
-        "raw": "#52647F",
-        "color": "rgba(82, 100, 127, 1.000)"
+        "raw": "#47586F",
+        "color": "rgba(71, 88, 111, 1.000)"
       },
       "--cst-palette-accent-primary": {
         "raw": "#2B5EB2",
@@ -861,10 +881,6 @@
       "--cst-surface-card-scrim-bottom": {
         "raw": "linear-gradient(to top, rgba(8, 12, 22, 0.94) 0%, rgba(8, 12, 22, 0.86) 30%, rgba(8, 12, 22, 0.64) 60%, transparent 90%)",
         "color": null
-      },
-      "--cst-surface-card-fallback": {
-        "raw": "#FFFFFF",
-        "color": "rgba(255, 255, 255, 1.000)"
       },
       "--cst-surface-cover-placeholder": {
         "raw": "#FFFFFF",
@@ -1245,8 +1261,8 @@
         "color": "rgba(241, 245, 249, 1.000)"
       },
       "--cst-text-secondary": {
-        "raw": "#94A3B8",
-        "color": "rgba(148, 163, 184, 1.000)"
+        "raw": "#A3B1C4",
+        "color": "rgba(163, 177, 196, 1.000)"
       },
       "--cst-text-on-accent": {
         "raw": "#0B0E14",
@@ -1396,6 +1412,18 @@
         "raw": "color-mix(in srgb, #F87171 80%, #F1F5F9 20%)",
         "color": "rgba(247, 139, 140, 1.000)"
       },
+      "--cst-surface-card-fallback-start": {
+        "raw": "#273F61",
+        "color": "rgba(39, 63, 97, 1.000)"
+      },
+      "--cst-surface-card-fallback-mid": {
+        "raw": "#1B2A42",
+        "color": "rgba(27, 42, 66, 1.000)"
+      },
+      "--cst-surface-card-fallback": {
+        "raw": "linear-gradient(135deg, #273F61 0%, #1B2A42 55%, #121622 100%)",
+        "color": null
+      },
       "--cst-marker-user": {
         "raw": "#5B9CF6",
         "color": "rgba(91, 156, 246, 1.000)"
@@ -1449,12 +1477,12 @@
         "color": "rgba(23, 31, 49, 1.000)"
       },
       "--cst-content-secondary": {
-        "raw": "#94A3B8",
-        "color": "rgba(148, 163, 184, 1.000)"
+        "raw": "#A3B1C4",
+        "color": "rgba(163, 177, 196, 1.000)"
       },
       "--cst-navigation-content": {
-        "raw": "#94A3B8",
-        "color": "rgba(148, 163, 184, 1.000)"
+        "raw": "#A3B1C4",
+        "color": "rgba(163, 177, 196, 1.000)"
       },
       "--cst-navigation-content-active": {
         "raw": "#5B9CF6",
@@ -1508,13 +1536,21 @@
         "raw": "#0E121B",
         "color": "rgba(14, 18, 27, 1.000)"
       },
+      "--cst-palette-card-fallback-start": {
+        "raw": "#273F61",
+        "color": "rgba(39, 63, 97, 1.000)"
+      },
+      "--cst-palette-card-fallback-mid": {
+        "raw": "#1B2A42",
+        "color": "rgba(27, 42, 66, 1.000)"
+      },
       "--cst-palette-text": {
         "raw": "#F1F5F9",
         "color": "rgba(241, 245, 249, 1.000)"
       },
       "--cst-palette-text-muted": {
-        "raw": "#94A3B8",
-        "color": "rgba(148, 163, 184, 1.000)"
+        "raw": "#A3B1C4",
+        "color": "rgba(163, 177, 196, 1.000)"
       },
       "--cst-palette-accent-primary": {
         "raw": "#5B9CF6",
@@ -1859,10 +1895,6 @@
       "--cst-surface-card-scrim-bottom": {
         "raw": "linear-gradient(to top, rgba(6, 9, 18, 0.96) 0%, rgba(6, 9, 18, 0.88) 30%, rgba(6, 9, 18, 0.68) 60%, transparent 90%)",
         "color": null
-      },
-      "--cst-surface-card-fallback": {
-        "raw": "#121622",
-        "color": "rgba(18, 22, 34, 1.000)"
       },
       "--cst-surface-cover-placeholder": {
         "raw": "#121622",
@@ -2243,8 +2275,8 @@
         "color": "rgba(21, 34, 25, 1.000)"
       },
       "--cst-text-secondary": {
-        "raw": "#3F5547",
-        "color": "rgba(63, 85, 71, 1.000)"
+        "raw": "#354B3D",
+        "color": "rgba(53, 75, 61, 1.000)"
       },
       "--cst-text-on-accent": {
         "raw": "#FFFFFF",
@@ -2394,6 +2426,18 @@
         "raw": "color-mix(in srgb, #A04B37 80%, #152219 20%)",
         "color": "rgba(132, 67, 49, 1.000)"
       },
+      "--cst-surface-card-fallback-start": {
+        "raw": "#C9D7CC",
+        "color": "rgba(201, 215, 204, 1.000)"
+      },
+      "--cst-surface-card-fallback-mid": {
+        "raw": "#E7ECE6",
+        "color": "rgba(231, 236, 230, 1.000)"
+      },
+      "--cst-surface-card-fallback": {
+        "raw": "linear-gradient(135deg, #C9D7CC 0%, #E7ECE6 55%, #F6F7F3 100%)",
+        "color": null
+      },
       "--cst-marker-user": {
         "raw": "#39714F",
         "color": "rgba(57, 113, 79, 1.000)"
@@ -2447,12 +2491,12 @@
         "color": "rgba(233, 238, 232, 1.000)"
       },
       "--cst-content-secondary": {
-        "raw": "#3F5547",
-        "color": "rgba(63, 85, 71, 1.000)"
+        "raw": "#354B3D",
+        "color": "rgba(53, 75, 61, 1.000)"
       },
       "--cst-navigation-content": {
-        "raw": "#3F5547",
-        "color": "rgba(63, 85, 71, 1.000)"
+        "raw": "#354B3D",
+        "color": "rgba(53, 75, 61, 1.000)"
       },
       "--cst-navigation-content-active": {
         "raw": "#39714F",
@@ -2506,13 +2550,21 @@
         "raw": "#F2F3F2",
         "color": "rgba(242, 243, 242, 1.000)"
       },
+      "--cst-palette-card-fallback-start": {
+        "raw": "#C9D7CC",
+        "color": "rgba(201, 215, 204, 1.000)"
+      },
+      "--cst-palette-card-fallback-mid": {
+        "raw": "#E7ECE6",
+        "color": "rgba(231, 236, 230, 1.000)"
+      },
       "--cst-palette-text": {
         "raw": "#152219",
         "color": "rgba(21, 34, 25, 1.000)"
       },
       "--cst-palette-text-muted": {
-        "raw": "#3F5547",
-        "color": "rgba(63, 85, 71, 1.000)"
+        "raw": "#354B3D",
+        "color": "rgba(53, 75, 61, 1.000)"
       },
       "--cst-palette-accent-primary": {
         "raw": "#39714F",
@@ -2857,10 +2909,6 @@
       "--cst-surface-card-scrim-bottom": {
         "raw": "linear-gradient(to top, rgba(10, 18, 12, 0.94) 0%, rgba(10, 18, 12, 0.86) 30%, rgba(10, 18, 12, 0.64) 60%, transparent 90%)",
         "color": null
-      },
-      "--cst-surface-card-fallback": {
-        "raw": "#F6F7F3",
-        "color": "rgba(246, 247, 243, 1.000)"
       },
       "--cst-surface-cover-placeholder": {
         "raw": "color-mix(in srgb, #39714F 10%, transparent)",
@@ -3241,8 +3289,8 @@
         "color": "rgba(232, 241, 233, 1.000)"
       },
       "--cst-text-secondary": {
-        "raw": "#A8BDAE",
-        "color": "rgba(168, 189, 174, 1.000)"
+        "raw": "#B7CDBD",
+        "color": "rgba(183, 205, 189, 1.000)"
       },
       "--cst-text-on-accent": {
         "raw": "#0C1911",
@@ -3392,6 +3440,18 @@
         "raw": "color-mix(in srgb, #D97C5A 80%, #E8F1E9 20%)",
         "color": "rgba(220, 147, 119, 1.000)"
       },
+      "--cst-surface-card-fallback-start": {
+        "raw": "#223A2A",
+        "color": "rgba(34, 58, 42, 1.000)"
+      },
+      "--cst-surface-card-fallback-mid": {
+        "raw": "#1A231C",
+        "color": "rgba(26, 35, 28, 1.000)"
+      },
+      "--cst-surface-card-fallback": {
+        "raw": "linear-gradient(135deg, #223A2A 0%, #1A231C 55%, #161A16 100%)",
+        "color": null
+      },
       "--cst-marker-user": {
         "raw": "#52B878",
         "color": "rgba(82, 184, 120, 1.000)"
@@ -3445,12 +3505,12 @@
         "color": "rgba(26, 37, 29, 1.000)"
       },
       "--cst-content-secondary": {
-        "raw": "#A8BDAE",
-        "color": "rgba(168, 189, 174, 1.000)"
+        "raw": "#B7CDBD",
+        "color": "rgba(183, 205, 189, 1.000)"
       },
       "--cst-navigation-content": {
-        "raw": "#A8BDAE",
-        "color": "rgba(168, 189, 174, 1.000)"
+        "raw": "#B7CDBD",
+        "color": "rgba(183, 205, 189, 1.000)"
       },
       "--cst-navigation-content-active": {
         "raw": "#52B878",
@@ -3504,13 +3564,21 @@
         "raw": "#0E100E",
         "color": "rgba(14, 16, 14, 1.000)"
       },
+      "--cst-palette-card-fallback-start": {
+        "raw": "#223A2A",
+        "color": "rgba(34, 58, 42, 1.000)"
+      },
+      "--cst-palette-card-fallback-mid": {
+        "raw": "#1A231C",
+        "color": "rgba(26, 35, 28, 1.000)"
+      },
       "--cst-palette-text": {
         "raw": "#E8F1E9",
         "color": "rgba(232, 241, 233, 1.000)"
       },
       "--cst-palette-text-muted": {
-        "raw": "#A8BDAE",
-        "color": "rgba(168, 189, 174, 1.000)"
+        "raw": "#B7CDBD",
+        "color": "rgba(183, 205, 189, 1.000)"
       },
       "--cst-palette-accent-primary": {
         "raw": "#52B878",
@@ -3855,10 +3923,6 @@
       "--cst-surface-card-scrim-bottom": {
         "raw": "linear-gradient(to top, rgba(8, 15, 10, 0.96) 0%, rgba(8, 15, 10, 0.88) 30%, rgba(8, 15, 10, 0.68) 60%, transparent 90%)",
         "color": null
-      },
-      "--cst-surface-card-fallback": {
-        "raw": "#161A16",
-        "color": "rgba(22, 26, 22, 1.000)"
       },
       "--cst-surface-cover-placeholder": {
         "raw": "color-mix(in srgb, #52B878 12%, transparent)",
@@ -4239,8 +4303,8 @@
         "color": "rgba(43, 42, 38, 1.000)"
       },
       "--cst-text-secondary": {
-        "raw": "#6B675D",
-        "color": "rgba(107, 103, 93, 1.000)"
+        "raw": "#5D594F",
+        "color": "rgba(93, 89, 79, 1.000)"
       },
       "--cst-text-on-accent": {
         "raw": "#FFFFFF",
@@ -4390,6 +4454,18 @@
         "raw": "color-mix(in srgb, #9E2140 80%, #2B2A26 20%)",
         "color": "rgba(135, 35, 59, 1.000)"
       },
+      "--cst-surface-card-fallback-start": {
+        "raw": "#E8CFC8",
+        "color": "rgba(232, 207, 200, 1.000)"
+      },
+      "--cst-surface-card-fallback-mid": {
+        "raw": "#F5ECE5",
+        "color": "rgba(245, 236, 229, 1.000)"
+      },
+      "--cst-surface-card-fallback": {
+        "raw": "linear-gradient(135deg, #E8CFC8 0%, #F5ECE5 55%, #FBF9F3 100%)",
+        "color": null
+      },
       "--cst-marker-user": {
         "raw": "#A63A2E",
         "color": "rgba(166, 58, 46, 1.000)"
@@ -4443,12 +4519,12 @@
         "color": "rgba(245, 236, 229, 1.000)"
       },
       "--cst-content-secondary": {
-        "raw": "#6B675D",
-        "color": "rgba(107, 103, 93, 1.000)"
+        "raw": "#5D594F",
+        "color": "rgba(93, 89, 79, 1.000)"
       },
       "--cst-navigation-content": {
-        "raw": "#6B675D",
-        "color": "rgba(107, 103, 93, 1.000)"
+        "raw": "#5D594F",
+        "color": "rgba(93, 89, 79, 1.000)"
       },
       "--cst-navigation-content-active": {
         "raw": "#A63A2E",
@@ -4502,13 +4578,21 @@
         "raw": "#F1EDE3",
         "color": "rgba(241, 237, 227, 1.000)"
       },
+      "--cst-palette-card-fallback-start": {
+        "raw": "#E8CFC8",
+        "color": "rgba(232, 207, 200, 1.000)"
+      },
+      "--cst-palette-card-fallback-mid": {
+        "raw": "#F5ECE5",
+        "color": "rgba(245, 236, 229, 1.000)"
+      },
       "--cst-palette-text": {
         "raw": "#2B2A26",
         "color": "rgba(43, 42, 38, 1.000)"
       },
       "--cst-palette-text-muted": {
-        "raw": "#6B675D",
-        "color": "rgba(107, 103, 93, 1.000)"
+        "raw": "#5D594F",
+        "color": "rgba(93, 89, 79, 1.000)"
       },
       "--cst-palette-accent-primary": {
         "raw": "#A63A2E",
@@ -4853,10 +4937,6 @@
       "--cst-surface-card-scrim-bottom": {
         "raw": "linear-gradient(to top, rgba(22, 18, 14, 0.94) 0%, rgba(22, 18, 14, 0.86) 30%, rgba(22, 18, 14, 0.64) 60%, transparent 90%)",
         "color": null
-      },
-      "--cst-surface-card-fallback": {
-        "raw": "#FBF9F3",
-        "color": "rgba(251, 249, 243, 1.000)"
       },
       "--cst-surface-cover-placeholder": {
         "raw": "color-mix(in srgb, #A63A2E 10%, transparent)",
@@ -5237,8 +5317,8 @@
         "color": "rgba(234, 230, 218, 1.000)"
       },
       "--cst-text-secondary": {
-        "raw": "#A8A49A",
-        "color": "rgba(168, 164, 154, 1.000)"
+        "raw": "#B7B3A8",
+        "color": "rgba(183, 179, 168, 1.000)"
       },
       "--cst-text-on-accent": {
         "raw": "#1F1512",
@@ -5388,6 +5468,18 @@
         "raw": "color-mix(in srgb, #DE8496 80%, #EAE6DA 20%)",
         "color": "rgba(224, 152, 164, 1.000)"
       },
+      "--cst-surface-card-fallback-start": {
+        "raw": "#433432",
+        "color": "rgba(67, 52, 50, 1.000)"
+      },
+      "--cst-surface-card-fallback-mid": {
+        "raw": "#2C292A",
+        "color": "rgba(44, 41, 42, 1.000)"
+      },
+      "--cst-surface-card-fallback": {
+        "raw": "linear-gradient(135deg, #433432 0%, #2C292A 55%, #212426 100%)",
+        "color": null
+      },
       "--cst-marker-user": {
         "raw": "#DF7F6A",
         "color": "rgba(223, 127, 106, 1.000)"
@@ -5441,12 +5533,12 @@
         "color": "rgba(46, 42, 43, 1.000)"
       },
       "--cst-content-secondary": {
-        "raw": "#A8A49A",
-        "color": "rgba(168, 164, 154, 1.000)"
+        "raw": "#B7B3A8",
+        "color": "rgba(183, 179, 168, 1.000)"
       },
       "--cst-navigation-content": {
-        "raw": "#A8A49A",
-        "color": "rgba(168, 164, 154, 1.000)"
+        "raw": "#B7B3A8",
+        "color": "rgba(183, 179, 168, 1.000)"
       },
       "--cst-navigation-content-active": {
         "raw": "#DF7F6A",
@@ -5500,13 +5592,21 @@
         "raw": "#1D2022",
         "color": "rgba(29, 32, 34, 1.000)"
       },
+      "--cst-palette-card-fallback-start": {
+        "raw": "#433432",
+        "color": "rgba(67, 52, 50, 1.000)"
+      },
+      "--cst-palette-card-fallback-mid": {
+        "raw": "#2C292A",
+        "color": "rgba(44, 41, 42, 1.000)"
+      },
       "--cst-palette-text": {
         "raw": "#EAE6DA",
         "color": "rgba(234, 230, 218, 1.000)"
       },
       "--cst-palette-text-muted": {
-        "raw": "#A8A49A",
-        "color": "rgba(168, 164, 154, 1.000)"
+        "raw": "#B7B3A8",
+        "color": "rgba(183, 179, 168, 1.000)"
       },
       "--cst-palette-accent-primary": {
         "raw": "#DF7F6A",
@@ -5852,10 +5952,6 @@
         "raw": "linear-gradient(to top, rgba(18, 14, 11, 0.96) 0%, rgba(18, 14, 11, 0.88) 30%, rgba(18, 14, 11, 0.68) 60%, transparent 90%)",
         "color": null
       },
-      "--cst-surface-card-fallback": {
-        "raw": "#212426",
-        "color": "rgba(33, 36, 38, 1.000)"
-      },
       "--cst-surface-cover-placeholder": {
         "raw": "color-mix(in srgb, #DF7F6A 12%, transparent)",
         "color": "rgba(222, 123, 107, 0.122)"
@@ -5999,8 +6095,8 @@
     }
   },
   "meta": {
-    "generatedAt": "2026-11-12T15:49:29.490Z",
-    "commit": "2ffc1f58a",
+    "generatedAt": "2026-12-10T14:12:04.065Z",
+    "commit": "75c9522e3",
     "base": "http://localhost:8888"
   }
 }

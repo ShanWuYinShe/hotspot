@@ -266,7 +266,7 @@
 							loading={imageIndex === 0 ? 'eager' : 'lazy'}
 							fetchpriority={imageIndex === 0 ? 'high' : 'auto'}
 							decoding="async"
-							class="block h-auto w-full object-contain transition-opacity duration-rapid ease-standard {imageFailed ? 'opacity-0' : incomingReady ? 'opacity-100' : 'opacity-0'}"
+							class="media-grade block h-auto w-full object-contain transition-opacity duration-rapid ease-standard {imageFailed ? 'opacity-0' : incomingReady ? 'opacity-100' : 'opacity-0'}"
 							onload={() => onIncomingReady()}
 							onerror={() => {
 								onGalleryImageError();
