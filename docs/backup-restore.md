@@ -157,6 +157,10 @@ internal metadata that is not exposed via the S3 API.
 > （CI `Infra (Compose & Nginx Config)` job 调用）持续校验两条不变量：
 > 有状态服务的数据目录必须挂顶层声明过的具名卷、顶层声明的卷不得「声明了却没人挂」。
 >
+> **巡检兜底**：`scripts/health-check.sh` 的 **2.6 数据卷持久化断言**会在服务器侧每 10 分钟检查
+> postgres/redis/seaweedfs 的数据目录是否挂在具名卷上；挂在匿名卷（Docker 自动创建，64 位十六进制名）
+> 即判失败并告警——「容器在跑、探针全绿，但容器一重建数据就没了」这类状态此前没有任何巡检覆盖。
+>
 > **一次性切换（已在生产部署链路里自动化）**：线上现存媒体仍在旧匿名卷里，直接把容器
 > 换到空的具名卷会让线上媒体全部失联（且新卷没有 bucket，用户上传直接失败）。
 > `scripts/migrate-seaweedfs-volume.sh` 负责这一步：停服把旧卷整体拷进具名卷（filer
