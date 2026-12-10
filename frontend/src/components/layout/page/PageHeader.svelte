@@ -302,7 +302,7 @@ import {
 		lg: 'text-lg',
 		xl: 'text-xl',
 		'2xl': 'text-2xl',
-		'3xl': 'text-3xl font-semibold'
+		'3xl': 'text-3xl font-semibold tracking-display'
 	};
 	const SUBTITLE_SIZE_CLASS: Record<'xxs' | 'xs' | 'sm' | 'md', string> = {
 		xxs: 'text-xxs',

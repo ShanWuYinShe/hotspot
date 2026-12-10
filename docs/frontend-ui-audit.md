@@ -1260,3 +1260,48 @@ axe 的 color-contrast 规则**合成不了「图片 + 兄弟遮罩」** → 压
 - `bun run check` 0 error（三主题变量集合一致 light 118 / dark 96、跨端色值/类名/刻度/氛围/遮罩/水印/Android token 全绿）；
   `bun run test` 全过；
 - `audit:overlay` 在改后实现上 **PASS**（14 页 / 42 处压图文字实测，最小 4.36:1，全部过阈值）。
+
+## 2026-12-10 补充（Round 21：字阶光学分档 + 交互幅度收敛（体系级精修 L4））
+
+### 一、字阶：标题缺光学字距分档
+
+字距此前只有 `tracking-title`（-0.01em）一档，页面级大标题（30px 粗体）与 18~24px 标题共用同一档 ——
+字越大越需要收紧负字距，否则大标题显松散、不精致。新增 `tracking-display`（-0.02em）专用于 ≥24px 标题：
+
+- `PageHeader` 最大档（`3xl`）标题；
+- 群组封面标题（text-2xl / md:text-3xl，有封面与无封面两处）。
+
+实测（群组封面标题 30px/700）：字距 **-0.3px → -0.6px**。
+
+### 二、交互幅度：同一动作在不同上下文幅度不一
+
+| 族 | 原 hover | 原 press | 现 hover | 现 press |
+|---|---|---|---|---|
+| 状态动作（点赞/关注/收藏，17 处 `.hover-action`） | 1.20 | 0.94 | **1.15** | 0.95 |
+| 通用缩放按钮（`.scale-btn`） | 1.10 | 0.94 | 1.10 | 0.94 |
+| 顶栏图标（`.header-action`） | **1.18** | **0.84** | 1.10 | 0.94 |
+| 圆形按钮（`.circle-hover`） | 1.10 | — | 1.10 | — |
+
+三个问题：
+
+1. **动作族 hover 1.20 比鸿蒙激活 pop（1→1.15→1）还大 4%** —— 两端手感不一致；
+2. **顶栏按钮按下去陷到 0.84**，比其它族（0.94）深一截，读起来像「坏掉」而不是「按下」；
+3. 数值散落成 1.10 / 1.18 / 1.20 三档、0.84 / 0.94 两档，写死在各处。
+
+收敛为两族 token（`semantic.css`）：`--cst-hover-scale-action: 1.15`（状态动作，与鸿蒙 pop 同幅）、
+`--cst-hover-scale-control: 1.1`（控件族）、`--cst-press-scale-action: 0.95`、`--cst-press-scale-control: 0.94`。
+四族按钮全部改走 token，不再有裸 `scale(...)`。
+
+### 三、卡片 hover 抬升：主题切换会改变交互物理
+
+`--cst-hover-lift` 此前是 **vibrant 2px / forest·inkwash 0px** —— 换主题后卡片「不浮了」，像换了个 app。
+现统一为 **1px**（三主题一致）：主题差异只体现在阴影与色温（`elevation-button` 为 accent 着色），
+动作幅度保持一致。
+
+### 四、回归与门禁
+
+- `bun run check` 0 error（三主题变量集合一致 light 118 / dark 96、跨端色值/类名/刻度/氛围/遮罩/水印/Android token 全绿；
+  新增的 4 个动效 token 由 `scripts/design-tokens/gen-android.mjs` 以 CSS 为真值重新生成 Android token）；
+- `bun run test` 167 文件 / 1028 用例全过；
+- 构建产物核验：`tracking-display{--tw-tracking:-.02em;letter-spacing:-.02em}` 已生成；
+  动效 token 运行时解析值：hover-lift=1px / scale-action=1.15 / scale-control=1.1 / press-control=0.94。

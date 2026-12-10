@@ -193,11 +193,11 @@
   .card-hover:focus-visible { outline: 2px solid var(--cst-accent-default); outline-offset: 2px; }
   @media (hover: hover) and (pointer: fine) {
     .card-hover:hover {
-      /* 抬升 = 投影加深 + 上浮（量随主题：vibrant 2px / forest 0——纸面反馈
-         由微染+边框承载）：静止档 shadow-raised-md 与旧 hover 档
-         elevation-card 都是 ~10% 淡影，肉眼不可辨（等效无 hover）；
-         elevation-button（accent 18%）才有可感知的浮起。不画外环：
-         卡片已有边框时避免“高亮外再叠一圈”（forest 由边框加深承载）。 */
+      /* 抬升 = 投影加深 + 上浮。位移距离三主题统一（--cst-hover-lift: 1px）：
+         **主题切换不应改变交互物理** —— 此前 vibrant 2px / forest·inkwash 0px，
+         换主题后卡片「不浮了」，像换了个 app。现在主题差异只体现在阴影与色温
+         （elevation-button 为 accent 着色），动作幅度一致。
+         不画外环：卡片已有边框时避免「高亮外再叠一圈」。 */
       /* 保留卡片统一 ring，再做 hover 抬升（原覆盖会吞掉描边） */
       box-shadow: var(--cst-elevation-button), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000) !important;
       transform: translateY(calc(var(--cst-hover-lift, 0px) * -1));
@@ -227,7 +227,7 @@
   .circle-hover:active { transform: scale(0.94); }
   @media (hover: hover) and (pointer: fine) {
     .circle-hover:hover {
-      transform: scale(1.10);
+      transform: scale(var(--cst-hover-scale-control));
       border-color: var(--cst-accent-border) !important;
       box-shadow: var(--cst-elevation-button) !important;
     }
@@ -443,16 +443,16 @@
   /* 行内小图标动作：hover 缩放 1.20（Figma action）、按下 0.94。
      hover 缩放仅 fine pointer 启用（对齐 useHoverConfig withoutHover 契约），
      tap（:active）在所有设备生效。 */
-  .hover-action:active { transform: scale(0.94); transition-duration: var(--cst-motion-instant), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy); }
+  .hover-action:active { transform: scale(var(--cst-press-scale-action)); transition-duration: var(--cst-motion-instant), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy); }
   @media (hover: hover) and (pointer: fine) {
-    .hover-action:hover { transform: scale(1.20); transition-duration: var(--cst-motion-rapid), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy); }
+    .hover-action:hover { transform: scale(var(--cst-hover-scale-action)); transition-duration: var(--cst-motion-rapid), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy); }
   }
 
   /* 圆形图标按钮（ActionIconButton 等）：圆形允许缩放（Figma Make btn 契约 1.10/0.94）。
      hover 缩放仅 fine pointer；tap 全设备。 */
-  .scale-btn:active { transform: scale(0.94); transition-duration: var(--cst-motion-instant); }
+  .scale-btn:active { transform: scale(var(--cst-press-scale-control)); transition-duration: var(--cst-motion-instant); }
   @media (hover: hover) and (pointer: fine) {
-    .scale-btn:hover { transform: scale(1.10); transition-duration: var(--cst-motion-snappy); }
+    .scale-btn:hover { transform: scale(var(--cst-hover-scale-control)); transition-duration: var(--cst-motion-snappy); }
   }
 
   /* 页面级按钮 tap 强度（近邻档位已收敛，5 档以内；对齐 Figma 各页 whileTap 硬编码值） */
@@ -464,9 +464,9 @@
 
   /* 顶栏图标按钮（Figma DesktopLayout HeaderBtn action 契约：hover 1.18 + 背景填充 + tap 0.84，
      覆盖 ActionIconButton 默认的 btn 契约 1.10/0.94）。hover 仅 fine pointer；tap 全设备。 */
-  .header-action:active { transform: scale(0.84); transition-duration: var(--cst-motion-instant), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy); }
+  .header-action:active { transform: scale(var(--cst-press-scale-control)); transition-duration: var(--cst-motion-instant), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy); }
   @media (hover: hover) and (pointer: fine) {
-    .header-action:hover { transform: scale(1.18); transition-duration: var(--cst-motion-rapid), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy); background-color: var(--cst-interactive-hover-fill); }
+    .header-action:hover { transform: scale(var(--cst-hover-scale-control)); transition-duration: var(--cst-motion-rapid), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy), var(--cst-motion-snappy); background-color: var(--cst-interactive-hover-fill); }
   }
 
   /*── 横向滚动渐隐提示（C1）──────────────────────────────────────────
