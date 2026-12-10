@@ -48,7 +48,7 @@
   - 投影：raised 用 `shadow-raised-lg`，panel 用 `shadow-raised-md`，并保留原 1px 描边。
 - 风险：改 `--cst-surface-panel/raised` 会影响若干页面 → 必须过 a11y 对比度矩阵与三主题截图。
 
-### L3 · 压图文字系统（Overlay Type System）—— 可读性即高级感
+### L3 · 压图文字系统（Overlay Type System）—— 可读性即高级感 ✅ 已完成（Round 20 / PR #684）
 
 目标：所有「图上叠字」用**同一套策略**，并把它变成**可测量、可门禁**的契约。
 

@@ -126,11 +126,14 @@
 			{#if !horizontal}
 				<!-- 顶部默认不铺全宽遮罩：角标/徽章（media-badge）自带深色强底；只有
 				     HomeFeedItem 这类顶部压图作者行需要 h-14 局部遮罩（topScrim）。
-				     底部只保留承载标题/作者/操作的局部遮罩（36%），压图白字对比度仍由
-				     主题 scrim-bottom token 保证。 -->
+				     底部压图渐变不再用固定高度遮罩（h-[36%]）：小卡（移动端 174×232）上
+				     标题正好落在遮罩顶缘 —— 那里渐变已接近透明，实测对比度仅 1.2:1（不可读）。
+				     改由 footer 容器自带「贴合内容」的渐变（见下），标题永远落在实底区。 -->
 				{#if topScrim}
 					<div class="pointer-events-none absolute inset-x-0 top-0 h-14" style="background:var(--cst-surface-card-scrim-top);"></div>
 				{/if}
+				<!-- 照片底缘渐隐（画面层）：压图文字的可读性由 footer 自带的贴合式实底承担
+				     （见下），两者并存 —— 固定遮罩只负责让照片底部自然沉下去。 -->
 				<div class="pointer-events-none absolute inset-x-0 bottom-0 h-[36%]" style="background:var(--cst-surface-card-scrim-bottom);"></div>
 			{:else}
 				<div class="pointer-events-none {imageBox}" style="background:var(--cst-surface-media-scrim-card);"></div>
@@ -174,7 +177,16 @@
 				{@render footer({ onImage: hasImage, horizontal })}
 			</div>
 		{:else}
-			<div class="pointer-events-none absolute inset-x-0 bottom-0" data-card-footer>
+			<!-- 贴合内容的压图底：实底覆盖文字区，顶部 28px 渐隐区落在 padding 里。
+			     好处：卡片尺寸/文案行数变化时标题始终在实底上（小卡与大卡通吃）。
+			     仅在**有图**时铺（无图卡的正文是深色，压深底会读不出来）。 -->
+			<div
+				class="pointer-events-none absolute inset-x-0 bottom-0 {hasImage ? 'pt-7' : ''}"
+				style={hasImage
+					? 'background: linear-gradient(to top, var(--cst-surface-card-scrim-base) 0, var(--cst-surface-card-scrim-base) calc(100% - 28px), transparent 100%);'
+					: undefined}
+				data-card-footer
+			>
 				{@render footer({ onImage: hasImage, horizontal })}
 			</div>
 		{/if}
