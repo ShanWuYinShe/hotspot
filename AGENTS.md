@@ -102,6 +102,8 @@ CI 覆盖不到、必须本地/端上验证的：鸿蒙端 `harmonyapp/` 的构�
 
 **Docker 执行端**：默认 daemon 在 WSL（`win-docker` / `DOCKER_HOST=ssh://dsh-wsl`），本机 OrbStack 仅 fallback（手动开启，用完退出）。接远程 dev 栈时 Mac 的 `8888/8025/5432/8081/8333/6379` 由 `win-hotspot-tunnel` 转发，没有该隧道就没有 `http://localhost:8888`；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。带 bind mount 的 compose 必须在 WSL 内执行（`offload sync` 后 `ssh dsh-wsl`），详见 `docker-workflow` skill。
 
+**每轮开工先确认 8888 通到哪套栈**（`~/.agents/bin/win-status` 只读体检，或 `curl -s localhost:8888/healthz` + 核对容器挂载）：本机栈与隧道都占 8888，两者同时在跑时探针命中的未必是正主栈——2026-12-10 曾把本机那套重复栈当成正主跑完整轮验证（结论虽一致但环境不权威）。正主栈 = 远程 WSL 的 `/home/liyou/work/hotspot`（源码以 `git pull --ff-only` 同步，compose 在远端执行）；本机 OrbStack 起栈前先 `win-hotspot-tunnel stop`，用完退出。
+
 | 项目 | 调试方式 | 入口 |
 |------|----------|------|
 | 前端 | docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d | http://localhost:8888（nginx 网关） |
