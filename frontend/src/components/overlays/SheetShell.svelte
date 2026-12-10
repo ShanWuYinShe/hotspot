@@ -94,7 +94,7 @@
 </script>
 
 <div
-	class="flex h-full flex-col bg-surface-primary"
+	class="flex h-full flex-col bg-surface-panel surface-panel-sheen"
 	style={dragOffset > 0 || dragging || isClosing || isSpringingBack
 		? `transform:translateY(${dragOffset}px);transition:transform ${
 				dragging

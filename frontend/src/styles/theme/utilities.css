@@ -90,6 +90,13 @@
     background: var(--cst-surface-card-fallback);
   }
 
+  /* 浮层顶边内高光（Round 20 · L2 材质三档）：顶部一道极淡的亮/暗线，给面板
+     「浮在页面上」的厚度感。用 background-image 叠在任意底色之上，
+     不覆盖元素自身的投影（box-shadow 留给 shadow-modal / shadow-sheet / shadow-menu）。 */
+  .surface-panel-sheen {
+    background-image: linear-gradient(to bottom, var(--cst-surface-panel-highlight), transparent 38%);
+  }
+
   /* 影像统一调色（Photo grade，Round 20）：把不同来源的照片收敛成同一套视觉语言。
      只作用在 <img> 元素上 —— 容器加 filter 会创建包含块，其上的文字/遮罩层会被一起
      变换（压图白字会跟着调色，等于毁掉已验证的对比度）。

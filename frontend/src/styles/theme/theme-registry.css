@@ -20,6 +20,10 @@
   --color-surface-island: var(--cst-surface-island);
   --color-surface-page: var(--cst-surface-page);
   --color-surface-chat: var(--cst-surface-chat);
+  /* 材质三档（Round 20 · L2）：浮层面板档（dialog/sheet/menu/popover）——
+     暗色主题下与画布同色是最早的扁平来源，这里给一档独立表面。 */
+  --color-surface-panel: var(--cst-surface-panel);
+  --color-surface-raised: var(--cst-surface-raised);
   /* 弱化嵌入面：分段控件底轨、置顶行等「比卡片低一档」的静态填充
      （区别于 surface-primary 卡片面与 interactive-hover 交互悬停面） */
   --color-surface-subtle: var(--cst-surface-subtle);
