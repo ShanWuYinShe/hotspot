@@ -2241,3 +2241,14 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - 触发原因：顶部作者行（昵称 + 地点小字）在明亮照片上实测最低 2.54:1（要求 4.5:1），固定 h-14 遮罩在 40% 之后迅速变透、覆盖不住 44~56px 高的作者行。
 - **设计稿状态：待同步**。设计套件画板由代码生成（`scripts/design-kit/*`），本次改动的形态变化需要重跑 `capture-tokens.mjs` → `capture-screens.mjs` → `build-design-spec.mjs` → `build-figma-plugin.mjs`，再在 Figma 桌面端运行「Figma Local Bridge / 设计规范」插件刷新画板；本轮无 Figma 桌面会话，未执行最后一步。
 - 参考数值（暗色 vibrant）：实底 `rgba(6, 9, 18, 0.86)`；亮色 vibrant：`rgba(8, 12, 22, 0.86)`；渐隐长度 20px。
+
+## Figma Variables 同步 · 设计包 token 回填（#691）· 2026-12-11
+
+- **性质**：只更新 Figma **Variables**，未重建画板。
+- **触发**：#691 修好 `build-tokens.mjs` 的静默丢弃后，设计包 token 源补齐（各主题明暗 semantic 47~61 → 98，新增 `surface-panel-highlight`、`surface-card-scrim-base`），但 Figma 侧 Variables 仍停在上一次同步。实测（本地 token 源 ↔ Figma 变量逐值对比）：**缺失 6 个、漂移 43 个**；漂移里最明显的是 `palette-text-muted`（Web 已提对比到 #47586F，Figma 还是旧的 #52647F）与暗色 `surface-panel` / `surface-raised`（现在由 `color-mix` 派生，旧值没跟上）。
+- **通道**：远程 Figma MCP（`use_figma`，session `f0125853-1f28-4ad4-8d82-8b4bbe09ccba`）+「HotSpot Tokens」集合（6 个模式 vibrant/forest/inkwash × light/dark）。
+- **改动**：新增 6 个变量（`palette-card-fallback-start/mid`、`surface-card-fallback-start/mid`、`surface-panel-highlight`、`surface-card-scrim-base`）、更新 43 个漂移变量；集合变量数 127 → **133**。
+- **复核**：回读全部变量与 `docs/design-kit/tokens/themes/*.json` 逐值比对 → **缺失 0 / 漂移 0**（容差 ±1/255、alpha ±0.01）。
+- **视觉核验**：`01 · 设计规范 Design System` 的「02 语义色 / Semantic Colors」（`421:4`）渲染正常，色块随变量更新；已保存命名版本 `变量同步 · 设计包 token 回填（#691）`（file version `2431767886611765591`）。
+- **口径**：变量名 = token 名去掉 `--cst-` 前缀（如 `--cst-surface-panel` → `surface-panel`）；渐变/字符串类 token（28 个，如 `surface-card-fallback` 的渐变、`ambient-*` 渐变）不是 COLOR 变量，不参与逐值同步。
+- **仍未做（需桌面端）**：**画板重建**。#693 把首页整卡作者行改成「贴合内容实底」，属于组件形态变化；规范页里色块的静态 hex 标签也是生成时写入的文本（变量更新后仍显示旧值）。这两项需要重跑 `capture-screens.mjs` → `build-design-spec.mjs` → `build-figma-plugin.mjs`，再在 Figma 桌面端运行「Figma Local Bridge / 设计规范」插件刷新画板。
