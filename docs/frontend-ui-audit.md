@@ -1117,7 +1117,7 @@ Round 17 在前端复检时发现 dev 环境 **SeaweedFS 内全部媒体对象 4
 
 ### 一、环境口径更正（先看这条，避免下轮再踩）
 
-**hotspot 的正主 dev 栈在远程 WSL（192.168.2.3:2222，源码 `/home/liyou/work/hotspot`）**，
+**hotspot 的正主 dev 栈在远程 WSL（<HOST_IP>:2222，源码 `/home/liyou/work/hotspot`）**，
 Mac 侧 `8888/8025/5432/8081/8333/6379` 由 `win-hotspot-tunnel`（launchd `com.chaoset.hotspot-tunnel`）转发。
 本机 OrbStack 只是**兜底**，且启动前必须先 `win-hotspot-tunnel stop`（两者都占 8888）。
 

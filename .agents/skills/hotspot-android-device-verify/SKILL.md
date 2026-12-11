@@ -49,7 +49,7 @@ $ADB -s "$SERIAL" shell getprop ro.build.version.release # 系统版本（与型
 
 ## 环境准备（模拟器兜底路径：Windows 原生 AVD）
 
-本机 Mac 不再跑 Android 模拟器：AVD 在 Windows（`192.168.2.3`），SDK 在
+本机 Mac 不再跑 Android 模拟器：AVD 在 Windows（`<HOST_IP>`），SDK 在
 `C:\Users\liyou\dsh\android`，Mac 侧经 `win-adb`（SSH 隧道 `127.0.0.1:15037` → Windows `5037`）操作。
 本机 `adb`（`$HOME/Library/Android/sdk/platform-tools/adb`）只留给 Mac 真机，**不要**对 Windows AVD 用本机 adb。
 
@@ -57,7 +57,7 @@ $ADB -s "$SERIAL" shell getprop ro.build.version.release # 系统版本（与型
 
 ```bash
 # Windows 计划任务启动（interactive 模式，断开 SSH 也不停；要求 liyou 保持 Windows 登录）
-ssh liyou@192.168.2.3 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
+ssh liyou@<HOST_IP> 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
 
 ~/.local/bin/win-adb devices -l
 ~/.local/bin/win-adb -s emulator-5554 shell getprop sys.boot_completed   # 轮询到 1 即 boot 完成
@@ -71,7 +71,7 @@ ssh liyou@192.168.2.3 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
   `~/.local/bin/win-adb -s emulator-5554 shell dumpsys window | grep "type=statusBars frame"` 应为
   `[0,0][1080,63]`（24dp）；若为 136 则 AVD 档位不对。
 - Windows 侧同一时间只跑一个 Android AVD；用
-  `ssh liyou@192.168.2.3 'schtasks /Query /FO CSV | findstr /I AndroidEmulator'` 确认是否已有实例；
+  `ssh liyou@<HOST_IP> 'schtasks /Query /FO CSV | findstr /I AndroidEmulator'` 确认是否已有实例；
   内存按 Windows 15.9GB 与 AVD 2048（`hw.ramSize=2048`，2GB）计（另见 `android-emulator-debug` skill）。
 
 ## 网络联调（真机走 Mac adb；Windows AVD 走 win-adb）
@@ -146,7 +146,7 @@ curl -s -b /tmp/c.txt -X POST "$BASE/api/v1/comments/create" -H 'Content-Type: a
 
 ```bash
 # Windows 原生 AVD：必须用 Windows adb 停止（Mac adb 的 emu kill 因 console token 不一致会失败）
-ssh liyou@192.168.2.3 '"C:\Users\liyou\dsh\android\sdk\platform-tools\adb.exe" -s emulator-5554 emu kill'
+ssh liyou@<HOST_IP> '"C:\Users\liyou\dsh\android\sdk\platform-tools\adb.exe" -s emulator-5554 emu kill'
 ~/.local/bin/win-adb -s emulator-5554 reverse --remove-all
 $ADB -s "$SERIAL" reverse --remove-all         # 真机（仅真机走查时执行）：清反向转发
 pgrep -fl 'GradleDaemon|KotlinCompileDaemon'   # 应为空（构建一律 --no-daemon）
