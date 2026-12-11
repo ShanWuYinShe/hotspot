@@ -48,7 +48,7 @@ node scripts/design-kit/render-preview.mjs --mode vibrant-light
 2. 菜单 `Plugins → Development → Import plugin from manifest…`，选择本包 `figma-plugin/manifest.json`；
 3. 运行插件 `HotSpot Design Kit`，等待完成（首次约 30–90 秒，会生成 4 个页面）：
    - `01 · 设计规范 Design System`：6 个主题模式面板、语义色板、字号/圆角、组件库（按钮/输入/徽章/Tabs/列表行/卡片/底部导航/弹层/Toast/空态）；
-   - `02 · 移动端 Mobile`（390×844）、`03 · 平板端 Tablet`（834×1112）、`04 · 桌面端 Desktop`（1440×900），每页 35 个页面 frame；
+   - `02 · 移动端 Mobile`（390×891 = 844 视口 + 47 状态栏）、`03 · 平板端 Tablet`（834×1136 = 1112 + 24）、`04 · 桌面端 Desktop`（1440×900），每页 36 个页面 frame；
 4. 主题/明暗切换：右侧 **Variables** 面板 → `HotSpot Tokens` 集合 → 切换 mode（`vibrant-light` / `vibrant-dark` / `forest-light` / `forest-dark` / `inkwash-light` / `inkwash-dark`），全文件即时换肤；也可对单个 frame 设置显式 mode 覆盖。
 5. 重新生成：改完代码重跑上面的脚本，再运行一次插件；插件会重建三个设备页（设计规范页也会刷新），Variables 保持同名复用。
 
