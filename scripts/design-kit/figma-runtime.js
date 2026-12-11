@@ -800,11 +800,12 @@ function reconcileScreenNodes(nodes, screen) {
 }
 
 async function buildScreen(parent, screen, x, y) {
+  var inset = SAFE_TOP[screen.device] || 0;
   var frame = figma.createFrame();
   parent.appendChild(frame);
   frame.name = screen.title + '  ·  ' + screen.route;
   frame.x = x; frame.y = y;
-  frame.resize(screen.w, screen.h);
+  frame.resize(screen.w, screen.h + inset);
   frame.clipsContent = true;
   frame.fills = [solidPaint('surface-page', 1)];
   var clipCache = {};
@@ -837,7 +838,27 @@ async function buildScreen(parent, screen, x, y) {
     await addHomeIndicator(frame, isDarkHeader);
   }
 
+  if (inset > 0) applySafeTopInset(frame, screen.w, screen.h, inset);
   return frame;
+}
+
+// 顶部安全区：设计稿规范画板 = 抓取视口高度 + 状态栏 inset（移动 47 / 平板 24），
+// 内容整体下移、状态栏区由页面背景铺满，避免标题压进系统状态栏。
+var SAFE_TOP = { mobile: 47, tablet: 24, desktop: 0 };
+
+function applySafeTopInset(frame, w, srcH, inset) {
+  var kids = frame.children.slice();
+  for (var i = 0; i < kids.length; i++) {
+    var c = kids[i];
+    var isFullBleed = Math.abs(c.x) < 2 && Math.abs(c.y) < 2 &&
+      c.width >= w - 2 && c.height >= srcH - 2;
+    if (isFullBleed) {
+      try { c.resize(w, srcH + inset); } catch (e) {}
+      c.y = 0;
+    } else {
+      c.y = c.y + inset;
+    }
+  }
 }
 
 function isCustomizedFrame(node) {
@@ -899,7 +920,7 @@ async function buildScreensPage(page, device) {
     var screen = screens[i];
     var x = startX + col * (screen.w + gapX);
     var y = startY + row * (rowH + gapY);
-    if (col === 0) rowH = screen.h;
+    if (col === 0) rowH = screen.h + (SAFE_TOP[device] || 0);
 
     var existing = existingMap[screen.title] || existingMap[screen.title + '  ·  ' + screen.route];
     if (existing && isCustomizedFrame(existing)) {
@@ -938,6 +959,15 @@ async function buildScreensPage(page, device) {
         }
         if (!hasHome && screen.device === 'mobile') {
           await addHomeIndicator(existing, false);
+        }
+
+        // 4. 顶部状态栏安全区：画板扩高到「视口高 + inset」，内容整体下移
+        var insetP = SAFE_TOP[screen.device] || 0;
+        var targetH = screen.h + insetP;
+        if (Math.abs(existing.height - targetH) > 1) {
+          var oldH = existing.height;
+          existing.resize(existing.width, targetH);
+          if (targetH > oldH) applySafeTopInset(existing, screen.w, oldH, targetH - oldH);
         }
       } catch (e) {}
       continue;
