@@ -12,7 +12,7 @@
 远程正主栈 7 容器 healthy、后端已按 Go 1.26.12 重建、三个浏览器门禁待本轮复跑结果（见 §五）。
 
 - **无在途 PR**（本文档即由 PR #688 合入，合并后不应再有红灯 PR）；
-- **唯一等人操作**：Figma 桌面端运行插件刷新画板 / Variables（链路见 §七）。
+- **唯一等人操作**：Figma 桌面端运行插件**刷新画板**（Variables 已于 2026-12-11 用远程 MCP 同步到位，133 变量 / 0 漂移；链路见 §七）。
 
 ## 二、环境事实（最容易踩的一节）
 
@@ -131,17 +131,18 @@ bun run audit:ui        # 聚合入口（qa + a11y + touch + keyboard + permissi
 rebase 到最新 main → CI 全绿 → `gh pr merge 688 --rebase --delete-branch`。
 （原 CI 红是因为旧基线 govulncheck 的标准库漏洞，main 已用 Go 1.26.12 修掉。）
 
-### 7.2 需要人操作：Figma 稿件与 Variables 同步
+### 7.2 需要人操作：Figma 画板刷新
 
-设计稿**由代码生成**（`scripts/design-kit/*`）。token 源已在 #691 收敛（六套产物 semantic 98、runtime.json 262 变量），
-剩下的画板/Variables 更新需要在桌面端执行：
+设计稿**由代码生成**（`scripts/design-kit/*`）。token 源已在 #691 收敛（六套产物 semantic 98、runtime.json 262 变量）；
+**Figma Variables 已于 2026-12-11 同步**（远程 Figma MCP `use_figma`：新增 6 / 更新 43，集合 127 → 133，回读复核缺失 0 / 漂移 0，见 `docs/figma-change-log.md`）。
+**只剩画板重建需要桌面端**：
 
 ```bash
 node scripts/design-kit/capture-tokens.mjs        # 抓 6 主题模式 token 运行时值
 node scripts/design-kit/capture-screens.mjs        # 抓页面盒模型/文字/图片/阴影（耗时长）
 node scripts/design-kit/build-design-spec.mjs      # 生成设计规格（.workwork，不入库）
 node scripts/design-kit/build-figma-plugin.mjs     # 打包 Figma 插件
-# 然后：Figma 桌面端运行「Figma Local Bridge / 设计规范」插件刷新画板与 Variables
+# 然后：Figma 桌面端运行「Figma Local Bridge / 设计规范」插件刷新画板
 # 最后：docs/figma-change-log.md 记录本次同步
 ```
 
