@@ -2252,3 +2252,18 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **视觉核验**：`01 · 设计规范 Design System` 的「02 语义色 / Semantic Colors」（`421:4`）渲染正常，色块随变量更新；已保存命名版本 `变量同步 · 设计包 token 回填（#691）`（file version `2431767886611765591`）。
 - **口径**：变量名 = token 名去掉 `--cst-` 前缀（如 `--cst-surface-panel` → `surface-panel`）；渐变/字符串类 token（28 个，如 `surface-card-fallback` 的渐变、`ambient-*` 渐变）不是 COLOR 变量，不参与逐值同步。
 - **仍未做（需桌面端）**：**画板重建**。#693 把首页整卡作者行改成「贴合内容实底」，属于组件形态变化；规范页里色块的静态 hex 标签也是生成时写入的文本（变量更新后仍显示旧值）。这两项需要重跑 `capture-screens.mjs` → `build-design-spec.mjs` → `build-figma-plugin.mjs`，再在 Figma 桌面端运行「Figma Local Bridge / 设计规范」插件刷新画板。
+## 画板全量重建 · 2026-12-12
+
+- **触发**：#693 把首页作者行改成「贴合内容实底」、#691 补齐 token 之后，设计稿一直没重建；本轮用设计包管线全量重抓 + 重跑插件。
+- **抓取链路两处真缺陷（`scripts/design-kit/capture-screens.mjs`）**：
+  1. **账号混用**：此前所有应用页都用管理员账号抓，而管理员没有私聊/群会话，`/messages`、私聊、群聊、群详情全部掉进「还没有会话」空态（抓取图 `.workwork/design-kit/shots/mobile/messages.png` 可复现）。改用户侧 22 页用 `qa@hotspot.local`、管理后台 10 页用 `admin@hotspot.local`。
+  2. **登录靠 Enter 会失效**：SSR 先渲染表单、Svelte 未水合时 `fill + Enter` 会被吞——后端无 `/auth/login` 请求、页面停在 `/login`（日志：只有 `auth/session` 与 `refresh_token`，没有 login）。改为等表单出现后 `form.requestSubmit()` 原生提交 + 最多 3 次重试。
+  - 另补 `me-shares`（我的分享）路由：画板一直存在，但抓取清单漏了它，重建时会被丢掉。
+- **重建统计**：`capture-screens` 抓 108 屏（36 × 3 端，含 `我的分享`）→ `spec.json` 108 screens / 10,881 nodes / 223 svgs → 插件 `code.js` 2.0 MB；Figma 侧重建 108 个画板（三端各 36）+ 规范页；删除 18 个历史重复画板（`934/935/950/951:*` 旧消息/会话/群详情稿、`971/973:*` 旧我的分享、旧首页 `33:*`）。
+- **复核**：三端各 36 个规格画板齐全、**缺失 0 / 同路由重复 0 / 画板矩形重叠 0**；消息页恢复为有会话态（阿禾 / Mika / 回龙窝胶片会 / 野原），首页作者行随代码改为实底压图（截图见 PR）。
+- **命名版本**：`画板全量重建 · 设计包同步 (2026-12-12)`。
+- 巡检（`audit-figma-design.js`，桥内执行，142 屏）：**pass=false，160 违规 / 33 警告**。与重建前基线（108 条，change-log 2026-12-06 记录）对比：
+  - 改善：`hardcoded-color` 67 → 44；
+  - 新增类别（生成态未做人工精修，属本次重建的已知代价）：`header-center` 21、`safe-area-top` 15 → 40、`tab-row-baseline` 10、`card-chip-edge` 12、`card-text-edge` 2；
+  - **规则与实现冲突**：`overlay-missing-glass` 12 命中的正是首页新卡的「深色实底压图」（#693 的设计选择）——该规则仍按旧「浅色主题白玻璃条」判定，需随实现更新；本轮不改规则，记录为后续项。
+  - 结论：**本 PR 不以巡检归零为前提**（重建目标是画板与代码同源）；巡检遗留项按规则逐条治理另立事项。
