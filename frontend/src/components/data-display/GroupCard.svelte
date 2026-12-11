@@ -67,7 +67,7 @@
 {#snippet compactFooter({ onImage, horizontal }: { onImage: boolean; horizontal: boolean })}
 	{@const onCover = onImage && !horizontal}
 	<div class="p-3.5 sm:p-4">
-		<p class="line-clamp-1 text-md font-semibold {onCover ? 'text-content-inverse' : 'text-text-primary'}">{group.name}</p>
+		<p data-overlay-text="group-name" class="line-clamp-1 text-md font-semibold {onCover ? 'text-content-inverse' : 'text-text-primary'}">{group.name}</p>
 		<div class="mt-1.5 flex items-center justify-between gap-2 text-xs tabular-nums {onCover ? 'text-content-inverse opacity-emphasis' : 'text-text-secondary'}">
 			<div class="flex items-center gap-1.5 min-w-0">
 				{#if group.avatars.length > 0}
@@ -148,7 +148,7 @@
 		{#if featured}
 			<div class="flex h-full items-center gap-4 p-4 sm:p-5">
 				<div class="min-w-0 flex-1">
-					<p class="text-lg font-semibold {onCover ? 'text-content-inverse' : 'text-text-primary'}">{group.name}</p>
+					<p data-overlay-text="group-name" class="text-lg font-semibold {onCover ? 'text-content-inverse' : 'text-text-primary'}">{group.name}</p>
 					<p class="mt-1 truncate text-sm {onCover ? 'text-content-inverse opacity-emphasis' : 'text-text-secondary'}">{group.desc}</p>
 					<div class="mt-2.5 flex flex-wrap items-center gap-3 text-sm tabular-nums {onCover ? 'text-content-inverse opacity-emphasis' : 'text-text-secondary'}">
 						<span class="flex items-center gap-1 shrink-0">

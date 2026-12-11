@@ -33,7 +33,7 @@
 				</span>
 			{/if}
 			<!-- 页面唯一 h1 由 DetailHeader 承担；群名视觉标题降为 h2，避免 h1=2 -->
-			<h2 class="mt-2.5 text-2xl md:text-3xl font-bold tracking-display text-content-inverse drop-shadow-sm">{detail.name}</h2>
+			<h2 data-overlay-text="group-cover-title" class="mt-2.5 text-2xl md:text-3xl font-bold tracking-display text-content-inverse drop-shadow-sm">{detail.name}</h2>
 		</div>
 	</div>
 {:else}

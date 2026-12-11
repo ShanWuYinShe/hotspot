@@ -75,7 +75,7 @@
 
 				{#snippet footer({ onImage }: { onImage: boolean; horizontal: boolean })}
 					<div class="px-2.5 pb-2.5 pt-2">
-						<p class="truncate text-sm font-semibold {onImage ? 'text-content-inverse drop-shadow-xs' : 'text-text-primary'}">{g.name}</p>
+						<p data-overlay-text="carousel-group-name" class="truncate text-sm font-semibold {onImage ? 'text-content-inverse drop-shadow-xs' : 'text-text-primary'}">{g.name}</p>
 						<div class="mt-1 flex items-center justify-between gap-1">
 							<span class="flex min-w-0 items-center gap-1 text-xs tabular-nums {onImage ? 'text-content-inverse/80' : 'text-text-secondary'}">
 								<Users class="size-3.5 shrink-0" strokeWidth={2} />

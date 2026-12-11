@@ -57,11 +57,13 @@ echo "输出：$OUT"
 ensure_login
 echo "SCAN_LOGGED_IN=$SCAN_LOGGED_IN"
 
-# 压图文字主要出现在：信息流整卡、群组封面、瞬间画廊、个人页画廊
+# 压图文字主要出现在：信息流整卡、附近枢纽（群组轮播）、附近群组、附近瞬间、群组封面、瞬间详情、个人页画廊
+# Round 23 起按承载元素的 data-overlay-text 策展（见 scripts/lib/overlay-contrast-scan.js），
+# 页单必须覆盖到每一类策展面，否则 REQUIRED 覆盖校验会判 FAIL。
 if [ -n "$PAGES_CSV" ]; then
   IFS=',' read -r -a PAGES <<< "$PAGES_CSV"
 else
-  PAGES=("/" "/nearby/moments" "/me/moments" "/groups/group_seed_1" "/groups/group_97f0dbb8e57e69bd6ccf1cbe" "/moments/moment_seed_01" "/users/user_seed_lumos")
+  PAGES=("/" "/nearby" "/nearby/moments" "/nearby/groups" "/me/moments" "/groups/group_seed_1" "/groups/group_97f0dbb8e57e69bd6ccf1cbe" "/moments/moment_seed_01" "/users/user_seed_lumos")
 fi
 if [ "$LIMIT" -gt 0 ]; then
   PAGES=("${PAGES[@]:0:$LIMIT}")
@@ -100,7 +102,9 @@ for route in "${PAGES[@]}"; do
   done
 done
 
-"$RUNNER" "$SCRIPT_DIR/lib/overlay-contrast-summary.mjs" "$OUT"
+# 覆盖校验：策展面必须每一类都真的测到（「没测到」与「没有违规」必须区分开）。
+REQUIRED="feed-title,feed-author,moment-title,moment-author,group-name,carousel-group-name,group-cover-title"
+"$RUNNER" "$SCRIPT_DIR/lib/overlay-contrast-summary.mjs" "$OUT" --required "$REQUIRED"
 RC=$?
 echo "完成：$OUT"
 exit "$RC"
