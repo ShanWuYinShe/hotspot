@@ -2225,3 +2225,12 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - 巡检（`audit-figma-design.js`）：108 条，与上次记录的基线同量级；本次改动节点（87:4003 / 754:33 / 87:3282 / 87:3283）零命中，无新增规则。
 - 截图核验（`exportAsync` 2x）：87:3995 选中态已为实底白字；87:3257 占位砖为 4:5、文案居中。
 - 命名版本：`细节精修版 · 内容链卡片与筛选选中态 (12月6日 00:12)`。
+
+## 设计包 token 源重生成（非画板变更）· 2026-12-11
+
+- 性质：仅重生成设计包 token 源（`docs/design-kit/tokens.json`、`tokens/themes/*.json`、`tokens/runtime.json`、`ui-kit.html`），修生成器 `build-tokens.mjs` 的静默丢弃缺陷并新增漂移门禁；本次未修改任何 Figma 画板或变量。
+- 根因与恢复：生成器此前只解整值 `var()`，`color-mix(...)` 与含 `var()` 的 `linear-gradient(...)` 被静默丢弃。本次修复后：三主题暗色 `--cst-surface-panel` / `--cst-surface-raised` 恢复进产物，`--cst-surface-card-fallback` 以渐变字符串（`$type: string`）保留；dark 级联补回 light 块独有 token（如 `--cst-surface-subtle`），`var()` fallback 展开（如 `--cst-border-card-menu`）；全部命中过滤的 `color-mix` 预设档位（`accent-soft-bg`、状态/marker 的 bg/border/glow、导航玻璃色等）一并进产物，各主题明暗 semantic 数量 47~61 → 98。
+- 新增进产物（此前从未生成）：`--cst-surface-panel-highlight`、`--cst-surface-card-scrim-base`（三主题 × 明暗齐全）。
+- `runtime.json`：旧快照抓于 commit `75c9522e3`（255 个变量）；本次经 dev 栈 `http://localhost:8888` 用 `capture-tokens.mjs` 重抓，`meta.commit=fa82e879a`，共 262 个变量，关键派生色与离线独立计算在 ±1 舍入内一致。
+- 门禁：`scripts/check-design-kit-tokens.mjs` 离线重生成比对 `tokens.json`/`global.json`/`themes/*.json`，已挂 CI `Frontend (SvelteKit)` job；`runtime.json` 因需浏览器不入自动门禁。
+- Figma 画板刷新现状：画板与 Variables 同步仍需在桌面端运行 Local Bridge 插件（或具备 Figma 工具的会话）把新 token 推入 Variables；本次未运行插件，Figma 侧 Variables 尚未更新，待桌面端会话执行后另行记录。

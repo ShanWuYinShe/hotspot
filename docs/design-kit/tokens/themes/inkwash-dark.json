@@ -14,6 +14,14 @@
         "$type": "color",
         "$value": "#1D2022"
       },
+      "card-fallback-start": {
+        "$type": "color",
+        "$value": "#433432"
+      },
+      "card-fallback-mid": {
+        "$type": "color",
+        "$value": "#2C292A"
+      },
       "text": {
         "$type": "color",
         "$value": "#EAE6DA"
@@ -232,9 +240,41 @@
         "$type": "color",
         "$value": "#D6A54E"
       },
+      "text-accent-on-soft": {
+        "$type": "color",
+        "$value": "rgba(225, 148, 128, 1.000)"
+      },
+      "text-status-online-on-soft": {
+        "$type": "color",
+        "$value": "rgba(151, 188, 164, 1.000)"
+      },
+      "text-status-warning-on-soft": {
+        "$type": "color",
+        "$value": "rgba(218, 178, 106, 1.000)"
+      },
+      "text-status-danger-on-soft": {
+        "$type": "color",
+        "$value": "rgba(224, 152, 164, 1.000)"
+      },
+      "surface-card-fallback-start": {
+        "$type": "color",
+        "$value": "#433432"
+      },
+      "surface-card-fallback-mid": {
+        "$type": "color",
+        "$value": "#2C292A"
+      },
+      "surface-card-fallback": {
+        "$type": "string",
+        "$value": "linear-gradient(135deg, #433432 0%, #2C292A 55%, #212426 100%)"
+      },
       "field-bg": {
         "$type": "color",
         "$value": "#212426"
+      },
+      "field-bg-disabled": {
+        "$type": "color",
+        "$value": "rgba(49, 52, 52, 1.000)"
       },
       "field-border": {
         "$type": "color",
@@ -250,11 +290,19 @@
       },
       "surface-panel": {
         "$type": "color",
-        "$value": "#212426"
+        "$value": "rgba(53, 55, 56, 1.000)"
       },
       "surface-raised": {
         "$type": "color",
-        "$value": "#212426"
+        "$value": "rgba(61, 63, 63, 1.000)"
+      },
+      "surface-panel-highlight": {
+        "$type": "color",
+        "$value": "rgba(255, 255, 255, 0.07)"
+      },
+      "surface-hover": {
+        "$type": "color",
+        "$value": "rgba(46, 42, 43, 1.000)"
       },
       "content-secondary": {
         "$type": "color",
@@ -271,6 +319,18 @@
       "navigation-active-indicator": {
         "$type": "color",
         "$value": "#DF7F6A"
+      },
+      "surface-navigation-hover": {
+        "$type": "color",
+        "$value": "rgba(49, 50, 51, 1.000)"
+      },
+      "surface-navigation-active": {
+        "$type": "color",
+        "$value": "rgba(76, 52, 48, 1.000)"
+      },
+      "surface-navigation-active-hover": {
+        "$type": "color",
+        "$value": "rgba(92, 60, 55, 1.000)"
       },
       "border-subtle": {
         "$type": "color",
@@ -304,21 +364,97 @@
         "$type": "color",
         "$value": "100%"
       },
-      "surface-card-scrim-top": {
+      "surface-island": {
         "$type": "color",
-        "$value": "linear-gradient(to bottom, rgba(18, 14, 11, 0.86) 0%, rgba(18, 14, 11, 0.64) 40%, transparent 100%)"
+        "$value": "rgba(45, 48, 49, 1.000)"
       },
-      "surface-card-scrim-bottom": {
+      "accent-soft-bg": {
         "$type": "color",
-        "$value": "linear-gradient(to top, rgba(18, 14, 11, 0.96) 0%, rgba(18, 14, 11, 0.88) 30%, rgba(18, 14, 11, 0.68) 60%, transparent 90%)"
+        "$value": "rgba(223, 127, 106, 0.120)"
       },
-      "surface-card-fallback": {
+      "accent-border-soft": {
         "$type": "color",
-        "$value": "#212426"
+        "$value": "rgba(223, 127, 106, 0.300)"
+      },
+      "status-online-bg": {
+        "$type": "color",
+        "$value": "rgba(130, 178, 151, 0.140)"
+      },
+      "status-online-border": {
+        "$type": "color",
+        "$value": "rgba(130, 178, 151, 0.280)"
+      },
+      "status-danger-bg": {
+        "$type": "color",
+        "$value": "rgba(222, 132, 150, 0.140)"
+      },
+      "status-danger-border": {
+        "$type": "color",
+        "$value": "rgba(222, 132, 150, 0.280)"
+      },
+      "status-warning-bg": {
+        "$type": "color",
+        "$value": "rgba(214, 165, 78, 0.140)"
+      },
+      "status-warning-border": {
+        "$type": "color",
+        "$value": "rgba(214, 165, 78, 0.280)"
+      },
+      "marker-user-bg": {
+        "$type": "color",
+        "$value": "rgba(223, 127, 106, 0.140)"
+      },
+      "marker-user-border": {
+        "$type": "color",
+        "$value": "rgba(223, 127, 106, 0.300)"
+      },
+      "marker-user-glow": {
+        "$type": "color",
+        "$value": "rgba(223, 127, 106, 0.500)"
+      },
+      "marker-group-bg": {
+        "$type": "color",
+        "$value": "rgba(127, 168, 139, 0.140)"
+      },
+      "marker-group-border": {
+        "$type": "color",
+        "$value": "rgba(127, 168, 139, 0.300)"
+      },
+      "marker-group-glow": {
+        "$type": "color",
+        "$value": "rgba(127, 168, 139, 0.500)"
+      },
+      "marker-moment-bg": {
+        "$type": "color",
+        "$value": "rgba(200, 155, 90, 0.140)"
+      },
+      "marker-moment-border": {
+        "$type": "color",
+        "$value": "rgba(200, 155, 90, 0.300)"
+      },
+      "marker-moment-glow": {
+        "$type": "color",
+        "$value": "rgba(200, 155, 90, 0.500)"
+      },
+      "ambient-glow-1": {
+        "$type": "color",
+        "$value": "rgba(223, 127, 106, 0.070)"
+      },
+      "ambient-glow-2": {
+        "$type": "color",
+        "$value": "rgba(234, 230, 218, 0.040)"
       },
       "border": {
         "$type": "color",
         "$value": "rgba(234, 230, 218, 0.16)"
+      },
+      "surface-nav-glass": {
+        "$type": "color",
+        "$value": "rgba(53, 55, 56, 0.920)"
+      },
+      "border-nav-glass": {
+        "$type": "color",
+        "$value": "rgba(223, 127, 106, 0.160)"
       },
       "surface-scrim": {
         "$type": "color",
@@ -328,17 +464,93 @@
         "$type": "color",
         "$value": "rgba(0, 0, 0, 0.42)"
       },
-      "text-on-status": {
+      "border-inverse": {
         "$type": "color",
-        "$value": "#1F1512"
+        "$value": "rgba(255, 255, 255, 0.25)"
+      },
+      "content-inverse": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "content-inverse-muted": {
+        "$type": "color",
+        "$value": "rgba(255, 255, 255, 0.70)"
+      },
+      "content-inverse-secondary": {
+        "$type": "color",
+        "$value": "rgba(255, 255, 255, 0.80)"
       },
       "content-on-marker": {
         "$type": "color",
         "$value": "#1F1512"
       },
+      "text-on-status": {
+        "$type": "color",
+        "$value": "#1F1512"
+      },
+      "surface-glass-badge": {
+        "$type": "color",
+        "$value": "rgba(255, 255, 255, 0.18)"
+      },
+      "surface-subtle": {
+        "$type": "color",
+        "$value": "rgba(49, 52, 52, 1.000)"
+      },
+      "surface-toggle-off": {
+        "$type": "color",
+        "$value": "rgba(120, 120, 128, 0.22)"
+      },
+      "surface-toggle-thumb": {
+        "$type": "color",
+        "$value": "rgba(53, 55, 56, 1.000)"
+      },
+      "surface-media-scrim-card": {
+        "$type": "string",
+        "$value": "linear-gradient(to top, rgba(0, 0, 0, 0.28), transparent 60%)"
+      },
+      "surface-media-scrim-strong": {
+        "$type": "color",
+        "$value": "rgba(0, 0, 0, 0.55)"
+      },
+      "surface-cover-scrim": {
+        "$type": "string",
+        "$value": "linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 65%)"
+      },
+      "surface-card-scrim-top": {
+        "$type": "string",
+        "$value": "linear-gradient(to bottom, rgba(18, 14, 11, 0.86) 0%, rgba(18, 14, 11, 0.64) 40%, transparent 100%)"
+      },
+      "surface-card-scrim-bottom": {
+        "$type": "string",
+        "$value": "linear-gradient(to top, rgba(18, 14, 11, 0.96) 0%, rgba(18, 14, 11, 0.88) 30%, rgba(18, 14, 11, 0.68) 60%, transparent 90%)"
+      },
+      "surface-card-scrim-base": {
+        "$type": "color",
+        "$value": "rgba(18, 14, 11, 0.86)"
+      },
+      "surface-cover-placeholder": {
+        "$type": "color",
+        "$value": "rgba(223, 127, 106, 0.120)"
+      },
+      "surface-gallery-scrim": {
+        "$type": "string",
+        "$value": "linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.48))"
+      },
+      "surface-gallery-label": {
+        "$type": "color",
+        "$value": "rgba(0, 0, 0, 0.46)"
+      },
+      "surface-map-control": {
+        "$type": "color",
+        "$value": "rgba(255, 255, 255, 0.20)"
+      },
       "surface-card-menu": {
         "$type": "color",
         "$value": "#212426"
+      },
+      "border-card-menu": {
+        "$type": "color",
+        "$value": "rgba(234, 230, 218, 0.16)"
       }
     }
   }
