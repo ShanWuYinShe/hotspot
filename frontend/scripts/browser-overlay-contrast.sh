@@ -57,6 +57,12 @@ echo "输出：$OUT"
 ensure_login
 echo "SCAN_LOGGED_IN=$SCAN_LOGGED_IN"
 
+# 固定浏览锚点到 dev 种子城市（徐州·回龙窝，见 backend-go/internal/seed/specs_groups.go）。
+# 附近页的群组卡/群组轮播只有「带封面图的群」才渲染压图文字；默认锚点来自上一个会话
+# 写在 localStorage 的 hotspot_last_location（实测是济源，5km 内只有无封面的走查测试群），
+# 不固定锚点则 group-name / carousel-group-name 在门禁里结构性不可测（探针 skip=no-image）。
+ab eval "localStorage.setItem('hotspot_last_location', JSON.stringify({lat:34.2578,lng:117.1817,name:'回龙窝'}))" >/dev/null 2>&1
+
 # 压图文字主要出现在：信息流整卡、附近枢纽（群组轮播）、附近群组、附近瞬间、群组封面、瞬间详情、个人页画廊
 # Round 23 起按承载元素的 data-overlay-text 策展（见 scripts/lib/overlay-contrast-scan.js），
 # 页单必须覆盖到每一类策展面，否则 REQUIRED 覆盖校验会判 FAIL。
@@ -83,11 +89,15 @@ for route in "${PAGES[@]}"; do
       printf '{"route":"%s","viewport":"%s","error":"open-fail"}\n' "$route" "$vname" >> "$OUT/raw/overlay.jsonl"
       continue
     fi
-    ab wait 1500 >/dev/null 2>&1
-    # 滚动到底，触发懒加载的真实照片（否则测到的是占位面）
-    ab eval "window.scrollTo(0, document.body.scrollHeight)" >/dev/null 2>&1
     ab wait 1200 >/dev/null 2>&1
-    ab eval "window.scrollTo(0, 0)" >/dev/null 2>&1
+    # 懒加载预热：本应用的路由滚动 owner 是内容列元素而不是 window，window.scrollTo 对只读 body 无效，
+    # 折叠区图片不会加载 → 压图文字被探针记成 skip=no-image（假阴性）。见 lib/overlay-lazy-warmup.js。
+    warm="$(cat "$SCRIPT_DIR/lib/overlay-lazy-warmup.js" | ab eval --stdin 2>/dev/null | tail -1)"
+    if [ -z "$warm" ] || [ "$warm" = "null" ]; then
+      printf '{"route":"%s","viewport":"%s","error":"warmup-no-output"}\n' "$route" "$vname" >> "$OUT/raw/overlay.jsonl"
+      continue
+    fi
+    printf '{"route":"%s","viewport":"%s","warmup":%s}\n' "$route" "$vname" "$warm" >> "$OUT/raw/warmup.jsonl"
     ab wait 600 >/dev/null 2>&1
     items_raw="$(cat "$SCRIPT_DIR/lib/overlay-contrast-scan.js" | ab eval --stdin 2>/dev/null | tail -1)"
     if [ -z "$items_raw" ] || [ "$items_raw" = "null" ]; then
@@ -103,10 +113,9 @@ for route in "${PAGES[@]}"; do
 done
 
 # 覆盖校验：策展面必须每一类都真的测到（「没测到」与「没有违规」必须区分开）。
-# 群组卡（group-name）与群组轮播（carousel-group-name）已加 data 标记，但当前布局 + dev 种子下
-# 这两类卡片取不到封面图（探针 skip=no-image，文字落在无图降级面/横排实底面板上），
-# 不列为必需；一旦卡片有封面图，探针会自动测量它们。
-REQUIRED="feed-title,feed-author,feed-author-meta,moment-title,moment-author,group-cover-title"
+# 群组卡与群组轮播依赖「种子群有封面图 + 浏览锚点在种子城市」，两者都由上面固定锚点 + seed-dev 保证；
+# 横排档（inset-y-0 right-0 left-2/5）的文字在右侧实底面板上，探针按 outside-photo 跳过，属预期。
+REQUIRED="feed-title,feed-author,feed-author-meta,moment-title,moment-author,group-name,carousel-group-name,group-cover-title"
 "$RUNNER" "$SCRIPT_DIR/lib/overlay-contrast-summary.mjs" "$OUT" --required "$REQUIRED"
 RC=$?
 echo "完成：$OUT"
