@@ -47,7 +47,7 @@ services:
     networks:
       hotspot_internal:
       ipvlan_docker:
-        ipv6_address: "${HOTSPOT_IPV6:-2605:a141:2322:2623:1::20}"
+        ipv6_address: "${HOTSPOT_IPV6:-fd00::2}"
     ports: !override []
     volumes:
       - ./docker/nginx.prod-tls.conf:/etc/nginx/conf.d/default.conf:ro
