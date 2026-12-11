@@ -89,3 +89,11 @@ androidapp/.kotlin/
 androidapp/captures/
 androidapp/*.iml
 
+
+# 凭据防入仓（IP 脱敏修复追加）
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
