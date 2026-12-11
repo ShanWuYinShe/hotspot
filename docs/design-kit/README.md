@@ -40,7 +40,7 @@ node scripts/design-kit/verify-figma-plugin.mjs
 node scripts/design-kit/render-preview.mjs --mode vibrant-light
 ```
 
-> 抓取脚本会以种子管理员账号（`admin@hotspot.local`）真实登录，并从运行中的页面读取计算样式；不含任何截图，页面结构由 DOM 盒模型生成。
+> 抓取脚本用**两个种子账号**真实登录：用户侧页面（首页/附近/消息/我的…）用 `qa@hotspot.local`，管理后台（`/admin/*`）用 `admin@hotspot.local`（前者没有管理权限、后者没有会话数据，混用会把消息/群详情抓成空态）。脚本从运行中的页面读取计算样式，不含截图，页面结构由 DOM 盒模型生成。
 
 ## 导入 Figma（一次操作，之后重跑插件即可刷新）
 
@@ -54,7 +54,7 @@ node scripts/design-kit/render-preview.mjs --mode vibrant-light
 
 ### 设计稿里有什么
 
-- **颜色**绑定到 Figma Variables（127 个颜色 token）；文字/图标颜色 99.5% 绑定 token，填充约 90% 绑定 token，其余为图片/媒体遮罩等主题无关色值；
+- **颜色**绑定到 Figma Variables（133 个颜色 token）；文字/图标颜色 99.5% 绑定 token，填充约 90% 绑定 token，其余为图片/媒体遮罩等主题无关色值；
 - **文本**是真实 Figma 文本层（Inter / PingFang SC），可编辑；
 - **图标**是由内联 SVG 转成的矢量层；
 - **图片**使用抓取时生成的缩略图（不是截图拼贴）；

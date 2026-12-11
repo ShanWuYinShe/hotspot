@@ -52,11 +52,16 @@ const APP_ROUTES = [
   { id: 'me-moments', path: '/me/moments', title: '我的瞬间' },
   { id: 'me-groups', path: '/me/groups', title: '我的群组' },
   { id: 'me-reports', path: '/me/reports', title: '我的举报' },
+  { id: 'me-shares', path: '/me/shares', title: '我的分享' },
   { id: 'settings', path: '/settings', title: '设置' },
   { id: 'map', path: '/map', title: '地图选点' },
   { id: 'group-detail', path: '/groups/group_seed_1', title: '群详情' },
   { id: 'moment-detail', path: '/moments/moment_seed_01', title: '瞬间详情' },
   { id: 'user-profile', path: '/users/user_seed_sophia', title: '他人主页' },
+];
+// 管理后台需要管理员权限，单独用管理员账号抓；用户侧页面用普通种子账号（qa），
+// 否则消息列表/私聊/群聊/群详情等依赖「我参与的会话」的页面会掉进空态，设计稿失真。
+const ADMIN_ROUTES = [
   { id: 'admin', path: '/admin', title: '管理后台概览' },
   { id: 'admin-announcements', path: '/admin/announcements', title: '管理后台-公告' },
   { id: 'admin-audit', path: '/admin/audit', title: '管理后台-审计' },
@@ -128,24 +133,55 @@ function ensureTheme() {
   try { evalScript(script); } catch (e) {}
 }
 
-async function login() {
-  log('login as admin');
+const ACCOUNTS = {
+  user: {
+    loginId: process.env.SEED_QA_LOGIN || 'qa@hotspot.local',
+    password: process.env.SEED_QA_PASSWORD || 'Qa12345678'
+  },
+  admin: {
+    loginId: process.env.SEED_ADMIN_LOGIN || 'admin@hotspot.local',
+    password: process.env.SEED_ADMIN_PASSWORD || 'Admin12345678'
+  }
+};
+
+async function login(kind = 'admin') {
+  const account = ACCOUNTS[kind];
+  log('login as ' + kind + ' (' + account.loginId + ')');
   ab(['cookies', 'clear']);
   ab(['open', BASE + '/login']);
-  await sleep(1500);
-  ab(['fill', '#auth-field-loginId', 'admin@hotspot.local']);
-  ab(['fill', '#auth-field-password', 'Admin12345678']);
-  ab(['press', 'Enter']);
-  const start = Date.now();
-  while (Date.now() - start < 12000) {
-    await sleep(600);
+  // 先等登录表单真正渲染出来（切换账号时页面可能还在跑旧的 session 刷新），
+  // 否则 fill 会落空、Enter 提交不到表单，表现为「停在 /login、后端无 login 请求」。
+  const waitStart = Date.now();
+  let formReady = false;
+  while (Date.now() - waitStart < 20000) {
+    await sleep(400);
     try {
-      const j = evalScript(`(() => JSON.stringify({ path: location.pathname, txt: document.body.innerText.slice(0, 200) }))()`);
-      if (j.path !== '/login' && !j.txt.includes('登录后')) return true;
+      const j = evalScript(`(() => JSON.stringify({ has: !!document.querySelector('#auth-field-loginId'), path: location.pathname }))()`);
+      if (j.has) { formReady = true; break; }
     } catch (e) {}
   }
-  const html = ab(['get', 'url']);
-  throw new Error('login failed, current url: ' + html.stdout.trim());
+  if (!formReady) throw new Error('login form not rendered, current url: ' + ab(['get', 'url']).stdout.trim());
+
+  // 表单存在 ≠ 已 hydrate：SSR 先出表单，Svelte 的 submit 处理要等水合完成。
+  // 水合前后的点击都会「成功」（返回 Done），但只有水合后才会真正 POST /auth/login。
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    ab(['fill', '#auth-field-loginId', account.loginId]);
+    ab(['fill', '#auth-field-password', account.password]);
+    // 直接触发原生 submit：agent-browser 的坐标点击在未激活窗口/浮层下可能被吞，
+    // requestSubmit 会走浏览器原生提交路径，等价于用户点「登录」。
+    evalScript(`(() => { const form = document.querySelector('form'); if (!form) return JSON.stringify({ ok: false }); if (typeof form.requestSubmit === 'function') form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); return JSON.stringify({ ok: true }); })()`);
+    const start = Date.now();
+    while (Date.now() - start < 8000) {
+      await sleep(500);
+      try {
+        const j = evalScript(`(() => JSON.stringify({ path: location.pathname, txt: document.body.innerText.slice(0, 200) }))()`);
+        if (j.path !== '/login' && !j.txt.includes('登录后')) return true;
+      } catch (e) {}
+    }
+    log('login retry ' + attempt + '/' + 3 + ' (' + kind + ')');
+    await sleep(1200);
+  }
+  throw new Error('login did not leave /login, current url: ' + ab(['get', 'url']).stdout.trim());
 }
 
 async function captureRoute(device, route) {
@@ -173,6 +209,7 @@ async function main() {
   const devices = DEVICES.filter((d) => !deviceFilter.length || deviceFilter.includes(d.id));
   const pub = only.length ? PUBLIC_ROUTES.filter((r) => only.includes(r.id)) : PUBLIC_ROUTES;
   const app = only.length ? APP_ROUTES.filter((r) => only.includes(r.id)) : APP_ROUTES;
+  const admin = only.length ? ADMIN_ROUTES.filter((r) => only.includes(r.id)) : ADMIN_ROUTES;
   for (const device of devices) {
     setViewport(device);
     if (pub.length) {
@@ -183,9 +220,14 @@ async function main() {
       for (const route of pub) await captureRoute(device, route);
     }
     if (app.length) {
-      await login();
+      await login('user');
       ensureTheme();
       for (const route of app) await captureRoute(device, route);
+    }
+    if (admin.length) {
+      await login('admin');
+      ensureTheme();
+      for (const route of admin) await captureRoute(device, route);
     }
   }
   ab(['close']);
