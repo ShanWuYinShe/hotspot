@@ -28,8 +28,7 @@
 		children,
 		class: className = '',
 		horizontal = false,
-		virtualize = true,
-		topScrim = false
+		virtualize = true
 	}: {
 		imageSrc: string;
 		imageAlt?: string;
@@ -53,8 +52,6 @@
 		horizontal?: boolean;
 		/** 是否启用浏览器原生 content-visibility 离屏渲染跳过（默认 true，极大减少长列表渲染负担） */
 		virtualize?: boolean;
-		/** 顶部局部遮罩（h-14）：仅顶部压图作者行（头像+白字昵称）需要；其余卡片不铺。 */
-		topScrim?: boolean;
 	} = $props();
 
 	const imageBox = $derived(
@@ -124,14 +121,12 @@
 		     无图/加载失败态不铺遮罩、走主题文字色。 -->
 		{#if hasImage}
 			{#if !horizontal}
-				<!-- 顶部默认不铺全宽遮罩：角标/徽章（media-badge）自带深色强底；只有
-				     HomeFeedItem 这类顶部压图作者行需要 h-14 局部遮罩（topScrim）。
+				<!-- 顶部不铺全宽遮罩：角标/徽章（media-badge）自带深色强底；顶部压图作者行
+				     由调用方自带「贴合内容」实底（HomeFeedItem），与 footer 同构 —— 固定高度遮罩
+				     会让文字落在渐变尾段（Round 20 底部已踩过同一个坑）。
 				     底部压图渐变不再用固定高度遮罩（h-[36%]）：小卡（移动端 174×232）上
 				     标题正好落在遮罩顶缘 —— 那里渐变已接近透明，实测对比度仅 1.2:1（不可读）。
 				     改由 footer 容器自带「贴合内容」的渐变（见下），标题永远落在实底区。 -->
-				{#if topScrim}
-					<div class="pointer-events-none absolute inset-x-0 top-0 h-14" style="background:var(--cst-surface-card-scrim-top);"></div>
-				{/if}
 				<!-- 照片底缘渐隐（画面层）：压图文字的可读性由 footer 自带的贴合式实底承担
 				     （见下），两者并存 —— 固定遮罩只负责让照片底部自然沉下去。 -->
 				<div class="pointer-events-none absolute inset-x-0 bottom-0 h-[36%]" style="background:var(--cst-surface-card-scrim-bottom);"></div>

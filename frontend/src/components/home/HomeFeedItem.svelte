@@ -216,12 +216,20 @@
 		sizes="(min-width: 1024px) 25rem, (min-width: 640px) 50vw, 100vw"
 		{onClick}
 		onImageError={() => (coverError = true)}
-		topScrim
 		class="aspect-[3/4] rounded-lg shadow-xs sm:aspect-[4/5]"
 		hideWatermark={true}
 	>
 		<!-- 顶部：极简作者行（左侧头像 + 昵称，右侧多图角标；彻底移除时间与地点，移至底部，杜绝重叠） -->
-		<div class="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-2.5 sm:p-4">
+		<!-- 压图底与 footer 同构：贴合内容的实底 + 底部渐隐，作者行永远落在实底上。
+		     此前靠固定 h-14 顶部遮罩（.86 → .64@40% → 透明）：桌面作者行高 56px，
+		     文字下半段正落在渐变尾段，白字 / 白字@0.8 压明亮照片实测最低 3.67:1（不可读）。
+		     无图降级态不铺（正文是主题色，压深底会读不出来）。 -->
+		<div
+			class="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-2.5 pb-5 sm:p-4 sm:pb-6"
+			style={useFallback
+				? undefined
+				: 'background: linear-gradient(to bottom, var(--cst-surface-card-scrim-base) 0, var(--cst-surface-card-scrim-base) calc(100% - 20px), transparent 100%);'}
+		>
 			<div class="pointer-events-none flex min-w-0 items-center gap-2">
 				<button
 					type="button"
