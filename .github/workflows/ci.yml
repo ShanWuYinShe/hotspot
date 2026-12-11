@@ -406,6 +406,9 @@ jobs:
 
       - name: bun install
         run: bun install --cwd frontend
+      # 设计包 token 漂移门禁：离线重生成与已提交产物比对（node 用 runner 预装版，与 Android job 同口径，无需浏览器）。
+      - name: 设计包 token 漂移门禁
+        run: node scripts/check-design-kit-tokens.mjs
       - name: type-check (svelte-check)
         run: bun run --cwd frontend check
       - name: unit tests (vitest)

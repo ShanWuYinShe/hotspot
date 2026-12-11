@@ -1438,6 +1438,8 @@ eager 图各 2 张且像素 diff 0 回归。
 
 - 生成：`node scripts/design-kit/build-tokens.mjs` + `node scripts/design-kit/build-ui-kit.mjs`；截图重捕：`bash scripts/design-kit/capture-pages.sh`；
 - **不要手工编辑** `docs/design-kit/tokens.json` 与 `ui-kit.html`——改代码 token（`frontend/src/styles/theme`、`harmonyapp/.../DesignConstants.ets`）后重新生成；
+- **漂移门禁**：`node scripts/check-design-kit-tokens.mjs`（已挂 CI `Frontend (SvelteKit)` job 同名步骤）离线重生成并与已提交的 `tokens.json` / `tokens/global.json` / `tokens/themes/*.json` 逐文件比对，漂移即失败；`tokens/runtime.json` 需浏览器抓取 dev 栈、含时间戳，不纳入自动门禁，靠 `capture-tokens.mjs` 重抓并核对 `meta.commit`；
+- **color-mix 支持范围**：`build-tokens.mjs` 支持 `color-mix(in srgb, A [p1%], B [p2%])`（A/B 可为 `var()` 链、字面色、嵌套 `color-mix`、`transparent`；输出 `rgba(r, g, b, a)`，a 保留 3 位）；`linear-gradient(...)` 原样保留并标 `$type: string`；dark 模式按浏览器级联叠加 light 块再叠 dark 块；范围外的值会汇总告警到 stderr，禁止静默丢失；
 - 导入 Figma / Stitch 的步骤、设计约束与页面清单见 `docs/design-kit/README.md`；
 - 本文件仍是设计决策的权威来源；设计包只是同一事实源的机器可读/可视化副本。
 
