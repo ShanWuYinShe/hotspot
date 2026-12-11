@@ -2234,3 +2234,10 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - `runtime.json`：旧快照抓于 commit `75c9522e3`（255 个变量）；本次经 dev 栈 `http://localhost:8888` 用 `capture-tokens.mjs` 重抓，`meta.commit=fa82e879a`，共 262 个变量，关键派生色与离线独立计算在 ±1 舍入内一致。
 - 门禁：`scripts/check-design-kit-tokens.mjs` 离线重生成比对 `tokens.json`/`global.json`/`themes/*.json`，已挂 CI `Frontend (SvelteKit)` job；`runtime.json` 因需浏览器不入自动门禁。
 - Figma 画板刷新现状：画板与 Variables 同步仍需在桌面端运行 Local Bridge 插件（或具备 Figma 工具的会话）把新 token 推入 Variables；本次未运行插件，Figma 侧 Variables 尚未更新，待桌面端会话执行后另行记录。
+
+## 首页整卡顶部作者行压图底改为贴合内容实底 · 设计稿待同步
+
+- 改动：`MediaCard` 移除顶部固定高度遮罩（`topScrim` / h-14），`HomeFeedItem` 作者行自带 `--cst-surface-card-scrim-base` 实底 + 末 20px 渐隐；与 footer 的贴合式实底同构（设计语言：压图文字永远落在实底上）。
+- 触发原因：顶部作者行（昵称 + 地点小字）在明亮照片上实测最低 2.54:1（要求 4.5:1），固定 h-14 遮罩在 40% 之后迅速变透、覆盖不住 44~56px 高的作者行。
+- **设计稿状态：待同步**。设计套件画板由代码生成（`scripts/design-kit/*`），本次改动的形态变化需要重跑 `capture-tokens.mjs` → `capture-screens.mjs` → `build-design-spec.mjs` → `build-figma-plugin.mjs`，再在 Figma 桌面端运行「Figma Local Bridge / 设计规范」插件刷新画板；本轮无 Figma 桌面会话，未执行最后一步。
+- 参考数值（暗色 vibrant）：实底 `rgba(6, 9, 18, 0.86)`；亮色 vibrant：`rgba(8, 12, 22, 0.86)`；渐隐长度 20px。
