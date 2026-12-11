@@ -237,6 +237,7 @@
 				</button>
 				<button
 					type="button"
+					data-overlay-text="feed-author"
 					class="pointer-events-auto hit-slop-44 min-h-[1.125rem] truncate text-left text-xs font-semibold sm:text-sm {useFallback
 						? 'text-text-primary'
 						: 'text-content-inverse'} hover:underline"
@@ -246,7 +247,7 @@
 				</button>
 				{#if locationText}
 					<span class="pointer-events-none shrink-0 text-xxs opacity-emphasis {useFallback ? 'text-text-secondary' : 'text-content-inverse'} sm:text-xs">·</span>
-					<span class="pointer-events-none min-w-0 truncate text-xxs opacity-emphasis {useFallback ? 'text-text-secondary' : 'text-content-inverse'} sm:text-xs">{locationText}</span>
+					<span data-overlay-text="feed-author-meta" class="pointer-events-none min-w-0 truncate text-xxs opacity-emphasis {useFallback ? 'text-text-secondary' : 'text-content-inverse'} sm:text-xs">{locationText}</span>
 				{/if}
 				{#if showFollowChip}
 					<span class="hidden sm:inline-flex">
@@ -296,7 +297,7 @@
 			{@const onCover = onImage && !horizontal}
 			<div class="pointer-events-none flex flex-col gap-1 p-2 sm:gap-1.5 sm:p-4" data-card-info>
 				{#if moment.description && !useFallback}
-					<p class="pointer-events-none line-clamp-2 text-md font-semibold leading-tight sm:text-lg {onCover
+					<p data-overlay-text="feed-title" class="pointer-events-none line-clamp-2 text-md font-semibold leading-tight sm:text-lg {onCover
 						? 'text-content-inverse'
 						: 'text-text-primary'}">
 						{moment.description}

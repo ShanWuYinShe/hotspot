@@ -149,7 +149,7 @@
 		<div class="pointer-events-none flex flex-col gap-1 p-2 sm:p-2.5 {isHorizontal ? 'gap-3 p-3 sm:p-4 justify-center' : ''}" data-card-footer>
 			<!-- 正文：普通卡 2 行，横排/巨幕卡 3 行（仅在有图片时在底部托盘渲染，无图时已由中央内容区承载） -->
 			{#if item.content && hasCover}
-				<p class="pointer-events-none line-clamp-2 {isHorizontal || isHero ? 'line-clamp-3 sm:text-base' : ''} text-xs sm:text-sm font-semibold leading-snug {onCover ? 'text-content-inverse drop-shadow-xs' : 'text-text-primary'}">
+				<p data-overlay-text="moment-title" class="pointer-events-none line-clamp-2 {isHorizontal || isHero ? 'line-clamp-3 sm:text-base' : ''} text-xs sm:text-sm font-semibold leading-snug {onCover ? 'text-content-inverse drop-shadow-xs' : 'text-text-primary'}">
 					{item.content}
 				</p>
 			{/if}
@@ -172,6 +172,7 @@
 							</button>
 							<button
 								type="button"
+								data-overlay-text="moment-author"
 								class="pointer-events-auto min-w-[1.125rem] min-h-[1.125rem] truncate text-left text-xs font-semibold hit-slop-44 focus-ring {onCover ? 'text-content-inverse hover:underline' : 'text-text-primary hover:text-accent-default hover:underline'} transition-colors"
 								onclick={(e) => {
 									e.stopPropagation();
@@ -182,7 +183,7 @@
 							</button>
 						{:else}
 							<Avatar src={item.avatar} name={item.user} size="xs" />
-							<span class="min-w-0 truncate text-xs font-semibold {onCover ? 'text-content-inverse' : 'text-text-primary'}">{item.user || '匿名用户'}</span>
+							<span data-overlay-text="moment-author" class="min-w-0 truncate text-xs font-semibold {onCover ? 'text-content-inverse' : 'text-text-primary'}">{item.user || '匿名用户'}</span>
 						{/if}
 						{#if showFollowChip}
 							<span class="pointer-events-auto">
