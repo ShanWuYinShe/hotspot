@@ -321,6 +321,15 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
       var tpn = pillShapeNodes[tpi];
       if (inScrimCard(tpn)) continue;
       var tpf = tpn.fills[0];
+      // 已绑定玻璃/遮罩 token（scrim/overlay）的半透明底是设计语言（图上玻璃徽标），不判违规
+      var tpfVarName = null;
+      try {
+        if (tpf.boundVariables && tpf.boundVariables.color && tpf.boundVariables.color.id) {
+          var tpfVar = figma.variables.getVariableById(tpf.boundVariables.color.id);
+          if (tpfVar) tpfVarName = String(tpfVar.name);
+        }
+      } catch (e) {}
+      if (tpfVarName && /(scrim|overlay)/i.test(tpfVarName)) continue;
       var pb = renderBox(tpn);
       if (!pb) continue;
       // 找与胶囊几何相交的浅色文字（父级与子级都查）
