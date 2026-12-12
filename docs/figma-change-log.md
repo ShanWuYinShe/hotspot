@@ -2284,6 +2284,20 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   - `MAX_ITEMS` 此前是总量上限（每次「恰好 160 条」、分类计数随执行顺序漂移），提高到 600 并在 summary 输出 `capped`。
 - **补充**：`pill-bg-translucent` 对「深色实底压图卡内的半透明胶囊」放行（压的是深色实底，白字对比度足够），23 → 9。
 - **复核（新规则，112 屏）**：`overlay-missing-glass` **0**、`safe-area-top` **0**；总违规 **332**（旧口径的 160 是截断值）：`hardcoded-color` 108、`tab-row-baseline` 88、`card-chip-edge` 45、`nav-item-indent` 34、`pill-bg-translucent` 9（实底卡内 14 处已放行）、`header-center` 21、`safe-area-bottom` 12、`card-text-overflow` 11、`text-overflow-box` 2、`card-text-edge` 2。这批属原始抓取稿的既有偏差（生成器未做的精修），按规则逐条治理另立事项。
+## 行内标签垂直居中（胶囊 / 表头）+ 全量重建 · 2026-12-12
+
+- **问题**：`我的瞬间` 顶部筛选胶囊「发布 / 喜欢 / 收藏」里的字顶在胶囊上沿，同行标签高低不齐；后台表头「标题 / 级别」同样贴行上沿。根因：浏览器用 line-height / flex 让字形在容器里垂直居中，抓取转成 Figma 文本后文本框高度等于容器高度但 `textAlignVertical` 仍是 `TOP`，Figma 把整行顶到框顶。
+- **为什么之前没发现**：核对停在「画板齐不齐、尺寸对不对、有没有重叠」+ 低分辨率整体截图；巡检只有横向 `tab-row-baseline`，缺「文字在容器里是否垂直居中」这一项。属检查项缺失。
+- **生成器补三个后处理**（`scripts/design-kit/figma-runtime.js`）：
+  - `centerBoxedLabels`：文字盒与同父矩形等高（18~44）且完全落入、且未被同父图片覆盖 → `textAlignVertical = CENTER`（写前 `loadFontAsync`，沙盒里字体未加载时不再静默失败）；
+  - `alignRowLabels`：同一行里只要有一个标签已居中（带胶囊底的激活项），其余等高标签一并居中——解决「发布」居中而「喜欢/收藏」仍贴顶；
+  - `centerNarrowPillClusters`：窄胶囊（≤140）内多段文字（标签+计数）按联合包围盒整体水平居中。
+  三个 pass 在 `buildScreen` 与保留态画板两条路径都执行，并各自 try/catch，单个失败不阻断建板。
+- **全量重建**：三端 108 块画板按最新抓取规格整体重建（02=36 / 03=36 / 04=36，无重复板），节点 id 全部刷新；重建时若后处理被沙盒字体限制跳过，再用 MCP 补齐（本次补 396 处垂直居中 + 256 处同行对齐 + 38 处窄胶囊簇居中）。
+- **巡检补规则**（`audit-figma-design.js`）：新增 `label-vcenter`——同父容器内等高文字（含单元格单文字、胶囊内水平居中文字）`textAlignVertical ≠ CENTER` 即违规；头像/徽标单字、被图片覆盖的文字跳过。
+- **复核（重建后 108 板）**：`label-vcenter` **0**；`我的瞬间` 发布标签与喜欢/收藏同一字形中心线；总违规 309（`hardcoded-color` 108、`tab-row-baseline` 65、`card-chip-edge` 45、`nav-item-indent` 34、`header-center` 21、`safe-area-bottom` 12、`card-text-overflow` 11、`pill-bg-translucent` 9、`text-overflow-box` 2、`card-text-edge` 2）。
+- **遗留**：`tab-row-baseline` / `header-center` / `card-chip-edge` / `nav-item-indent` 仍属生成器精修项，需按巡检口径逐条治理（见 `.workwork/review/*.md` 的多代理审查结论）。
+
 ## 行内标签垂直居中（胶囊 / 表头） · 2026-12-12
 
 - **问题**：`我的瞬间` 顶部筛选胶囊「发布 / 喜欢 / 收藏」里的字顶在胶囊上沿。根因：浏览器用 line-height 让字形在容器里天然居中，抓取转成 Figma 文本后文本框高度等于容器高度、但 `textAlignVertical` 仍是 `TOP`，Figma 把整行顶到框顶。同类问题不止胶囊：后台表格表头「标题 / 级别 / 发布人 / 浏览」也是顶在 35px 行上沿。
