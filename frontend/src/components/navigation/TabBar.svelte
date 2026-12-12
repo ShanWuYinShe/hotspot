@@ -121,9 +121,10 @@
 				<span class="whitespace-nowrap">{tab.label}</span>
 				{#if isActive}
 					<!-- 不依赖颜色的选中态：✓ + semibold（色弱/色盲/灰度下仍可辨）。
-					     行内排版保持视觉重心居中，避免绝对定位带来的左右 padding 不对称偏心。 -->
+					     ✓ 绝对定位悬于段尾、不参与行内布局：标签恒在段内居中，
+					     切换激活段时标签不跳移（行内排版会把标签挤左 10px）。 -->
 					<Check
-						class="pointer-events-none size-3.5 shrink-0"
+						class="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2"
 						strokeWidth={2.5}
 						aria-hidden="true"
 					/>
@@ -144,12 +145,13 @@
 	>
 		{#each items as tab}
 			{@const isActive = value === tab.id}
+			<!-- text 变体：底部下划线 absolute 悬于按钮下缘、不占布局高，文字在按钮内垂直居中（旧 pb-1.5 占位会把文字上移 3px） -->
 			<button
 				type="button"
 				disabled={disabled}
 				onclick={() => onChange(tab.id)}
 				aria-pressed={isActive}
-				class="tab-filter-item hit-slop-y-44 relative flex min-h-[27px] shrink-0 items-center gap-1 pb-1.5 text-sm focus-ring transition-colors duration-standard disabled:cursor-not-allowed disabled:opacity-dim {isActive
+				class="tab-filter-item hit-slop-y-44 relative flex min-h-[27px] shrink-0 items-center gap-1 text-sm focus-ring transition-colors duration-standard disabled:cursor-not-allowed disabled:opacity-dim {isActive
 					? 'font-semibold text-text-primary'
 					: 'font-normal text-text-secondary hover:text-text-primary'}"
 			>

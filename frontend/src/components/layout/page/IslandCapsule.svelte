@@ -147,8 +147,8 @@
 	role="group"
 	aria-label={ariaLabel}
 	class="group/island pointer-events-auto relative z-50 flex flex-col transition-all duration-standard ease-standard {isExpanded
-		? 'min-w-[440px] sm:min-w-[460px] max-w-[440px] sm:max-w-[460px] rounded-xl border border-accent-border/40 bg-surface-primary/95 shadow-modal backdrop-blur-2xl dark:border-white/12 dark:bg-surface-primary/90'
-		: `${hasCenter ? 'min-w-[360px] sm:min-w-[400px] max-w-[360px] sm:max-w-[400px]' : 'min-w-[260px] sm:min-w-[290px] max-w-[380px]'} rounded-lg border border-border-default/45 bg-surface-primary/75 text-text-primary shadow-xs backdrop-blur-xl hover:border-accent-border/50 hover:bg-surface-primary/95 hover:shadow-raised-sm hover:scale-[1.01] focus-within:border-accent-border/50 focus-within:bg-surface-primary/95 focus-within:shadow-raised-sm active:scale-[0.99] dark:border-white/10 dark:bg-surface-primary/65`} {className}"
+		? 'min-w-[440px] sm:min-w-[460px] max-w-[440px] sm:max-w-[460px] rounded-xl border border-accent-border/40 bg-surface-primary/95 shadow-modal backdrop-blur-2xl dark:border-content-inverse/12 dark:bg-surface-primary/90'
+		: `${hasCenter ? 'min-w-[360px] sm:min-w-[400px] max-w-[360px] sm:max-w-[400px]' : 'min-w-[260px] sm:min-w-[290px] max-w-[380px]'} rounded-lg border border-border-default/45 bg-surface-primary/75 text-text-primary shadow-xs backdrop-blur-xl hover:border-accent-border/50 hover:bg-surface-primary/95 hover:shadow-raised-sm hover:scale-[1.01] focus-within:border-accent-border/50 focus-within:bg-surface-primary/95 focus-within:shadow-raised-sm active:scale-[0.99] dark:border-content-inverse/10 dark:bg-surface-primary/65`} {className}"
 >
 	<!-- ══ 1. 常驻头部：展开/收起都保留同一行（标题不消失、不重排），只增高并替换右侧展开控件 ══
 	     整岛 hover/focus 由外壳统一承载：标题区不画独立灰底（显式 hover:bg-transparent 退出全局
@@ -171,7 +171,7 @@
 					{@render center()}
 				</div>
 			{:else}
-				<!-- 标题与 Meta：两行优雅收放，居中呼吸 -->
+				<!-- 标题与 Meta：两行优雅收放。标题组契约（登记例外）：leading 图标 + 两行标题靠左成组、trailing/进度环靠右锚定（页头式左对齐），不按岛中心居中——岛体本身在顶栏按视口居中，与标题组左对齐是两个层面的「居中」。Figma 桌面画板（管理后台-公告 1302:10181 内岛体 1302:10341）同为左缘图标 + 两行标题布局，设计意图即左对齐；整组 dx≈-66~-102 是该契约的预期结果。 -->
 				<button
 					type="button"
 					class="flex h-full min-w-0 flex-1 items-center rounded-full text-left focus-ring hover:bg-transparent"
