@@ -2398,6 +2398,19 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **验证**：已重打包 `docs/design-kit/figma-plugin/code.js`（`build-figma-plugin.mjs`），`node --check` 对 `figma-runtime.js` 与 `code.js` 均通过；仅改仓库、不碰 Figma 画布。
 - **订正**：上文「行内标签垂直居中（胶囊 / 表头）+ 全量重建」节关于保留态三函数「各自 try/catch」的表述与当时事实不符，已在该节订正；`alignNavItems` 聚类旧口径与 R7 近色/描边旧口径已分别标注由本节各「追加」口径取代，不再并存两说。
 
+## 生成器防重叠规则：卡片内距归一与评论栏残留清理 · 2026-12-12
+
+- **背景**：全量重叠扫描（`.workwork/review/ovl-全量重叠扫描.md`，108 板、209 条疑似真重叠 / 27 个模式）中三类适合生成器规则化，本节在生成器侧落地（只改仓库、不碰 Figma 画布）：
+  - 扫描 #1：管理后台列表卡文本贴卡片左边缘（insetL 0.3–0.9），65 条 / 11 板；
+  - 扫描 #2：瞬间卡底部计数贴卡片右边缘（insetR 0–2.2），24 条 / 3 板；
+  - 扫描 #5：评论输入栏 QA 残留文字（「模拟走查A/B」等）压输入框，10 条 / 4 板。
+- **生成器修复**（`scripts/design-kit/figma-runtime.js`）：新增两个顶层函数（定义在 `insetCornerText` 之后、`solidifyTranslucentPills` 之前，不嵌入任何函数体），坐标一律算绝对坐标、字形优先 `absoluteRenderBounds`，与扫描口径一致：
+  - `filterDebugText(frame)`（扫描 #5）：仅删同时满足全部条件的 TEXT——字符匹配 `/模拟走查|R4 走查|走查|QA 测试|调试残留/`、trim 后 ≤12 字、字形顶位于画板底部 120px 内（相对画板顶 ≥ 画板高−120）、且父级链命名为评论栏/输入条区域（名称含 评论/输入/回复/comment/input/reply），或字形中心落在底部输入条区域容器内（FRAME/RECTANGLE、宽 ≥80、高 18~160、相对画板顶 ≥ 画板高−180 且底边不超出画板底 6px，容器框放宽 6px 判定）；删除数记入返回 stats 的 `deleted`（另有 `hits`）。扫描 #8 的长句「R4 走查：模拟用户发的瞬间，测互动链。」因 >12 字不在删除范围，仍需单独处理。
+  - `normalizeCardTextInsets(frame)`（扫描 #1/#2）：卡片（RECTANGLE 圆角 ≥16、宽 200~460、高 ≥80，与 `clampCardText`/`insetCornerText` 同口径）内的 LEFT 对齐文字（`textAlignHorizontal` 未设时按 LEFT 处理）：左内距（字形左 − 卡片左）<12 时右移归一到 16px；右内距（卡片右 − 字形右）<10 且该文字为同父最右元素时左移归一到 10px——「同父最右」指同父级可见兄弟中无纵向重叠且紧贴或位于该文字右侧 8px 内的节点（卡片本体与包住文字中心的背景/容器兄弟除外）；左、右同时命中时按净位移一次平移。字形宽 > 卡片宽−32、字形中心落在胶囊底（圆角 ≥6、高 16~40、宽 24~220 的 RECTANGLE）内、固定宽文本框左移后宽 <20、内距负向越出卡缘 8px 以上者跳过；计数记入 stats 的 `hits`/`moved`/`leftMoved`/`rightMoved`。
+- **调用顺序**：在 `buildScreen` 与保留态画板两条路径各以独立 try/catch、同序插入——`filterDebugText` 在 `applySafeTopInset` 之后、`centerBoxedLabels` 之前（先删残留，后续 pass 不再遍历到它）；`normalizeCardTextInsets` 在 `applySafeBottomInset` 之后、`clampCardText` 之前（左移引入的溢出由 `clampCardText` 收尾，卡片顶部右内距再由 `insetCornerText` 同口径归一）。两路径各 20 条 pass（保留态含条件式的 `applySafeTopInset` 计 1 条），插入后仍逐条独立 try/catch。
+- **阈值说明**：卡片宽 200~460 与既有卡片 pass 同口径；扫描 #2 代表实例的瞬间卡宽 173 低于下限，该类窄卡不在本规则覆盖内，画布存量处理时如需覆盖须另行确认放宽下限。
+- **验证**：本地 mock 节点实测通过（输入条内/命名评论容器内残留被删、>12 字长句/底部 120px 外/输入区外残留保留、左内距 0.5 归一到 16、右内距 0.2 归一到 10、右侧 8px 内有兄弟节点时不右移归一、CENTER 与胶囊内文字不动，共 12 项断言；mock 脚本在 worktree `.workwork/`，不入库）；`node --check` 对 `figma-runtime.js` 与重打包后的 `code.js` 均通过；`docs/design-kit/figma-plugin/code.js` 已由 `build-figma-plugin.mjs` 重打包（2129378 字节，108 屏 / 132 变量）。
+- **存量**：本次仅生成器侧落地；画布存量按同一规则另行修正后以全量重叠扫描口径复核 #1/#2/#5 是否归零。
 
 
 
