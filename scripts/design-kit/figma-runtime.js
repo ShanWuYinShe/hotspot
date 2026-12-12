@@ -851,6 +851,7 @@ async function buildScreen(parent, screen, x, y) {
   try { alignHeaderAxis(frame); } catch (e) {}
   try { alignNavItems(frame); } catch (e) {}
   try { alignRowBaselines(frame); } catch (e) {}
+  try { normalizeUnboundColors(frame); } catch (e) {}
   return frame;
 }
 
@@ -1427,6 +1428,115 @@ function alignRowBaselines(frame) {
   }
 }
 
+// R7 未绑定颜色治理（口径见 docs/figma-change-log.md「未绑定颜色治理」一节）：
+// A. 图标 FRAME 白底清除：SVG 导入残留的纯白底（clipsContent、宽高 ≤32、恰 1 个未绑定
+//    SOLID 白填充、含 VECTOR/FRAME 子节点）是底而非图标本体，清空 fills 不改变图标渲染；
+// B. 其余未绑定 SOLID 填充：颜色与 SPEC.tokenColors 某值逐位相同（#rrggbb 精确相等，
+//    按 round(c*255) 转 hex，与巡检 hardcoded-color 同口径）才绑定对应变量并回写 fills；
+//    近色（如 #c31e4b 对 status-danger #c81e4e）与无 token 色（如 #888888 兜底色）一律不动，
+//    只计入返回 stats 的 unmatched。同一 hex 对应多个 token 时按 tokenColors 顺序取第一个。
+//    本 pass 只处理 fills（R7 统计口径即填充），strokes 不在范围内。函数定义在顶层，
+//    不嵌入任何函数体（上一轮 pass 误嵌导致空转的坑不得重演）。
+function normalizeUnboundColors(frame) {
+  var stats = { cleared: 0, bound: 0, unmatched: {} };
+  if (!frame) return stats;
+
+  function paintHex(c) {
+    if (!c) return null;
+    function h(v) {
+      var s = Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16);
+      return s.length < 2 ? '0' + s : s;
+    }
+    return '#' + h(c.r) + h(c.g) + h(c.b);
+  }
+  function isUnboundSolid(p) {
+    if (!p || p.type !== 'SOLID' || !p.color) return false;
+    try { return !(p.boundVariables && p.boundVariables.color && p.boundVariables.color.id); } catch (e) { return false; }
+  }
+
+  // hex(#rrggbb，精确值) → token 名（同 hex 多 token 取第一个，保持确定性）
+  var byHex = {};
+  var tokenColors = (typeof SPEC !== 'undefined' && SPEC.tokenColors) || {};
+  var tokenNames = Object.keys(tokenColors);
+  for (var ti = 0; ti < tokenNames.length; ti++) {
+    var rawHex = String(tokenColors[tokenNames[ti]] || '').toLowerCase();
+    var hexKey = rawHex.charAt(0) === '#' ? rawHex : '#' + rawHex;
+    if (hexKey.length !== 7 || isNaN(parseInt(hexKey.slice(1), 16))) continue;
+    if (!byHex[hexKey]) byHex[hexKey] = tokenNames[ti];
+  }
+
+  // 变量按 token 名取：优先 _varMap（ensureVariables 已建），缺失时兜底查本地 COLOR 变量
+  var localVars = null;
+  function variableFor(name) {
+    if (_varMap && _varMap[name]) return _varMap[name];
+    if (!localVars) {
+      try { localVars = figma.variables.getLocalVariables('COLOR') || []; } catch (e) { localVars = []; }
+    }
+    for (var vi = 0; vi < localVars.length; vi++) {
+      if (_collection && localVars[vi].variableCollectionId !== _collection.id) continue;
+      if (localVars[vi].name === name) return localVars[vi];
+    }
+    return null;
+  }
+
+  var nodes = [frame];
+  try {
+    var all = frame.findAll(function () { return true; });
+    for (var ai = 0; ai < all.length; ai++) nodes.push(all[ai]);
+  } catch (e) {}
+
+  for (var i = 0; i < nodes.length; i++) {
+    var node = nodes[i];
+    try {
+      var fills = node.fills;
+      if (!fills || !fills.length) continue;
+
+      // R7-A：图标 FRAME 白底 → 清空
+      var isIconFrame = node.type === 'FRAME' && node.clipsContent === true &&
+        typeof node.width === 'number' && typeof node.height === 'number' &&
+        node.width <= 32 && node.height <= 32 &&
+        fills.length === 1 && isUnboundSolid(fills[0]) && paintHex(fills[0].color) === '#ffffff';
+      if (isIconFrame && node.children && node.children.length > 0) {
+        var hasVectorChild = false;
+        for (var ci = 0; ci < node.children.length; ci++) {
+          if (node.children[ci].type === 'VECTOR' || node.children[ci].type === 'FRAME') { hasVectorChild = true; break; }
+        }
+        if (hasVectorChild) {
+          try { node.fills = []; stats.cleared++; } catch (e) {}
+          continue;
+        }
+      }
+
+      // R7-B：其余未绑定 SOLID 填充，精确匹配 token 才绑定回写
+      var nextFills = null;
+      var pendingBound = 0;
+      for (var fi = 0; fi < fills.length; fi++) {
+        var paint = fills[fi];
+        if (!isUnboundSolid(paint)) continue;
+        var paintHexValue = paintHex(paint.color);
+        var tokenName = paintHexValue ? byHex[paintHexValue] : null;
+        var variable = tokenName ? variableFor(tokenName) : null;
+        if (!tokenName || !variable) {
+          if (paintHexValue) stats.unmatched[paintHexValue] = (stats.unmatched[paintHexValue] || 0) + 1;
+          continue;
+        }
+        try {
+          var boundPaint = figma.variables.setBoundVariableForPaint(paint, 'color', variable);
+          if (!nextFills) nextFills = fills.slice();
+          nextFills[fi] = boundPaint;
+          pendingBound++;
+        } catch (e) {
+          if (paintHexValue) stats.unmatched[paintHexValue] = (stats.unmatched[paintHexValue] || 0) + 1;
+        }
+      }
+      if (nextFills) {
+        try { node.fills = nextFills; stats.bound += pendingBound; } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  return stats;
+}
+
 function isCustomizedFrame(node) {
   if (!node) return false;
   var name = node.name || '';
@@ -1545,6 +1655,7 @@ async function buildScreensPage(page, device) {
         try { alignHeaderAxis(existing); } catch (e) {}
         try { alignNavItems(existing); } catch (e) {}
         try { alignRowBaselines(existing); } catch (e) {}
+        try { normalizeUnboundColors(existing); } catch (e) {}
       } catch (e) {}
       continue;
     }
