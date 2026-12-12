@@ -838,8 +838,10 @@ async function buildScreen(parent, screen, x, y) {
     await addHomeIndicator(frame, isDarkHeader);
   }
 
-  if (inset > 0) applySafeTopInset(frame, screen.w, screen.h, inset);
-  centerBoxedLabels(frame);
+  try { if (inset > 0) applySafeTopInset(frame, screen.w, screen.h, inset); } catch (e) {}
+  try { await centerBoxedLabels(frame); } catch (e) {}
+  try { await alignRowLabels(frame); } catch (e) {}
+  try { centerNarrowPillClusters(frame); } catch (e) {}
   return frame;
 }
 
@@ -848,10 +850,61 @@ async function buildScreen(parent, screen, x, y) {
 var SAFE_TOP = { mobile: 47, tablet: 24, desktop: 0 };
 
 function applySafeTopInset(frame, w, srcH, inset) {
+// 同行标签垂直对齐：同一行里只要有一个标签已经是 CENTER（或带胶囊底），其余等高标签也置 CENTER。
+// 场景：「发布 / 喜欢 / 收藏」这类筛选行，只有激活项有胶囊底，非激活项若保持 TOP 就会高出 5~6px。
+async function alignRowLabels(frame) {
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false && n.height >= 18 && n.height <= 44; }); } catch (e) { return; }
+  if (!texts.length) return;
+  var rows = [];
+  for (var i = 0; i < texts.length; i++) {
+    var t = texts[i];
+    if (String(t.characters || '').indexOf('\n') >= 0) continue;
+    var cy = t.y + t.height / 2;
+    var row = null;
+    for (var r = 0; r < rows.length; r++) if (Math.abs(rows[r].cy - cy) <= 2 && Math.abs(rows[r].h - t.height) <= 2) { row = rows[r]; break; }
+    if (!row) { row = { cy: cy, h: t.height, items: [] }; rows.push(row); }
+    row.items.push(t);
+  }
+  for (var q = 0; q < rows.length; q++) {
+    var items = rows[q].items;
+    if (items.length < 2) continue;
+    var hasCenter = false;
+    for (var c = 0; c < items.length; c++) if (items[c].textAlignVertical === 'CENTER') hasCenter = true;
+    if (!hasCenter) continue;
+    for (var d = 0; d < items.length; d++) {
+      if (items[d].textAlignVertical === 'CENTER') continue;
+      try { if (items[d].fontName && typeof items[d].fontName === 'object') { await figma.loadFontAsync(items[d].fontName); } items[d].textAlignVertical = 'CENTER'; } catch (e) {}
+    }
+  }
+}
+
+// 胶囊内「标签 + 计数」整体居中：窄胶囊（≤140）里有多段文字时，按联合包围盒中心对齐胶囊中心。
+function centerNarrowPillClusters(frame) {
+  var pills = [];
+  try { pills = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 10 && n.height >= 18 && n.height <= 44 && n.width >= 28 && n.width <= 140; }); } catch (e) { return; }
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return; }
+  for (var i = 0; i < pills.length; i++) {
+    var p = pills[i];
+    var inside = [];
+    for (var j = 0; j < texts.length; j++) {
+      var t = texts[j];
+      var cx = t.x + t.width / 2, cy = t.y + t.height / 2;
+      if (cx >= p.x - 2 && cx <= p.x + p.width + 2 && cy >= p.y - 2 && cy <= p.y + p.height + 2) inside.push(t);
+    }
+    if (inside.length < 2) continue;
+    var minX = Infinity, maxX = -Infinity;
+    for (var k = 0; k < inside.length; k++) { minX = Math.min(minX, inside[k].x); maxX = Math.max(maxX, inside[k].x + inside[k].width); }
+    var delta = (minX + maxX) / 2 - (p.x + p.width / 2);
+    if (Math.abs(delta) <= 1.5) continue;
+    for (var m = 0; m < inside.length; m++) inside[m].x = inside[m].x - delta;
+  }
+}
 // 行内标签垂直居中：浏览器用 line-height 让字形在胶囊/单元格里天然居中；
 // Figma 文本默认 TOP 对齐，直接画出来会顶在上沿（「发布 / 喜欢 / 收藏」筛选胶囊、
 // 后台表格表头「标题 / 级别」这类 18~44 高的行内标签最明显）。
-function centerBoxedLabels(frame) {
+async function centerBoxedLabels(frame) {
   var texts = [];
   try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return; }
   for (var i = 0; i < texts.length; i++) {
@@ -881,7 +934,7 @@ function centerBoxedLabels(frame) {
       if (String(t.characters || "").length <= 2 && s.width <= s.height + 8) continue;
       if (t.x < s.x - 2 || t.x + t.width > s.x + s.width + 2) continue;
       if (t.y < s.y - 2 || t.y + t.height > s.y + s.height + 2) continue;
-      try { t.textAlignVertical = 'CENTER'; } catch (err) {}
+      try { if (t.fontName && typeof t.fontName === 'object') { await figma.loadFontAsync(t.fontName); } t.textAlignVertical = 'CENTER'; } catch (err) {}
       break;
     }
   }
@@ -1008,7 +1061,9 @@ async function buildScreensPage(page, device) {
           existing.resize(existing.width, targetH);
           if (targetH > oldH) applySafeTopInset(existing, screen.w, oldH, targetH - oldH);
         }
-        centerBoxedLabels(existing);
+        await centerBoxedLabels(existing);
+        await alignRowLabels(existing);
+        centerNarrowPillClusters(existing);
       } catch (e) {}
       continue;
     }
