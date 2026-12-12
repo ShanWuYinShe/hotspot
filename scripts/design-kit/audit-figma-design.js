@@ -246,6 +246,19 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
     if (fr.height < 780) continue;
     stats.screens++;
 
+    // 颜色例外（设计意图明确、且**不应**随当前模式变化）：
+    //   1) BadgeBg 的 #888888：svgColorHex 对未知 token 的兜底色，设计系统暂无「中性徽标底」token；
+    //   2) 设置页「外观模式」预览色板（9 色）：刻意用来展示**其它主题**的颜色，绑定会跟随当前模式而失真。
+    function isKnownColorException(node, paint, role) {
+      if (role !== 'fill') return false;
+      var hx = colorHex(paint.color);
+      var nm = String(node.name || '');
+      if (hx === '#888888' && nm === 'BadgeBg') return true;
+      if (nm !== 'Rectangle') return false;
+      if (fr.name.indexOf('设置') !== 0) return false;
+      return ['#4c82f7', '#131924', '#0b0e14', '#39714f', '#eaece4', '#f6f7f3', '#a63a2e', '#eae5d8', '#f5f2ea'].indexOf(hx) >= 0;
+    }
+
     // ---------- 规则 9：禁止硬编码纯色（颜色必须绑定变量，才能随 6 个颜色模式/主题自适应） ----------
     var colorPaints = 0;
     var hardcoded = [];
@@ -261,6 +274,7 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
           var cBound = false;
           try { cBound = !!(cpaint.boundVariables && cpaint.boundVariables.color && cpaint.boundVariables.color.id); } catch (e) { cBound = false; }
           if (cBound) continue;
+          if (isKnownColorException(cnode, cpaint, groups[cgi].role)) continue;
           if (hardcoded.length < 8) hardcoded.push(cnode.id + '|' + groups[cgi].role + '|' + colorHex(cpaint.color) + '|' + String(cnode.name || cnode.type).slice(0, 18));
         }
       }
