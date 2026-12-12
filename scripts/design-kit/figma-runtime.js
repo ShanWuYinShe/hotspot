@@ -1739,7 +1739,7 @@ function applySafeBottomInset(frame, device) {
 // R9 卡片文案溢出：卡片（RECTANGLE 圆角 ≥16、宽 200~460、高 ≥80）内 LEFT 对齐的
 // 含中文长句正文，字形渲染右缘超出卡片可用宽（卡片宽 - 32）或超出自身文本框时：
 // 先 textAutoResize='HEIGHT' 且文本框宽设为卡片宽 - 32（多行换行）；仍溢出再
-// textAutoResize='NONE' + textTruncate='ENDING'。不动卡片其它元素位置。
+// textAutoResize='TRUNCATE' + textTruncation='ENDING'（Figma 现用 API 名，textTruncate 已不存在）。不动卡片其它元素位置。
 async function clampCardText(frame) {
   var stats = { hits: 0, wrapped: 0, truncated: 0 };
   if (!frame) return stats;
@@ -1780,7 +1780,7 @@ async function clampCardText(frame) {
       var tb2 = absBoxOf(t);
       var stillOver = g2 ? ((g2.x + g2.w) > usableRight + 2 || (tb2 ? (g2.x + g2.w) > (tb2.x + tb2.w) + 2 : false)) : false;
       if (!stillOver) { stats.wrapped++; continue; }
-      try { t.textAutoResize = 'NONE'; t.textTruncate = 'ENDING'; stats.truncated++; } catch (e) {}
+      try { t.textAutoResize = 'TRUNCATE'; t.textTruncation = 'ENDING'; stats.truncated++; } catch (e) {}
     }
   }
   return stats;
