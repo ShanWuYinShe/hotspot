@@ -106,6 +106,38 @@ function ensureVariables() {
     }
     _varMap[def.name] = variable;
   }
+  // 中性徽标底 token（设计系统原缺，见 docs/figma-change-log.md 对应节）：#888888 原为
+  // svgColorHex 兜底色、只出现在 BadgeBg 底并按已知例外保留未绑定；SPEC.variables 无此名，
+  // 故在此按模式补建并写入 _varMap。取值：vibrant-light 原样 #888888；三个 dark 模式
+  // 统一提亮冷灰蓝 #9aa3ad（与 vibrant-dark 次级文字 #a3b1c4 同色相、深底可见，且深于
+  // forest/inkwash-dark 的浅色次级文字）；forest/inkwash 浅色模式用 #8d8f88（分别与
+  // forest 次级文字 #354b3d 的绿灰、inkwash 次级文字 #5d594f 的暖灰同色相去饱和）。
+  // normalizeUnboundColors 的近色映射 '#888888'→'surface-badge-neutral' 与其本地变量
+  // 回查据此绑定，画布侧后续运行同一映射即可绑到本变量。
+  var badgeVariable = byName['surface-badge-neutral'];
+  if (!badgeVariable) {
+    try {
+      badgeVariable = figma.variables.createVariable('surface-badge-neutral', _collection, 'COLOR');
+    } catch (e) {
+      badgeVariable = null;
+    }
+  }
+  if (badgeVariable) {
+    for (var bm = 0; bm < SPEC.meta.modes.length; bm++) {
+      var bMode = SPEC.meta.modes[bm];
+      var bModeId = _modeIds[bMode];
+      if (!bModeId) continue;
+      var bHex;
+      if (bMode === 'vibrant-light') bHex = '#888888';
+      else if (/-dark$/.test(bMode)) bHex = '#9aa3ad';
+      else if (bMode.indexOf('forest-') === 0 || bMode.indexOf('inkwash-') === 0) bHex = '#8d8f88';
+      else bHex = '#888888';
+      try {
+        badgeVariable.setValueForMode(bModeId, parseColorValue(bHex));
+      } catch (e) {}
+    }
+    _varMap['surface-badge-neutral'] = badgeVariable;
+  }
 }
 
 function tokenColor(name, alpha) {
@@ -859,6 +891,8 @@ async function buildScreen(parent, screen, x, y) {
   try { insetCornerText(frame); } catch (e) {}
   try { solidifyTranslucentPills(frame); } catch (e) {}
   try { await alignAdminTableRows(frame); } catch (e) {}
+  try { await unifyRowVa(frame); } catch (e) {}
+  try { alignBrandRow(frame, screen.device); } catch (e) {}
   return frame;
 }
 
@@ -1449,12 +1483,14 @@ function alignRowBaselines(frame) {
 //    stats.strokesBound；R7-A 白底仅针对 fills。函数定义在顶层，
 //    不嵌入任何函数体（上一轮 pass 误嵌导致空转的坑不得重演）。
 // R7-B 近色映射（与画布侧同口径）：#c31e4b 与 status-danger #c81e4e ΔE 极小（BadgeBg），绑定后保留原 opacity。
-// #888888 是 svgColorHex 兜底色（BadgeBg 底，非文字；绑 text-secondary 会变深灰蓝、语义错配），
-// 设计系统暂无中性徽标底 token，按已知例外保留未绑定，不入本表，计入 unmatched。
+// #888888 是 svgColorHex 兜底色（BadgeBg 底，非文字；绑 text-secondary 会变深灰蓝、语义错配）：
+// 现由 ensureVariables 补建中性徽标底 token surface-badge-neutral（vibrant-light #888888，
+// 其余模式同色相略调，见该处注释），故入本表绑定到该变量，不再按已知例外保留未绑定。
 // #245bb6（后台激活态描边色）→ border-default #2c5eb1，Δ 很小，同为近色映射（fills/strokes 同表）。
 // #3060af（BadgeBg 描边，34 处）、#3161b6（Rectangle 描边，33 处）→ border-default，同为近色。
 var NEAR_COLOR_MAP = {
   '#c31e4b': 'status-danger',
+  '#888888': 'surface-badge-neutral',
   '#245bb6': 'border-default',
   '#3060af': 'border-default',
   '#3161b6': 'border-default'
@@ -1841,12 +1877,13 @@ function insetCornerText(frame) {
 // 坐标一律算绝对坐标，文字字形优先 absoluteRenderBounds（glyphBoxOf/absBoxOf），与扫描口径一致。
 // 两个函数全部定义在顶层，不嵌入任何函数体，在 buildScreen 与保留态画板两条路径各以独立 try/catch 调用。
 
-// 评论栏 QA 残留清理（扫描 #5）：仅删同时满足以下全部条件的 TEXT——字符匹配
-// /模拟走查|R4 走查|走查|QA 测试|调试残留/、trim 后 ≤12 字、字形顶位于画板底部 120px 内、
-// 且父级链命名为评论栏/输入条区域（名称含 评论/输入/回复/comment/input/reply），
-// 或字形中心落在底部输入条区域容器内（FRAME/RECTANGLE，宽 ≥80、高 18~160、
-// 相对画板顶 ≥ 画板高−180 且底边不超出画板底 6px）。长句（如扫描 #8 的
-// 「R4 走查：模拟用户发的瞬间…」）因 >12 字不在删除范围。
+// 评论栏 QA 残留清理（扫描 #5，口径放宽）：仅删同时满足以下全部条件的 TEXT——字符匹配
+// /模拟走查|R4 走查|走查|QA 测试|调试残留/、trim 后 ≤40 字、字形顶位于画板底部 160px 内
+// 或父级链命名为评论/输入/回复区域（名称含 评论/输入/回复/comment/input/reply），
+// 且为非中文正文样式（字号 ≤12 且颜色为次级文字色 text-secondary，绑定变量名或精确色值
+// 任一命中）——长句「R4 走查：模拟用户发的瞬间…」由 >12 字放宽到 ≤40 字后可删（旧 ≤12 字漏网）；
+// 字号 >12 或主色等正文样式即使含关键词也保留，防误删真实评论正文。旧「字形中心落入底部
+// 输入条容器」几何兜底已并入底部 160px/父级链两条位置判据，不再单独保留。
 function filterDebugText(frame) {
   var stats = { hits: 0, deleted: 0 };
   if (!frame || typeof frame.findAll !== 'function') return stats;
@@ -1857,49 +1894,71 @@ function filterDebugText(frame) {
   var texts = [];
   try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return stats; }
   if (!texts.length) return stats;
-  var bars = [];
+  var debugRe = /模拟走查|R4 走查|走查|QA 测试|调试残留/;
+  // 次级文字色集合：text-secondary 各模式值（SPEC.variables）+ tokenColors 兜底值，精确色匹配用
+  var secondaryHexes = {};
   try {
-    var regions = frame.findAll(function (n) { return (n.type === 'FRAME' || n.type === 'RECTANGLE') && n.visible !== false && typeof n.width === 'number' && n.width >= 80 && typeof n.height === 'number' && n.height >= 18 && n.height <= 160; });
-    for (var ri = 0; ri < regions.length; ri++) {
-      var rb0 = absBoxOf(regions[ri]);
-      if (!rb0) continue;
-      var relTop0 = rb0.y - frameAbs.y;
-      if (relTop0 < frameH - 180) continue;
-      if (relTop0 + rb0.h > frameH + 6) continue;
-      bars.push(rb0);
+    var specVars = (typeof SPEC !== 'undefined' && SPEC.variables) || [];
+    for (var sv = 0; sv < specVars.length; sv++) {
+      if (specVars[sv].name !== 'text-secondary') continue;
+      for (var mk in specVars[sv].values) secondaryHexes[String(specVars[sv].values[mk]).toLowerCase()] = true;
+    }
+    var tcSec = (typeof SPEC !== 'undefined' && SPEC.tokenColors && SPEC.tokenColors['text-secondary']) || '';
+    if (tcSec) secondaryHexes[String(tcSec).toLowerCase()] = true;
+  } catch (e) {}
+  // 变量 id → 变量名（优先 _varMap，缺失时查本集合本地 COLOR 变量，与 normalizeUnboundColors 同口径）
+  var varNameById = {};
+  try {
+    if (_varMap) for (var vn2 in _varMap) { var vv2 = _varMap[vn2]; if (vv2 && vv2.id) varNameById[vv2.id] = vn2; }
+    var locals2 = figma.variables.getLocalVariables('COLOR') || [];
+    for (var li2 = 0; li2 < locals2.length; li2++) {
+      if (_collection && locals2[li2].variableCollectionId !== _collection.id) continue;
+      if (locals2[li2].id) varNameById[locals2[li2].id] = locals2[li2].name;
     }
   } catch (e) {}
-  var debugRe = /模拟走查|R4 走查|走查|QA 测试|调试残留/;
+  function paintHexOf(c) {
+    if (!c) return null;
+    function h2(v) { var s = Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16); return s.length < 2 ? '0' + s : s; }
+    return '#' + h2(c.r) + h2(c.g) + h2(c.b);
+  }
+  function isSecondarySmallText(t) {
+    if (typeof t.fontSize !== 'number' || t.fontSize > 12) return false;
+    var fills = t.fills || [];
+    for (var fi2 = 0; fi2 < fills.length; fi2++) {
+      var fp2 = fills[fi2];
+      if (!fp2 || fp2.type !== 'SOLID') continue;
+      var boundName2 = null;
+      try { if (fp2.boundVariables && fp2.boundVariables.color && fp2.boundVariables.color.id) boundName2 = varNameById[fp2.boundVariables.color.id] || null; } catch (e) { boundName2 = null; }
+      if (boundName2) { if (boundName2 === 'text-secondary') return true; continue; }
+      var hx2 = paintHexOf(fp2.color);
+      if (hx2 && secondaryHexes[hx2]) return true;
+    }
+    return false;
+  }
   for (var i = 0; i < texts.length; i++) {
     var t = texts[i];
     var chars = String(t.characters || '').trim();
-    if (!chars || chars.length > 12) continue;
+    if (!chars || chars.length > 40) continue;
     if (!debugRe.test(chars)) continue;
+    if (!isSecondarySmallText(t)) continue;
     var g = glyphBoxOf(t) || absBoxOf(t);
     if (!g) continue;
     var relTop = g.y - frameAbs.y;
-    if (relTop < frameH - 120) continue;
+    var inBottom = relTop >= frameH - 160;
     var inInputRegion = false;
     var anc = t.parent;
     while (anc && anc !== frame) {
       if (/评论|输入|回复|comment|input|reply/i.test(String(anc.name || ''))) { inInputRegion = true; break; }
       anc = anc.parent;
     }
-    if (!inInputRegion) {
-      var cx = g.x + g.w / 2, cy = g.y + g.h / 2;
-      for (var bi = 0; bi < bars.length; bi++) {
-        var bb = bars[bi];
-        if (cx >= bb.x - 6 && cx <= bb.x + bb.w + 6 && cy >= bb.y - 6 && cy <= bb.y + bb.h + 6) { inInputRegion = true; break; }
-      }
-    }
-    if (!inInputRegion) continue;
+    if (!inBottom && !inInputRegion) continue;
     stats.hits++;
     try { t.remove(); stats.deleted++; } catch (e) {}
   }
   return stats;
 }
 
-// 卡片文字内距归一（扫描 #1/#2）：卡片（RECTANGLE 圆角 ≥16、宽 200~460、高 ≥80，
+// 卡片文字内距归一（扫描 #1/#2）：卡片（RECTANGLE 圆角 ≥16、宽 160~460、高 ≥80，
 // 与 clampCardText/insetCornerText 同口径）内的 LEFT 对齐文字（字形优先
 // absoluteRenderBounds）：左内距（字形左 − 卡片左）<12 时右移归一到 16px；
 // 右内距（卡片右 − 字形右）<10 且该文字为同父最右元素时左移归一到 10px——
@@ -1911,7 +1970,7 @@ function normalizeCardTextInsets(frame) {
   var stats = { hits: 0, moved: 0, leftMoved: 0, rightMoved: 0 };
   if (!frame) return stats;
   var cards = [];
-  try { cards = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 16 && n.width >= 200 && n.width <= 460 && n.height >= 80; }); } catch (e) { return stats; }
+  try { cards = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 16 && n.width >= 160 && n.width <= 460 && n.height >= 80; }); } catch (e) { return stats; }
   if (!cards.length) return stats;
   var texts = [];
   try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return stats; }
@@ -2509,6 +2568,299 @@ async function alignAdminTableRows(frame) {
   }
   return stats;
 }
+
+// ---- 同行垂直对齐统一（遗留项：同一行内多段单行文字 textAlignVertical 混用时字形中心漂移）----
+// 坐标一律算绝对坐标，文字字形优先 absoluteRenderBounds（glyphBoxOf/absBoxOf），与既有 pass 同口径。
+// 函数定义在顶层，不嵌入任何函数体，在 buildScreen 与保留态画板两条路径各以独立 try/catch 调用
+// （置于 alignAdminTableRows 之后）。识别与处理：
+//  - 同一行：可见单行文字（高 8~60、无换行、非空）按字形中心 y 聚类，中心距组首 ≤8px 为同带；
+//  - 行带证据：组内 ≥2 段文字中心落在同一行背景内（有填充 RECTANGLE、高 20~64、宽 ≥120、
+//    横跨覆盖组字形范围），或 ≥2 段文字中心分别落在胶囊底内（圆角 ≥6、高 16~44、宽 24~260、
+//    有填充 RECTANGLE），行带优先行背景框、次之胶囊底并集框；无上述证据的同带组不动；
+//  - 组内 ≥2 段且 textAlignVertical 混用（取值不止一种，缺省按 TOP 计）才处理：逐段置 CENTER，
+//    固定框高文本（textAutoResize 为 NONE 或缺省）再把框高设为行带高；自动框高文本框高由内容
+//    决定、设高会被吞，仅置 CENTER（与 alignAdminTableRows 同口径）；最后按字形中心残差平移，
+//    使字形中心与行带中心差 ≤2px；
+//  - 幂等：组内 textAlignVertical 已统一（全同）整组不动；组内单段已 CENTER、框高已等于行带高
+//    且字形中心差 ≤2 时该段不动。stats 记 rows（实际处理的行带组数）/texts（组内段数）/moved。
+async function unifyRowVa(frame) {
+  var stats = { rows: 0, texts: 0, moved: 0 };
+  if (!frame || typeof frame.findAll !== 'function') return stats;
+  var textNodes = [];
+  try { textNodes = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return stats; }
+  var items = [];
+  for (var i0 = 0; i0 < textNodes.length; i0++) {
+    var tn0 = textNodes[i0];
+    var chars0 = String(tn0.characters || '');
+    if (!chars0.trim() || chars0.indexOf('\n') >= 0) continue;
+    if (typeof tn0.height !== 'number' || tn0.height < 8 || tn0.height > 60) continue;
+    var tg0 = glyphBoxOf(tn0);
+    if (!tg0) continue;
+    var tb0 = absBoxOf(tn0);
+    items.push({ t: tn0, g: tg0, tb: tb0 || { x: tg0.x, y: tg0.y, w: tg0.w, h: tg0.h } });
+  }
+  if (items.length < 2) return stats;
+  var rects = [];
+  try {
+    var rectNodes = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && n.fills && n.fills.length; });
+    for (var ri0 = 0; ri0 < rectNodes.length; ri0++) {
+      var rb0 = absBoxOf(rectNodes[ri0]);
+      if (!rb0) continue;
+      rects.push({ n: rectNodes[ri0], b: rb0 });
+    }
+  } catch (e) { rects = []; }
+  if (!rects.length) return stats;
+  var capsules = [];
+  var rowBgs = [];
+  for (var rj = 0; rj < rects.length; rj++) {
+    var rn = rects[rj].n, rbb = rects[rj].b;
+    var isCapsule = typeof rn.cornerRadius === 'number' && rn.cornerRadius >= 6 && rbb.h >= 16 && rbb.h <= 44 && rbb.w >= 24 && rbb.w <= 260;
+    if (isCapsule) capsules.push(rects[rj]);
+    else if (rbb.h >= 20 && rbb.h <= 64 && rbb.w >= 120) rowBgs.push(rects[rj]);
+  }
+  if (!capsules.length && !rowBgs.length) return stats;
+  function centerInBox(cx, cy, b, pad) {
+    return cx >= b.x - pad && cx <= b.x + b.w + pad && cy >= b.y - pad && cy <= b.y + b.h + pad;
+  }
+  var loadedFonts = {};
+  async function prepCenter(t) {
+    try {
+      var fn = t.fontName;
+      if (fn && typeof fn === 'object' && fn.family && fn.style) {
+        var key = String(fn.family) + '|' + String(fn.style);
+        if (!loadedFonts[key]) { await figma.loadFontAsync(fn); loadedFonts[key] = true; }
+      }
+    } catch (e) {}
+    try { t.textAlignVertical = 'CENTER'; } catch (e) {}
+  }
+  var sorted = items.slice().sort(function (a, b) { return (a.g.y + a.g.h / 2) - (b.g.y + b.g.h / 2) || a.g.x - b.g.x; });
+  var groups = [];
+  for (var gi = 0; gi < sorted.length; gi++) {
+    var it0 = sorted[gi], cy0 = it0.g.y + it0.g.h / 2;
+    var grp0 = groups.length ? groups[groups.length - 1] : null;
+    if (!grp0 || cy0 - grp0.firstCy > 8) {
+      grp0 = { firstCy: cy0, items: [] };
+      groups.push(grp0);
+    }
+    grp0.items.push(it0);
+  }
+  for (var gj = 0; gj < groups.length; gj++) {
+    var grp = groups[gj];
+    if (grp.items.length < 2) continue;
+    var vaSeen = {};
+    for (var vj = 0; vj < grp.items.length; vj++) vaSeen[grp.items[vj].t.textAlignVertical || 'TOP'] = true;
+    if (Object.keys(vaSeen).length < 2) continue;
+    var minX = Infinity, maxRight = -Infinity;
+    for (var mj = 0; mj < grp.items.length; mj++) {
+      minX = Math.min(minX, grp.items[mj].g.x);
+      maxRight = Math.max(maxRight, grp.items[mj].g.x + grp.items[mj].g.w);
+    }
+    var band = null;
+    var bestArea = Infinity;
+    for (var bj = 0; bj < rowBgs.length; bj++) {
+      var rbg = rowBgs[bj].b;
+      if (rbg.x > minX + 4 || rbg.x + rbg.w < maxRight - 4) continue;
+      var insideCount = 0;
+      for (var ij = 0; ij < grp.items.length; ij++) {
+        var ie2 = grp.items[ij];
+        if (centerInBox(ie2.g.x + ie2.g.w / 2, ie2.g.y + ie2.g.h / 2, rbg, 2)) insideCount++;
+      }
+      if (insideCount < 2) continue;
+      var area2 = rbg.w * rbg.h;
+      if (area2 < bestArea) { bestArea = area2; band = rbg; }
+    }
+    if (!band) {
+      var capUnion = null;
+      var capCovered = 0;
+      for (var cj = 0; cj < grp.items.length; cj++) {
+        var ce = grp.items[cj];
+        var ccx = ce.g.x + ce.g.w / 2, ccy = ce.g.y + ce.g.h / 2;
+        var bestCap = null;
+        for (var ck = 0; ck < capsules.length; ck++) {
+          var cpb = capsules[ck].b;
+          if (!centerInBox(ccx, ccy, cpb, 2)) continue;
+          if (!bestCap || cpb.w * cpb.h < bestCap.w * bestCap.h) bestCap = cpb;
+        }
+        if (!bestCap) continue;
+        capCovered++;
+        if (!capUnion) capUnion = { x: bestCap.x, y: bestCap.y, w: bestCap.w, h: bestCap.h };
+        else {
+          var ux2 = Math.min(capUnion.x, bestCap.x), uy2 = Math.min(capUnion.y, bestCap.y);
+          var ur2 = Math.max(capUnion.x + capUnion.w, bestCap.x + bestCap.w), ub2 = Math.max(capUnion.y + capUnion.h, bestCap.y + bestCap.h);
+          capUnion = { x: ux2, y: uy2, w: ur2 - ux2, h: ub2 - uy2 };
+        }
+      }
+      if (capCovered >= 2) band = capUnion;
+    }
+    if (!band) continue;
+    var bandCenter = band.y + band.h / 2;
+    var bandH = band.h;
+    stats.rows++;
+    for (var tj = 0; tj < grp.items.length; tj++) {
+      var entry = grp.items[tj], t = entry.t;
+      stats.texts++;
+      var gNow = glyphBoxOf(t) || entry.g;
+      var centerDiff = bandCenter - (gNow.y + gNow.h / 2);
+      var autoH = !!(t.textAutoResize && t.textAutoResize !== 'NONE');
+      var hNow = (typeof t.height === 'number') ? t.height : entry.tb.h;
+      var needVa = t.textAlignVertical !== 'CENTER';
+      var needH = !autoH && Math.abs(hNow - bandH) > 1;
+      if (!needVa && !needH && Math.abs(centerDiff) <= 2) continue;
+      var moved = false;
+      if (needVa) {
+        await prepCenter(t);
+        if (t.textAlignVertical === 'CENTER') moved = true;
+      }
+      if (needH) {
+        var hBefore = hNow;
+        try {
+          if (typeof t.width === 'number') t.resize(t.width, bandH);
+          else t.height = bandH;
+        } catch (err) {
+          try { t.height = bandH; } catch (err2) {}
+        }
+        if (typeof t.height === 'number' && Math.abs(t.height - hBefore) > 0.5) moved = true;
+      }
+      var g2 = glyphBoxOf(t) || gNow;
+      var dy = bandCenter - (g2.y + g2.h / 2);
+      if (Math.abs(dy) > 2) {
+        try { t.y = t.y + dy; moved = true; } catch (err) {}
+      }
+      if (moved) stats.moved++;
+    }
+  }
+  return stats;
+}
+
+// ---- 桌面品牌胶囊行对齐（仅桌面端；实现口径见 DesktopLayout 顶部品牌钮）----
+// 坐标一律算绝对坐标（absBoxOf/glyphBoxOf）。函数定义在顶层，不嵌入任何函数体；
+// buildScreen 与保留态画板两条路径各以独立 try/catch 调用（device 非 desktop 直接跳过）。
+// 识别：左上角圆角 ≥24、149×38 左右（宽 124~174、高 30~46）的品牌胶囊
+// （RECTANGLE 底或有填充的 FRAME，相对画板左上 80px 内），且胶囊几何内含 HotSpot 文字
+// （BRAND_NAME）；多候选按相对位置最靠左上取一。其内元素按几何包含（不限父子）识别：
+// Logo 为 24×24 左右（±3）非文字节点中位于品牌文字左侧者，折叠图标为品牌文字右侧的
+// 14×14 左右（±2）节点（桌面实现为 26px 钮框内居中的 14 图标，优先取 14 档），无 14 档时
+// 取 26×26 左右（±2）框体。按实现口径只动 x：Logo 左缘 = 胶囊左 + 13，品牌文字字形左缘
+// = 胶囊左 + 45（胶囊绝对 x=20 时即绝对 65），折叠图标右缘距胶囊右内距 14（14 档图标
+// 绝对 x 约 140）；任一偏差 >1px 才移动，≤1px 不动（幂等）。
+// stats 记 capsules（实际处理的胶囊数）、moved 与 logoMoved/textMoved/iconMoved。
+function alignBrandRow(frame, device) {
+  var stats = { capsules: 0, moved: 0, logoMoved: 0, textMoved: 0, iconMoved: 0 };
+  if (!frame || device !== 'desktop' || typeof frame.findAll !== 'function') return stats;
+  var frameAbs = absBoxOf(frame);
+  if (!frameAbs) return stats;
+  function depthOf(n) {
+    var d = 0, p = n && n.parent;
+    while (p && p !== frame && d < 20) { d++; p = p.parent; }
+    return d;
+  }
+  function isAncestorOf(anc, n) {
+    var p = n && n.parent;
+    while (p) { if (p === anc) return true; p = p.parent; }
+    return false;
+  }
+  function centerIn(b, box, pad) {
+    var cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    return cx >= box.x - pad && cx <= box.x + box.w + pad && cy >= box.y - pad && cy <= box.y + box.h + pad;
+  }
+  var all = [];
+  try { all = frame.findAll(function () { return true; }); } catch (e) { return stats; }
+  if (!all.length) return stats;
+  var brandTexts = [];
+  for (var bi = 0; bi < all.length; bi++) {
+    var bn = all[bi];
+    if (bn.type !== 'TEXT' || bn.visible === false) continue;
+    if (String(bn.characters || '').trim() !== BRAND_NAME) continue;
+    var bg2 = glyphBoxOf(bn) || absBoxOf(bn);
+    if (bg2) brandTexts.push({ t: bn, g: bg2 });
+  }
+  if (!brandTexts.length) return stats;
+  var caps = [];
+  for (var ci = 0; ci < all.length; ci++) {
+    var cn = all[ci];
+    if (cn.visible === false) continue;
+    if (cn.type !== 'RECTANGLE' && cn.type !== 'FRAME') continue;
+    if (typeof cn.cornerRadius !== 'number' || cn.cornerRadius < 24) continue;
+    if (typeof cn.width !== 'number' || typeof cn.height !== 'number') continue;
+    if (cn.width < 124 || cn.width > 174 || cn.height < 30 || cn.height > 46) continue;
+    if (cn.type === 'FRAME' && !(cn.fills && cn.fills.length)) continue;
+    var cb = absBoxOf(cn);
+    if (!cb) continue;
+    var relX = cb.x - frameAbs.x, relY = cb.y - frameAbs.y;
+    if (relX < 0 || relY < 0 || relX > 80 || relY > 80) continue;
+    var hit = null;
+    for (var hi = 0; hi < brandTexts.length; hi++) if (centerIn(brandTexts[hi].g, cb, 4)) { hit = brandTexts[hi]; break; }
+    if (!hit) continue;
+    caps.push({ n: cn, b: cb, relX: relX, relY: relY, brand: hit });
+  }
+  if (!caps.length) return stats;
+  caps.sort(function (a, b) { return (a.relY - b.relY) || (a.relX - b.relX); });
+  var cap = caps[0], cb2 = cap.b, brand = cap.brand;
+  stats.capsules++;
+  function insideList() {
+    var out = [];
+    for (var ii = 0; ii < all.length; ii++) {
+      var nn = all[ii];
+      if (nn === cap.n || nn.visible === false) continue;
+      var bb3 = absBoxOf(nn);
+      if (!bb3 || !centerIn(bb3, cb2, 2)) continue;
+      out.push({ n: nn, b: bb3, depth: depthOf(nn) });
+    }
+    return out;
+  }
+  var inside = insideList();
+  // Logo：24×24 左右非文字节点，取品牌文字左侧、最靠左者（同 x 取浅层，避开内嵌子形）
+  var logos = [];
+  for (var li3 = 0; li3 < inside.length; li3++) {
+    var le = inside[li3];
+    if (le.n.type === 'TEXT') continue;
+    if (Math.abs(le.b.w - 24) > 3 || Math.abs(le.b.h - 24) > 3) continue;
+    if (le.b.x >= brand.g.x) continue;
+    if (isAncestorOf(le.n, brand.t)) continue;
+    logos.push(le);
+  }
+  logos.sort(function (a, b) { return (a.b.x - b.b.x) || (a.depth - b.depth); });
+  var logo = logos.length ? logos[0] : null;
+  if (logo) {
+    var ldx = (cb2.x + 13) - logo.b.x;
+    if (Math.abs(ldx) > 1) {
+      try { logo.n.x = logo.n.x + ldx; stats.logoMoved++; stats.moved++; } catch (e) {}
+    }
+  }
+  // 品牌文字：字形左缘对齐胶囊左 + 45
+  var tdx = (cb2.x + 45) - brand.g.x;
+  if (Math.abs(tdx) > 1) {
+    try { brand.t.x = brand.t.x + tdx; stats.textMoved++; stats.moved++; } catch (e) {}
+  }
+  // 折叠图标：品牌文字右侧 14×14 左右优先（26 框内图标），无则 26×26 框体；右内距 14
+  function iconCandidates(size, tol) {
+    var out = [];
+    for (var ki = 0; ki < inside.length; ki++) {
+      var ke = inside[ki];
+      if (ke.n.type === 'TEXT') continue;
+      if (logo && ke.n === logo.n) continue;
+      if (logo && isAncestorOf(logo.n, ke.n)) continue;
+      if (Math.abs(ke.b.w - size) > tol || Math.abs(ke.b.h - size) > tol) continue;
+      if (ke.b.x + ke.b.w / 2 <= brand.g.x) continue;
+      out.push(ke);
+    }
+    out.sort(function (a, b) { return (a.depth - b.depth) || (a.b.x - b.b.x); });
+    return out;
+  }
+  var icons14 = iconCandidates(14, 2);
+  var icon = icons14.length ? icons14[0] : null;
+  if (!icon) {
+    var icons26 = iconCandidates(26, 2);
+    if (icons26.length) icon = icons26[0];
+  }
+  if (icon) {
+    var idx2 = (cb2.x + cb2.w - 14) - (icon.b.x + icon.b.w);
+    if (Math.abs(idx2) > 1) {
+      try { icon.n.x = icon.n.x + idx2; stats.iconMoved++; stats.moved++; } catch (e) {}
+    }
+  }
+  return stats;
+}
 function isCustomizedFrame(node) {
   if (!node) return false;
   var name = node.name || '';
@@ -2637,6 +2989,8 @@ async function buildScreensPage(page, device) {
         try { insetCornerText(existing); } catch (e) {}
         try { solidifyTranslucentPills(existing); } catch (e) {}
         try { await alignAdminTableRows(existing); } catch (e) {}
+        try { await unifyRowVa(existing); } catch (e) {}
+        try { alignBrandRow(existing, screen.device); } catch (e) {}
       } catch (e) {}
       continue;
     }
