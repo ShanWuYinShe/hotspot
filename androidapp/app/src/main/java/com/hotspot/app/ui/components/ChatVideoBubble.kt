@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -87,14 +86,15 @@ fun ChatVideoBubble(
             painter = painterResource(R.drawable.ic_action_play),
             contentDescription = "播放视频",
             modifier = Modifier.size(40.dp),
-            tint = Color.White,
+            // 压图固定白改走语义 token contentInverse（深色遮罩上的内容色），不再写死 Color.White
+            tint = colors.contentInverse,
         )
         if (!fileName.isNullOrBlank()) {
             Text(
                 text = fileName,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium,
-                color = Color.White,
+                color = colors.contentInverse,
                 maxLines = 1,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -105,7 +105,7 @@ fun ChatVideoBubble(
             Text(
                 text = formatDuration(durationSeconds),
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
+                color = colors.contentInverse,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(Spacing.sm),

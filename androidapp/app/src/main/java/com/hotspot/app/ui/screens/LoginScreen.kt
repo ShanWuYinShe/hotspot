@@ -37,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -58,6 +57,7 @@ import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.components.hotSpotFocusRing
 import com.hotspot.app.ui.theme.AppShapes
+import com.hotspot.app.ui.theme.BrandPlateColor
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -77,9 +77,6 @@ private val LoginCardPadding = Spacing.lg
 private val LoginCtaHeight = 44.dp
 /** 字段组竖向间距 40（设计稿登录卡 754:22 中 account 输入底 → 密码标签顶的实测间距）。 */
 private val LoginFieldGap = 40.dp
-
-/** 品牌徽标底板：设计稿品牌行为黑色圆形徽标（品牌资产，不随主题变化，不属于语义色 token）。 */
-private val LoginBrandPlate = Color(0xFF15171C)
 
 /**
  * 登录 / 注册（390 移动版式，设计稿 87:1818）：
@@ -171,7 +168,8 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                     modifier = Modifier
                         .size(Dimens.iconLg)
                         .clip(CircleShape)
-                        .background(LoginBrandPlate),
+                        // 品牌底板色走集中登记的品牌资产 token（不随主题变化），不再页面内写死 hex
+                        .background(BrandPlateColor),
                 ) {
                     Image(
                         painter = painterResource(R.drawable.hotspot_logo),

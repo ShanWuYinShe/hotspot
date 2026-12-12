@@ -68,8 +68,8 @@ export struct LucideIcon {
         const hex: string = (this.color as number).toString(16).padStart(8, '0');
         return '#' + hex.substring(2);
       }
-      // Resource 无法解析为 hex：退中性灰
-      return '#8A94A6';
+      // Resource 无法解析为 hex：退 palette 中性灰（与无色默认回退同源，不再写死非 palette 灰值）
+      return this.getPalette().textSecondary;
     }
     if (this.paletteRole !== '') {
       const pal = this.getPalette();

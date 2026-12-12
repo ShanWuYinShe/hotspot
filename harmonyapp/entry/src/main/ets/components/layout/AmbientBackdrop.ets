@@ -20,14 +20,14 @@
 import { AmbientColorConfig } from '../../core/theme/ThemeConstants';
 import { AppThemeManager } from '../../core/theme/AppThemeManager';
 import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../../core/theme/AppThemeTypes';
+import { DesignConstants } from '../../constants/DesignConstants';
 
 /** web 世界层设计空间（与 AmbientBackdrop.svelte viewBox 一致） */
 const WORLD_WIDTH: number = 1600;
 const WORLD_HEIGHT: number = 900;
 /** web 窄屏媒体查询断点 640px：本端按 vp 语义取同一档 */
 const NARROW_WIDTH: number = 640;
-/** 透明色（Canvas clear/渐变收束用，非主题色） */
-const TRANSPARENT: string = '#00000000';
+// 透明色统一引 DesignConstants.COLOR.TRANSPARENT，不再本地重复定义同值常量
 
 @Component
 export struct AmbientBackdrop {
@@ -101,7 +101,7 @@ export struct AmbientBackdrop {
     toY: number, color: string): void {
     const gradient = ctx.createLinearGradient(x, fromY, x, toY);
     gradient.addColorStop(0, color);
-    gradient.addColorStop(1, TRANSPARENT);
+    gradient.addColorStop(1, DesignConstants.COLOR.TRANSPARENT);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, Math.min(fromY, toY), ctx.width, Math.abs(toY - fromY));
   }
@@ -117,15 +117,15 @@ export struct AmbientBackdrop {
     ctx.scale(radiusX, radiusY);
     const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
     gradient.addColorStop(0, color);
-    gradient.addColorStop(fadeStop, TRANSPARENT);
-    gradient.addColorStop(1, TRANSPARENT);
+    gradient.addColorStop(fadeStop, DesignConstants.COLOR.TRANSPARENT);
+    gradient.addColorStop(1, DesignConstants.COLOR.TRANSPARENT);
     ctx.fillStyle = gradient;
     ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
   }
 
   private drawSun(ctx: CanvasRenderingContext2D, width: number, height: number, color: string): void {
-    if (color === TRANSPARENT) {
+    if (color === DesignConstants.COLOR.TRANSPARENT) {
       return;
     }
     const size = Math.min(width * 0.36, 620);
@@ -137,15 +137,15 @@ export struct AmbientBackdrop {
   }
 
   private drawVignette(ctx: CanvasRenderingContext2D, width: number, height: number, color: string): void {
-    if (color === TRANSPARENT) {
+    if (color === DesignConstants.COLOR.TRANSPARENT) {
       return;
     }
     ctx.save();
     ctx.translate(width * 0.5, height * -0.08);
     ctx.scale(width * 1.35, height * 1.15);
     const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    gradient.addColorStop(0, TRANSPARENT);
-    gradient.addColorStop(0.52, TRANSPARENT);
+    gradient.addColorStop(0, DesignConstants.COLOR.TRANSPARENT);
+    gradient.addColorStop(0.52, DesignConstants.COLOR.TRANSPARENT);
     gradient.addColorStop(1, color);
     ctx.fillStyle = gradient;
     ctx.fillRect(-1, -1, 2, 2);

@@ -473,7 +473,11 @@ private fun AuditDetailDialog(
 
 @Composable
 private fun DetailLine(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+    // 单行 KV 行显式垂直居中（原默认 Top）；纵距改走 Spacing.half token（同值 2dp）
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.half),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,

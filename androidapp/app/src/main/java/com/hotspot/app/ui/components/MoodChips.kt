@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +50,8 @@ fun MoodChips(
                     .border(1.dp, if (isSelected) colors.accentBorder else colors.borderSubtle, AppShapes.pill)
                     .clickable { onToggle(tag) }
                     .padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+                // 胶囊整组居中：显式声明整组居中，不靠对称 padding 兜底
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "#" + tag,

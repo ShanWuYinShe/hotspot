@@ -61,6 +61,7 @@ object Dimens {
     val bottomNavHeight = 60.dp // 悬浮 Dock 面板高（三端统一，对齐设计稿「底部导航」522:2 面板高）
     val backButton = 42.dp
     val iconButton = 36.dp
+    val brandLogo = 26.dp // 首页品牌行 Logo 边长（三端同值：鸿蒙 COMPONENT.BRAND_LOGO_SIZE）
 
     // 图标（独立刻度，与字号解耦）
     val icon2xs = 14.dp
