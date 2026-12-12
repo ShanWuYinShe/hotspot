@@ -2284,3 +2284,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   - `MAX_ITEMS` 此前是总量上限（每次「恰好 160 条」、分类计数随执行顺序漂移），提高到 600 并在 summary 输出 `capped`。
 - **补充**：`pill-bg-translucent` 对「深色实底压图卡内的半透明胶囊」放行（压的是深色实底，白字对比度足够），23 → 9。
 - **复核（新规则，112 屏）**：`overlay-missing-glass` **0**、`safe-area-top` **0**；总违规 **332**（旧口径的 160 是截断值）：`hardcoded-color` 108、`tab-row-baseline` 88、`card-chip-edge` 45、`nav-item-indent` 34、`pill-bg-translucent` 9（实底卡内 14 处已放行）、`header-center` 21、`safe-area-bottom` 12、`card-text-overflow` 11、`text-overflow-box` 2、`card-text-edge` 2。这批属原始抓取稿的既有偏差（生成器未做的精修），按规则逐条治理另立事项。
+## 胶囊标签垂直居中 · 2026-12-12
+
+- **问题**：`我的瞬间` 顶部筛选胶囊「发布 / 喜欢 / 收藏」里的字顶在胶囊上沿，肉眼看明显不居中。根因：浏览器用 line-height 让字形在胶囊里天然居中，抓取转成 Figma 文本后文本框高度等于胶囊高度、但 `textAlignVertical` 仍是 `TOP`，Figma 会把整行顶到框顶。
+- **为什么之前没发现**：我的核对停在「画板齐不齐、尺寸对不对、有没有重叠」和低分辨率整体截图；巡检只有横向 `tab-row-baseline`，没有「文字在胶囊里是否垂直居中」这条。属于检查项缺失，不是无法测。
+- **生成器修复**（`scripts/design-kit/figma-runtime.js`）：新增 `centerPillLabels(frame)`——文字盒与同父圆角矩形（r ≥ 10、高 18~44）高度一致且完全落在其中时，置 `textAlignVertical = 'CENTER'`；`buildScreen` 与保留态画板都调用。
+- **存量修正**：Figma 侧一次性修正 **320 处**（移动 103 / 平板 124 / 桌面 93），命名版本 `胶囊标签垂直居中 · 320 处修正`。
+- **巡检补规则**（`audit-figma-design.js`）：新增 `pill-text-vcenter`——取同父圆角胶囊内水平居中的文字，比较文字盒中心与胶囊中心，偏差 > 2px 或「同高但非 CENTER」即违规（排除落在整条用户胶囊右侧的通知数字这类非标签文字）。
+- **复核**：`pill-text-vcenter` 0；`我的瞬间` 字形中心与胶囊中心差 1px（4965 vs 4964）。

@@ -839,6 +839,7 @@ async function buildScreen(parent, screen, x, y) {
   }
 
   if (inset > 0) applySafeTopInset(frame, screen.w, screen.h, inset);
+  centerPillLabels(frame);
   return frame;
 }
 
@@ -847,6 +848,30 @@ async function buildScreen(parent, screen, x, y) {
 var SAFE_TOP = { mobile: 47, tablet: 24, desktop: 0 };
 
 function applySafeTopInset(frame, w, srcH, inset) {
+// 胶囊标签垂直居中：浏览器里 pill 用 line-height 撑满高度、字形自然居中；
+// Figma 文本默认 TOP 对齐，直接画出来会顶在胶囊上沿（「发布 / 喜欢 / 收藏」这类筛选胶囊最明显）。
+function centerPillLabels(frame) {
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return; }
+  for (var i = 0; i < texts.length; i++) {
+    var t = texts[i];
+    if (t.textAlignVertical === 'CENTER') continue;
+    var parent = t.parent;
+    if (!parent || !parent.children) continue;
+    var kids = parent.children;
+    for (var j = 0; j < kids.length; j++) {
+      var s = kids[j];
+      if (s === t || s.type !== 'RECTANGLE') continue;
+      if (typeof s.cornerRadius !== 'number' || s.cornerRadius < 10) continue;
+      if (s.height < 18 || s.height > 44) continue;
+      if (Math.abs(s.height - t.height) > 2) continue;
+      if (t.x < s.x - 2 || t.x + t.width > s.x + s.width + 2) continue;
+      if (t.y < s.y - 2 || t.y + t.height > s.y + s.height + 2) continue;
+      try { t.textAlignVertical = 'CENTER'; } catch (err) {}
+      break;
+    }
+  }
+}
   var kids = frame.children.slice();
   for (var i = 0; i < kids.length; i++) {
     var c = kids[i];
@@ -969,6 +994,7 @@ async function buildScreensPage(page, device) {
           existing.resize(existing.width, targetH);
           if (targetH > oldH) applySafeTopInset(existing, screen.w, oldH, targetH - oldH);
         }
+        centerPillLabels(existing);
       } catch (e) {}
       continue;
     }
