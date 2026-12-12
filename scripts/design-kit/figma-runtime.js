@@ -1445,9 +1445,12 @@ function alignRowBaselines(frame) {
 // #888888 是 svgColorHex 兜底色（BadgeBg 底，非文字；绑 text-secondary 会变深灰蓝、语义错配），
 // 设计系统暂无中性徽标底 token，按已知例外保留未绑定，不入本表，计入 unmatched。
 // #245bb6（后台激活态描边色）→ border-default #2c5eb1，Δ 很小，同为近色映射（fills/strokes 同表）。
+// #3060af（BadgeBg 描边，34 处）、#3161b6（Rectangle 描边，33 处）→ border-default，同为近色。
 var NEAR_COLOR_MAP = {
   '#c31e4b': 'status-danger',
-  '#245bb6': 'border-default'
+  '#245bb6': 'border-default',
+  '#3060af': 'border-default',
+  '#3161b6': 'border-default'
 };
 
 function normalizeUnboundColors(frame) {
