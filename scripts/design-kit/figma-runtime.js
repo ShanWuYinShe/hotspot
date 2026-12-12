@@ -842,9 +842,33 @@ async function buildScreen(parent, screen, x, y) {
   try { await centerBoxedLabels(frame); } catch (e) {}
   try { await alignRowLabels(frame); } catch (e) {}
   try { centerNarrowPillClusters(frame); } catch (e) {}
+  try { lowerHeaderBackdrops(frame); } catch (e) {}
   return frame;
 }
 
+// 顶部整幅实底矩形沉底：抓取顺序会把页头背景/氛围底排到文字之后，导出时把品牌字、
+// 分段控件、页标题整片盖住（首页 HotSpot + 为你推荐/正在关注 就是这么消失的）。
+// 规则：宽≈画板宽、y<220、高 40~320、不透明纯色、且几何上盖住更早的文字/图标 → 移到最底层。
+function lowerHeaderBackdrops(frame) {
+  var kids = frame.children ? frame.children.slice() : [];
+  for (var i = 0; i < kids.length; i++) {
+    var r = kids[i];
+    if (r.type !== 'RECTANGLE' || r.visible === false) continue;
+    if (typeof r.width !== 'number' || r.width < frame.width - 2) continue;
+    if (typeof r.y !== 'number' || r.y < 0 || r.y > 220 || r.height > 320 || r.height < 40) continue;
+    var fl = (r.fills || [])[0];
+    if (!fl || fl.type !== 'SOLID' || (fl.opacity !== undefined && fl.opacity < 0.95)) continue;
+    var covers = false;
+    for (var j = 0; j < i; j++) {
+      var c = kids[j];
+      if (c.type !== 'TEXT' && c.type !== 'FRAME' && c.type !== 'VECTOR') continue;
+      var cy = c.y + c.height / 2, cx = c.x + c.width / 2;
+      if (cy < r.y || cy > r.y + r.height || cx < r.x || cx > r.x + r.width) continue;
+      covers = true; break;
+    }
+    if (covers) { try { frame.insertChild(0, r); } catch (e) {} }
+  }
+}
 // 顶部安全区：设计稿规范画板 = 抓取视口高度 + 状态栏 inset（移动 47 / 平板 24），
 // 内容整体下移、状态栏区由页面背景铺满，避免标题压进系统状态栏。
 var SAFE_TOP = { mobile: 47, tablet: 24, desktop: 0 };
@@ -1064,6 +1088,7 @@ async function buildScreensPage(page, device) {
         await centerBoxedLabels(existing);
         await alignRowLabels(existing);
         centerNarrowPillClusters(existing);
+        lowerHeaderBackdrops(existing);
       } catch (e) {}
       continue;
     }
