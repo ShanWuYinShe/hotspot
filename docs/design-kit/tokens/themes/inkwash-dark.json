@@ -204,6 +204,18 @@
         "$type": "color",
         "$value": "rgba(0, 0, 0, 0)"
       },
+      "shadow-accent-soft": {
+        "$type": "color",
+        "$value": "rgba(223, 127, 106, 0.350)"
+      },
+      "island-flight-border": {
+        "$type": "color",
+        "$value": "rgba(223, 127, 106, 0.450)"
+      },
+      "island-flight-glow": {
+        "$type": "color",
+        "$value": "rgba(223, 127, 106, 0.220)"
+      },
       "glow-danger": {
         "$type": "color",
         "$value": "rgba(0, 0, 0, 0.12)"
@@ -488,9 +500,9 @@
         "$type": "color",
         "$value": "#1F1512"
       },
-      "surface-glass-badge": {
+      "island-flight-bg": {
         "$type": "color",
-        "$value": "rgba(255, 255, 255, 0.18)"
+        "$value": "rgba(33, 36, 38, 0.88)"
       },
       "surface-subtle": {
         "$type": "color",
@@ -510,7 +522,7 @@
       },
       "surface-media-scrim-strong": {
         "$type": "color",
-        "$value": "rgba(0, 0, 0, 0.55)"
+        "$value": "rgba(0, 0, 0, 0.549)"
       },
       "surface-cover-scrim": {
         "$type": "string",
@@ -526,7 +538,7 @@
       },
       "surface-card-scrim-base": {
         "$type": "color",
-        "$value": "rgba(18, 14, 11, 0.86)"
+        "$value": "rgba(17, 14, 10, 0.859)"
       },
       "surface-cover-placeholder": {
         "$type": "color",
