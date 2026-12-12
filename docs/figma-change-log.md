@@ -2377,6 +2377,8 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **验证**：本地 mock 节点实测通过（图标白底清除、非图标白填充绑定、精确色绑定、`#c31e4b` 近色与 `#888888` 不动、已绑定跳过；mock 脚本在 worktree `.workwork/`，不入库）；`node --check` 对 `figma-runtime.js` 与重打包后的 `code.js` 均通过；`docs/design-kit/figma-plugin/code.js` 已由 `build-figma-plugin.mjs` 重打包。
 - **存量**：本次仅生成器侧落地（只改仓库、不碰 Figma 文件）；画布存量由按页子代理以同一规则执行，未匹配颜色按「颜色 × 处数」清单交 lead 定映射或例外。
 - **追加口径（复核补正）**：宽高均 >32 且 ≤64 的大白底图标 FRAME（36×48 地图选点针、40×40 群组图标，白底是视觉组成部分）改为绑定 `surface-primary`（颜色不变）、不清空，≤32 仍按 R7-A 清空；近色映射 `NEAR_COLOR_MAP` 只保留 `#c31e4b` → `status-danger`（绑定后保留原 fill 的 opacity）；`#888888` 为 svgColorHex 兜底色（BadgeBg 底），设计系统暂无中性徽标底 token，暂不绑定、按已知例外保留未绑定，表外未匹配色（如 `#4c82f7` 等单例）仍不动并计入 unmatched。
+- **追加口径（描边扩展）**：未绑定 SOLID strokes 与 fills 同口径治理（精确匹配 token 绑定、否则查 `NEAR_COLOR_MAP`，新增 `#245bb6` → `border-default`），绑定保留 opacity，计数入 `stats.strokesBound`；巡检 `hardcoded-color` 残留的描边色即按此处理。
+
 
 
 
