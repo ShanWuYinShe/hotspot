@@ -852,6 +852,10 @@ async function buildScreen(parent, screen, x, y) {
   try { alignNavItems(frame); } catch (e) {}
   try { alignRowBaselines(frame); } catch (e) {}
   try { normalizeUnboundColors(frame); } catch (e) {}
+  try { applySafeBottomInset(frame, screen.device); } catch (e) {}
+  try { await clampCardText(frame); } catch (e) {}
+  try { insetCornerText(frame); } catch (e) {}
+  try { solidifyTranslucentPills(frame); } catch (e) {}
   return frame;
 }
 
@@ -1595,6 +1599,315 @@ function normalizeUnboundColors(frame) {
   return stats;
 }
 
+// ---- 底部安全区与卡片文字收尾（R8~R11，规则见 .workwork/review/fix-rules-r4.md）----
+// 坐标一律算绝对坐标，文字字形优先 absoluteRenderBounds（glyphBoxOf/absBoxOf），与巡检
+// safe-area-bottom / card-text-overflow / card-text-edge / pill-bg-translucent 同口径。
+// 四个函数全部定义在顶层，不嵌入任何函数体（上一轮 pass 误嵌导致空转的坑不得重演），
+// 在 buildScreen 与保留态画板两条路径各以独立 try/catch 调用。
+function bottomInsetFor(device) { return device === 'mobile' ? 34 : (device === 'tablet' ? 20 : 0); }
+
+// R8 吸底安全区：底部 Dock 整体（含条内图标/文字/角标）上移到安全区之上
+// （移动 34px / 平板 20px，desktop 不生效）；聊天输入条只上移条内内容
+// （胶囊/图标/占位文字，与底栏同行者一并移），全宽底栏本身保持贴底。
+// Dock 识别与巡检同口径：浮动条宽 ≥ 画板宽 0.9 且底边在画板底部 80px 内，或
+// 宽 ≥0.45 且条内含底部导航文字（首页/附近/消息/我的，平板居中 Dock 兜底）；
+// 名称含 nav-bar/底栏/TabBar/Dock 者亦认。Home Indicator 与全屏背景不动。
+function applySafeBottomInset(frame, device) {
+  var stats = { inset: 0, bars: 0, moved: 0, inputs: 0 };
+  var inset = bottomInsetFor(device);
+  if (!frame || !inset || !frame.children || !frame.children.length) return stats;
+  stats.inset = inset;
+  var frameW = frame.width, frameH = frame.height;
+  if (!(frameW > 0) || !(frameH > 0)) return stats;
+  var frameAbs = absBoxOf(frame);
+  if (!frameAbs) return stats;
+  var movedIds = {};
+  function relBox(n) {
+    if (!n || typeof n.x !== 'number' || typeof n.y !== 'number' || typeof n.width !== 'number' || typeof n.height !== 'number') return null;
+    return { x: n.x, y: n.y, w: n.width, h: n.height, right: n.x + n.width, bottom: n.y + n.height };
+  }
+  function moveNode(n, dy) {
+    if (!n || movedIds[n.id]) return false;
+    try { n.y = n.y - dy; movedIds[n.id] = true; return true; } catch (e) { return false; }
+  }
+  // 上移 bar 及其内（中心落在 bar 内）的同级元素；includeBar=false 时 bar 本身不动（输入条底栏）
+  function moveGroup(bar, barBox, dy, includeBar) {
+    var count = 0;
+    var kids = frame.children.slice();
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      if (k === bar && !includeBar) continue;
+      if (k.name && String(k.name).indexOf('Home Indicator') >= 0) continue;
+      var kb = relBox(k);
+      if (!kb) continue;
+      if (kb.w >= frameW * 0.95 && kb.h > 200) continue;
+      if (k !== bar) {
+        var cx = kb.x + kb.w / 2, cy = kb.y + kb.h / 2;
+        if (cx < barBox.x - 2 || cx > barBox.right + 2 || cy < barBox.y - 2 || cy > barBox.bottom + 2) continue;
+      }
+      if (moveNode(k, dy)) count++;
+    }
+    return count;
+  }
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { texts = []; }
+  var navCenters = [];
+  var navLabelSet = { '首页': 1, '附近': 1, '消息': 1, '我的': 1 };
+  for (var ni = 0; ni < texts.length; ni++) {
+    if (!navLabelSet[String(texts[ni].characters || '').trim()]) continue;
+    var ng = glyphBoxOf(texts[ni]) || absBoxOf(texts[ni]);
+    if (!ng) continue;
+    var ncy = ng.y + ng.h - frameAbs.y;
+    if (ncy < frameH - 140) continue;
+    navCenters.push({ x: ng.x + ng.w / 2 - frameAbs.x, y: ng.y + ng.h / 2 - frameAbs.y });
+  }
+  function containsNavLabel(kb) {
+    for (var ci2 = 0; ci2 < navCenters.length; ci2++) {
+      var c = navCenters[ci2];
+      if (c.x >= kb.x - 4 && c.x <= kb.right + 4 && c.y >= kb.y - 4 && c.y <= kb.bottom + 4) return true;
+    }
+    return false;
+  }
+  var kidsAll = frame.children.slice();
+  for (var ki = 0; ki < kidsAll.length; ki++) {
+    var kid = kidsAll[ki];
+    if (kid.visible === false || movedIds[kid.id]) continue;
+    var kb2 = relBox(kid);
+    if (!kb2 || kb2.h < 28 || kb2.h > 120) continue;
+    var bottomGap = frameH - kb2.bottom;
+    var kidName = String(kid.name || '');
+    var namedDock = /nav-bar|tab-bar|TabBar|dock|底栏|底部导航/i.test(kidName) && bottomGap <= 180;
+    var floatingDock = kb2.w >= frameW * 0.9 && kb2.w < frameW - 4 && bottomGap <= 80 && bottomGap >= -2;
+    var anchoredDock = kb2.w >= frameW * 0.45 && kb2.h >= 40 && bottomGap <= 90 && bottomGap >= -2 && containsNavLabel(kb2);
+    if (!namedDock && !floatingDock && !anchoredDock) continue;
+    if (bottomGap >= inset - 1) continue;
+    stats.bars++;
+    stats.moved += moveGroup(kid, kb2, inset - bottomGap, true);
+  }
+  // 聊天输入条：占位文字底边进入安全区时，条内内容整体上移差额，底栏保持贴底
+  for (var ti2 = 0; ti2 < texts.length; ti2++) {
+    var tt = texts[ti2];
+    if (!/写下你的评论|发消息|回复 @/.test(String(tt.characters || ''))) continue;
+    var tg = glyphBoxOf(tt) || absBoxOf(tt);
+    if (!tg) continue;
+    var relBottom = tg.y + tg.h - frameAbs.y;
+    var excess = relBottom - (frameH - inset);
+    if (excess <= 2) continue;
+    if (movedIds[tt.id]) continue;
+    var top = tt;
+    while (top.parent && top.parent !== frame) top = top.parent;
+    if (top !== tt && top.parent === frame) {
+      if (moveNode(top, excess)) stats.inputs++;
+      continue;
+    }
+    var tcx = tg.x + tg.w / 2 - frameAbs.x, tcy = tg.y + tg.h / 2 - frameAbs.y;
+    var outerBar = null, outerBox = null, pill = null, pillBox = null;
+    for (var cj = 0; cj < kidsAll.length; cj++) {
+      var cand = kidsAll[cj];
+      if (cand === tt || cand.visible === false) continue;
+      var cb3 = relBox(cand);
+      if (!cb3) continue;
+      if (frameH - cb3.bottom > 80) continue;
+      if (tcx < cb3.x - 2 || tcx > cb3.right + 2 || tcy < cb3.y - 2 || tcy > cb3.bottom + 2) continue;
+      if (cb3.w >= frameW * 0.5 && (!outerBox || cb3.w > outerBox.w)) { outerBar = cand; outerBox = cb3; }
+      if (cb3.w >= 80 && cb3.h >= 28 && cb3.h <= 60 && (!pillBox || cb3.w < pillBox.w)) { pill = cand; pillBox = cb3; }
+    }
+    if (outerBar && outerBox && outerBox.w >= frameW * 0.9) {
+      // 全宽底栏保持贴底：只上移条内内容（胶囊、圆钮、占位文字）
+      stats.moved += moveGroup(outerBar, outerBox, excess, false);
+      stats.inputs++;
+    } else if (pill && pillBox) {
+      // 无全宽底栏（浮动输入胶囊）：胶囊与其内元素、以及同行圆钮一起上移
+      stats.moved += moveGroup(pill, pillBox, excess, true);
+      for (var rk = 0; rk < kidsAll.length; rk++) {
+        var sib = kidsAll[rk];
+        if (movedIds[sib.id] || sib.name && String(sib.name).indexOf('Home Indicator') >= 0) continue;
+        var sb = relBox(sib);
+        if (!sb || frameH - sb.bottom > 80) continue;
+        var scy = sb.y + sb.h / 2;
+        if (scy < pillBox.y - 6 || scy > pillBox.bottom + 6) continue;
+        if (moveNode(sib, excess)) stats.moved++;
+      }
+      stats.inputs++;
+    } else if (moveNode(tt, excess)) {
+      stats.inputs++;
+    }
+  }
+  return stats;
+}
+
+// R9 卡片文案溢出：卡片（RECTANGLE 圆角 ≥16、宽 200~460、高 ≥80）内 LEFT 对齐的
+// 含中文长句正文，字形渲染右缘超出卡片可用宽（卡片宽 - 32）或超出自身文本框时：
+// 先 textAutoResize='HEIGHT' 且文本框宽设为卡片宽 - 32（多行换行）；仍溢出再
+// textAutoResize='NONE' + textTruncate='ENDING'。不动卡片其它元素位置。
+async function clampCardText(frame) {
+  var stats = { hits: 0, wrapped: 0, truncated: 0 };
+  if (!frame) return stats;
+  var cards = [];
+  try { cards = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 16 && n.width >= 200 && n.width <= 460 && n.height >= 80; }); } catch (e) { return stats; }
+  if (!cards.length) return stats;
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return stats; }
+  var done = {};
+  for (var ci = 0; ci < cards.length; ci++) {
+    var card = cards[ci];
+    var cb = absBoxOf(card);
+    if (!cb) continue;
+    var usableRight = cb.x + cb.w - 16;
+    var usableW = cb.w - 32;
+    if (usableW < 40) continue;
+    for (var ti = 0; ti < texts.length; ti++) {
+      var t = texts[ti];
+      if (done[t.id]) continue;
+      var chars = String(t.characters || '');
+      if (chars.trim().length < 10) continue;
+      if (!/[\u4e00-\u9fff]/.test(chars)) continue;
+      if (t.textAlignHorizontal && t.textAlignHorizontal !== 'LEFT') continue;
+      var g = glyphBoxOf(t);
+      if (!g) continue;
+      var cx = g.x + g.w / 2, cy = g.y + g.h / 2;
+      if (cx < cb.x + 4 || cx > cb.x + cb.w - 2 || cy < cb.y - 1 || cy > cb.y + cb.h) continue;
+      var tb = absBoxOf(t);
+      var overCard = (g.x + g.w) > usableRight + 2;
+      var overBox = tb ? ((g.x + g.w) > (tb.x + tb.w) + 2) : false;
+      if (!overCard && !overBox) continue;
+      done[t.id] = true;
+      stats.hits++;
+      try { if (t.fontName && typeof t.fontName === 'object') await figma.loadFontAsync(t.fontName); } catch (e) {}
+      try { t.textAutoResize = 'HEIGHT'; } catch (e) {}
+      try { t.resize(usableW, t.height); } catch (e) { try { t.width = usableW; } catch (e2) {} }
+      var g2 = glyphBoxOf(t);
+      var tb2 = absBoxOf(t);
+      var stillOver = g2 ? ((g2.x + g2.w) > usableRight + 2 || (tb2 ? (g2.x + g2.w) > (tb2.x + tb2.w) + 2 : false)) : false;
+      if (!stillOver) { stats.wrapped++; continue; }
+      try { t.textAutoResize = 'NONE'; t.textTruncate = 'ENDING'; stats.truncated++; } catch (e) {}
+    }
+  }
+  return stats;
+}
+
+// R10 卡片右上角文字贴边：卡片顶部 40px 带内、非胶囊内的纯文字，字形右内距
+// （卡片右缘 - 字形右缘）<10 时左移至 10px；同卡片多段同样统一到 10px。
+function insetCornerText(frame) {
+  var stats = { hits: 0, moved: 0 };
+  if (!frame) return stats;
+  var cards = [];
+  try { cards = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 16 && n.width >= 200 && n.width <= 460 && n.height >= 80; }); } catch (e) { return stats; }
+  if (!cards.length) return stats;
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return stats; }
+  var textBoxes = [];
+  for (var bi = 0; bi < texts.length; bi++) { var bg2 = glyphBoxOf(texts[bi]); if (bg2) textBoxes.push({ t: texts[bi], g: bg2 }); }
+  var chipBoxes = [];
+  try {
+    var chipRects = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 6 && n.height >= 16 && n.height <= 40 && n.width >= 24 && n.width <= 220; });
+    for (var pi2 = 0; pi2 < chipRects.length; pi2++) { var pb2 = absBoxOf(chipRects[pi2]); if (pb2) chipBoxes.push(pb2); }
+  } catch (e) {}
+  var done = {};
+  for (var ci = 0; ci < cards.length; ci++) {
+    var card = cards[ci];
+    var cb = absBoxOf(card);
+    if (!cb) continue;
+    for (var ti = 0; ti < textBoxes.length; ti++) {
+      var entry = textBoxes[ti];
+      var t = entry.t, g = entry.g;
+      if (done[t.id]) continue;
+      if (!String(t.characters || '').trim()) continue;
+      var relTop = g.y - cb.y;
+      if (relTop < -1 || relTop > 40) continue;
+      var cx = g.x + g.w / 2, cy = g.y + g.h / 2;
+      if (cx < cb.x + 4 || cx > cb.x + cb.w - 2 || cy < cb.y - 1 || cy > cb.y + cb.h) continue;
+      if (g.w > cb.w - 32) continue;
+      var rightGap = (cb.x + cb.w) - (g.x + g.w);
+      if (rightGap >= 10) continue;
+      var insideChip = false;
+      for (var cj2 = 0; cj2 < chipBoxes.length; cj2++) {
+        var ch = chipBoxes[cj2];
+        if (cx >= ch.x - 2 && cx <= ch.x + ch.w + 2 && cy >= ch.y - 2 && cy <= ch.y + ch.h + 2) { insideChip = true; break; }
+      }
+      if (insideChip) continue;
+      done[t.id] = true;
+      stats.hits++;
+      try { t.x = t.x - (10 - rightGap); entry.g = { x: g.x - (10 - rightGap), y: g.y, w: g.w, h: g.h }; stats.moved++; } catch (e) {}
+    }
+  }
+  return stats;
+}
+
+// R11 半透明胶囊底：RECTANGLE（cornerRadius ≥6、高 16~28、宽 24~220）SOLID 填充
+// opacity 在 0.3~0.8 且内含反白文字（字面亮度 >0.75，父级/子级候选与巡检同口径）时，
+// 底填充改为不透明（opacity=1）；变量 surface-overlay-strong 存在时绑定该变量，
+// 否则保留原颜色只提不透明度。白字保持不动。
+function solidifyTranslucentPills(frame) {
+  var stats = { hits: 0, solidified: 0, bound: 0 };
+  if (!frame) return stats;
+  var pills = [];
+  try { pills = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 6 && n.height >= 16 && n.height <= 28 && n.width >= 24 && n.width <= 220; }); } catch (e) { return stats; }
+  if (!pills.length) return stats;
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { texts = []; }
+  var textBoxes = [];
+  for (var bi = 0; bi < texts.length; bi++) {
+    var tg2 = glyphBoxOf(texts[bi]) || absBoxOf(texts[bi]);
+    var tf = (texts[bi].fills || [])[0];
+    var lum = (tf && tf.type === 'SOLID' && tf.color) ? (0.2126 * tf.color.r + 0.7152 * tf.color.g + 0.0722 * tf.color.b) : null;
+    if (tg2) textBoxes.push({ t: texts[bi], g: tg2, lum: lum });
+  }
+  var localVars = null, strongVar = null, strongLooked = false;
+  function strongVariable() {
+    if (strongLooked) return strongVar;
+    strongLooked = true;
+    if (_varMap && _varMap['surface-overlay-strong']) { strongVar = _varMap['surface-overlay-strong']; return strongVar; }
+    try { localVars = figma.variables.getLocalVariables('COLOR') || []; } catch (e) { localVars = []; }
+    for (var vi = 0; vi < localVars.length; vi++) {
+      if (_collection && localVars[vi].variableCollectionId !== _collection.id) continue;
+      if (localVars[vi].name === 'surface-overlay-strong') { strongVar = localVars[vi]; break; }
+    }
+    return strongVar;
+  }
+  for (var pi = 0; pi < pills.length; pi++) {
+    var pill = pills[pi];
+    var fills = pill.fills || [];
+    var fillIdx = -1;
+    for (var fi = 0; fi < fills.length; fi++) {
+      var fp = fills[fi];
+      if (fp && fp.type === 'SOLID' && typeof fp.opacity === 'number' && fp.opacity >= 0.3 && fp.opacity <= 0.8) { fillIdx = fi; break; }
+    }
+    if (fillIdx < 0) continue;
+    var pb = absBoxOf(pill);
+    if (!pb) continue;
+    var hasLightText = false;
+    for (var ti = 0; ti < textBoxes.length; ti++) {
+      var entry = textBoxes[ti];
+      if (entry.lum === null || entry.lum <= 0.75) continue;
+      var hostMatch = !!(pill.parent && entry.t.parent && entry.t.parent.id === pill.parent.id);
+      var childMatch = entry.t.parent === pill;
+      if (!hostMatch && !childMatch) continue;
+      var g = entry.g;
+      var cx = g.x + g.w / 2, cy = g.y + g.h / 2;
+      if (cx < pb.x - 2 || cx > pb.x + pb.w + 2 || cy < pb.y - 2 || cy > pb.y + pb.h + 2) continue;
+      hasLightText = true; break;
+    }
+    if (!hasLightText) continue;
+    stats.hits++;
+    var paint = fills[fillIdx];
+    var variable = strongVariable();
+    try {
+      var nextPaint = paint;
+      if (variable) nextPaint = figma.variables.setBoundVariableForPaint(paint, 'color', variable);
+      var cloned = {};
+      for (var pk in nextPaint) cloned[pk] = nextPaint[pk];
+      cloned.opacity = 1;
+      var nextFills = fills.slice();
+      nextFills[fillIdx] = cloned;
+      pill.fills = nextFills;
+      stats.solidified++;
+      if (variable) stats.bound++;
+    } catch (e) {}
+  }
+  return stats;
+}
+
 function isCustomizedFrame(node) {
   if (!node) return false;
   var name = node.name || '';
@@ -1714,6 +2027,10 @@ async function buildScreensPage(page, device) {
         try { alignNavItems(existing); } catch (e) {}
         try { alignRowBaselines(existing); } catch (e) {}
         try { normalizeUnboundColors(existing); } catch (e) {}
+        try { applySafeBottomInset(existing, screen.device); } catch (e) {}
+        try { await clampCardText(existing); } catch (e) {}
+        try { insetCornerText(existing); } catch (e) {}
+        try { solidifyTranslucentPills(existing); } catch (e) {}
       } catch (e) {}
       continue;
     }
