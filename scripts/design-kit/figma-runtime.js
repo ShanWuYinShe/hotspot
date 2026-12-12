@@ -1438,17 +1438,20 @@ function alignRowBaselines(frame) {
 //    无精确匹配时查 NEAR_COLOR_MAP 近色映射（绑定后保留原 fill 的 opacity），表外色
 //    （如 #4c82f7 等单例）一律不动，只计入返回 stats 的 unmatched。同一 hex 对应多个
 //    token 时按 tokenColors 顺序取第一个（确定性口径）。
-//    本 pass 只处理 fills（R7 统计口径即填充），strokes 不在范围内。函数定义在顶层，
+//    strokes（描边）同口径处理：精确匹配绑定、否则查 NEAR_COLOR_MAP，保留 opacity，计入
+//    stats.strokesBound；R7-A 白底仅针对 fills。函数定义在顶层，
 //    不嵌入任何函数体（上一轮 pass 误嵌导致空转的坑不得重演）。
 // R7-B 近色映射（与画布侧同口径）：#c31e4b 与 status-danger #c81e4e ΔE 极小（BadgeBg），绑定后保留原 opacity。
 // #888888 是 svgColorHex 兜底色（BadgeBg 底，非文字；绑 text-secondary 会变深灰蓝、语义错配），
 // 设计系统暂无中性徽标底 token，按已知例外保留未绑定，不入本表，计入 unmatched。
+// #245bb6（后台激活态描边色）→ border-default #2c5eb1，Δ 很小，同为近色映射（fills/strokes 同表）。
 var NEAR_COLOR_MAP = {
-  '#c31e4b': 'status-danger'
+  '#c31e4b': 'status-danger',
+  '#245bb6': 'border-default'
 };
 
 function normalizeUnboundColors(frame) {
-  var stats = { cleared: 0, bound: 0, unmatched: {} };
+  var stats = { cleared: 0, bound: 0, strokesBound: 0, unmatched: {} };
   if (!frame) return stats;
 
   function paintHex(c) {
@@ -1499,7 +1502,38 @@ function normalizeUnboundColors(frame) {
     var node = nodes[i];
     try {
       var fills = node.fills;
-      if (!fills || !fills.length) continue;
+      var strokesList = node.strokes;
+      if ((!fills || !fills.length) && (!strokesList || !strokesList.length)) continue;
+      if (!fills || !fills.length) fills = [];
+      if (!strokesList || !strokesList.length) strokesList = [];
+
+      // R7-B（strokes）：未绑定 SOLID 描边同口径——精确匹配 token 绑定，否则查 NEAR_COLOR_MAP；保留原 opacity
+      var nextStrokes = null;
+      var pendingStrokesBound = 0;
+      for (var sti = 0; sti < strokesList.length; sti++) {
+        var strokePaint = strokesList[sti];
+        if (!isUnboundSolid(strokePaint)) continue;
+        var strokeHexValue = paintHex(strokePaint.color);
+        var strokeTokenName = strokeHexValue ? byHex[strokeHexValue] : null;
+        var strokeNearTokenName = (!strokeTokenName && strokeHexValue) ? NEAR_COLOR_MAP[strokeHexValue] : null;
+        var strokeVariable = strokeTokenName ? variableFor(strokeTokenName) : (strokeNearTokenName ? variableFor(strokeNearTokenName) : null);
+        if ((!strokeTokenName && !strokeNearTokenName) || !strokeVariable) {
+          if (strokeHexValue) stats.unmatched[strokeHexValue] = (stats.unmatched[strokeHexValue] || 0) + 1;
+          continue;
+        }
+        try {
+          var boundStrokePaint = figma.variables.setBoundVariableForPaint(strokePaint, 'color', strokeVariable);
+          if (typeof strokePaint.opacity === 'number') boundStrokePaint.opacity = strokePaint.opacity;
+          if (!nextStrokes) nextStrokes = strokesList.slice();
+          nextStrokes[sti] = boundStrokePaint;
+          pendingStrokesBound++;
+        } catch (e) {
+          if (strokeHexValue) stats.unmatched[strokeHexValue] = (stats.unmatched[strokeHexValue] || 0) + 1;
+        }
+      }
+      if (nextStrokes) {
+        try { node.strokes = nextStrokes; stats.strokesBound += pendingStrokesBound; } catch (e) {}
+      }
 
       // R7-A：图标 FRAME 白底 —— ≤32 清空（残留底）；>32 且 ≤64 绑定 surface-primary（视觉组成部分，禁清空）
       var isWhiteIconFrame = node.type === 'FRAME' && node.clipsContent === true &&
