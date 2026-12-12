@@ -2282,4 +2282,5 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   - 高度 < 780 的补充插图板（状态稿/空态稿）不再参与屏幕级巡检——顶部文字是图注不是页头，`safe-area-*` 与卡片规则不适用；
   - `overlay-missing-glass` 接受**深色实底**（纯色或含深色停靠点的渐变）作为承托，不再强制毛玻璃（对应 #693 起的实底压图设计）；
   - `MAX_ITEMS` 此前是总量上限（每次「恰好 160 条」、分类计数随执行顺序漂移），提高到 600 并在 summary 输出 `capped`。
-- **复核（新规则，112 屏）**：`overlay-missing-glass` **0**、`safe-area-top` **0**；总违规 **346**（旧口径的 160 是截断值）：`hardcoded-color` 108、`tab-row-baseline` 88、`card-chip-edge` 45、`nav-item-indent` 34、`pill-bg-translucent` 23、`header-center` 21、`safe-area-bottom` 12、`card-text-overflow` 11、`text-overflow-box` 2、`card-text-edge` 2。这批属原始抓取稿的既有偏差（生成器未做的精修），按规则逐条治理另立事项。
+- **补充**：`pill-bg-translucent` 对「深色实底压图卡内的半透明胶囊」放行（压的是深色实底，白字对比度足够），23 → 9。
+- **复核（新规则，112 屏）**：`overlay-missing-glass` **0**、`safe-area-top` **0**；总违规 **332**（旧口径的 160 是截断值）：`hardcoded-color` 108、`tab-row-baseline` 88、`card-chip-edge` 45、`nav-item-indent` 34、`pill-bg-translucent` 9（实底卡内 14 处已放行）、`header-center` 21、`safe-area-bottom` 12、`card-text-overflow` 11、`text-overflow-box` 2、`card-text-edge` 2。这批属原始抓取稿的既有偏差（生成器未做的精修），按规则逐条治理另立事项。
