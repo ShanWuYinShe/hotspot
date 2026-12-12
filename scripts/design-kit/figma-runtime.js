@@ -941,6 +941,20 @@ function lowerHeaderBackdrops(frame) {
 var SAFE_TOP = { mobile: 47, tablet: 24, desktop: 0 };
 
 function applySafeTopInset(frame, w, srcH, inset) {
+  var kids = frame.children.slice();
+  for (var i = 0; i < kids.length; i++) {
+    var c = kids[i];
+    var isFullBleed = Math.abs(c.x) < 2 && Math.abs(c.y) < 2 &&
+      c.width >= w - 2 && c.height >= srcH - 2;
+    if (isFullBleed) {
+      try { c.resize(w, srcH + inset); } catch (e) {}
+      c.y = 0;
+    } else {
+      c.y = c.y + inset;
+    }
+  }
+}
+
 // 同行标签垂直对齐：同一行里只要有一个标签已经是 CENTER（或带胶囊底），其余等高标签也置 CENTER。
 // 场景：「发布 / 喜欢 / 收藏」这类筛选行，只有激活项有胶囊底，非激活项若保持 TOP 就会高出 5~6px。
 async function alignRowLabels(frame) {
@@ -1046,19 +1060,6 @@ async function centerBoxedLabels(frame) {
       if (t.y < s.y - 2 || t.y + t.height > s.y + s.height + 2) continue;
       try { if (t.fontName && typeof t.fontName === 'object') { await figma.loadFontAsync(t.fontName); } t.textAlignVertical = 'CENTER'; } catch (err) { try { t.textAlignVertical = 'CENTER'; } catch (e2) {} }
       break;
-    }
-  }
-}
-  var kids = frame.children.slice();
-  for (var i = 0; i < kids.length; i++) {
-    var c = kids[i];
-    var isFullBleed = Math.abs(c.x) < 2 && Math.abs(c.y) < 2 &&
-      c.width >= w - 2 && c.height >= srcH - 2;
-    if (isFullBleed) {
-      try { c.resize(w, srcH + inset); } catch (e) {}
-      c.y = 0;
-    } else {
-      c.y = c.y + inset;
     }
   }
 }
