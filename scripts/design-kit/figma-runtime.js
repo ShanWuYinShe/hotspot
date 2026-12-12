@@ -858,6 +858,7 @@ async function buildScreen(parent, screen, x, y) {
   try { await clampCardText(frame); } catch (e) {}
   try { insetCornerText(frame); } catch (e) {}
   try { solidifyTranslucentPills(frame); } catch (e) {}
+  try { await alignAdminTableRows(frame); } catch (e) {}
   return frame;
 }
 
@@ -2075,6 +2076,439 @@ function solidifyTranslucentPills(frame) {
   return stats;
 }
 
+// ---- 管理后台表格对齐（生成器侧；用户反馈：同一行内文字与级别徽标垂直中心不一致、首列文字贴卡片左边缘）----
+// 坐标一律算绝对坐标，文字字形优先 absoluteRenderBounds（glyphBoxOf/absBoxOf），与既有 pass 同口径。
+// 函数定义在顶层，不嵌入任何函数体（上一轮 pass 误嵌导致空转的坑不得重演）；
+// 在 buildScreen 与保留态画板两条路径各以独立 try/catch 调用（置于 solidifyTranslucentPills 之后，两路径最后一条）。
+// 识别与阈值：
+//  - 表格卡片：RECTANGLE 圆角 ≥16、宽 ≥280、高 ≥120（不设宽上限，桌面后台表可宽于既有卡片 pass 的 460 上限）；
+//    文本/胶囊归属最小包含卡片，内外层卡不双重处理，未识别为表格的卡片不动；
+//  - 表头：卡片内单行 plain 文字中同字号（|Δfs| ≤0.5）、同一 y 带（字形中心距组首 ≤8）、左缘横跨 ≥40 的一群 ≥2 段，
+//    取段数最多（并列取最靠上）的一群为表头；表头下方（字形中心 y > 表头字形底 −2）为数据区；
+//    数据区须至少 1 行且（≥2 行或某行 ≥2 单元格）才按表格处理；
+//  - 行带：优先行背景（宽 ≥卡片宽×0.6、高 24~90、顶不高于表头字形底 −4），其次水平分隔线（高 ≤3、宽 ≥卡片宽×0.5）
+//    切分表头底至卡片底的区间（末带下界按分隔带典型行高中位数钳制，防卡底留白拉偏中心），
+//    行背景/分隔线未覆盖的单元格补聚类（按中心 y 排序、与当前行均值中心距 ≥24 新起一行，行带为单元格节点盒并集）；
+//  - 垂直：每行（含表头行）plain 文字置 textAlignVertical='CENTER'，固定框高文本框再把框高设为行高
+//    （自动框高文本如 WIDTH_AND_HEIGHT 框高由内容决定，靠 CENTER + 残余中心差校正平移保证字形中心对齐行带中心）；
+//    胶囊（圆角 ≥6 的 rect + 内含文字，高 16~44、宽 24~260）整体平移，
+//    内文框高与胶囊高差 ≤2 时顺带置 CENTER（不改框高，胶囊已整体平移，两者同心）；
+//  - 列对齐与内距：单元格左缘（plain 用字形左缘、胶囊用 rect 左缘）与表头左缘相差 ≤8 者归该列，
+//    列左缘统一到表头左缘；首列左缘距卡片左 <16（且 ≥−8）时整列右移补齐到 16，
+//    末列右缘距卡片右 <16（且 ≥−8）时整列左移补齐到 16，与真实实现后台表 px-4（16px）一致；
+//    中间列内距平移不越过相邻列边缘；CENTER/RIGHT 水平对齐的 plain 文字只做垂直对齐、不参与列/内距平移；
+//  - 幂等：字形中心差 ≤1、列左缘差 ≤1、左右内距已 ≥16 时不重复改动；
+//    stats 记 tables/rows（含表头行）/cells（含表头，胶囊按 1 个计）/moved（实际改框或平移的单元格数）。
+async function alignAdminTableRows(frame) {
+  var stats = { tables: 0, rows: 0, cells: 0, moved: 0 };
+  if (!frame || typeof frame.findAll !== 'function') return stats;
+  var textNodes = [];
+  try { textNodes = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return stats; }
+  var texts = [];
+  for (var i0 = 0; i0 < textNodes.length; i0++) {
+    var tn0 = textNodes[i0];
+    var tg0 = glyphBoxOf(tn0);
+    if (!tg0) continue;
+    var tb0 = absBoxOf(tn0);
+    texts.push({ t: tn0, g: tg0, tb: tb0 || { x: tg0.x, y: tg0.y, w: tg0.w, h: tg0.h } });
+  }
+  if (!texts.length) return stats;
+  var rectNodes = [];
+  try { rectNodes = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false; }); } catch (e) { rectNodes = []; }
+  var rects = [];
+  for (var ri0 = 0; ri0 < rectNodes.length; ri0++) {
+    var rb0 = absBoxOf(rectNodes[ri0]);
+    if (!rb0) continue;
+    rects.push({ n: rectNodes[ri0], b: rb0 });
+  }
+  var cards = [];
+  for (var ci0 = 0; ci0 < rects.length; ci0++) {
+    var cn0 = rects[ci0].n, cb0 = rects[ci0].b;
+    if (!(typeof cn0.cornerRadius === 'number' && cn0.cornerRadius >= 16)) continue;
+    if (cb0.w < 280 || cb0.h < 120) continue;
+    cards.push({ n: cn0, b: cb0, area: cb0.w * cb0.h });
+  }
+  if (!cards.length) return stats;
+  cards.sort(function (a, b) { return a.area - b.area; });
+  function smallestCardAt(cx, cy) {
+    for (var k = 0; k < cards.length; k++) {
+      var b = cards[k].b;
+      if (cx >= b.x + 2 && cx <= b.x + b.w - 2 && cy >= b.y - 1 && cy <= b.y + b.h) return cards[k];
+    }
+    return null;
+  }
+  var loadedFonts = {};
+  async function prepCenter(t) {
+    try {
+      var fn = t.fontName;
+      if (fn && typeof fn === 'object') {
+        var key = String(fn.family || '') + '|' + String(fn.style || '');
+        if (!loadedFonts[key]) { await figma.loadFontAsync(fn); loadedFonts[key] = true; }
+      }
+    } catch (e) {}
+    try { t.textAlignVertical = 'CENTER'; } catch (e) {}
+  }
+  function isDescendantOf(t, anc) {
+    var p = t.parent;
+    var guard = 0;
+    while (p && guard < 8) { if (p === anc) return true; p = p.parent; guard++; }
+    return false;
+  }
+  function shiftEntryX(e, dx) { e.g.x += dx; e.tb.x += dx; }
+  function shiftEntryY(e, dy) { e.g.y += dy; e.tb.y += dy; }
+  async function applyTextCell(cell, rowCenter, rowH) {
+    var e = cell.e, t = e.t;
+    var dx = cell.dx || 0;
+    if (t.textAlignHorizontal === 'CENTER' || t.textAlignHorizontal === 'RIGHT') dx = 0;
+    var dyNow = rowCenter - (e.g.y + e.g.h / 2);
+    var needVa = t.textAlignVertical !== 'CENTER';
+    var hNow = (typeof t.height === 'number') ? t.height : e.tb.h;
+    var needH = Math.abs(hNow - rowH) > 1;
+    var autoH = !!(t.textAutoResize && t.textAutoResize !== 'NONE');
+    if (Math.abs(dyNow) <= 1 && !needVa && dx === 0 && (!needH || autoH)) return false;
+    var moved = false;
+    if (dx !== 0) {
+      try { t.x = t.x + dx; shiftEntryX(e, dx); moved = true; } catch (err) {}
+    }
+    if (needVa) {
+      await prepCenter(t);
+      if (t.textAlignVertical === 'CENTER') moved = true;
+    }
+    if (needH && !autoH) {
+      var hBefore = (typeof t.height === 'number') ? t.height : hNow;
+      try {
+        if (typeof t.width === 'number') t.resize(t.width, rowH);
+        else t.height = rowH;
+      } catch (err) {
+        try { t.height = rowH; } catch (err2) {}
+      }
+      if (typeof t.height === 'number' && Math.abs(t.height - hBefore) > 0.5) moved = true;
+    }
+    var g2 = glyphBoxOf(t);
+    if (g2) {
+      e.g = g2;
+      var tb2 = absBoxOf(t);
+      if (tb2) e.tb = tb2;
+      var dy2 = rowCenter - (g2.y + g2.h / 2);
+      if (Math.abs(dy2) > 1) {
+        try { t.y = t.y + dy2; e.g.y += dy2; e.tb.y += dy2; moved = true; } catch (err) {}
+      }
+    } else if (Math.abs(dyNow) > 1) {
+      try { t.y = t.y + dyNow; shiftEntryY(e, dyNow); moved = true; } catch (err) {}
+    }
+    return moved;
+  }
+  async function applyCapCell(cell, rowCenter) {
+    var cap = cell.cap, rectE = cap.rect, rn = rectE.n, b = rectE.b;
+    var dx = cell.dx || 0;
+    var moved = false;
+    for (var k = 0; k < cap.inner.length; k++) {
+      var ie = cap.inner[k], it = ie.t;
+      var ih = (typeof it.height === 'number') ? it.height : ie.tb.h;
+      if (it.textAlignVertical === 'CENTER') continue;
+      if (!(typeof rn.height === 'number') || Math.abs(ih - rn.height) > 2) continue;
+      await prepCenter(it);
+      if (it.textAlignVertical === 'CENTER') {
+        moved = true;
+        var ig = glyphBoxOf(it);
+        if (ig) { ie.g = ig; var itb = absBoxOf(it); if (itb) ie.tb = itb; }
+      }
+    }
+    var dy = rowCenter - (b.y + b.h / 2);
+    var moveDx = dx, moveDy = Math.abs(dy) > 1 ? dy : 0;
+    if (moveDx !== 0 || moveDy !== 0) {
+      var ok = false;
+      try { rn.x = rn.x + moveDx; rn.y = rn.y + moveDy; ok = true; } catch (err) {}
+      if (ok) {
+        b.x += moveDx; b.y += moveDy;
+        for (var m = 0; m < cap.inner.length; m++) {
+          var me = cap.inner[m], mt = me.t;
+          if (!isDescendantOf(mt, rn)) {
+            try { mt.x = mt.x + moveDx; mt.y = mt.y + moveDy; } catch (err) {}
+          }
+          me.g.x += moveDx; me.g.y += moveDy; me.tb.x += moveDx; me.tb.y += moveDy;
+        }
+        moved = true;
+      }
+    }
+    return moved;
+  }
+
+  for (var cix = 0; cix < cards.length; cix++) {
+    var card = cards[cix], cb = card.b;
+    // 本卡单行文字（节点高 8~60、无换行、非空，字形中心在卡内且归属为本卡）
+    var myTexts = [];
+    for (var ti = 0; ti < texts.length; ti++) {
+      var te = texts[ti], tt = te.t;
+      var chars = String(tt.characters || '');
+      if (!chars.trim() || chars.indexOf('\n') >= 0) continue;
+      if (!(typeof tt.height === 'number') || tt.height < 8 || tt.height > 60) continue;
+      var tcx = te.g.x + te.g.w / 2, tcy = te.g.y + te.g.h / 2;
+      if (tcx < cb.x + 2 || tcx > cb.x + cb.w - 2 || tcy < cb.y - 1 || tcy > cb.y + cb.h) continue;
+      if (smallestCardAt(tcx, tcy) !== card) continue;
+      myTexts.push(te);
+    }
+    if (myTexts.length < 3) continue;
+    // 本卡矩形（中心在卡内、归属本卡、非卡本体）
+    var myRects = [];
+    for (var rj = 0; rj < rects.length; rj++) {
+      var re = rects[rj];
+      if (re.n === card.n) continue;
+      var rcx = re.b.x + re.b.w / 2, rcy = re.b.y + re.b.h / 2;
+      if (rcx < cb.x + 2 || rcx > cb.x + cb.w - 2 || rcy < cb.y - 1 || rcy > cb.y + cb.h) continue;
+      if (smallestCardAt(rcx, rcy) !== card) continue;
+      myRects.push(re);
+    }
+    // 胶囊：圆角 rect + 内含单行文字（小面积优先认领内文，防嵌套双计）
+    var capCands = [];
+    for (var pj = 0; pj < myRects.length; pj++) {
+      var pr = myRects[pj], pn = pr.n;
+      if (!(typeof pn.cornerRadius === 'number' && pn.cornerRadius >= 6)) continue;
+      if (pr.b.h < 16 || pr.b.h > 44 || pr.b.w < 24 || pr.b.w > 260) continue;
+      capCands.push(pr);
+    }
+    capCands.sort(function (a, b) { return (a.b.w * a.b.h) - (b.b.w * b.b.h); });
+    var claimed = {};
+    var capsules = [];
+    var capsuleRectIds = {};
+    for (var pk = 0; pk < capCands.length; pk++) {
+      var pc = capCands[pk];
+      var inner = [];
+      for (var pt = 0; pt < myTexts.length; pt++) {
+        var pe = myTexts[pt];
+        if (claimed[pe.t.id]) continue;
+        var pcx = pe.g.x + pe.g.w / 2, pcy = pe.g.y + pe.g.h / 2;
+        if (pcx < pc.b.x - 2 || pcx > pc.b.x + pc.b.w + 2 || pcy < pc.b.y - 2 || pcy > pc.b.y + pc.b.h + 2) continue;
+        inner.push(pe);
+      }
+      if (!inner.length) continue;
+      for (var pq = 0; pq < inner.length; pq++) claimed[inner[pq].t.id] = true;
+      capsuleRectIds[pc.n.id] = true;
+      capsules.push({ rect: pc, inner: inner });
+    }
+    var plain = [];
+    for (var pp = 0; pp < myTexts.length; pp++) if (!claimed[myTexts[pp].t.id]) plain.push(myTexts[pp]);
+    if (plain.length < 2) continue;
+    // 表头：同字号、同一 y 带、左缘横跨 ≥40 的 ≥2 段群，取段数最多（并列取最靠上）
+    var hCands = [];
+    for (var hi = 0; hi < plain.length; hi++) {
+      var he = plain[hi];
+      if (!(typeof he.t.fontSize === 'number')) continue;
+      hCands.push(he);
+    }
+    if (hCands.length < 2) continue;
+    hCands.sort(function (a, b) { return (a.g.y + a.g.h / 2) - (b.g.y + b.g.h / 2) || a.g.x - b.g.x; });
+    var hGroups = [];
+    for (var hg = 0; hg < hCands.length; hg++) {
+      var hc = hCands[hg], hcy = hc.g.y + hc.g.h / 2;
+      var grp = hGroups.length ? hGroups[hGroups.length - 1] : null;
+      if (!grp || Math.abs(hc.t.fontSize - grp.fs) > 0.5 || hcy - grp.firstCy > 8) {
+        grp = { fs: hc.t.fontSize, firstCy: hcy, items: [] };
+        hGroups.push(grp);
+      }
+      grp.items.push(hc);
+    }
+    var header = null;
+    for (var hh = 0; hh < hGroups.length; hh++) {
+      var hg2 = hGroups[hh];
+      if (hg2.items.length < 2) continue;
+      var mn = Infinity, mx = -Infinity;
+      for (var hx = 0; hx < hg2.items.length; hx++) { mn = Math.min(mn, hg2.items[hx].g.x); mx = Math.max(mx, hg2.items[hx].g.x); }
+      if (mx - mn < 40) continue;
+      if (!header || hg2.items.length > header.items.length) header = hg2;
+    }
+    if (!header) continue;
+    var headerIds = {};
+    var headerGlyphBottom = -Infinity, headerTop = Infinity, headerBottom = -Infinity;
+    for (var hd = 0; hd < header.items.length; hd++) {
+      var hde = header.items[hd];
+      headerIds[hde.t.id] = true;
+      headerGlyphBottom = Math.max(headerGlyphBottom, hde.g.y + hde.g.h);
+      headerTop = Math.min(headerTop, hde.tb.y);
+      headerBottom = Math.max(headerBottom, hde.tb.y + hde.tb.h);
+    }
+    // 数据单元格：plain 文字 + 胶囊（中心 y 在表头字形底之下）
+    var dataCells = [];
+    for (var dp = 0; dp < plain.length; dp++) {
+      var dpe = plain[dp];
+      if (headerIds[dpe.t.id]) continue;
+      if (dpe.g.y + dpe.g.h / 2 <= headerGlyphBottom - 2) continue;
+      dataCells.push({ kind: 'text', e: dpe, cy: dpe.g.y + dpe.g.h / 2, left: dpe.g.x, right: dpe.g.x + dpe.g.w, top: dpe.tb.y, bottom: dpe.tb.y + dpe.tb.h, col: -1, dx: 0 });
+    }
+    for (var dc = 0; dc < capsules.length; dc++) {
+      var dcap = capsules[dc], dcb = dcap.rect.b;
+      var dccy = dcb.y + dcb.h / 2;
+      if (dccy <= headerGlyphBottom - 2) continue;
+      dataCells.push({ kind: 'cap', cap: dcap, cy: dccy, left: dcb.x, right: dcb.x + dcb.w, top: dcb.y, bottom: dcb.y + dcb.h, col: -1, dx: 0 });
+    }
+    if (dataCells.length < 2) continue;
+    // 行带：行背景 > 分隔线切分 > 聚类（未覆盖单元格补聚类）
+    var rowBgs = [];
+    for (var rb2 = 0; rb2 < myRects.length; rb2++) {
+      var rbg = myRects[rb2];
+      if (capsuleRectIds[rbg.n.id]) continue;
+      if (rbg.b.w < cb.w * 0.6 || rbg.b.h < 24 || rbg.b.h > 90) continue;
+      if (rbg.b.y < headerGlyphBottom - 4) continue;
+      if (rbg.b.x < cb.x - 2 || rbg.b.x + rbg.b.w > cb.x + cb.w + 2) continue;
+      rowBgs.push(rbg.b);
+    }
+    rowBgs.sort(function (a, b) { return a.y - b.y; });
+    var divYs = [];
+    for (var dv = 0; dv < myRects.length; dv++) {
+      var dvr = myRects[dv];
+      if (dvr.b.h > 3 || dvr.b.w < cb.w * 0.5) continue;
+      var dcy = dvr.b.y + dvr.b.h / 2;
+      if (dcy <= headerGlyphBottom || dcy >= cb.y + cb.h) continue;
+      divYs.push(dcy);
+    }
+    divYs.sort(function (a, b) { return a - b; });
+    var clusterRows = function (cells) {
+      var sorted = cells.slice().sort(function (a, b) { return a.cy - b.cy || a.left - b.left; });
+      var out = [];
+      for (var q = 0; q < sorted.length; q++) {
+        var cell = sorted[q];
+        var row = out.length ? out[out.length - 1] : null;
+        if (!row || cell.cy - row.meanCy >= 24) {
+          row = { cells: [], meanCy: cell.cy, sumCy: 0, top: cell.top, bottom: cell.bottom };
+          out.push(row);
+        }
+        row.cells.push(cell);
+        row.sumCy += cell.cy;
+        row.meanCy = row.sumCy / row.cells.length;
+        row.top = Math.min(row.top, cell.top);
+        row.bottom = Math.max(row.bottom, cell.bottom);
+      }
+      return out;
+    };
+    var dataRows = [];
+    if (rowBgs.length) {
+      var unassigned = [];
+      for (var bs = 0; bs < dataCells.length; bs++) {
+        var bcell = dataCells[bs], hit = null;
+        for (var bb2 = 0; bb2 < rowBgs.length; bb2++) {
+          if (bcell.cy >= rowBgs[bb2].y - 2 && bcell.cy <= rowBgs[bb2].y + rowBgs[bb2].h + 2) { hit = rowBgs[bb2]; break; }
+        }
+        if (hit) {
+          var brow = null;
+          for (var br = 0; br < dataRows.length; br++) if (dataRows[br].bg === hit) { brow = dataRows[br]; break; }
+          if (!brow) { brow = { cells: [], bg: hit, top: hit.y, bottom: hit.y + hit.h }; dataRows.push(brow); }
+          brow.cells.push(bcell);
+        } else unassigned.push(bcell);
+      }
+      var leftCluster = clusterRows(unassigned);
+      for (var lc = 0; lc < leftCluster.length; lc++) dataRows.push(leftCluster[lc]);
+    } else if (divYs.length) {
+      var bounds = [headerGlyphBottom].concat(divYs);
+      bounds.push(cb.y + cb.h);
+      // 末带下界钳制：卡底可能含留白，按已定分隔带典型行高（中位数）收尾防中心拉偏
+      if (bounds.length > 2) {
+        var bandHs = [];
+        for (var bh = 0; bh + 1 < bounds.length - 1; bh++) bandHs.push(bounds[bh + 1] - bounds[bh]);
+        bandHs.sort(function (a, b) { return a - b; });
+        var medH = bandHs[Math.floor(bandHs.length / 2)];
+        var lastTop = bounds[bounds.length - 2];
+        bounds[bounds.length - 1] = Math.min(bounds[bounds.length - 1], lastTop + medH);
+      }
+      for (var bw = 0; bw + 1 < bounds.length; bw++) dataRows.push({ cells: [], top: bounds[bw], bottom: bounds[bw + 1] });
+      var divLeft = [];
+      for (var dc3 = 0; dc3 < dataCells.length; dc3++) {
+        var dcell3 = dataCells[dc3], placed = false;
+        for (var bw2 = 0; bw2 < dataRows.length; bw2++) {
+          if (dcell3.cy >= dataRows[bw2].top - 2 && dcell3.cy <= dataRows[bw2].bottom + 2) { dataRows[bw2].cells.push(dcell3); placed = true; break; }
+        }
+        if (!placed) divLeft.push(dcell3);
+      }
+      var divCluster = clusterRows(divLeft);
+      for (var dv2 = 0; dv2 < divCluster.length; dv2++) dataRows.push(divCluster[dv2]);
+    } else {
+      dataRows = clusterRows(dataCells);
+    }
+    var normRows = [];
+    for (var nr = 0; nr < dataRows.length; nr++) {
+      if (dataRows[nr].cells.length && dataRows[nr].bottom > dataRows[nr].top) normRows.push(dataRows[nr]);
+    }
+    normRows.sort(function (a, b) { return a.top - b.top; });
+    dataRows = normRows;
+    var anyMulti = false;
+    for (var gm = 0; gm < dataRows.length; gm++) if (dataRows[gm].cells.length >= 2) anyMulti = true;
+    if (!dataRows.length || !(dataRows.length >= 2 || anyMulti)) continue;
+    // 列归属与左右内距：左缘与表头左缘差 ≤8 入列；首末列不足 16 整列补齐（钳制防撞邻列）
+    var sortedHeader = header.items.slice().sort(function (a, b) { return a.g.x - b.g.x; });
+    var anchors = [];
+    var headerCells = [];
+    for (var hc2 = 0; hc2 < sortedHeader.length; hc2++) {
+      var sce = sortedHeader[hc2];
+      anchors.push(sce.g.x);
+      headerCells.push({ kind: 'text', e: sce, left: sce.g.x, right: sce.g.x + sce.g.w, col: hc2, dx: 0 });
+    }
+    for (var ac = 0; ac < dataCells.length; ac++) {
+      var acc = dataCells[ac], bestCol = -1, bestDiff = Infinity;
+      for (var an = 0; an < anchors.length; an++) {
+        var ad = Math.abs(acc.left - anchors[an]);
+        if (ad <= 8 && ad < bestDiff) { bestDiff = ad; bestCol = an; }
+      }
+      acc.col = bestCol;
+    }
+    var colEdge = function (colIdx, wantLeft) {
+      var v = wantLeft ? Infinity : -Infinity;
+      var hcell = headerCells[colIdx];
+      v = wantLeft ? Math.min(v, hcell.left) : Math.max(v, hcell.right);
+      for (var q2 = 0; q2 < dataCells.length; q2++) {
+        if (dataCells[q2].col !== colIdx) continue;
+        v = wantLeft ? Math.min(v, dataCells[q2].left) : Math.max(v, dataCells[q2].right);
+      }
+      return v;
+    };
+    var padDx = [];
+    for (var pd = 0; pd < anchors.length; pd++) padDx.push(0);
+    (function () {
+      var leftEdge = colEdge(0, true);
+      var gapL = leftEdge - cb.x;
+      if (gapL >= 16 || gapL < -8) return;
+      var want = 16 - gapL;
+      if (anchors.length > 1) want = Math.min(want, colEdge(1, true) - leftEdge);
+      if (want > 0) padDx[0] = want;
+    })();
+    (function () {
+      var lastIdx = anchors.length - 1;
+      if (lastIdx <= 0) return;
+      var rightEdge = colEdge(lastIdx, false);
+      var gapR = (cb.x + cb.w) - rightEdge;
+      if (gapR >= 16 || gapR < -8) return;
+      var want = -(16 - gapR);
+      want = Math.max(want, colEdge(lastIdx - 1, false) - colEdge(lastIdx, true));
+      if (want < 0) padDx[lastIdx] = want;
+    })();
+    for (var hx2 = 0; hx2 < headerCells.length; hx2++) {
+      var hdx = padDx[headerCells[hx2].col];
+      headerCells[hx2].dx = Math.abs(hdx) <= 1 ? 0 : hdx;
+    }
+    for (var dx2 = 0; dx2 < dataCells.length; dx2++) {
+      var dcc = dataCells[dx2];
+      var colDx = dcc.col >= 0 ? anchors[dcc.col] - dcc.left : 0;
+      if (Math.abs(colDx) > 60) colDx = 0;
+      var totDx = colDx + (dcc.col >= 0 ? padDx[dcc.col] : 0);
+      dcc.dx = Math.abs(totDx) <= 1 ? 0 : totDx;
+    }
+    // 识别为表格且门槛已过后才写节点：表头行 + 数据行依次对齐
+    stats.tables++;
+    var allRows = [{ cells: headerCells, top: headerTop, bottom: headerBottom }];
+    for (var ar = 0; ar < dataRows.length; ar++) allRows.push(dataRows[ar]);
+    for (var aw = 0; aw < allRows.length; aw++) {
+      var arow = allRows[aw];
+      var rowCenter = (arow.top + arow.bottom) / 2;
+      var rowH = arow.bottom - arow.top;
+      stats.rows++;
+      for (var ac2 = 0; ac2 < arow.cells.length; ac2++) {
+        var acell = arow.cells[ac2];
+        stats.cells++;
+        var did = acell.kind === 'cap' ? await applyCapCell(acell, rowCenter) : await applyTextCell(acell, rowCenter, rowH);
+        if (did) stats.moved++;
+      }
+    }
+  }
+  return stats;
+}
 function isCustomizedFrame(node) {
   if (!node) return false;
   var name = node.name || '';
@@ -2202,6 +2636,7 @@ async function buildScreensPage(page, device) {
         try { await clampCardText(existing); } catch (e) {}
         try { insetCornerText(existing); } catch (e) {}
         try { solidifyTranslucentPills(existing); } catch (e) {}
+        try { await alignAdminTableRows(existing); } catch (e) {}
       } catch (e) {}
       continue;
     }
