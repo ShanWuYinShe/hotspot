@@ -17,6 +17,7 @@
 //                    标题+副标题两行块=整块中心对齐按钮中心（<=2px）
 //   card-chip-edge / card-chip-inset-asym / card-text-edge  卡片右上角时间胶囊/文字不得贴边
 //   overlay-missing-glass 图片叠字卡片（图片 >80% 铺底）有白字或黑渐变却没有玻璃条
+//   pill-text-vcenter 胶囊标签必须垂直居中（textAlignVertical=CENTER），否则字顶在上沿
 //   overlay-glass-theme   叠字卡片的玻璃条颜色必须与卡片所在主题匹配（浅色主题白条 / 深色主题深条）
 //   overlay-text-theme    叠字卡片正文/计数颜色必须与主题匹配（浅色主题深字 / 深色主题浅字）
 //   overlay-chip-text     叠字卡片黑色胶囊内文字必须反白
@@ -339,6 +340,47 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
       });
     }
 
+    // ---------- 规则 9c：胶囊标签必须垂直居中（pill-text-vcenter） ----------
+    // 浏览器用 line-height 让字形在胶囊里天然居中；转成 Figma 文本后若仍是 TOP 对齐，
+    // 字会顶在胶囊上沿（「发布 / 喜欢 / 收藏」这类筛选胶囊最明显）。按文字盒中心与胶囊中心比对。
+    if (fr.findAll) {
+      var vcTexts = fr.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false && n.height >= 8; });
+      var vcBad = [];
+      for (var vi = 0; vi < vcTexts.length; vi++) {
+        var vt = vcTexts[vi];
+        var vpar = vt.parent;
+        if (!vpar || !vpar.children) continue;
+        var vp = absPos(vt);
+        var vkids = vpar.children;
+        for (var vj = 0; vj < vkids.length; vj++) {
+          var vb = vkids[vj];
+          if (vb === vt || vb.type !== 'RECTANGLE') continue;
+          if (typeof vb.cornerRadius !== 'number' || vb.cornerRadius < 10) continue;
+          if (vb.height < 18 || vb.height > 44 || vb.width < 28 || vb.width > 260) continue;
+          var vbp = absPos(vb);
+          if (vp.x < vbp.x - 2 || vp.x + vt.width > vbp.x + vb.width + 2) continue;
+          if (vp.y < vbp.y - 2 || vp.y + vt.height > vbp.y + vb.height + 2) continue;
+          // 只判「水平居中在胶囊里」的文字（排除徽标数字落在整条用户胶囊右侧这种位置）
+          if (Math.abs((vp.x + vt.width / 2) - (vbp.x + vb.width / 2)) > Math.max(6, vb.width * 0.12)) continue;
+          var sameBox = Math.abs(vt.height - vb.height) <= 2;
+          var dvc = (vp.y + vt.height / 2) - (vbp.y + vb.height / 2);
+          if ((sameBox && vt.textAlignVertical !== 'CENTER') || Math.abs(dvc) > 2) {
+            if (vcBad.length < 8) vcBad.push(vt.id + '|' + String(vt.characters).slice(0, 8) + '|va=' + vt.textAlignVertical + '|d=' + round1(dvc));
+          }
+          break;
+        }
+      }
+      if (vcBad.length && violations.length < MAX_ITEMS) {
+        violations.push({
+          rule: 'pill-text-vcenter',
+          page: page.name,
+          screen: fr.name,
+          count: vcBad.length,
+          samples: vcBad,
+          hint: '胶囊内文字必须垂直居中：textAlignVertical = CENTER，文本框高度与胶囊一致（y = pill.y、height = pill.height）'
+        });
+      }
+    }
     // ---------- 规则 10：CJK 文案字体必须是 Noto Sans SC ----------
     var checkTexts = fr.findAll ? fr.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }) : [];
     stats.checkTexts = (stats.checkTexts || 0) + checkTexts.length;
