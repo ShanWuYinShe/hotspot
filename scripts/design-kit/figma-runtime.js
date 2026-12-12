@@ -1429,14 +1429,24 @@ function alignRowBaselines(frame) {
 }
 
 // R7 未绑定颜色治理（口径见 docs/figma-change-log.md「未绑定颜色治理」一节）：
-// A. 图标 FRAME 白底清除：SVG 导入残留的纯白底（clipsContent、宽高 ≤32、恰 1 个未绑定
-//    SOLID 白填充、含 VECTOR/FRAME 子节点）是底而非图标本体，清空 fills 不改变图标渲染；
-// B. 其余未绑定 SOLID 填充：颜色与 SPEC.tokenColors 某值逐位相同（#rrggbb 精确相等，
-//    按 round(c*255) 转 hex，与巡检 hardcoded-color 同口径）才绑定对应变量并回写 fills；
-//    近色（如 #c31e4b 对 status-danger #c81e4e）与无 token 色（如 #888888 兜底色）一律不动，
-//    只计入返回 stats 的 unmatched。同一 hex 对应多个 token 时按 tokenColors 顺序取第一个。
+// A. 图标 FRAME 白底：SVG 导入残留的纯白底（clipsContent、恰 1 个未绑定 SOLID 白填充、
+//    含 VECTOR/FRAME 子节点）——宽高均 ≤32 的小图标白底是残留，清掉不改变图标渲染；
+//    宽高均 >32 且 ≤64 的大白底（36×48 地图选点针、40×40 群组图标）是视觉组成部分，
+//    改为绑定 surface-primary（颜色不变），禁止清空破图；
+// B. 其余未绑定 SOLID 填充：与 SPEC.tokenColors 某值逐位相同（#rrggbb 精确相等，按
+//    round(c*255) 转 hex，与巡检 hardcoded-color 同口径）才绑定对应变量并回写 fills；
+//    无精确匹配时查 NEAR_COLOR_MAP 近色映射（绑定后保留原 fill 的 opacity），表外色
+//    （如 #4c82f7 等单例）一律不动，只计入返回 stats 的 unmatched。同一 hex 对应多个
+//    token 时按 tokenColors 顺序取第一个（确定性口径）。
 //    本 pass 只处理 fills（R7 统计口径即填充），strokes 不在范围内。函数定义在顶层，
 //    不嵌入任何函数体（上一轮 pass 误嵌导致空转的坑不得重演）。
+// R7-B 近色映射（与画布侧同口径）：#c31e4b 与 status-danger #c81e4e ΔE 极小（BadgeBg）；
+// #888888 为 svgColorHex 兜底色（BadgeBg）→ text-secondary。绑定后保留原 opacity。
+var NEAR_COLOR_MAP = {
+  '#c31e4b': 'status-danger',
+  '#888888': 'text-secondary'
+};
+
 function normalizeUnboundColors(frame) {
   var stats = { cleared: 0, bound: 0, unmatched: {} };
   if (!frame) return stats;
@@ -1491,19 +1501,28 @@ function normalizeUnboundColors(frame) {
       var fills = node.fills;
       if (!fills || !fills.length) continue;
 
-      // R7-A：图标 FRAME 白底 → 清空
-      var isIconFrame = node.type === 'FRAME' && node.clipsContent === true &&
+      // R7-A：图标 FRAME 白底 —— ≤32 清空（残留底）；>32 且 ≤64 绑定 surface-primary（视觉组成部分，禁清空）
+      var isWhiteIconFrame = node.type === 'FRAME' && node.clipsContent === true &&
         typeof node.width === 'number' && typeof node.height === 'number' &&
-        node.width <= 32 && node.height <= 32 &&
         fills.length === 1 && isUnboundSolid(fills[0]) && paintHex(fills[0].color) === '#ffffff';
-      if (isIconFrame && node.children && node.children.length > 0) {
+      if (isWhiteIconFrame && node.children && node.children.length > 0) {
         var hasVectorChild = false;
         for (var ci = 0; ci < node.children.length; ci++) {
           if (node.children[ci].type === 'VECTOR' || node.children[ci].type === 'FRAME') { hasVectorChild = true; break; }
         }
-        if (hasVectorChild) {
+        if (hasVectorChild && node.width <= 32 && node.height <= 32) {
           try { node.fills = []; stats.cleared++; } catch (e) {}
           continue;
+        }
+        if (hasVectorChild && node.width > 32 && node.width <= 64 && node.height > 32 && node.height <= 64) {
+          var surfacePrimaryVar = variableFor('surface-primary');
+          if (surfacePrimaryVar) {
+            try {
+              node.fills = [figma.variables.setBoundVariableForPaint(fills[0], 'color', surfacePrimaryVar)];
+              stats.bound++;
+            } catch (e) {}
+            continue;
+          }
         }
       }
 
@@ -1515,13 +1534,15 @@ function normalizeUnboundColors(frame) {
         if (!isUnboundSolid(paint)) continue;
         var paintHexValue = paintHex(paint.color);
         var tokenName = paintHexValue ? byHex[paintHexValue] : null;
-        var variable = tokenName ? variableFor(tokenName) : null;
-        if (!tokenName || !variable) {
+        var nearTokenName = (!tokenName && paintHexValue) ? NEAR_COLOR_MAP[paintHexValue] : null;
+        var variable = tokenName ? variableFor(tokenName) : (nearTokenName ? variableFor(nearTokenName) : null);
+        if ((!tokenName && !nearTokenName) || !variable) {
           if (paintHexValue) stats.unmatched[paintHexValue] = (stats.unmatched[paintHexValue] || 0) + 1;
           continue;
         }
         try {
           var boundPaint = figma.variables.setBoundVariableForPaint(paint, 'color', variable);
+          if (nearTokenName && typeof paint.opacity === 'number') boundPaint.opacity = paint.opacity;
           if (!nextFills) nextFills = fills.slice();
           nextFills[fi] = boundPaint;
           pendingBound++;
