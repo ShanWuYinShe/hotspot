@@ -77,7 +77,7 @@
 		<span
 			data-nav-indicator
 			class={cn(
-				'h-0.75 w-3.5 rounded-full bg-accent-default shadow-[0_1px_4px_rgba(var(--cst-palette-accent-primary),0.35)] transition-all duration-snappy',
+				'h-0.75 w-3.5 rounded-full bg-accent-default shadow-[0_1px_4px_var(--cst-shadow-accent-soft)] transition-all duration-snappy',
 				isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-50 pointer-events-none'
 			)}
 			aria-hidden="true"

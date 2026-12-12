@@ -101,7 +101,7 @@
 | `--cst-surface-subtle` / `-raised` / `-panel` | 主题层：primary 混 8% text-primary（弱化嵌入面） / primary / primary | 分段底轨、置顶行等低一档填充 / 浮起控件 / 面板 |
 | `--cst-surface-island` | light `color-mix(surface-primary 86%, transparent)`（forest 92% + text-primary 8%）；dark 94% primary + 6% text-primary（vibrant 显式 `#181E2B`） | 内容岛表面（§19） |
 | `--cst-surface-overlay` / `-overlay-strong` | 主题层（遮罩色随主题/明暗覆写） / `palette-overlay-strong` | 遮罩 / 强遮罩 |
-| `--cst-surface-scrim` / `-glass-badge` / `-media-scrim-card` / `-media-scrim-strong` | 主题层（见 §3.4） | 弹层底遮罩 / 压图小徽章玻璃 / 图片卡底部渐隐 / 强压暗 |
+| `--cst-surface-scrim` / `-media-scrim-card` / `-media-scrim-strong` | 主题层（见 §3.4） | 弹层底遮罩 / 图片卡底部渐隐 / 强压暗 |
 | `--cst-content-inverse` / `-muted` / `-secondary` | 主题层（白系） | 压图/深底上的反色文字三档 |
 | `--cst-content-secondary` | `text-secondary` | 次级内容 |
 | `--cst-text-on-status` / `--cst-content-on-marker` | 主题层（深色） | 状态/标记实底上的文字 |
@@ -186,7 +186,7 @@
 |---|---|---|
 | 色板原料 | `--cst-palette-*`（37 项：主色 / border / hover / opacity / shadow / overlay / chat / glow） | 一切语义 token 的输入 |
 | 画布与表面 | `--cst-surface-primary` / `-page` / `-chat` / `-island` / `-subtle` / `-panel` / `-raised` / `-overlay` / `-overlay-strong` | 层级与遮罩 |
-| 压图与反色 | `--cst-content-inverse`（三档） / `--cst-content-on-marker` / `--cst-text-on-status` / `--cst-surface-glass-badge` / `--cst-surface-media-scrim-*` / `--cst-surface-cover-*` / `--cst-surface-card-scrim-*` / `--cst-surface-card-fallback` / `--cst-surface-gallery-*` | 图片上的文字、徽章与占位 |
+| 压图与反色 | `--cst-content-inverse`（三档） / `--cst-content-on-marker` / `--cst-text-on-status` / `--cst-surface-media-scrim-*` / `--cst-surface-cover-*` / `--cst-surface-card-scrim-*` / `--cst-surface-card-fallback` / `--cst-surface-gallery-*` | 图片上的文字、徽章与占位 |
 | 交互与导航 | `--cst-surface-navigation-*` / `--cst-surface-hover` / `--cst-surface-toggle-*` / `--cst-surface-card-menu` / `--cst-border-card-menu` / `--cst-card-tap-scale` / `--cst-hover-lift` / `--cst-hover-image-zoom` | 交互态 |
 | 投影与玻璃 | `--cst-elevation-*`（menu / modal / sheet / side-sheet / control-thumb / fab / nav / rail-hover / profile-avatar / toggle-*） / `--cst-surface-nav-glass` / `--cst-border-nav-glass` | 层级与毛玻璃 |
 | 氛围画布 | `--cst-ambient-*`（glow1/2、sky、line、dot、sun、ink1–3、emblem、horizon、vignette） | §16 装饰层 |

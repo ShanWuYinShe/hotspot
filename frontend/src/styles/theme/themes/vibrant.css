@@ -62,7 +62,7 @@
      4.46:1（<4.5，差 0.04；收尾全量回归在 /map 抓到） */
   --cst-palette-map-group: #0B7653;
   --cst-palette-map-moment: #C2470B;
-  --cst-palette-overlay-strong: rgba(12, 25, 48, 0.52);
+  --cst-palette-overlay-strong: rgba(12, 25, 48, 0.522);
   --cst-palette-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
   --cst-palette-shadow-btn: 0 2px 6px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
 
@@ -127,18 +127,20 @@
   --cst-destructive: var(--cst-status-danger);
 
   /* ── Shell / overlay primitives ── */
-  --cst-surface-nav-glass: color-mix(in srgb, var(--cst-surface-panel) 90%, transparent);
+  --cst-surface-nav-glass: color-mix(in srgb, var(--cst-surface-panel) 90.2%, transparent);
   --cst-border-nav-glass: color-mix(in srgb, var(--cst-accent-default) 14%, transparent);
   --cst-elevation-rail-hover: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
-  --cst-surface-scrim: rgba(14, 10, 35, 0.38);
-  --cst-surface-overlay: rgba(14, 10, 35, 0.38);
+  --cst-surface-scrim: rgba(13, 11, 34, 0.38);
+  --cst-surface-overlay: rgba(13, 11, 34, 0.38);
   --cst-border-inverse: rgba(255, 255, 255, 0.25);
   --cst-content-inverse: #FFFFFF;
   --cst-content-inverse-muted: rgba(255, 255, 255, 0.70);
   --cst-content-inverse-secondary: rgba(255, 255, 255, 0.80);
   --cst-content-on-marker: #FFFFFF;
   --cst-text-on-status: #0B1424;
-  --cst-surface-glass-badge: rgba(255, 255, 255, 0.18);
+  /* 灵动岛飞行胶囊底色：取本主题 text 色 @0.88 的恒暗色调（暗色块另给值），
+     近似旧写死深板岩但随主题色调变化；边框/光晕/条见 semantic.css 派生档。 */
+  --cst-island-flight-bg: rgba(22, 35, 58, 0.88);
   /* 弱化嵌入面：比卡片低一档的静态填充（分段控件底轨、置顶会话行）。
      表达式经 --cst-text-primary 自适配明暗——light 向正文色微沉、dark 向正文色微浮，
      故无需在 .vibrant.dark 重复定义（方向自动反转）。 */
@@ -151,7 +153,7 @@
   --cst-elevation-toggle-off: inset 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(120, 120, 128, 0.15);
   --cst-elevation-toggle-thumb: 0 1px 4px rgba(0, 0, 0, 0.26), 0 0.5px 1px rgba(0, 0, 0, 0.14);
   --cst-surface-media-scrim-card: linear-gradient(to top, rgba(0, 0, 0, 0.28), transparent 60%);
-  --cst-surface-media-scrim-strong: rgba(0, 0, 0, 0.55);
+  --cst-surface-media-scrim-strong: rgba(0, 0, 0, 0.549);
   --cst-surface-cover-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 65%);
   /* 整卡图片卡遮罩（Image-first Card，Round 2）：顶部承载作者行、底部承载标题/元信息/操作行。
      色值为主题化深色（三主题各自色调），alpha 固定以保证压图白字对比度；组件只消费 token。 */
@@ -159,7 +161,7 @@
   --cst-surface-card-scrim-bottom: linear-gradient(to top, rgba(8, 12, 22, 0.94) 0%, rgba(8, 12, 22, 0.86) 30%, rgba(8, 12, 22, 0.64) 60%, transparent 90%);
   /* 压图底色基准（Round 20 · L3）：底部压图渐变改为「贴合内容」后用，
      取 scrim 最强档作实底，保证标题永远落在实底区（见 MediaCard footer）。 */
-  --cst-surface-card-scrim-base: rgba(8, 12, 22, 0.86);
+  --cst-surface-card-scrim-base: rgba(8, 12, 22, 0.859);
   /* 影像统一调色（Photo grade）：把异质照片收敛成同一套视觉语言。
      vibrant 亮色：轻微降饱和 + 提对比，暖调微偏（保留照片自然感，不做明显色偏）。
      只作用在 <img> 上（容器加 filter 会创建包含块并影响其上的文字/遮罩层）。 */
@@ -246,7 +248,7 @@
   --cst-palette-map-user: #5B9CF6;
   --cst-palette-map-group: #34D399;
   --cst-palette-map-moment: #FB923C;
-  --cst-palette-overlay-strong: rgba(0, 4, 12, 0.65);
+  --cst-palette-overlay-strong: rgba(0, 5, 12, 0.651);
   --cst-palette-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
   --cst-palette-shadow-btn: 0 2px 8px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.2);
 
@@ -300,7 +302,7 @@
   --cst-ambient-vignette: rgba(0, 0, 0, 0.20);
   --cst-surface-card-scrim-top: linear-gradient(to bottom, rgba(6, 9, 18, 0.86) 0%, rgba(6, 9, 18, 0.64) 40%, transparent 100%);
   --cst-surface-card-scrim-bottom: linear-gradient(to top, rgba(6, 9, 18, 0.96) 0%, rgba(6, 9, 18, 0.88) 30%, rgba(6, 9, 18, 0.68) 60%, transparent 90%);
-  --cst-surface-card-scrim-base: rgba(6, 9, 18, 0.86);
+  --cst-surface-card-scrim-base: rgba(6, 9, 17, 0.859);
   /* 影像统一调色（Photo grade）：把异质照片收敛成同一套视觉语言。
      vibrant 暗色：再压一档饱和并压暗 4%（暗底上照片更收敛，避免与界面主色争）。
      只作用在 <img> 上（容器加 filter 会创建包含块并影响其上的文字/遮罩层）。 */
@@ -319,6 +321,7 @@
   --cst-elevation-rail-hover: 0 4px 14px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.20);
   --cst-surface-scrim: rgba(0, 0, 0, 0.42);
   --cst-surface-overlay: rgba(0, 0, 0, 0.42);
+  --cst-island-flight-bg: rgba(18, 22, 34, 0.88);
   --cst-text-on-status: #071426;
   --cst-content-on-marker: #071426;
   --cst-elevation-fab: 0 4px 16px rgba(0, 0, 0, 0.40), 0 1px 4px rgba(0, 0, 0, 0.25);

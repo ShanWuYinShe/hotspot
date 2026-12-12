@@ -63,7 +63,6 @@ interface SemanticPalette {
     val statusWarningBorder: Color
     val surfaceCardMenu: Color
     val surfaceChat: Color
-    val surfaceGlassBadge: Color
     val surfaceIsland: Color
     val surfaceMediaScrimStrong: Color
     val surfaceNavGlass: Color

@@ -72,7 +72,7 @@
 				<div class="flex items-center justify-center shrink-0 px-1">
 					<button
 						type="button"
-						class="hover-btn scale-btn flex items-center justify-center rounded-full focus-ring select-none size-11 shadow-[0_4px_16px_rgba(var(--cst-palette-accent-primary),0.35)] active:scale-95 transition-all duration-rapid"
+						class="hover-btn scale-btn flex items-center justify-center rounded-full focus-ring select-none size-11 shadow-[0_4px_16px_var(--cst-shadow-accent-soft)] active:scale-95 transition-all duration-rapid"
 						style="background:{composer.composerOpen ? 'var(--cst-text-secondary)' : 'var(--cst-accent-default)'};"
 						onclick={toggleComposer}
 						aria-label={composer.composerOpen ? '关闭' : '发布'}

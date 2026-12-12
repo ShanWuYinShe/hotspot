@@ -921,9 +921,9 @@
     width: 48px;
     height: 30px;
     border-radius: 9999px;
-    background: rgba(24, 28, 35, 0.88);
-    border: 1px solid rgba(255, 107, 53, 0.45);
-    box-shadow: var(--shadow-raised-md), 0 0 16px rgba(255, 107, 53, 0.22);
+    background: var(--cst-island-flight-bg);
+    border: 1px solid var(--cst-island-flight-border);
+    box-shadow: var(--shadow-raised-md), 0 0 16px var(--cst-island-flight-glow);
     backdrop-filter: blur(16px);
     display: flex;
     align-items: center;
@@ -945,7 +945,7 @@
     width: 18px;
     height: 3px;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.32);
+    background: var(--cst-island-flight-bar);
   }
 
   /* 灵动岛落地微动效（P1-7）：
