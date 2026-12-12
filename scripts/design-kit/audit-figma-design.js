@@ -28,7 +28,9 @@
 // ============================================================================
 var ROW_LIMIT = 2.0;      // 同行字形中心允许偏差（px）
 var HEADER_LIMIT = 2.0;   // 页头中心允许偏差（px）
-var MAX_ITEMS = 160;      // 每类最多输出条数，避免超出 MCP 返回值上限
+// 单次巡检总条目上限：旧值 160 恰好等于当时的违规数，导致总量被截断、
+// 各规则计数随执行顺序漂移（看起来总是 160 条）。调高并在 summary 里显式标记 capped。
+var MAX_ITEMS = 600;
 var NAV_LIMIT = 2.0;      // 侧边栏导航项 x 允许偏差（px）
 var OVERLAY_COVER = 0.8;  // 叠字卡片内图片覆盖率阈值
 var CARD_PAD = 16;        // 圆角卡片右内边距（文案可用宽度基准）
@@ -86,6 +88,30 @@ function isGlassBar(n) {
   if (!f || f.type !== 'SOLID' || !f.color) return false;
   var e = (n.effects || [])[0];
   return !!(e && e.type === 'BACKGROUND_BLUR');
+}
+
+// 「贴合内容实底」压图底（Web 现行实现：--cst-surface-card-scrim-base 深色实底 + 末尾渐隐）。
+// 三主题都用深底 + 反白文字，替代旧的「浅色白玻璃条」；规则据此放行，不再要求毛玻璃。
+function isScrimBand(n) {
+  if (!n || n.type !== 'RECTANGLE' || n.visible === false) return false;
+  var parent = n.parent;
+  if (!parent || parent.type !== 'FRAME') return false;
+  if (n.width < parent.width * 0.8) return false;
+  if (n.height < 24) return false;
+  var f = (n.fills || [])[0];
+  if (!f) return false;
+  var darkStop = function (c, a) {
+    var alpha = a === undefined || a === null ? 1 : a;
+    return !!(c && c.r < 0.25 && c.g < 0.25 && c.b < 0.3 && alpha >= 0.5);
+  };
+  if (f.type === 'SOLID') return darkStop(f.color, f.opacity);
+  if (String(f.type).indexOf('GRADIENT') === 0) {
+    var stops = f.gradientStops || [];
+    for (var gi = 0; gi < stops.length; gi++) {
+      if (darkStop(stops[gi].color, stops[gi].color ? stops[gi].color.a : 1)) return true;
+    }
+  }
+  return false;
 }
 
 function isBlackPillRect(n) {
@@ -191,6 +217,9 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
   for (var si = 0; si < screens.length; si++) {
     var fr = screens[si];
     if (fr.type !== 'FRAME') continue;
+    // 非设备屏（状态稿/空态稿等补充插图板，高度 < 780）不参与屏幕级巡检：
+    // 它们不是应用页面，顶部文字是图注而非页头，safe-area/卡片/导航规则不适用。
+    if (fr.height < 780) continue;
     stats.screens++;
 
     // ---------- 规则 9：禁止硬编码纯色（颜色必须绑定变量，才能随 6 个颜色模式/主题自适应） ----------
@@ -692,9 +721,11 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
         var bars = [];
         var grads = 0;
         var pills2 = [];
+        var scrimBands = 0;
         for (var oki = 0; oki < okids.length; oki++) {
           var ok = okids[oki];
           if (isGlassBar(ok)) bars.push(ok);
+          if (isScrimBand(ok)) scrimBands++;
           var okf = (ok.fills || [])[0];
           if (ok.type === 'RECTANGLE' && okf && String(okf.type).indexOf('GRADIENT') === 0) grads++;
           if (isBlackPillRect(ok)) pills2.push(ok);
@@ -708,6 +739,8 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
           if (isWhiteFill(otexts[oti]) && !insideAnyPill(otexts[oti], pills2)) wTexts.push(otexts[oti]);
         }
         if (!bars.length) {
+          // 新设计语言：图片叠字卡用深色实底压图（三主题一致）+ 反白文字，实底即承托
+          if (scrimBands > 0) continue;
           // 仅有装饰性渐变（无叠字）不算问题，只拦「白字压图却没有承托」的情况
           if (wTexts.length > 0 && violations.length < MAX_ITEMS) {
             violations.push({
@@ -932,6 +965,7 @@ return {
     checkedTexts: stats.checkTexts || 0,
     violations: violations.length,
     warnings: warnings.length,
+    capped: violations.length >= MAX_ITEMS,
     byRule: { violations: countBy(violations, 'rule'), warnings: countBy(warnings, 'rule') },
     thresholds: { rowSpread: ROW_LIMIT, headerCenter: HEADER_LIMIT, cardChipInset: 6, navIndent: NAV_LIMIT, overlayCover: OVERLAY_COVER, cardPad: CARD_PAD },
     pass: violations.length === 0
