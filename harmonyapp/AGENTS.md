@@ -39,10 +39,10 @@ PATH=$JAVA_HOME/bin:$PATH
 > 本项目的完整验证仍统一用 `assembleApp`（`--mode project`，含 CompileArkTS + 打包 + 签名）；类型检查在 assembleApp 启动时自动执行（首行 `TYPE CHECK SUCCESSFUL`）。
 
 **提交时的 hvigor 门禁**：repo root 的 pre-commit 钩子会对 `harmonyapp/` 改动跑 hvigor
-`assembleApp`（工具链缺失时告警跳过）。沙盒内缓存目录（`~/.hvigor`、`~/.npm`、`~/.ohpm`）已由
-sandbox-extra-roots 放行，直接 `git commit` 即可，**不要 export `HVIGOR_USER_HOME`/`npm_config_cache` 重定向**。
-若报 `EPERM: ... mkdir '/Users/<me>/.hvigor/project_caches/...'`（不是 Git 问题），把该目录加进插件配置即可
-（见 `sandbox-adaptation` skill）。`JAVA_HOME`/`DEVECO_SDK_HOME` 按上文「构建 & 测试」设置（工具链路径，非沙盒重定向）。
+`assembleApp`（工具链缺失时告警跳过）。沙盒内缓存目录（`~/.hvigor`、`~/.npm`、`~/.ohpm`）在 DSH 沙盒下已由
+sandbox-extra-roots 放行（其他 harness 按其自身沙盒配置放行），直接 `git commit` 即可，**不要 export `HVIGOR_USER_HOME`/`npm_config_cache` 重定向**。
+若报 `EPERM: ... mkdir '/Users/<me>/.hvigor/project_caches/...'`（不是 Git 问题），把该目录加进当前 harness 的沙盒放行配置即可
+（DSH 的 `sandbox-extra-roots` 写法见 `sandbox-adaptation` skill）。`JAVA_HOME`/`DEVECO_SDK_HOME` 按上文「构建 & 测试」设置（工具链路径，非沙盒重定向）。
 
 如果修正 `DEVECO_SDK_HOME` / `JAVA_HOME` 后仍复用旧环境，先运行 `$NODE $HVIGOR --stop-daemon`，再重新构建。
 

@@ -21,8 +21,8 @@ Figma 设计稿云端自动化修改、清洗与同步规程。基于 Figma MCP 
 
 ### 1. 执行通道（按读写分工）
 - **写画布 / 巡检 / 打里程碑：桌面 Local Bridge**。桌面端 Figma 打开目标设计稿并运行「Figma Local Bridge」插件窗口后，本机执行 `node scripts/design-kit/figma-bridge.mjs status` 应同时看到「服务状态: 运行中」与「桌面插件: 已连接」；CLI 在守护进程未起时会自动后台拉起服务，但不会替你打开桌面插件——插件未连接时如实告知需要打开 Figma 桌面端，不要绕道别的通道。
-- **读画布：Figma 官方桌面本地 MCP server**（`http://127.0.0.1:3845/mcp`，无凭据、只读）：`get_metadata` 看结构、`get_design_context` 看样式与变量绑定、`get_screenshot` 取节点截图、`get_variable_defs` 取变量；调用只需要 nodeId。连接方式见用户级 skill `figma-mcp-dsh`。
-- **桌面桥不可用时的兜底：远程 MCP 命令行** `~/.agents/bin/figma-mcp`（`use <fileKey> <code.js>` 写画布、`shot` 截图），依赖本机已授权的 Figma OAuth token，配置、续期与远程沙盒限制见用户级 skill `figma-mcp-dsh`；桌面桥协议见用户级 skill `figma-local-bridge`。
+- **读画布：Figma 官方桌面本地 MCP server**（`http://127.0.0.1:3845/mcp`，无凭据、只读）：`get_metadata` 看结构、`get_design_context` 看样式与变量绑定、`get_screenshot` 取节点截图、`get_variable_defs` 取变量；调用只需要 nodeId。连接方式：DSH 会话见用户级 skill `figma-mcp-dsh`；其他 harness 按其 MCP 配置接入该 URL（桌面 server 无凭据）。
+- **桌面桥不可用时的兜底：远程 MCP 命令行** `~/.agents/bin/figma-mcp`（`use <fileKey> <code.js>` 写画布、`shot` 截图），依赖本机已授权的 Figma OAuth token，配置、续期与远程沙盒限制见用户级 skill `figma-mcp-dsh`（仅 DSH 加载；其他 harness 直接使用该 CLI）；桌面桥协议见用户级 skill `figma-local-bridge`。
 - 脚本落 `.workwork/`（不入库），统计类输出先落 JSON 再用脚本分析。
 - **动态页面节点加载（必读）**：文档可能处于 dynamic-page 模式，`page.children` / `findOne` 只返回已加载节点，直接遍历会漏掉状态稿等顶层画板，导致误判“缺稿”并重复新建、坐标压叠。读取/统计前先 `await figma.setCurrentPageAsync(page); await page.loadAsync();`，或直接 `await figma.getNodeByIdAsync(id)`；新建画板前必须用加载后的 `page.children` 计算页面底部与相交检测。
 
@@ -368,5 +368,5 @@ node scripts/design-kit/figma-bridge.mjs eval -f scripts/design-kit/audit-figma-
 
 - **桌面桥与版本控制 CLI**：`scripts/design-kit/figma-bridge.mjs`（守护进程 `scripts/design-kit/plugins/bridge/server.mjs`，插件侧 `scripts/design-kit/plugins/bridge/code.js`）
 - **同步后巡检脚本**：`scripts/design-kit/audit-figma-design.js`
-- **只读通道**：Figma 官方桌面本地 MCP server（`http://127.0.0.1:3845/mcp`）；远程兜底 CLI `~/.agents/bin/figma-mcp`（配置见用户级 skill `figma-mcp-dsh`）
+- **只读通道**：Figma 官方桌面本地 MCP server（`http://127.0.0.1:3845/mcp`）；远程兜底 CLI `~/.agents/bin/figma-mcp`（配置见用户级 skill `figma-mcp-dsh`，仅 DSH 加载；其他 harness 直接使用该 CLI）
 - **Figma 设计稿目标**：HotSpot UI Design Kit（`fileKey` 取自设计稿链接的 `/design/<fileKey>/` 段，不写入仓库）
