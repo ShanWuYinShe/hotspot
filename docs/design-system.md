@@ -1310,6 +1310,7 @@ eager 图各 2 张且像素 diff 0 回归。
 - `leading`：返回按钮（注册 `onBack` 才有：`showBack` 为真）/ 作者头像 22px（`author` 身份模式）/
   语义图标（`islandIcon`，22px accent 软底圆）/ 缺省 6px accent 微点。
 - 标题区：默认 `title` 12px semibold 单行截断 + `meta` 11px secondary；`meta` 变化时 120ms 淡入。
+- 标题组对齐契约（登记例外）：`leading` 图标 + 两行标题靠左成组、`trailing`/进度环靠右锚定（页头式左对齐），**不按岛中心居中**——岛体在顶栏的视口居中（`DesktopLayout`）与岛内标题组左对齐是两个层面的「居中」。Figma 桌面画板（管理后台-公告 `1302:10181` 内岛体 `1302:10341`：图标距岛左缘 9px、两行标题紧随其后）同为左对齐布局。
   详情页 `author` 模式下 title = 作者/实体名，meta 缺省回退「作者地点 · 时间」。
 - `center`：自定义交互区（搜索页内联搜索框），出现时替代默认标题文本。
 - `trailing`：页面行动区，≤2 个控件（32px 命中 + `aria-label`）。

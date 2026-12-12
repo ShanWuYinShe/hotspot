@@ -64,7 +64,8 @@
 
 {#if variant === 'strip'}
 	<!-- R13：数字 + 发丝分隔。视觉层级：数字（24/semibold/tabular）> 标签（12/secondary），
-	     无底色块，靠 8px 竖距与 1px 发丝竖线建立秩序，避免「一排灰药丸」的惰性感。 -->
+	     无底色块，靠 8px 竖距与 1px 发丝竖线建立秩序，避免「一排灰药丸」的惰性感。
+	     首尾格不使用 first/last 特殊 padding：每格 px-4 对称，数字/标签按整格（等分列）中心居中，否则内容盒中心会偏 ±8px。 -->
 	<div
 		role="group"
 		class={cn('flex items-stretch divide-x divide-border-subtle', className)}
@@ -75,7 +76,7 @@
 					type="button"
 					onclick={item.onClick}
 					class={cn(
-						'flex min-w-0 flex-1 cursor-pointer flex-col gap-2 px-4 py-0.5 transition-colors first:pl-0 last:pr-0',
+						'flex min-w-0 flex-1 cursor-pointer flex-col gap-2 px-4 py-0.5 transition-colors',
 						stripAlignCls,
 						'hover-bg rounded-sm focus-ring'
 					)}
@@ -84,7 +85,7 @@
 					<span class="w-full truncate text-xs font-medium text-text-secondary">{item.label}</span>
 				</button>
 			{:else}
-				<div class={cn('flex min-w-0 flex-1 flex-col gap-2 px-4 py-0.5 first:pl-0 last:pr-0', stripAlignCls)}>
+				<div class={cn('flex min-w-0 flex-1 flex-col gap-2 px-4 py-0.5', stripAlignCls)}>
 					{@render metricValue(item, stripValueCls)}
 					<span class="w-full truncate text-xs font-medium text-text-secondary">{item.label}</span>
 				</div>
