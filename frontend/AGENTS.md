@@ -32,7 +32,7 @@ API 契约见 `spec/api_spec_*.md`（`spec/` 目录只读权威）。
 
 ### 正确流程
 
-**执行端前提**：默认 Docker daemon 在 WSL（`win-docker` / `DOCKER_HOST=ssh://dsh-wsl`），本机 OrbStack 仅 fallback（手动开启，用完退出）。远程 dev 栈需要 `win-hotspot-tunnel` 才有 `http://localhost:8888`；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。带 bind mount 时在 WSL 内跑 compose（`offload sync` + `ssh dsh-wsl`），详见 `docker-workflow` skill。
+**执行端前提**：默认 Docker daemon 在 WSL（`win-docker` / `DOCKER_HOST=ssh://dsh-arch`），本机 OrbStack 仅 fallback（手动开启，用完退出）。远程 dev 栈需要 `win-hotspot-tunnel` 才有 `http://localhost:8888`；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。带 bind mount 时在 WSL 内跑 compose（`offload sync` + `ssh dsh-arch`），详见 `docker-workflow` skill。
 
 ```bash
 # 1. 启动全部服务（含前端 Vite dev server + 后端 + DB + nginx）

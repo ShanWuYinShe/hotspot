@@ -15,7 +15,7 @@ worktree 内调试同样通过 Docker Compose，与主工作树自动隔离。�
 - 在对应 worktree 根目录执行（`docker-compose.yml` 在 worktree 内同样存在），cwd 必须是该目录
 - 默认端口映射（8888 网关 / 8081 后端直连 / 5432 postgres / 8333 seaweedfs / 6379 redis / 8025 mailpit）与主实例相同，同一时间只允许一套 dev 环境运行；需要并行时按下方「目录名同名冲突」节重映射端口
 
-**环境前提**：本 skill 的 compose 命令按**本机 OrbStack** 编写——dev compose 把本机主工作树路径 bind mount 进容器。当前默认 Docker daemon 在 WSL（`win-docker`，`DOCKER_HOST=ssh://dsh-wsl`），直接对远程 daemon 执行这些命令时本机路径在 WSL 内不存在或指向错误目录，容器挂载为空、`air` 看不到改动。要按本 skill 调试需手动打开本机 OrbStack；要用远程栈则先 `offload sync <本地项目>` 把代码同步到 WSL，再 `ssh dsh-wsl 'cd /home/liyou/work/<项目> && docker compose ...'`。远程 dev 栈的 8888 等端口由 `win-hotspot-tunnel` 转发；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。
+**环境前提**：本 skill 的 compose 命令按**本机 OrbStack** 编写——dev compose 把本机主工作树路径 bind mount 进容器。当前默认 Docker daemon 在 WSL（`win-docker`，`DOCKER_HOST=ssh://dsh-arch`），直接对远程 daemon 执行这些命令时本机路径在 WSL 内不存在或指向错误目录，容器挂载为空、`air` 看不到改动。要按本 skill 调试需手动打开本机 OrbStack；要用远程栈则先 `offload sync <本地项目>` 把代码同步到 WSL，再 `ssh dsh-arch 'cd /home/liyou/work/<项目> && docker compose ...'`。远程 dev 栈的 8888 等端口由 `win-hotspot-tunnel` 转发；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。
 
 
 自动隔离依赖「worktree 目录名 ≠ `hotspot`」。若 worktree 目录名恰为 `hotspot`
