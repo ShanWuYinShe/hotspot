@@ -167,6 +167,6 @@ worktree 内调试同样通过 Docker Compose，与主工作树自动隔离（�
   - **组件与分组（Frame）内聚**：强关联视觉元素（如品牌 Logo 图标、胶囊背景、品牌名、展开指示器）必须统一打包封装在语义 Frame 容器（如 `品牌标志 / BrandLogo`）内，禁止作为画布顶层松散子节点散落，确保局部相对坐标稳定、避免不同分辨率或自适应下的踏空重叠。
   - **Z 轴图层层级（Z-Order）防遮挡**：浮动操作条（顶部导航栏、返回胶囊、右上角更多/分享）在图层树中必须排在大图/全出血卡片之后（索引大于背景媒体），严禁浮动操作被实景大图遮挡。
   - **吸底元素安全视距与规范画板**：移动端标准为 390x891，平板端为 834x1136，桌面端为 1440x900；列表与滚动区域底部必须保留至少 16~32px 呼吸留白，严禁内容被吸底 Dock 或评论输入栏截断。
-  - **更新通道双轨制与版本历史限制**：画布节点修改、对齐排版与截图闭环统一走 Figma MCP（`use_figma`）；因云端沙盒环境不支持 `saveVersionHistoryAsync`（抛出 `not yet supported`），命名版本里程碑打标走桌面 Local Bridge 插件（`node scripts/design-kit/figma-bridge.mjs save-version`）或桌面客户端手动保存（`Cmd+Opt+S`）。
+  - **更新通道双轨制与版本历史限制**：画布节点修改、对齐排版与截图闭环统一走 Figma MCP（`use_figma`，通道分工与兜底见 skill `hotspot-figma-automation` §1）；因云端沙盒环境不支持 `saveVersionHistoryAsync`（抛出 `not yet supported`），命名版本里程碑打标走桌面 Local Bridge 插件（`node scripts/design-kit/figma-bridge.mjs save-version`）或桌面客户端手动保存（`Cmd+Opt+S`）。
 - 范围外的问题记到 `.workwork/` 或如实告知用户，不擅自扩大改动面。
 
