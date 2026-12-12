@@ -512,7 +512,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 | | `--cst-desktop-header-height` | `3.25rem`（52px） | 桌面顶栏高 |
 | | `--cst-tablet-dock-max` | `42.5rem`（680px） | 平板浮动 dock 最大宽 |
 | 移动壳 | `--cst-mobile-rail-width` / `-item` | `4rem` / `3.25rem`（64 / 52px） | 横屏左侧 rail |
-| | `--cst-bottom-nav-pad-top` / `-bottom` | `0.5rem` / `1.25rem`（8 / 20px） | 竖屏底栏留白（与 safe-area 取大） |
+| | `--cst-bottom-nav-pad-top` / `-bottom` | `0.5rem` / `2.125rem`（8 / 34px） | 竖屏底栏留白下限（与 safe-area 取大；宽平板 Dock 下限 20px 独立档） |
 | 封面 | `--cst-cover-height-sm` | `clamp(7.5rem, 18vw, 10rem)` | 编辑资料小封面 |
 | | `--cst-cover-height` | `clamp(13.75rem, 28vw, 21.25rem)` | 群 / 个人封面 |
 | | `--cst-cover-height-lg` | `clamp(13.75rem, 38vw, 23.75rem)` | 动态详情大封面 |

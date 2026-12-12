@@ -66,7 +66,7 @@
 
 {#snippet compactFooter({ onImage, horizontal }: { onImage: boolean; horizontal: boolean })}
 	{@const onCover = onImage && !horizontal}
-	<div class="p-3.5 sm:p-4">
+	<div class="p-4">
 		<p data-overlay-text="group-name" class="line-clamp-1 text-md font-semibold {onCover ? 'text-content-inverse' : 'text-text-primary'}">{group.name}</p>
 		<div class="mt-1.5 flex items-center justify-between gap-2 text-xs tabular-nums {onCover ? 'text-content-inverse opacity-emphasis' : 'text-text-secondary'}">
 			<div class="flex items-center gap-1.5 min-w-0">
