@@ -844,7 +844,10 @@ async function buildScreen(parent, screen, x, y) {
   try { centerNarrowPillClusters(frame); } catch (e) {}
   try { lowerHeaderBackdrops(frame); } catch (e) {}
   try { clampPillsInsideCards(frame); } catch (e) {}
+  try { centerIconTextGroups(frame); } catch (e) {}
+  try { normalizeRowTextInset(frame); } catch (e) {}
   try { insetBoxedText(frame); } catch (e) {}
+  try { await centerAvatarInitials(frame); } catch (e) {}
   return frame;
 }
 
@@ -1060,6 +1063,164 @@ async function centerBoxedLabels(frame) {
   }
 }
 
+// ---- 成组居中与内距归一（R1/R2/R3，规则见 .workwork/review/fix-rules-r1.md）----
+// 字形盒：absoluteRenderBounds 优先，缺失时用 absoluteBoundingBox。调用方须缓存结果，
+// 禁止在容器循环里重复取 absoluteRenderBounds（108 板重建曾因此耗时 1 小时）。
+function glyphBoxOf(t) {
+  try { var rb = t.absoluteRenderBounds; if (rb && rb.width > 0) return { x: rb.x, y: rb.y, w: rb.width, h: rb.height }; } catch (e) {}
+  try { var ab = t.absoluteBoundingBox; if (ab) return { x: ab.x, y: ab.y, w: ab.width, h: ab.height }; } catch (e) {}
+  return null;
+}
+function absBoxOf(n) {
+  try { var ab = n.absoluteBoundingBox; if (ab) return { x: ab.x, y: ab.y, w: ab.width, h: ab.height }; } catch (e) {}
+  return null;
+}
+
+// R1 图标+文字成组居中：圆角矩形容器（cornerRadius≥6，宽 40~420，高 24~60）内恰有
+// 1 个小图标（FRAME/VECTOR，宽高≤24，中心落在容器里）+ 1 段单行文字（高 10~30）时，
+// 按「图标左右缘与文字字形左右缘」的组包围盒中心对齐容器中心；组内间隙 <4 时先把
+// 文字右移到图标右缘 +6 再重算。容器本身不动；分段轨道（宽>140 且 ≥2 段文字）与
+// 头像首字（R3）跳过。
+function centerIconTextGroups(frame) {
+  var containers = [];
+  try { containers = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 6 && n.width >= 40 && n.width <= 420 && n.height >= 24 && n.height <= 60; }); } catch (e) { return; }
+  if (!containers.length) return;
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return; }
+  var textBoxes = [];
+  for (var i = 0; i < texts.length; i++) { var g = glyphBoxOf(texts[i]); if (g) textBoxes.push({ t: texts[i], g: g }); }
+  var icons = [];
+  try { icons = frame.findAll(function (n) { return (n.type === 'FRAME' || n.type === 'VECTOR') && n.visible !== false && typeof n.width === 'number' && n.width <= 24 && typeof n.height === 'number' && n.height <= 24; }); } catch (e) { return; }
+  var iconBoxes = [];
+  for (var j = 0; j < icons.length; j++) { var ib = absBoxOf(icons[j]); if (ib) iconBoxes.push({ n: icons[j], g: ib }); }
+  for (var ci = 0; ci < containers.length; ci++) {
+    var c = containers[ci];
+    var cb = absBoxOf(c);
+    if (!cb) continue;
+    var insideTexts = [];
+    for (var ti = 0; ti < textBoxes.length; ti++) {
+      var tb = textBoxes[ti], tg = tb.g, t = tb.t;
+      if (t.height < 10 || t.height > 30) continue;
+      if (String(t.characters || '').indexOf('\n') >= 0) continue;
+      if (tg.w > cb.w * 0.95) continue;
+      var tcx = tg.x + tg.w / 2, tcy = tg.y + tg.h / 2;
+      if (tcx < cb.x || tcx > cb.x + cb.w || tcy < cb.y || tcy > cb.y + cb.h) continue;
+      insideTexts.push(tb);
+    }
+    if (cb.w > 140 && insideTexts.length >= 2) continue;
+    if (insideTexts.length !== 1) continue;
+    var insideIcons = [];
+    for (var ii = 0; ii < iconBoxes.length; ii++) {
+      var ig = iconBoxes[ii].g;
+      var icx = ig.x + ig.w / 2, icy = ig.y + ig.h / 2;
+      if (icx < cb.x || icx > cb.x + cb.w || icy < cb.y || icy > cb.y + cb.h) continue;
+      insideIcons.push(iconBoxes[ii]);
+    }
+    if (insideIcons.length !== 1) continue;
+    var txt = insideTexts[0].t, tg2 = insideTexts[0].g;
+    if (String(txt.characters || '').length <= 2 && Math.abs(cb.w - cb.h) <= 4) continue;
+    var iconBox = insideIcons[0].g;
+    if (tg2.x - (iconBox.x + iconBox.w) < 4) {
+      var shift = (iconBox.x + iconBox.w + 6) - tg2.x;
+      try { txt.x = txt.x + shift; tg2.x = tg2.x + shift; } catch (e) { continue; }
+    }
+    var groupL = Math.min(iconBox.x, tg2.x), groupR = Math.max(iconBox.x + iconBox.w, tg2.x + tg2.w);
+    var delta = (groupL + groupR) / 2 - (cb.x + cb.w / 2);
+    if (Math.abs(delta) <= 1) continue;
+    try { insideIcons[0].n.x = insideIcons[0].n.x - delta; } catch (e) {}
+    try { txt.x = txt.x - delta; } catch (e) {}
+  }
+}
+
+// R2 行文字内距统一 16px：左对齐单行文字（高 10~60）与同父级等高矩形（高度差≤2）左缘重合
+// （间距 ∈ [-1,14]）且字形放得下（字形宽 ≤ 矩形宽 −40）时，右移到距矩形左缘 16px；
+// 固定宽文本框同步收窄 Δx（收窄后须 ≥20）。口径依据：真实实现后台表 px-4 = 16px，
+// 设计稿旧值 10px 落后于实现，设计稿改齐 16px（见 docs/figma-change-log.md「成组居中与内距归一」）。
+function normalizeRowTextInset(frame) {
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false && n.height >= 10 && n.height <= 60 && String(n.characters || '').indexOf('\n') < 0 && n.textAlignHorizontal !== 'CENTER' && n.textAlignHorizontal !== 'RIGHT'; }); } catch (e) { return; }
+  if (!texts.length) return;
+  var boxes = [];
+  for (var i = 0; i < texts.length; i++) { var g = glyphBoxOf(texts[i]); if (g) boxes.push({ t: texts[i], g: g }); }
+  for (var bi = 0; bi < boxes.length; bi++) {
+    var t = boxes[bi].t, tg = boxes[bi].g;
+    var par = t.parent;
+    if (!par || !par.children) continue;
+    for (var k = 0; k < par.children.length; k++) {
+      var s = par.children[k];
+      if (s === t || s.type !== 'RECTANGLE' || s.visible === false) continue;
+      if (typeof s.width !== 'number' || typeof s.height !== 'number') continue;
+      if (Math.abs(s.height - t.height) > 2) continue;
+      var sb = absBoxOf(s);
+      if (!sb) continue;
+      var gap = tg.x - sb.x;
+      if (gap < -1 || gap > 14) continue;
+      var cy = tg.y + tg.h / 2;
+      if (cy < sb.y - 2 || cy > sb.y + sb.h + 2) continue;
+      if (tg.w > sb.w - 40) continue;
+      var dx = 16 - gap;
+      if (dx <= 0.5) continue;
+      var fixed = t.textAutoResize === 'NONE';
+      if (fixed && t.width - dx < 20) continue;
+      try {
+        var oldW = t.width;
+        t.x = t.x + dx;
+        if (fixed) t.resize(Math.max(20, oldW - dx), t.height);
+      } catch (e) {}
+      break;
+    }
+  }
+}
+
+// R3 头像首字居中：正方形头像容器（FRAME/ELLIPSE，边长 24~80）内含单个 ≤2 字文字时，
+// 置 textAlignVertical=CENTER（写前 loadFontAsync，失败也尝试直接写入），水平方向字形中心
+// 与容器中心偏差 >2 时平移文字。文字被同父图片覆盖 ≥80% 时跳过（压图头像字不居中）。
+async function centerAvatarInitials(frame) {
+  var containers = [];
+  try { containers = frame.findAll(function (n) { return (n.type === 'FRAME' || n.type === 'ELLIPSE') && n.visible !== false && typeof n.width === 'number' && n.width >= 24 && n.width <= 80 && typeof n.height === 'number' && Math.abs(n.width - n.height) <= 2; }); } catch (e) { return; }
+  if (!containers.length) return;
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return; }
+  var boxes = [];
+  for (var i = 0; i < texts.length; i++) { var g = glyphBoxOf(texts[i]); if (g) boxes.push({ t: texts[i], g: g }); }
+  for (var ci = 0; ci < containers.length; ci++) {
+    var cb = absBoxOf(containers[ci]);
+    if (!cb) continue;
+    var inside = [];
+    for (var bi = 0; bi < boxes.length; bi++) {
+      var t = boxes[bi].t, tg = boxes[bi].g;
+      var chars = String(t.characters || '');
+      if (!chars || chars.length > 2) continue;
+      var tcx = tg.x + tg.w / 2, tcy = tg.y + tg.h / 2;
+      if (tcx < cb.x || tcx > cb.x + cb.w || tcy < cb.y || tcy > cb.y + cb.h) continue;
+      inside.push(boxes[bi]);
+    }
+    if (inside.length !== 1) continue;
+    var txt = inside[0].t, tg2 = inside[0].g;
+    var par = txt.parent;
+    var covered = false;
+    if (par && par.children) {
+      for (var k = 0; k < par.children.length && !covered; k++) {
+        var s = par.children[k];
+        if (s === txt || s.type !== 'RECTANGLE' || s.visible === false) continue;
+        var hasImg = false;
+        var sf = s.fills || [];
+        for (var fi = 0; fi < sf.length; fi++) if (sf[fi].type === 'IMAGE') hasImg = true;
+        if (!hasImg) continue;
+        var sb = absBoxOf(s);
+        if (!sb) continue;
+        var ox = Math.max(0, Math.min(tg2.x + tg2.w, sb.x + sb.w) - Math.max(tg2.x, sb.x));
+        var oy = Math.max(0, Math.min(tg2.y + tg2.h, sb.y + sb.h) - Math.max(tg2.y, sb.y));
+        if (tg2.w * tg2.h > 0 && (ox * oy) / (tg2.w * tg2.h) >= 0.8) covered = true;
+      }
+    }
+    if (covered) continue;
+    try { if (txt.fontName && typeof txt.fontName === 'object') { await figma.loadFontAsync(txt.fontName); } txt.textAlignVertical = 'CENTER'; } catch (e) { try { txt.textAlignVertical = 'CENTER'; } catch (e2) {} }
+    var dx = (tg2.x + tg2.w / 2) - (cb.x + cb.w / 2);
+    if (Math.abs(dx) > 2) { try { txt.x = txt.x - dx; } catch (e) {} }
+  }
+}
+
 function isCustomizedFrame(node) {
   if (!node) return false;
   var name = node.name || '';
@@ -1172,6 +1333,9 @@ async function buildScreensPage(page, device) {
         await alignRowLabels(existing);
         centerNarrowPillClusters(existing);
         lowerHeaderBackdrops(existing);
+        try { centerIconTextGroups(existing); } catch (e) {}
+        try { normalizeRowTextInset(existing); } catch (e) {}
+        try { await centerAvatarInitials(existing); } catch (e) {}
       } catch (e) {}
       continue;
     }
