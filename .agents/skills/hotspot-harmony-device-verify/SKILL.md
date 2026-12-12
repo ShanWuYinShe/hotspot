@@ -120,11 +120,11 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 
 ### 1) 启动模拟器（无合格真机时；沙盒内直接直启）
 
-`~/.Huawei/Emulator/deployed`（实例镜像，含 `*.qcow2`/`ram.bin`）已由 DSH sandbox-extra-roots 插件放行，沙盒内直接 `"$EMULATOR" -start <实例名>` 即可（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查；就绪判据以 `hdc list targets -v` 出现 `Connected` 为准，不固定等待时间）。**不要把实例克隆到 `.workwork/` 或改 `config.ini` 重定向路径**。
+`~/.Huawei/Emulator/deployed`（实例镜像，含 `*.qcow2`/`ram.bin`）在 DSH 沙盒下已由 sandbox-extra-roots 插件放行（其他 harness 按其自身沙盒配置放行），沙盒内直接 `"$EMULATOR" -start <实例名>` 即可（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查；就绪判据以 `hdc list targets -v` 出现 `Connected` 为准，不固定等待时间）。**不要把实例克隆到 `.workwork/` 或改 `config.ini` 重定向路径**。
 
 - `-stop` 可能 hang，清场用 `pkill -9 -f "$EMULATOR"`。
 - 只读系统镜像在 `~/Library/Huawei/Sdk/system-image/...`，读不受限，无需搬运。
-- 若报 `EPERM ... Operation not permitted`（注意是 **EPERM 而非 EACCES**，属沙盒拒绝签名）：把报错路径加进 sandbox-extra-roots 的 `extraWritableRoots`（见 `sandbox-adaptation` skill），热生效后重试；配置不可用或仍失败时，按全局流程对单条命令申请更宽松权限（由用户审批），不要自行放宽沙盒。
+- 若报 `EPERM ... Operation not permitted`（注意是 **EPERM 而非 EACCES**，属沙盒拒绝签名）：把报错路径加进当前 harness 的沙盒放行配置（DSH 的 `extraWritableRoots` 写法见 `dsh-environment` skill；`sandbox-adaptation` 仅 DSH 加载），热生效后重试；配置不可用或仍失败时，按全局流程对单条命令申请更宽松权限（由用户审批），不要自行放宽沙盒。
 - **实例目录 EPERM 的具体形态**（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查，下面以 Pura 90 Pro 为例）：`"$EMULATOR" -start "Pura 90 Pro"` 报 `Error opening logfile /Users/<me>/.Huawei/Emulator/deployed/Pura 90 Pro/Log//qemu.log: Operation not permitted` 且**进程直接没起来**（`pgrep -f "$EMULATOR"` 为空）——但 hdc 可能仍留 `127.0.0.1:5555 Offline` 僵尸条目，别把它当「模拟器在启动中」等下去。实测实例目录 `touch` 也是 EPERM（沙盒拒绝签名，不是文件权限问题）；解法同上（把实例目录加进 `extraWritableRoots`）。
 
 ### 1b) 折叠形态、实例稳定性与定位开关（模拟器）
