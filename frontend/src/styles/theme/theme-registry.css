@@ -123,9 +123,8 @@
 
   /* Media overlay scrims（图片上的压暗层）。gradient scrim（cover-scrim）经
      inline background 引用 token（gradient 不能作 background-color 值），此处
-     仅注册颜色值类：bg-surface-glass-badge / bg-surface-media-scrim-strong，
+     仅注册颜色值类：bg-surface-media-scrim-strong，
      此前缺注册导致规则不生成、样式静默丢失。 */
-  --color-surface-glass-badge: var(--cst-surface-glass-badge);
   --color-surface-media-scrim-strong: var(--cst-surface-media-scrim-strong);
 
   /* Interaction feedback fill tokens（按压/悬停实底填充） */

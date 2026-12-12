@@ -276,7 +276,7 @@ export class ThemeConstants {
     accentMuted: '#E2E9E2',
     chatBackground: '#F2F3F2',
     systemSurfaceBaseColor: '#EDEDED',
-    overlayStrong: '#6B141C14',
+    overlayStrong: '#6B131D13',
     textPrimary: '#152219',
     textSecondary: '#354B3D',
     // 审计 P3-4：原 #7A837E on 纸面 #F6F7F3 对比度仅 3.77(<4.5)，加深至 #5F6C64（5.12），
@@ -458,7 +458,7 @@ export class ThemeConstants {
     accentMuted: '#151F2F',
     chatBackground: '#0E121B',
     systemSurfaceBaseColor: '#0B0E14',
-    overlayStrong: '#A600040C',
+    overlayStrong: '#A600050C',
     textPrimary: '#F1F5F9',
     textSecondary: '#A3B1C4',
     textTertiary: '#64748B',
@@ -514,8 +514,8 @@ export class ThemeConstants {
     accentMuted: '#EDDFD7',
     chatBackground: '#F1EDE3',
     systemSurfaceBaseColor: '#F1EDE3',
-    // overlayStrong = CSS rgba(26,24,20,0.42)，ArkTS #AARRGGBB alpha 前置
-    overlayStrong: '#6B1A1814',
+    // overlayStrong = CSS rgba(26,24,19,0.42)，ArkTS #AARRGGBB alpha 前置
+    overlayStrong: '#6B1A1813',
     textPrimary: '#2B2A26',
     textSecondary: '#5D594F',
     // 宣纸灰 tertiary：on 画布 #F5F2EA 对比 4.82（≥4.5），比 textSecondary(#5D594F, 6.24) 弱一档

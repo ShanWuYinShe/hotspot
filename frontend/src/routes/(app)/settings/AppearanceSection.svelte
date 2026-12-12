@@ -69,10 +69,10 @@
 					{#each THEME_OPTIONS as opt}
 						{@const isSelected = theme.theme === opt.id}
 						{@const details = opt.id === 'vibrant'
-							? { desc: '现代深空 · 冷冽通透', preview: ['#0B0E14', '#131924', '#4C82F7'] }
+							? { desc: '现代深空 · 冷冽通透' }
 							: opt.id === 'forest'
-								? { desc: '自然纸面 · 平实温润', preview: ['#F6F7F3', '#EAECE4', '#39714F'] }
-								: { desc: '宣纸朱砂 · 东方意境', preview: ['#F5F2EA', '#EAE5D8', '#A63A2E'] }}
+								? { desc: '自然纸面 · 平实温润' }
+								: { desc: '宣纸朱砂 · 东方意境' }}
 						<button
 							type="button"
 							role="radio"
@@ -87,10 +87,13 @@
 							)}
 						>
 							<div class="flex items-center justify-between gap-1.5 sm:gap-2">
-								<div class="flex items-center gap-1 rounded-full bg-surface-primary/90 px-1.5 py-0.5 sm:px-2 sm:py-1 ring-1 ring-border-default/40 transition-transform duration-standard group-hover:scale-105">
-									<span class="size-2 sm:size-2.5 rounded-full shrink-0 shadow-2xs" style="background-color: {details.preview[2]};" aria-hidden="true"></span>
-									<span class="size-1.5 sm:size-2 rounded-full shrink-0 opacity-80" style="background-color: {details.preview[1]};" aria-hidden="true"></span>
-									<span class="size-1.5 sm:size-2 rounded-full shrink-0 opacity-50" style="background-color: {details.preview[0]};" aria-hidden="true"></span>
+								<!-- 预览三色不写字面 hex（旧值与现行 palette 漂移）：容器挂目标主题 class
+								     （vibrant 取 dark 档呈现「深空」），三点直接读 palette CSS 变量，
+								     主题改色自动跟随；防漂移断言见 check-cross-platform-colors.mjs。 -->
+								<div class="flex items-center gap-1 rounded-full bg-surface-primary/90 px-1.5 py-0.5 sm:px-2 sm:py-1 ring-1 ring-border-default/40 transition-transform duration-standard group-hover:scale-105 {opt.id === 'vibrant' ? 'vibrant dark' : opt.id}">
+									<span class="size-2 sm:size-2.5 rounded-full shrink-0 shadow-2xs" style="background-color: var(--cst-palette-accent-primary);" aria-hidden="true"></span>
+									<span class="size-1.5 sm:size-2 rounded-full shrink-0 opacity-80" style="background-color: var(--cst-palette-accent-soft);" aria-hidden="true"></span>
+									<span class="size-1.5 sm:size-2 rounded-full shrink-0 opacity-50" style="background-color: var(--cst-palette-page-bg);" aria-hidden="true"></span>
 								</div>
 								{#if isSelected}
 									<span class="flex size-4 sm:size-4.5 items-center justify-center rounded-full bg-accent-default text-content-inverse shadow-2xs shrink-0" aria-hidden="true">

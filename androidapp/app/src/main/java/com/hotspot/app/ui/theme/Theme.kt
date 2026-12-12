@@ -66,7 +66,6 @@ data class HotSpotColors(
     val overlay: Color,
     val overlayStrong: Color,
     val scrim: Color,
-    val glassBadge: Color,
     // 媒体降级底（无图/加载失败）三段渐变的起止色（--cst-surface-card-fallback-*）
     val cardFallbackStart: Color,
     val cardFallbackMid: Color,
@@ -164,7 +163,6 @@ internal fun buildHotSpotColors(themeId: ThemeId, isDark: Boolean): HotSpotColor
         overlay = s.surfaceOverlay,
         overlayStrong = s.surfaceOverlayStrong,
         scrim = s.surfaceScrim,
-        glassBadge = s.surfaceGlassBadge,
         cardFallbackStart = s.surfaceCardFallbackStart,
         cardFallbackMid = s.surfaceCardFallbackMid,
         textPrimary = s.textPrimary,

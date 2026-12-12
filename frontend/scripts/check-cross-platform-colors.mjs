@@ -222,6 +222,27 @@ for (const theme of THEMES) {
 }
 problems.push(...checkSwatches(cssThemes));
 
+// ── 设置页主题预览防漂移：AppearanceSection 预览三色必须读作用域 palette 变量，
+//    禁止再写字面 hex（旧 preview[] 九色与现行 palette 漂移且无校验）。
+//    容器挂目标主题 class（vibrant 取 dark 档）后三点 var() 自动解析为目标主题色。
+function checkPreviewDerivation() {
+	const file = readFileSync(join(frontendRoot, 'src/routes/(app)/settings/AppearanceSection.svelte'), 'utf8');
+	const problems = [];
+	if (/#[0-9a-fA-F]{6}\b/.test(file)) {
+		problems.push('AppearanceSection.svelte 出现字面 hex 预览色：预览三色须改读 var(--cst-palette-*)（作用域主题 class），禁止写死色值');
+	}
+	for (const varName of ['--cst-palette-accent-primary', '--cst-palette-accent-soft', '--cst-palette-page-bg']) {
+		if (!file.includes('var(' + varName + ')')) {
+			problems.push('AppearanceSection.svelte 缺少预览色变量引用 var(' + varName + ')');
+		}
+	}
+	if (!file.includes("'vibrant dark'") || !file.includes('opt.id')) {
+		problems.push('AppearanceSection.svelte 预览容器缺少目标主题作用域 class（vibrant dark / opt.id）：三色须按目标主题而非当前主题解析');
+	}
+	return problems;
+}
+problems.push(...checkPreviewDerivation());
+
 if (problems.length > 0) {
 	console.error('跨端色彩 token 不一致（前端 themes/*.css ↔ harmonyapp ThemeConstants.ets）：');
 	for (const p of problems) console.error(`  - ${p}`);
