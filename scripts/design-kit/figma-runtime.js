@@ -1834,12 +1834,15 @@ function insetCornerText(frame) {
   return stats;
 }
 
-// R11 半透明胶囊底：RECTANGLE（cornerRadius ≥6、高 16~28、宽 24~220）SOLID 填充
-// opacity 在 0.3~0.8 且内含反白文字（字面亮度 >0.75，父级/子级候选与巡检同口径）时，
-// 底填充改为不透明（opacity=1）；变量 surface-overlay-strong 存在时绑定该变量，
-// 否则保留原颜色只提不透明度。白字保持不动。
+// R11 半透明胶囊底（口径已改）：不再把半透明做成不透明——那会破坏图上玻璃徽标的设计
+// 语言，且落地未绑定色还会引入 hardcoded-color。RECTANGLE（cornerRadius ≥6、高 16~28、
+// 宽 24~220）SOLID 填充 opacity 在 0.3~0.8 且内含反白文字（字面亮度 >0.75，父级/子级
+// 候选与巡检同口径）时：已绑定变量且变量名匹配 /scrim|overlay/（玻璃/遮罩 token）→ 跳过，
+// 半透明即设计意图；其余已绑变量同样不改绑；未绑定者 → 绑定 surface-media-scrim-strong
+// 并保留原 paint.opacity（如 0.549），不改不透明、不写死颜色；目标变量不存在时原样跳过
+// （本轮不走「绑定后仍不可读 → 落不透明」的极端路径）。白字保持不动。
 function solidifyTranslucentPills(frame) {
-  var stats = { hits: 0, solidified: 0, bound: 0 };
+  var stats = { hits: 0, skippedBound: 0, bound: 0, unmatched: 0 };
   if (!frame) return stats;
   var pills = [];
   try { pills = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 6 && n.height >= 16 && n.height <= 28 && n.width >= 24 && n.width <= 220; }); } catch (e) { return stats; }
@@ -1853,17 +1856,25 @@ function solidifyTranslucentPills(frame) {
     var lum = (tf && tf.type === 'SOLID' && tf.color) ? (0.2126 * tf.color.r + 0.7152 * tf.color.g + 0.0722 * tf.color.b) : null;
     if (tg2) textBoxes.push({ t: texts[bi], g: tg2, lum: lum });
   }
-  var localVars = null, strongVar = null, strongLooked = false;
-  function strongVariable() {
-    if (strongLooked) return strongVar;
-    strongLooked = true;
-    if (_varMap && _varMap['surface-overlay-strong']) { strongVar = _varMap['surface-overlay-strong']; return strongVar; }
-    try { localVars = figma.variables.getLocalVariables('COLOR') || []; } catch (e) { localVars = []; }
-    for (var vi = 0; vi < localVars.length; vi++) {
-      if (_collection && localVars[vi].variableCollectionId !== _collection.id) continue;
-      if (localVars[vi].name === 'surface-overlay-strong') { strongVar = localVars[vi]; break; }
+  // 变量索引只建一次：目标变量 surface-media-scrim-strong + 已绑变量 id → 变量名映射
+  // （优先 _varMap，缺失时查本集合本地 COLOR 变量，与 normalizeUnboundColors 同口径）
+  var varIndex = null;
+  function ensureVarIndex() {
+    if (varIndex) return varIndex;
+    varIndex = { target: null, nameById: {} };
+    if (_varMap) {
+      for (var vn in _varMap) { var vv = _varMap[vn]; if (vv && vv.id) varIndex.nameById[vv.id] = vn; }
+      if (_varMap['surface-media-scrim-strong']) varIndex.target = _varMap['surface-media-scrim-strong'];
     }
-    return strongVar;
+    try {
+      var locals = figma.variables.getLocalVariables('COLOR') || [];
+      for (var vi = 0; vi < locals.length; vi++) {
+        if (_collection && locals[vi].variableCollectionId !== _collection.id) continue;
+        if (locals[vi].id) varIndex.nameById[locals[vi].id] = locals[vi].name;
+        if (!varIndex.target && locals[vi].name === 'surface-media-scrim-strong') varIndex.target = locals[vi];
+      }
+    } catch (e) {}
+    return varIndex;
   }
   for (var pi = 0; pi < pills.length; pi++) {
     var pill = pills[pi];
@@ -1891,19 +1902,25 @@ function solidifyTranslucentPills(frame) {
     if (!hasLightText) continue;
     stats.hits++;
     var paint = fills[fillIdx];
-    var variable = strongVariable();
+    var boundId = null;
+    try { if (paint.boundVariables && paint.boundVariables.color) boundId = paint.boundVariables.color.id || null; } catch (e) {}
+    var varIdx = ensureVarIndex();
+    if (boundId) {
+      var boundName = varIdx.nameById[boundId] || '';
+      if (/scrim|overlay/.test(boundName)) { stats.skippedBound++; continue; }
+      stats.skippedBound++;
+      continue;
+    }
+    var variable = varIdx.target;
+    if (!variable) { stats.unmatched++; continue; }
     try {
-      var nextPaint = paint;
-      if (variable) nextPaint = figma.variables.setBoundVariableForPaint(paint, 'color', variable);
-      var cloned = {};
-      for (var pk in nextPaint) cloned[pk] = nextPaint[pk];
-      cloned.opacity = 1;
+      var nextPaint = figma.variables.setBoundVariableForPaint(paint, 'color', variable);
+      try { nextPaint.opacity = paint.opacity; } catch (e) {}
       var nextFills = fills.slice();
-      nextFills[fillIdx] = cloned;
+      nextFills[fillIdx] = nextPaint;
       pill.fills = nextFills;
-      stats.solidified++;
-      if (variable) stats.bound++;
-    } catch (e) {}
+      stats.bound++;
+    } catch (e) { stats.unmatched++; }
   }
   return stats;
 }

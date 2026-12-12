@@ -2387,8 +2387,8 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   - `applySafeBottomInset(frame, device)`（R8）：仅 mobile（34px）/ tablet（20px）生效。Dock（浮动条宽 ≥ 画板宽 0.9 且底边在底部 80px 内，或宽 ≥0.45 且条内含底部导航文字、或名称含 nav-bar/底栏/TabBar/Dock）底边距小于安全区时，整条连同条内图标/文字/角标上移至安全区之上（不缩条高）；聊天输入条占位文字（写下你的评论/发消息/回复 @）底边进入安全区时，只上移条内内容（胶囊、圆钮、占位文字），全宽底栏保持贴底；Home Indicator 与全屏背景不动。
   - `clampCardText(frame)`（R9）：卡片（圆角 ≥16、宽 200~460、高 ≥80）内 LEFT 对齐含中文长句正文，字形右缘超出可用宽（卡片宽 − 32）或超出自身文本框时，先置 `textAutoResize = 'HEIGHT'` 并把文本框宽设为卡片宽 − 32 多行换行；设置后仍溢出则置 `textAutoResize = 'NONE'` + `textTruncate = 'ENDING'`；不动卡片其它元素位置。
   - `insetCornerText(frame)`（R10）：卡片顶部 40px 带内的非胶囊纯文字，字形右内距（卡片右缘 − 字形右缘）<10 时左移至 10px，同卡片多段统一同一右内距；胶囊内文字跳过（归胶囊类规则）。
-  - `solidifyTranslucentPills(frame)`（R11）：RECTANGLE（圆角 ≥6、高 16~28、宽 24~220）SOLID 填充 opacity 在 0.3~0.8 且内含反白文字（字面亮度 >0.75）时，底填充改不透明（opacity=1）；变量 `surface-overlay-strong` 存在则绑定该变量，否则保留原颜色只提不透明度；白字保持不动。
-- **验证**：本地 mock 节点实测通过（Dock 上移 34px 且 Home Indicator/全屏背景不动、desktop 不生效、输入条底栏不动仅内容上移、卡片正文 HEIGHT 换行与仍溢出时 ENDING 截断、右上角文字内距归一且胶囊内文字不动、胶囊底绑定/无变量/深色文字/过低透明四分支；mock 脚本在 worktree `.workwork/`，不入库）；`node --check` 对 `figma-runtime.js` 与重打包后的 `code.js` 均通过；`docs/design-kit/figma-plugin/code.js` 已由 `build-figma-plugin.mjs` 重打包。
+  - `solidifyTranslucentPills(frame)`（R11，口径已改）：RECTANGLE（圆角 ≥6、高 16~28、宽 24~220）SOLID 填充 opacity 在 0.3~0.8 且内含反白文字（字面亮度 >0.75）时，不再做成不透明（那会破坏图上玻璃徽标的设计语言，落地未绑定色还会引入 `hardcoded-color`）：fill 已绑定变量且变量名匹配 /scrim|overlay/（玻璃/遮罩 token）→ 跳过，半透明即设计意图；其余已绑变量同样不改绑；未绑定的半透明底 → 绑定 `surface-media-scrim-strong` 并保留原 paint.opacity（如 0.549），不改不透明、不写死颜色；目标变量不存在时原样跳过（本轮不走「绑定后仍不可读 → 落不透明」的极端路径）。白字保持不动。
+- **验证**：本地 mock 节点实测通过（Dock 上移 34px 且 Home Indicator/全屏背景不动、desktop 不生效、输入条底栏不动仅内容上移、卡片正文 HEIGHT 换行与仍溢出时 ENDING 截断、右上角文字内距归一且胶囊内文字不动、R11 已绑玻璃变量跳过、未绑定绑 `surface-media-scrim-strong` 且保留原 opacity、目标变量缺失时不写死色、深色文字不动（23 项断言）；mock 脚本在 worktree `.workwork/`，不入库）；`node --check` 对 `figma-runtime.js` 与重打包后的 `code.js` 均通过；`docs/design-kit/figma-plugin/code.js` 已由 `build-figma-plugin.mjs` 重打包。
 - **存量**：本次仅生成器侧落地（只改仓库、不碰 Figma 文件）；画布存量由按页代理以同一规则书（fix-rules-r4.md）另行修正。
 
 
