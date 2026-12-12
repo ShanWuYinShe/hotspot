@@ -839,7 +839,7 @@ async function buildScreen(parent, screen, x, y) {
   }
 
   if (inset > 0) applySafeTopInset(frame, screen.w, screen.h, inset);
-  centerPillLabels(frame);
+  centerBoxedLabels(frame);
   return frame;
 }
 
@@ -848,23 +848,37 @@ async function buildScreen(parent, screen, x, y) {
 var SAFE_TOP = { mobile: 47, tablet: 24, desktop: 0 };
 
 function applySafeTopInset(frame, w, srcH, inset) {
-// 胶囊标签垂直居中：浏览器里 pill 用 line-height 撑满高度、字形自然居中；
-// Figma 文本默认 TOP 对齐，直接画出来会顶在胶囊上沿（「发布 / 喜欢 / 收藏」这类筛选胶囊最明显）。
-function centerPillLabels(frame) {
+// 行内标签垂直居中：浏览器用 line-height 让字形在胶囊/单元格里天然居中；
+// Figma 文本默认 TOP 对齐，直接画出来会顶在上沿（「发布 / 喜欢 / 收藏」筛选胶囊、
+// 后台表格表头「标题 / 级别」这类 18~44 高的行内标签最明显）。
+function centerBoxedLabels(frame) {
   var texts = [];
   try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return; }
   for (var i = 0; i < texts.length; i++) {
     var t = texts[i];
     if (t.textAlignVertical === 'CENTER') continue;
+    if (t.height < 18 || t.height > 44) continue;
+    if (String(t.characters || '').indexOf('\n') >= 0) continue;
     var parent = t.parent;
     if (!parent || !parent.children) continue;
     var kids = parent.children;
+    var coveredByImage = false;
+    for (var k = 0; k < kids.length; k++) {
+      var kk = kids[k];
+      if (kk === t || kk.type !== 'RECTANGLE') continue;
+      var hasImg = false;
+      var kf = kk.fills || [];
+      for (var fi = 0; fi < kf.length; fi++) if (kf[fi].type === 'IMAGE') hasImg = true;
+      if (!hasImg) continue;
+      if (kk.x <= t.x + 1 && kk.y <= t.y + 1 && kk.x + kk.width >= t.x + t.width - 1 && kk.y + kk.height >= t.y + t.height - 1) { coveredByImage = true; break; }
+    }
+    if (coveredByImage) continue;
     for (var j = 0; j < kids.length; j++) {
       var s = kids[j];
       if (s === t || s.type !== 'RECTANGLE') continue;
-      if (typeof s.cornerRadius !== 'number' || s.cornerRadius < 10) continue;
       if (s.height < 18 || s.height > 44) continue;
       if (Math.abs(s.height - t.height) > 2) continue;
+      if (String(t.characters || "").length <= 2 && s.width <= s.height + 8) continue;
       if (t.x < s.x - 2 || t.x + t.width > s.x + s.width + 2) continue;
       if (t.y < s.y - 2 || t.y + t.height > s.y + s.height + 2) continue;
       try { t.textAlignVertical = 'CENTER'; } catch (err) {}
@@ -994,7 +1008,7 @@ async function buildScreensPage(page, device) {
           existing.resize(existing.width, targetH);
           if (targetH > oldH) applySafeTopInset(existing, screen.w, oldH, targetH - oldH);
         }
-        centerPillLabels(existing);
+        centerBoxedLabels(existing);
       } catch (e) {}
       continue;
     }
