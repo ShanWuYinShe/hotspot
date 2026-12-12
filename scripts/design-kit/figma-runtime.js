@@ -967,26 +967,43 @@ async function alignRowLabels(frame) {
   }
 }
 
-// 胶囊内「标签 + 计数」整体居中：窄胶囊（≤140）里有多段文字时，按联合包围盒中心对齐胶囊中心。
+// 胶囊内「标签 + 计数」整体居中：窄胶囊（≤140）里有多段文字时，按**字形联合包围盒**中心对齐胶囊中心。
+// 关键：文字盒通常比字形宽（例如「发布」盒 66、字形 21），用盒中心算会得出「已居中」的假象，
+// 实际是标签居中、数字被甩到右边，整体偏右 5px 左右——必须用 absoluteRenderBounds 取字形。
 function centerNarrowPillClusters(frame) {
   var pills = [];
   try { pills = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 10 && n.height >= 18 && n.height <= 44 && n.width >= 28 && n.width <= 140; }); } catch (e) { return; }
   var texts = [];
   try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return; }
+  function gbox(t) {
+    try { var r = t.absoluteRenderBounds; if (r && r.width > 0) return { x: r.x, y: r.y, w: r.width, h: r.height }; } catch (e) {}
+    var b = t.absoluteBoundingBox;
+    return b ? { x: b.x, y: b.y, w: b.width, h: b.height } : null;
+  }
   for (var i = 0; i < pills.length; i++) {
     var p = pills[i];
+    var pb = null;
+    try { pb = p.absoluteBoundingBox; } catch (e) {}
+    if (!pb) continue;
     var inside = [];
     for (var j = 0; j < texts.length; j++) {
       var t = texts[j];
-      var cx = t.x + t.width / 2, cy = t.y + t.height / 2;
-      if (cx >= p.x - 2 && cx <= p.x + p.width + 2 && cy >= p.y - 2 && cy <= p.y + p.height + 2) inside.push(t);
+      var g = gbox(t);
+      if (!g) continue;
+      var gcx = g.x + g.w / 2, gcy = g.y + g.h / 2;
+      if (gcx < pb.x - 2 || gcx > pb.x + pb.width + 2 || gcy < pb.y - 2 || gcy > pb.y + pb.height + 2) continue;
+      if (g.h > pb.height) continue;
+      if (t.width > pb.width * 0.95) continue;
+      inside.push({ t: t, g: g });
     }
     if (inside.length < 2) continue;
+    var glyphs = inside.map(function (o) { return o.g; });
     var minX = Infinity, maxX = -Infinity;
-    for (var k = 0; k < inside.length; k++) { minX = Math.min(minX, inside[k].x); maxX = Math.max(maxX, inside[k].x + inside[k].width); }
-    var delta = (minX + maxX) / 2 - (p.x + p.width / 2);
-    if (Math.abs(delta) <= 1.5) continue;
-    for (var m = 0; m < inside.length; m++) inside[m].x = inside[m].x - delta;
+    for (var k = 0; k < glyphs.length; k++) { minX = Math.min(minX, glyphs[k].x); maxX = Math.max(maxX, glyphs[k].x + glyphs[k].w); }
+    if (maxX - minX > pb.width * 0.9) continue;
+    var delta = (minX + maxX) / 2 - (pb.x + pb.width / 2);
+    if (Math.abs(delta) <= 1) continue;
+    for (var m = 0; m < inside.length; m++) { try { inside[m].t.x = inside[m].t.x - delta; } catch (e) {} }
   }
 }
 // 行内标签垂直居中：浏览器用 line-height 让字形在胶囊/单元格里天然居中；
