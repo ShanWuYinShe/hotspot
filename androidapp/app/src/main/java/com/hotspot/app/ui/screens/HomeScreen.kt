@@ -56,6 +56,7 @@ import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
+import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -112,7 +113,8 @@ fun HomeScreen(
                 Image(
                     painter = painterResource(R.drawable.hotspot_logo),
                     contentDescription = null,
-                    modifier = Modifier.size(26.dp),
+                    // 品牌 Logo 边长走 Dimens.brandLogo token，不再写裸 26.dp
+                    modifier = Modifier.size(Dimens.brandLogo),
                 )
                 Spacer(Modifier.width(Spacing.sm))
                 Text(

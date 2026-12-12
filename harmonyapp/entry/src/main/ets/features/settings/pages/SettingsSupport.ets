@@ -114,6 +114,7 @@ export struct SettingsSectionCard {
 
       // r3 软岛：无描边、圆角 20、85% surface 底 + 轻投影（BRIEF A）；
       // 分组感由容器承担、行间用 hairline 分隔线，行本身不得再叠第二层卡片。
+      // 首列总内距口径：外层 8 + 内层 8 = 16（外层 = 本卡内边距 SM；内层 = 下列各共享行横向内边距 SM）。
       Column({ space: DesignConstants.SPACING.HALF }) {
         this.content();
       }
@@ -331,8 +332,9 @@ export struct SettingsEntryRow {
     }
     .width('100%')
     .padding({
-      left: DesignConstants.SPACING.LG,
-      right: DesignConstants.SPACING.LG,
+      // 内层 8（外层 8 + 内层 8 = 16，见 SettingsSectionCard）
+      left: DesignConstants.SPACING.SM,
+      right: DesignConstants.SPACING.SM,
       top: DesignConstants.SPACING.MD3,
       bottom: DesignConstants.SPACING.MD3
     })
@@ -469,8 +471,9 @@ export struct SettingsToggleRow {
     }
     .width('100%')
     .padding({
-      left: DesignConstants.SPACING.LG,
-      right: DesignConstants.SPACING.LG,
+      // 内层 8（外层 8 + 内层 8 = 16，见 SettingsSectionCard）
+      left: DesignConstants.SPACING.SM,
+      right: DesignConstants.SPACING.SM,
       top: DesignConstants.SPACING.MD3,
       bottom: DesignConstants.SPACING.MD3
     })
@@ -830,7 +833,8 @@ export struct ToggleSettingRow {
       })
     }
     .width('100%')
-    .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG, top: DesignConstants.SPACING.MD, bottom: DesignConstants.SPACING.MD })
+    // 内层 8（外层 8 + 内层 8 = 16，见 SettingsSectionCard）；纵向 MD 不变
+    .padding({ left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM, top: DesignConstants.SPACING.MD, bottom: DesignConstants.SPACING.MD })
   }
 }
 
@@ -1201,10 +1205,10 @@ export struct SettingsControlRow {
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
-    // web ListItem px-4 py-3.5（16 / 14）
+    // 内层横向 8（外层 8 + 内层 8 = 16，见 SettingsSectionCard；原 web ListItem px-4 的 16 已按设计口径收口），纵向仍 MD3
     .padding({
-      left: DesignConstants.SPACING.LG,
-      right: DesignConstants.SPACING.LG,
+      left: DesignConstants.SPACING.SM,
+      right: DesignConstants.SPACING.SM,
       top: DesignConstants.SPACING.MD3,
       bottom: DesignConstants.SPACING.MD3
     })
@@ -1304,4 +1308,3 @@ export struct SettingsAppearanceOptionTile {
     .onClick(() => { this.onSelect(); })
   }
 }
-

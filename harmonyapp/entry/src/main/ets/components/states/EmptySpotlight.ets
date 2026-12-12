@@ -23,7 +23,7 @@ const RING_INNER_SIZE: number = 168;
 const DOT_SIZE: number = 4;
 const DOT_OFFSET: number = 102;
 const RING_WIDTH: number = DesignConstants.BORDER_WIDTH.HAIRLINE;
-const TRANSPARENT: string = '#00000000';
+// 透明色统一引 DesignConstants.COLOR.TRANSPARENT，不再本地重复定义同值常量
 
 @Component
 export struct EmptySpotlight {
@@ -41,8 +41,8 @@ export struct EmptySpotlight {
           radius: GLOW_SIZE / 2,
           colors: [
             [this.ambient().glow2, 0],
-            [TRANSPARENT, 0.7],
-            [TRANSPARENT, 1]
+            [DesignConstants.COLOR.TRANSPARENT, 0.7],
+            [DesignConstants.COLOR.TRANSPARENT, 1]
           ]
         })
 

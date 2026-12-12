@@ -55,7 +55,10 @@ fun SystemCard(
     )
 }
 
-/** 列表分组容器（island 语言）：内部行间距 2dp、容器内边 8dp（design-system §19.1）。 */
+/**
+ * 列表分组容器（island 语言）：内部行间距 2dp、容器内边 8dp（design-system §19.1）。
+ * 首列总内距口径：外层 8 + 内层 8 = 16（外层 = 本容器内边距 Spacing.sm，内层 = ListRow 横向内边距 Spacing.sm）。
+ */
 @Composable
 fun ListGroup(
     modifier: Modifier = Modifier,
@@ -82,6 +85,7 @@ fun ListGroup(
 /**
  * 列表行（唯一行交互原语）：行透明、按压填充 interaction-hover、圆角 12、最小高 64。
  * 行内自带 leading / title / subtitle / trailing 编排；点击由整行承载。
+ * 横向内边距 8（Spacing.sm）：与 ListGroup 外层 8 合计 外层 8 + 内层 8 = 16。
  */
 @Composable
 fun ListRow(
@@ -114,7 +118,8 @@ fun ListRow(
             .background(if (pressed) colors.interactionHover else androidx.compose.ui.graphics.Color.Transparent)
             .then(clickableModifier)
             .then(if (onClick != null) Modifier.hotSpotFocusRing(cornerRadius = 12.dp) else Modifier)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+            // 内层 8：外层 8 + 内层 8 = 16（与 ListGroup 容器内边距合计的设计口径）
+            .padding(horizontal = Spacing.sm, vertical = Spacing.sm2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {

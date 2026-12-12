@@ -237,7 +237,8 @@ export struct PhoneLayout {
             Column()
               .width('100%')
               .height('100%')
-              .backgroundColor('#01000000')
+              // 底带透明改引 token（原 '#01000000' 近全透明字面量），可见性不变、仅消除硬编码
+              .backgroundColor(DesignConstants.COLOR.TRANSPARENT)
               .hitTestBehavior(HitTestMode.Block)
               .onClick(() => {})
               .onTouch((event: TouchEvent) => { event.stopPropagation(); })
@@ -251,7 +252,7 @@ export struct PhoneLayout {
             Column()
               .width('100%')
               .height('100%')
-              .backgroundColor('#01000000')
+              .backgroundColor(DesignConstants.COLOR.TRANSPARENT)
               .hitTestBehavior(HitTestMode.Block)
               .onClick(() => {})
               .onTouch((event: TouchEvent) => { event.stopPropagation(); })
@@ -549,7 +550,8 @@ export struct PhoneLayout {
     }
     .width('100%')
     .alignItems(HorizontalAlign.Center)
-    .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG, top: DesignConstants.SPACING.SM, bottom: Math.max(this.safeAreaBottom, DesignConstants.SPACING.SM) })
+    // 平板 Dock 下限 20（LG2）：系统安全区更大时取系统值；原下限 SM(8) 低于设计口径平板 20
+    .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG, top: DesignConstants.SPACING.SM, bottom: Math.max(this.safeAreaBottom, DesignConstants.SPACING.LG2) })
   }
 
   @Builder FloatingTabItem(index: number) {

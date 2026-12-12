@@ -16,7 +16,7 @@ import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../../core/the
 import { AppIcon } from '../SystemIcon';
 import { LucideIcon } from '../LucideIcon';
 
-const TRANSPARENT: string = '#00000000';
+// 透明色统一引 DesignConstants.COLOR.TRANSPARENT，不再本地重复定义同值常量
 
 @Component
 export struct CardScrimTop {
@@ -32,7 +32,7 @@ export struct CardScrimTop {
         colors: [
           [AppThemeManager.getPaletteById(this.resolvedThemeId).cardScrimTop, 0],
           [AppThemeManager.getPaletteById(this.resolvedThemeId).cardScrimTopMid, 0.40],
-          [TRANSPARENT, 1]
+          [DesignConstants.COLOR.TRANSPARENT, 1]
         ]
       })
       .hitTestBehavior(HitTestMode.None)
@@ -58,7 +58,7 @@ export struct CardScrimBottom {
           [AppThemeManager.getPaletteById(this.resolvedThemeId).cardScrimBottomStrong, 0],
           [AppThemeManager.getPaletteById(this.resolvedThemeId).cardScrimBottomMid, 0.30],
           [AppThemeManager.getPaletteById(this.resolvedThemeId).cardScrimBottomSoft, 0.60],
-          [TRANSPARENT, 0.90]
+          [DesignConstants.COLOR.TRANSPARENT, 0.90]
         ]
       })
       .hitTestBehavior(HitTestMode.None)

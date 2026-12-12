@@ -93,7 +93,8 @@ fun MomentCard(
     compact: Boolean = false,
 ) {
     val colors = HotSpotTheme.colors
-    val pad = if (compact) Spacing.sm else Spacing.md
+    // compact 档内距下限 10（Spacing.md2）：角标/作者行贴边距不低于 10，避免半宽卡内元素过度贴边
+    val pad = if (compact) Spacing.md2 else Spacing.md
     val imageUrl = MediaUrls.absolute(moment.images.firstOrNull()?.url)
     // 图片 404/网络失败时与「无图」同口径降级为文字优先海报（对齐 Web MomentCard / 鸿蒙 NearbyImageCard），
     // 不能因 URL 仍存在而把整卡留成空白渐变 + 压图白字

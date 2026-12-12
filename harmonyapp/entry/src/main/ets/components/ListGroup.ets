@@ -45,6 +45,7 @@ export struct ListGroup {
 
   build() {
     // r3 软岛：row gap 2（web gap-y-0.5）；容器内边距 8（p-2，groupPadding 可覆盖）
+    // 首列总内距口径：外层 8 + 内层 8 = 16（外层 = 本容器内边距 SM；内层 = 行横向内边距，设置岛行见 SettingsSupport）
     Column({ space: this.bordered ? DesignConstants.SPACING.HALF : 0 }) {
       this.content();
     }

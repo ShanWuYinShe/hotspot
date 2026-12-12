@@ -43,6 +43,13 @@ data class UiTheme(
 )
 
 /**
+ * 品牌资产色（主题无关例外）：登录品牌徽标底板，设计稿登录页 87:1818 黑色圆形徽标。
+ * 不随三主题/明暗变化、不属于语义色 token；Tokens.kt 为生成物（校验脚本拒绝手改），
+ * 故置于本手写文件集中登记，页面禁止再散落同值字面量。
+ */
+val BrandPlateColor: Color = Color(0xFF15171C)
+
+/**
  * 语义色扩展：Web --cst-* 语义 token 的 Compose 消费面（Material ColorScheme 覆盖不到的
  * 软岛表面 / 状态四色 / on-soft 文字 / 输入族 / 导航三态等）。所有值来自生成 token，不写死。
  */

@@ -590,8 +590,9 @@ export struct HomePage {
           icon: AppIcon.SEARCH,
           accessibilityLabel: '搜索',
           kind: 'neutral',
-          buttonSize: 44,
-          glyphSize: 24,
+          // 热区/字形走 token（同值）：44 = MIN_HIT_TARGET，24 = ICON_SIZE_MD，不再写裸字面量
+          buttonSize: DesignConstants.LAYOUT.MIN_HIT_TARGET,
+          glyphSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
           onPress: () => AppRouter.push(PageNames.SEARCH)
         })
 
@@ -602,8 +603,8 @@ export struct HomePage {
               ? `通知，${this.unreadCount.total_unread_count} 条未读`
               : '通知',
             kind: 'neutral',
-            buttonSize: 44,
-            glyphSize: 24,
+            buttonSize: DesignConstants.LAYOUT.MIN_HIT_TARGET,
+            glyphSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
             onPress: () => AppStorage.setOrCreate<boolean>('openNotificationCenter', true)
           })
 

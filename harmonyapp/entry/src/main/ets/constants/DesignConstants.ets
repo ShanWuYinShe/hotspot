@@ -12,7 +12,6 @@ export interface ColorPalette {
   MEDIA_CHROME_TEXT: string;
   /** 图片遮罩/全屏预览固定遮罩色 */
   OVERLAY_LIGHT: string;
-  OVERLAY_STRONG: string;
   /** 图片底部渐变起始（极淡黑） */
   IMAGE_OVERLAY_START: string;
   /** 图片底部渐变结束（深黑，承载正文） */
@@ -563,7 +562,6 @@ export interface DesignConstantsType {
 const COLOR: ColorPalette = {
   MEDIA_CHROME_TEXT: '#F2F6F3',
   OVERLAY_LIGHT: '#FF59FFFF',
-  OVERLAY_STRONG: '#00800000',
   IMAGE_OVERLAY_START: 'rgba(0, 0, 0, 0.04)',
   IMAGE_OVERLAY_END: 'rgba(0, 0, 0, 0.44)',
   IMAGE_BADGE_BG: 'rgba(15, 23, 42, 0.58)',

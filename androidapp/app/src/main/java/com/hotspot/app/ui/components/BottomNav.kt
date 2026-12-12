@@ -49,11 +49,10 @@ private data class BottomNavItem(
     val primary: Boolean = false,
 )
 
-/** 悬浮 Dock 留白（三端统一规格，Web MobilePortrait / 鸿蒙 PhoneLayout 同口径：左右 14 / 底部 max(12, 安全区)）。 */
+/** 悬浮 Dock 留白（左右 14 / 底部 max(安全区, 设备下限)，下限见 rememberBottomSafeFloor：手机 34 / 平板 20）。 */
 private val DockSideInset = 14.dp
 /** 岛体左右内距：命中区不贴圆角边；面板高度固定，纵向不留内距。 */
 private val DockIslandPadding = 6.dp
-private val DockBottomGap = 12.dp
 private val DockIndicatorWidth = 14.dp
 private val DockIndicatorHeight = 3.dp
 private val DockFabSize = 48.dp
@@ -61,7 +60,7 @@ private val DockFabSize = 48.dp
 /**
  * 底部 5 tab：首页 / 附近 / 发布(+) / 消息 / 我的。
  * 形态对齐设计稿「底部导航」522:2 与 Web MobilePortrait 悬浮岛：
- * 页面底部左右 14 留白 + 底部 max(12, 系统手势条) 留白，岛体为圆角矩形（20 圆角，与内容卡同档）、
+ * 页面底部左右 14 留白 + 底部 max(系统导航栏 inset, 设备下限 34/20) 留白，岛体为圆角矩形（20 圆角，与内容卡同档）、
  * 面板高 [Dimens.bottomNavHeight]（60，三端统一）/ 玻璃底 / 发丝边 / 抬升投影；
  * 中心「发布」为 48 圆钮（无文字，对齐 Web 中心 FAB）；其余 tab 为 24 图标 + 11fp 标签 + 选中指示条。
  */
@@ -81,9 +80,10 @@ fun BottomNav(
         BottomNavItem(Routes.MESSAGES, "消息", R.drawable.ic_nav_messages),
         BottomNavItem(Routes.ME, "我的", R.drawable.ic_nav_me),
     )
-    // 底部安全区由系统提供：取系统导航栏 inset，至少保留 12dp 呼吸（对齐 Web pb-[max(12px,env(...))]）
+    // 底部安全区由系统提供：取系统导航栏 inset 与设备下限（手机 34 / 平板 20）的较大值；系统更大时取系统值，不写死总高
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomGap = if (navBarBottom > DockBottomGap) navBarBottom else DockBottomGap
+    val bottomFloor = rememberBottomSafeFloor()
+    val bottomGap = if (navBarBottom > bottomFloor) navBarBottom else bottomFloor
     Box(
         modifier = modifier
             .fillMaxWidth()
