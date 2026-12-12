@@ -2273,3 +2273,13 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复（生成器）**：`scripts/design-kit/figma-runtime.js` 增加 `SAFE_TOP = { mobile: 47, tablet: 24, desktop: 0 }`——`buildScreen` 按「视口高 + inset」建画板、内容整体下移、整幅出血背景向上撑满状态栏区；网格行高同步用扩高后的高度；保留态画板（首页等）也按同一规则幂等补齐。
 - **存量修正**：Figma 侧一次性把已重建的 108 个标准画板按同一规则补齐（移动 36 块 + 平板 36 块，另两块补充状态板 +47），并保存版本 `安全区修正 · 移动/平板画板补状态栏留白`。
 - **复核**：移动端画板高度 390×891 ×36、平板 834×1136 ×39；「画板内最顶部文字」距画板顶部：移动除两块补充状态板（已补 47）外全部 ≥47，平板全部 ≥24；截图里标题已落在状态栏留白之下。
+## 叠字卡承托渐变丢失修复 + 巡检门禁校准 · 2026-12-12
+
+- **问题**：设计包解析 CSS 渐变时只认「30%」这种纯百分比停靠点，抓到的 `rgba(...) 0px` / `calc(100% - 20px)` / `transparent` 全被丢弃 → 「贴合内容实底」整条渐变消失，画板里作者行/底栏只剩**无填充矩形**，白字直接压在照片上（巡检 `overlay-missing-glass` 的 20 条命中即此）。
+- **修复**（`scripts/design-kit/build-design-spec.mjs`）：`parseGradient` 支持 `px`、无单位 `0`、`calc(100% ± Npx)`（按节点高度换算百分比）与 `transparent`；渐变 id 计入节点高度。重抓后 `gradients` **6 → 45**，`surface-card-scrim-base` 的三停靠点 `[0, ~63%, 100%]` 恢复。
+- **存量修正**：Figma 侧把 57 个无填充承托矩形（三端各 19）补回渐变——作者行 `0 → (h-20)/h` 实底、末 20px 渐隐；底栏同理 44px；色值取 `surface-card-scrim-base`（vibrant-light `#080c16 @0.86`）。截图核验：作者行与底栏恢复实底，白字不再裸压照片。
+- **巡检门禁校准**（`scripts/design-kit/audit-figma-design.js`）：
+  - 高度 < 780 的补充插图板（状态稿/空态稿）不再参与屏幕级巡检——顶部文字是图注不是页头，`safe-area-*` 与卡片规则不适用；
+  - `overlay-missing-glass` 接受**深色实底**（纯色或含深色停靠点的渐变）作为承托，不再强制毛玻璃（对应 #693 起的实底压图设计）；
+  - `MAX_ITEMS` 此前是总量上限（每次「恰好 160 条」、分类计数随执行顺序漂移），提高到 600 并在 summary 输出 `capped`。
+- **复核（新规则，112 屏）**：`overlay-missing-glass` **0**、`safe-area-top` **0**；总违规 **346**（旧口径的 160 是截断值）：`hardcoded-color` 108、`tab-row-baseline` 88、`card-chip-edge` 45、`nav-item-indent` 34、`pill-bg-translucent` 23、`header-center` 21、`safe-area-bottom` 12、`card-text-overflow` 11、`text-overflow-box` 2、`card-text-edge` 2。这批属原始抓取稿的既有偏差（生成器未做的精修），按规则逐条治理另立事项。

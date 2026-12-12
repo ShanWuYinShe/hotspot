@@ -155,14 +155,31 @@ function shadowId(str) {
 }
 const gradientDict = new Map();
 const gradientList = [];
-function gradientId(str) {
-  const h = createHash('sha1').update(str).digest('hex').slice(0, 10);
+function gradientId(str, heightPx) {
+  const h = createHash('sha1').update(str + '|' + Math.round(heightPx || 0)).digest('hex').slice(0, 10);
   if (gradientDict.has(h)) return gradientDict.get(h);
-  const g = parseGradient(str);
+  const g = parseGradient(str, heightPx);
   if (!g) return null;
   gradientList.push(g);
   gradientDict.set(h, gradientList.length - 1);
   return gradientList.length - 1;
+}
+
+// 渐变停靠点位置：支持 30% / 0px / calc(100% - 20px)（「贴合内容实底」用的就是 calc 写法，
+// 旧解析只认带 % 的纯数字，导致作者行/底栏实底整条渐变被丢弃、画板里只剩空矩形）。
+function stopPos(raw, heightPx) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  if (/^[\d.]+%$/.test(s)) return parseFloat(s) / 100;
+  if (/^[\d.]+px$/.test(s) && heightPx > 0) return Math.max(0, Math.min(1, parseFloat(s) / heightPx));
+  if (/^[\d.]+$/.test(s)) return Math.max(0, Math.min(1, parseFloat(s) / 100));
+  const m = s.match(/^calc\(\s*([\d.]+)%\s*([+-])\s*([\d.]+)px\s*\)$/);
+  if (m && heightPx > 0) {
+    const base = (parseFloat(m[1]) / 100) * heightPx;
+    const delta = (m[2] === '-' ? -1 : 1) * parseFloat(m[3]);
+    return Math.max(0, Math.min(1, (base + delta) / heightPx));
+  }
+  return null;
 }
 function splitTop(s, sep) {
   const out = []; let depth = 0, cur = '';
@@ -171,7 +188,7 @@ function splitTop(s, sep) {
   return out;
 }
 const ANGLE = { 'to top': 0, 'to top right': 45, 'to right': 90, 'to bottom right': 135, 'to bottom': 180, 'to bottom left': 225, 'to left': 270, 'to top left': 315 };
-function parseGradient(str) {
+function parseGradient(str, heightPx) {
   const layers = splitTop(str, ',').map((s) => s.trim()).filter(Boolean);
   const layer = layers.filter((s) => /gradient\(/.test(s)).pop();
   if (!layer) return null;
@@ -186,12 +203,12 @@ function parseGradient(str) {
   else if (lg && ANGLE[head] !== undefined) { angle = ANGLE[head]; stops = parts.slice(1); }
   const parsed = [];
   for (const s of stops) {
-    const m = s.trim().match(/^(rgba?\([^)]*\)|#[0-9a-fA-F]{3,8})\s*([\d.]+%)?$/);
+    const m = s.trim().match(/^(rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}|transparent)\s*(.*)$/);
     if (!m) continue;
-    const q = parseRgba(m[1]);
+    const q = m[1] === 'transparent' ? { r: 0, g: 0, b: 0, a: 0 } : parseRgba(m[1]);
     if (!q) continue;
     const tok = colorToToken(hexOf(q), q.a, 'fill');
-    parsed.push({ c: tok.c, a: tok.a, p: m[2] ? parseFloat(m[2]) / 100 : null });
+    parsed.push({ c: tok.c, a: tok.a, p: stopPos(m[2], heightPx) });
   }
   if (parsed.length < 2) return null;
   if (parsed[0].p === null) parsed[0].p = 0;
@@ -210,7 +227,7 @@ function compactNode(n, vw) {
   const o = { t: n.svg ? 'v' : n.img ? 'i' : n.canvas || n.video ? 'c' : n.text ? 't' : 'r', x: round(n.x), y: round(n.y), w: round(targetW), h: round(n.h) };
   if (n.z !== undefined && n.z !== 0) o.z = n.z;
   if (n.bg) { const f = colorToToken(n.bg, n.bgA === undefined ? 1 : n.bgA, 'fill'); o.f = f.c; if (f.a < 1) o.fa = f.a; }
-  if (n.bgImg) { const g = gradientId(n.bgImg); if (g !== null) o.g = g; }
+  if (n.bgImg) { const g = gradientId(n.bgImg, n.h); if (g !== null) o.g = g; }
   if (n.border) { const b = colorToToken(n.border.c, n.border.a, 'border'); o.bd = [n.border.w, b.c, b.a < 1 ? b.a : 1]; }
   if (n.r) o.r = n.r.map((v) => round(v));
   if (n.shadow) { const s = shadowId(n.shadow); if (s !== null) o.sh = s; }
