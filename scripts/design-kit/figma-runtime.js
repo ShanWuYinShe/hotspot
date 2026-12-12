@@ -843,9 +843,73 @@ async function buildScreen(parent, screen, x, y) {
   try { await alignRowLabels(frame); } catch (e) {}
   try { centerNarrowPillClusters(frame); } catch (e) {}
   try { lowerHeaderBackdrops(frame); } catch (e) {}
+  try { clampPillsInsideCards(frame); } catch (e) {}
+  try { insetBoxedText(frame); } catch (e) {}
   return frame;
 }
 
+// 容器内文字左内缩：表格单元格/表单行里，抓取到的文字盒常常贴住同高背景矩形的左缘（L≈0），
+// 视觉上是文字顶着卡片/行边。左对齐且字形还放得下时，右移 10px；固定宽文本框同步收窄 20px。
+function insetBoxedText(root) {
+  var texts = [];
+  try { texts = root.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false && n.height >= 10 && n.height <= 60 && String(n.characters || '').indexOf('\n') < 0 && n.textAlignHorizontal !== 'CENTER' && n.textAlignHorizontal !== 'RIGHT'; }); } catch (e) { return; }
+  for (var i = 0; i < texts.length; i++) {
+    var t = texts[i];
+    var par = t.parent;
+    if (!par || !par.children) continue;
+    var rb = null;
+    try { rb = t.absoluteRenderBounds; } catch (e) {}
+    var glyphW = rb ? rb.width : t.width;
+    for (var k = 0; k < par.children.length; k++) {
+      var s = par.children[k];
+      if (s === t || s.type !== 'RECTANGLE' || s.visible === false) continue;
+      if (typeof s.width !== 'number' || typeof s.height !== 'number') continue;
+      if (Math.abs(s.height - t.height) > 2) continue;
+      var leftGap = t.x - s.x;
+      if (leftGap > 6 || leftGap < -1) continue;
+      if (t.y < s.y - 2 || t.y + t.height > s.y + s.height + 2) continue;
+      if (s.width > 640) continue;
+      if (glyphW > s.width - 24) continue;
+      try {
+        t.x = t.x + 10;
+        if (t.textAutoResize === 'NONE' && t.width > s.width - 12) t.resize(Math.max(20, s.width - 20), t.height);
+      } catch (e) {}
+      break;
+    }
+  }
+}
+// 胶囊内缩：抓取到的圆角胶囊偶尔会越过卡片右缘 1~5px（DOM 盒与卡宽测量差），
+// 视觉上是标签压出卡片外。这里把它推回卡片内缘 8px，并同步平移胶囊里的文字。
+function clampPillsInsideCards(root) {
+  var pills = [];
+  try { pills = root.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 8 && n.height >= 16 && n.height <= 44 && n.width >= 24 && n.width <= 260; }); } catch (e) { return; }
+  for (var i = 0; i < pills.length; i++) {
+    var p = pills[i];
+    var card = p.parent;
+    var guard = 0;
+    while (card && card.type !== 'PAGE' && guard < 4) {
+      if (card.type === 'FRAME' && card.width >= p.width + 40 && card.height >= p.height + 20) break;
+      card = card.parent; guard++;
+    }
+    if (!card || card.type === 'PAGE' || typeof card.width !== 'number') continue;
+    var limit = card.width - 8;
+    var right = p.x + p.width;
+    var delta = right - limit;
+    if (delta <= 0.5 || delta > 40) continue;
+    try {
+      var kids = card.children || [];
+      var box = { l: p.x, r: p.x + p.width, t: p.y, b: p.y + p.height };
+      p.x = p.x - delta;
+      for (var k = 0; k < kids.length; k++) {
+        var t = kids[k];
+        if (t.type !== 'TEXT' || t.visible === false) continue;
+        var cx = t.x + t.width / 2, cy = t.y + t.height / 2;
+        if (cx < box.l - 2 || cx > box.r + 2 || cy < box.t - 2 || cy > box.b + 2) continue;
+        t.x = t.x - delta;
+      }
+    } catch (e) {}
+  }
+}
 // 顶部整幅实底矩形沉底：抓取顺序会把页头背景/氛围底排到文字之后，导出时把品牌字、
 // 分段控件、页标题整片盖住（首页 HotSpot + 为你推荐/正在关注 就是这么消失的）。
 // 规则：宽≈画板宽、y<220、高 40~320、不透明纯色、且几何上盖住更早的文字/图标 → 移到最底层。
