@@ -1440,11 +1440,11 @@ function alignRowBaselines(frame) {
 //    token 时按 tokenColors 顺序取第一个（确定性口径）。
 //    本 pass 只处理 fills（R7 统计口径即填充），strokes 不在范围内。函数定义在顶层，
 //    不嵌入任何函数体（上一轮 pass 误嵌导致空转的坑不得重演）。
-// R7-B 近色映射（与画布侧同口径）：#c31e4b 与 status-danger #c81e4e ΔE 极小（BadgeBg）；
-// #888888 为 svgColorHex 兜底色（BadgeBg）→ text-secondary。绑定后保留原 opacity。
+// R7-B 近色映射（与画布侧同口径）：#c31e4b 与 status-danger #c81e4e ΔE 极小（BadgeBg），绑定后保留原 opacity。
+// #888888 是 svgColorHex 兜底色（BadgeBg 底，非文字；绑 text-secondary 会变深灰蓝、语义错配），
+// 设计系统暂无中性徽标底 token，按已知例外保留未绑定，不入本表，计入 unmatched。
 var NEAR_COLOR_MAP = {
-  '#c31e4b': 'status-danger',
-  '#888888': 'text-secondary'
+  '#c31e4b': 'status-danger'
 };
 
 function normalizeUnboundColors(frame) {
