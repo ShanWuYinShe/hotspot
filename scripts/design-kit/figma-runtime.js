@@ -839,6 +839,7 @@ async function buildScreen(parent, screen, x, y) {
   }
 
   try { if (inset > 0) applySafeTopInset(frame, screen.w, screen.h, inset); } catch (e) {}
+  try { filterDebugText(frame); } catch (e) {}
   try { await centerBoxedLabels(frame); } catch (e) {}
   try { await alignRowLabels(frame); } catch (e) {}
   try { centerNarrowPillClusters(frame); } catch (e) {}
@@ -853,6 +854,7 @@ async function buildScreen(parent, screen, x, y) {
   try { alignRowBaselines(frame); } catch (e) {}
   try { normalizeUnboundColors(frame); } catch (e) {}
   try { applySafeBottomInset(frame, screen.device); } catch (e) {}
+  try { normalizeCardTextInsets(frame); } catch (e) {}
   try { await clampCardText(frame); } catch (e) {}
   try { insetCornerText(frame); } catch (e) {}
   try { solidifyTranslucentPills(frame); } catch (e) {}
@@ -1834,6 +1836,154 @@ function insetCornerText(frame) {
   return stats;
 }
 
+// ---- 全量重叠扫描收尾（规则见 .workwork/review/ovl-全量重叠扫描.md #1/#2/#5）----
+// 坐标一律算绝对坐标，文字字形优先 absoluteRenderBounds（glyphBoxOf/absBoxOf），与扫描口径一致。
+// 两个函数全部定义在顶层，不嵌入任何函数体，在 buildScreen 与保留态画板两条路径各以独立 try/catch 调用。
+
+// 评论栏 QA 残留清理（扫描 #5）：仅删同时满足以下全部条件的 TEXT——字符匹配
+// /模拟走查|R4 走查|走查|QA 测试|调试残留/、trim 后 ≤12 字、字形顶位于画板底部 120px 内、
+// 且父级链命名为评论栏/输入条区域（名称含 评论/输入/回复/comment/input/reply），
+// 或字形中心落在底部输入条区域容器内（FRAME/RECTANGLE，宽 ≥80、高 18~160、
+// 相对画板顶 ≥ 画板高−180 且底边不超出画板底 6px）。长句（如扫描 #8 的
+// 「R4 走查：模拟用户发的瞬间…」）因 >12 字不在删除范围。
+function filterDebugText(frame) {
+  var stats = { hits: 0, deleted: 0 };
+  if (!frame || typeof frame.findAll !== 'function') return stats;
+  var frameAbs = absBoxOf(frame);
+  if (!frameAbs) return stats;
+  var frameH = frame.height;
+  if (!(frameH > 0)) return stats;
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return stats; }
+  if (!texts.length) return stats;
+  var bars = [];
+  try {
+    var regions = frame.findAll(function (n) { return (n.type === 'FRAME' || n.type === 'RECTANGLE') && n.visible !== false && typeof n.width === 'number' && n.width >= 80 && typeof n.height === 'number' && n.height >= 18 && n.height <= 160; });
+    for (var ri = 0; ri < regions.length; ri++) {
+      var rb0 = absBoxOf(regions[ri]);
+      if (!rb0) continue;
+      var relTop0 = rb0.y - frameAbs.y;
+      if (relTop0 < frameH - 180) continue;
+      if (relTop0 + rb0.h > frameH + 6) continue;
+      bars.push(rb0);
+    }
+  } catch (e) {}
+  var debugRe = /模拟走查|R4 走查|走查|QA 测试|调试残留/;
+  for (var i = 0; i < texts.length; i++) {
+    var t = texts[i];
+    var chars = String(t.characters || '').trim();
+    if (!chars || chars.length > 12) continue;
+    if (!debugRe.test(chars)) continue;
+    var g = glyphBoxOf(t) || absBoxOf(t);
+    if (!g) continue;
+    var relTop = g.y - frameAbs.y;
+    if (relTop < frameH - 120) continue;
+    var inInputRegion = false;
+    var anc = t.parent;
+    while (anc && anc !== frame) {
+      if (/评论|输入|回复|comment|input|reply/i.test(String(anc.name || ''))) { inInputRegion = true; break; }
+      anc = anc.parent;
+    }
+    if (!inInputRegion) {
+      var cx = g.x + g.w / 2, cy = g.y + g.h / 2;
+      for (var bi = 0; bi < bars.length; bi++) {
+        var bb = bars[bi];
+        if (cx >= bb.x - 6 && cx <= bb.x + bb.w + 6 && cy >= bb.y - 6 && cy <= bb.y + bb.h + 6) { inInputRegion = true; break; }
+      }
+    }
+    if (!inInputRegion) continue;
+    stats.hits++;
+    try { t.remove(); stats.deleted++; } catch (e) {}
+  }
+  return stats;
+}
+
+// 卡片文字内距归一（扫描 #1/#2）：卡片（RECTANGLE 圆角 ≥16、宽 200~460、高 ≥80，
+// 与 clampCardText/insetCornerText 同口径）内的 LEFT 对齐文字（字形优先
+// absoluteRenderBounds）：左内距（字形左 − 卡片左）<12 时右移归一到 16px；
+// 右内距（卡片右 − 字形右）<10 且该文字为同父最右元素时左移归一到 10px——
+// 「同父最右」指同父级可见兄弟中无纵向重叠且紧贴或位于该文字右侧 8px 内的节点
+// （卡片本体与包住文字中心的背景/容器兄弟除外）。字形宽 > 卡片宽−32、字形中心
+// 落在胶囊底（圆角 ≥6、高 16~40、宽 24~220 的 RECTANGLE）内的文字跳过；
+// 内距已负向越出卡缘 8px 以上者疑误配，同样跳过。
+function normalizeCardTextInsets(frame) {
+  var stats = { hits: 0, moved: 0, leftMoved: 0, rightMoved: 0 };
+  if (!frame) return stats;
+  var cards = [];
+  try { cards = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 16 && n.width >= 200 && n.width <= 460 && n.height >= 80; }); } catch (e) { return stats; }
+  if (!cards.length) return stats;
+  var texts = [];
+  try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return stats; }
+  var textBoxes = [];
+  for (var bi = 0; bi < texts.length; bi++) { var bg = glyphBoxOf(texts[bi]); if (bg) textBoxes.push({ t: texts[bi], g: bg }); }
+  var chipBoxes = [];
+  try {
+    var chipRects = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 6 && n.height >= 16 && n.height <= 40 && n.width >= 24 && n.width <= 220; });
+    for (var pi = 0; pi < chipRects.length; pi++) { var pb = absBoxOf(chipRects[pi]); if (pb) chipBoxes.push(pb); }
+  } catch (e) {}
+  var done = {};
+  for (var ci = 0; ci < cards.length; ci++) {
+    var card = cards[ci];
+    var cb = absBoxOf(card);
+    if (!cb) continue;
+    for (var ti = 0; ti < textBoxes.length; ti++) {
+      var entry = textBoxes[ti];
+      var t = entry.t, g = entry.g;
+      if (done[t.id]) continue;
+      if (!String(t.characters || '').trim()) continue;
+      if (t.textAlignHorizontal && t.textAlignHorizontal !== 'LEFT') continue;
+      if (g.w > cb.w - 32) continue;
+      var cx = g.x + g.w / 2, cy = g.y + g.h / 2;
+      if (cx < cb.x + 4 || cx > cb.x + cb.w - 2 || cy < cb.y - 1 || cy > cb.y + cb.h) continue;
+      var leftGap = g.x - cb.x;
+      var rightGap = (cb.x + cb.w) - (g.x + g.w);
+      var wantLeft = leftGap < 12 && leftGap >= -8;
+      var wantRight = rightGap < 10 && rightGap >= -8;
+      if (!wantLeft && !wantRight) continue;
+      var insideChip = false;
+      for (var cj = 0; cj < chipBoxes.length; cj++) {
+        var ch = chipBoxes[cj];
+        if (cx >= ch.x - 2 && cx <= ch.x + ch.w + 2 && cy >= ch.y - 2 && cy <= ch.y + ch.h + 2) { insideChip = true; break; }
+      }
+      if (insideChip) continue;
+      if (wantRight) {
+        var blocked = false;
+        var par = t.parent;
+        var sibs = (par && par.children) ? par.children : [];
+        var textRight = g.x + g.w;
+        for (var si = 0; si < sibs.length; si++) {
+          var sib = sibs[si];
+          if (!sib || sib === t || sib === card || sib.visible === false) continue;
+          var sb = (sib.type === 'TEXT') ? (glyphBoxOf(sib) || absBoxOf(sib)) : absBoxOf(sib);
+          if (!sb) continue;
+          if (cx >= sb.x && cx <= sb.x + sb.w && cy >= sb.y && cy <= sb.y + sb.h && sb.w >= g.w && sb.h >= g.h) continue;
+          var vOverlap = sb.y < g.y + g.h && sb.y + sb.h > g.y;
+          if (!vOverlap) continue;
+          if (sb.x >= textRight - 1 && sb.x <= textRight + 8) { blocked = true; break; }
+          if (sb.x >= textRight - 1 && sb.x + sb.w > textRight + 1) { blocked = true; break; }
+        }
+        if (blocked) wantRight = false;
+      }
+      if (wantLeft && t.textAutoResize === 'NONE' && typeof t.width === 'number' && t.width - (16 - leftGap) < 20) wantLeft = false;
+      if (!wantLeft && !wantRight) continue;
+      var dx = 0;
+      if (wantLeft) dx += 16 - leftGap;
+      if (wantRight) dx -= 10 - rightGap;
+      if (Math.abs(dx) <= 0.5) continue;
+      done[t.id] = true;
+      stats.hits++;
+      try {
+        t.x = t.x + dx;
+        entry.g = { x: g.x + dx, y: g.y, w: g.w, h: g.h };
+        stats.moved++;
+        if (wantLeft) stats.leftMoved++;
+        if (wantRight) stats.rightMoved++;
+      } catch (e) {}
+    }
+  }
+  return stats;
+}
+
 // R11 半透明胶囊底（口径已改）：不再把半透明做成不透明——那会破坏图上玻璃徽标的设计
 // 语言，且落地未绑定色还会引入 hardcoded-color。RECTANGLE（cornerRadius ≥6、高 16~28、
 // 宽 24~220）SOLID 填充 opacity 在 0.3~0.8 且内含反白文字（字面亮度 >0.75，父级/子级
@@ -2033,6 +2183,7 @@ async function buildScreensPage(page, device) {
           existing.resize(existing.width, targetH);
           if (targetH > oldH) { try { applySafeTopInset(existing, screen.w, oldH, targetH - oldH); } catch (e) {} }
         }
+        try { filterDebugText(existing); } catch (e) {}
         try { await centerBoxedLabels(existing); } catch (e) {}
         try { await alignRowLabels(existing); } catch (e) {}
         try { centerNarrowPillClusters(existing); } catch (e) {}
@@ -2047,6 +2198,7 @@ async function buildScreensPage(page, device) {
         try { alignRowBaselines(existing); } catch (e) {}
         try { normalizeUnboundColors(existing); } catch (e) {}
         try { applySafeBottomInset(existing, screen.device); } catch (e) {}
+        try { normalizeCardTextInsets(existing); } catch (e) {}
         try { await clampCardText(existing); } catch (e) {}
         try { insetCornerText(existing); } catch (e) {}
         try { solidifyTranslucentPills(existing); } catch (e) {}
