@@ -10,7 +10,7 @@
 //     scripts/design-kit/audit-figma-design.js "design audit" "resource:figma-use"
 //
 // 规则：
-//   tab-row-baseline 同一行 Tab/Chip/筛选标签（含选中胶囊与数字）字形中心必须一致（<=2px）
+//   tab-row-baseline 同一行 Tab/Chip/筛选标签（含选中胶囊与数字）字形中心必须一致（<=2px）；角标 BadgeBg（≤40 宽）及其内数字不参与
 //   tab-row-va-mixed 同一行标签 textAlignVertical 混用（CENTER 与 TOP 并存）——即使当前看似对齐，
 //                    字体/尺寸一变就会漂移，必须统一
 //   header-center    页头标题与返回按钮同轴：单行标题=字形中心对齐按钮中心；
@@ -602,13 +602,33 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
       }
     }
 
+    // 小徽标底（角标 BadgeBg）：14~40 宽、14~28 高、圆角 ≥6 的矩形，其内数字不参与行基线
+    var badges = [];
+    for (var bgi = 0; bgi < kids.length; bgi++) {
+      var bg = kids[bgi];
+      if (bg.type !== 'RECTANGLE' || bg.visible === false) continue;
+      if (typeof bg.cornerRadius !== 'number' || bg.cornerRadius < 6) continue;
+      if (bg.width < 14 || bg.width > 40 || bg.height < 14 || bg.height > 28) continue;
+      var bgb = renderBox(bg);
+      if (bgb) badges.push({ node: bg, box: bgb });
+    }
+
     // ---------- 规则 1/2：胶囊标签行 ----------
     for (var pj = 0; pj < pills.length; pj++) {
       var pill = pills[pj];
+      // 小徽标底（角标 BadgeBg 一带，宽 ≤40）不是 Tab/Chip 行锚点
+      if (pill.box.w <= 40) continue;
       var inRow = [];
       for (var tj = 0; tj < texts.length; tj++) {
         var t = texts[tj];
         if (t.text.length > 8) continue;
+        var inBadge = false;
+        for (var pbj = 0; pbj < badges.length; pbj++) {
+          var pb2 = badges[pbj];
+          if (t.box.x < pb2.box.x - 2 || t.box.x + t.box.w > pb2.box.x + pb2.box.w + 2) continue;
+          if (Math.abs(t.box.cy - pb2.box.cy) <= 2) { inBadge = true; break; }
+        }
+        if (inBadge) continue;
         if (Math.abs(t.box.cy - pill.box.cy) > 14) continue;
         if (t.box.x < pill.box.x - 40) continue;
         if (t.box.x > pill.box.x + pill.box.w + 240) continue;
