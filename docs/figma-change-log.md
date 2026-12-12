@@ -2330,3 +2330,13 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **巡检补规则**（`audit-figma-design.js`）：新增 `label-vcenter`——同父容器内等高文字（含单元格单文字、胶囊内水平居中文字），`textAlignVertical ≠ CENTER` 即违规；头像/徽标单字、被图片覆盖的文字跳过。
 - **复核**：`label-vcenter` **0**；`我的瞬间` 发布标签字形中心 4965 / 胶囊中心 4964。
 - **附带观察**：把胶囊标签改成居中后，`tab-row-baseline`（同行字形中心偏差）从 88 涨到 120——该规则按字形中心比对同一行内的标签与计数，居中后 CJK 与数字的字形升降部差异被放大，需单独复核口径，本轮不动。
+
+## 成组居中与内距归一 · 2026-12-12
+
+- **生成器修复**（`scripts/design-kit/figma-runtime.js`）：在 `buildScreen` 与保留态画板两条路径各以独立 try/catch 新增三个后处理，与画布侧同一套规则（`.workwork/review/fix-rules-r1.md` R1/R2/R3）逐条对齐；坐标一律算绝对坐标，文字字形优先 `absoluteRenderBounds`、缺失时用 `absoluteBoundingBox`：
+  - `centerIconTextGroups`（R1 图标+文字成组居中）：圆角矩形容器（cornerRadius ≥6，宽 40~420，高 24~60）内恰有 1 个小图标（FRAME/VECTOR，宽高 ≤24，中心点落在容器里）+ 1 段单行文字（高 10~30，不含换行，字形宽 ≤ 容器宽 ×0.95）时，按组包围盒（图标左右缘与文字字形左右缘）中心对齐容器中心，|Δ| >1 才平移、图标与文字各移 −Δ；间隙（字形左 − 图标右）<4 时先把文字右移到图标右缘 +6 再重算居中；分段轨道（宽 >140 且 ≥2 段文字）、头像首字（归 R3）跳过，容器本身不动。
+  - `normalizeRowTextInset`（R2 行文字内距统一 16px）：左对齐（非 CENTER/RIGHT）单行文字（高 10~60）与同父级等高矩形（高度差 ≤2）左缘间距 ∈ [-1,14]、且字形放得下（字形宽 ≤ 矩形宽 −40）时，Δx = 16 − 间距统一右移到 16px；固定宽文本框同步收窄 Δx（收窄后须 ≥20）。运行顺序排在旧 `insetBoxedText`（+10 口径）之前，已归一的行旧 pass 不再重复平移。
+  - `centerAvatarInitials`（R3 头像首字居中，正方形 FRAME/ELLIPSE、边长 24~80、单个 ≤2 字文字）：置 `textAlignVertical = CENTER`（写前 `loadFontAsync`，失败也尝试直接写入），水平方向字形中心与容器中心偏差 >2 时平移；文字被同父图片覆盖 ≥80% 时跳过。
+- **性能**：三个 pass 各自在入口一次性遍历文本并缓存字形盒（`glyphBoxOf`），容器循环只读缓存、不再重复取 `absoluteRenderBounds`——上一轮无缓存导致 108 板重建耗时 1 小时，本版避免该退化。
+- **「设计稿 10px → 实现 16px」对齐依据**：真实实现三端复核（`.workwork/review/web-padding.md`）实测后台表格单元格字形距左缘恒 16px（全后台表统一 `px-4`），设计稿旧值 10px 属设计侧落后、非实现错误；判定为改设计稿口径对齐实现（改实现降到 10px 需动全后台表、仅省 6px），故 R2 统一到 16px 而非旧 pass 的 +10。
+- **存量修正**：画布侧由另外三代理按页（02 移动 / 03 平板 / 04 桌面）以同一规则执行，生成器侧仅随重打包生效（`docs/design-kit/figma-plugin/code.js` 已由 `build-figma-plugin.mjs` 重打包）。
