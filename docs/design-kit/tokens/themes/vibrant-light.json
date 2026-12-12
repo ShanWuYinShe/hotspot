@@ -100,7 +100,7 @@
       },
       "overlay-strong": {
         "$type": "color",
-        "$value": "rgba(12, 25, 48, 0.52)"
+        "$value": "rgba(12, 25, 48, 0.522)"
       },
       "shadow-card": {
         "$type": "color",
@@ -182,7 +182,7 @@
       },
       "surface-overlay-strong": {
         "$type": "color",
-        "$value": "rgba(12, 25, 48, 0.52)"
+        "$value": "rgba(12, 25, 48, 0.522)"
       },
       "surface-chat": {
         "$type": "color",
@@ -203,6 +203,18 @@
       "glow-accent": {
         "$type": "color",
         "$value": "rgba(0, 0, 0, 0)"
+      },
+      "shadow-accent-soft": {
+        "$type": "color",
+        "$value": "rgba(43, 94, 178, 0.350)"
+      },
+      "island-flight-border": {
+        "$type": "color",
+        "$value": "rgba(43, 94, 178, 0.450)"
+      },
+      "island-flight-glow": {
+        "$type": "color",
+        "$value": "rgba(43, 94, 178, 0.220)"
       },
       "glow-danger": {
         "$type": "color",
@@ -450,7 +462,7 @@
       },
       "surface-nav-glass": {
         "$type": "color",
-        "$value": "rgba(255, 255, 255, 0.900)"
+        "$value": "rgba(255, 255, 255, 0.902)"
       },
       "border-nav-glass": {
         "$type": "color",
@@ -458,11 +470,11 @@
       },
       "surface-scrim": {
         "$type": "color",
-        "$value": "rgba(14, 10, 35, 0.38)"
+        "$value": "rgba(13, 11, 34, 0.38)"
       },
       "surface-overlay": {
         "$type": "color",
-        "$value": "rgba(14, 10, 35, 0.38)"
+        "$value": "rgba(13, 11, 34, 0.38)"
       },
       "border-inverse": {
         "$type": "color",
@@ -488,9 +500,9 @@
         "$type": "color",
         "$value": "#0B1424"
       },
-      "surface-glass-badge": {
+      "island-flight-bg": {
         "$type": "color",
-        "$value": "rgba(255, 255, 255, 0.18)"
+        "$value": "rgba(22, 35, 58, 0.88)"
       },
       "surface-subtle": {
         "$type": "color",
@@ -510,7 +522,7 @@
       },
       "surface-media-scrim-strong": {
         "$type": "color",
-        "$value": "rgba(0, 0, 0, 0.55)"
+        "$value": "rgba(0, 0, 0, 0.549)"
       },
       "surface-cover-scrim": {
         "$type": "string",
@@ -526,7 +538,7 @@
       },
       "surface-card-scrim-base": {
         "$type": "color",
-        "$value": "rgba(8, 12, 22, 0.86)"
+        "$value": "rgba(8, 12, 22, 0.859)"
       },
       "surface-cover-placeholder": {
         "$type": "color",

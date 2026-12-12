@@ -38,7 +38,7 @@
      旧写法 rgba(var(--cst-palette-accent-primary), 0.35) 中 var() 展开为
      hex 后整条 box-shadow 无效；color-mix 只允许出现在定义层（本文件），
      组件经任意值阴影引用本 token（几何尺寸仍在组件任意值内）。 */
-  --cst-shadow-accent-soft: color-mix(in oklab, var(--cst-accent-default) 35%, transparent);
+  --cst-shadow-accent-soft: color-mix(in srgb, var(--cst-accent-default) 35%, transparent);
   /* 灵动岛飞行胶囊（utilities.css .island-flight-capsule 消费）：边框/光晕绑
      accent、中间条绑恒白 content-inverse；底色 --cst-island-flight-bg 在
      themes/*.css 按主题给恒暗值（不随明暗翻转，避免暗色变浅色胶囊）。 */
