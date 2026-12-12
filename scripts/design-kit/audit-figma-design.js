@@ -114,6 +114,29 @@ function isScrimBand(n) {
   return false;
 }
 
+// 节点是否位于「深色实底压图」卡片内（卡片有整幅图片 + 深色承托带）。
+// 这类卡片上的半透明胶囊压的是深色实底，白字对比度足够，不再按「浅玻璃条白字」判违规。
+function inScrimCard(node) {
+  var p = node.parent;
+  var depth = 0;
+  while (p && p.type !== 'PAGE' && depth < 6) {
+    if (p.type === 'FRAME') {
+      var kids = p.children || [];
+      var hasImg = false;
+      var hasScrim = false;
+      for (var i = 0; i < kids.length; i++) {
+        var k = kids[i];
+        if (k.type === 'RECTANGLE' && (k.fills || []).some(function (fl) { return fl.type === 'IMAGE'; }) && k.width >= p.width * 0.8 && k.height >= p.height * 0.8) hasImg = true;
+        if (isScrimBand(k)) hasScrim = true;
+      }
+      if (hasImg && hasScrim) return true;
+    }
+    p = p.parent;
+    depth++;
+  }
+  return false;
+}
+
 function isBlackPillRect(n) {
   if (n.type !== 'RECTANGLE') return false;
   var f = (n.fills || [])[0];
@@ -281,6 +304,7 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
     }
     for (var tpi = 0; tpi < pillShapeNodes.length; tpi++) {
       var tpn = pillShapeNodes[tpi];
+      if (inScrimCard(tpn)) continue;
       var tpf = tpn.fills[0];
       var pb = renderBox(tpn);
       if (!pb) continue;
