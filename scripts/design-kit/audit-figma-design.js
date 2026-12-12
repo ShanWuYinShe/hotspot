@@ -51,6 +51,23 @@ function renderBox(n) {
   } catch (e) { return null; }
 }
 
+// 字形框：优先 absoluteRenderBounds（实际渲染墨迹范围），缺失时回退 absoluteBoundingBox，
+// 再回退节点框经 absPos 换算的绝对位置。
+// 文本框（box）高度含行高/内边距，远大于字形（实测框高 44~52px vs 字形高约 9px）——
+// 按文本框判重叠会把行距 28~37px、字形实际间隙 19~28px 的正常两行误报为相撞
+//（假重叠 15/14px）；只有字形真撞才算文字相撞，故重叠判定改看字形框。
+function glyphBox(n) {
+  var r = renderBox(n);
+  if (r) return r;
+  try {
+    var b = n.absoluteBoundingBox;
+    if (b) return { x: b.x, y: b.y, w: b.width, h: b.height, cy: b.y + b.height / 2, bottom: b.y + b.height };
+  } catch (e) {}
+  var p = absPos(n);
+  var w = n.width || 0, h = n.height || 0;
+  return { x: p.x, y: p.y, w: w, h: h, cy: p.y + h / 2, bottom: p.y + h };
+}
+
 function isCircleButton(n) {
   if (n.type !== 'RECTANGLE' && n.type !== 'ELLIPSE') return false;
   if (!(n.width >= 30 && n.width <= 54)) return false;
@@ -452,6 +469,11 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
     }
 
     // ---------- 规则 12：同父级「标题 + 副标题」纵向重叠 ----------
+    // 判定口径改用字形框（absoluteRenderBounds，缺失回退文本框）：文本框高度含行高与
+    // 内边距（实测框高 44~52px、字形高仅约 9px），按框判会把行距 28~37px、字形实际
+    // 间隙 19~28px 的正常两行误报为重叠 15/14px；只有字形真撞才算相撞。
+    // 阈值与例外不变：fontSize<8 跳过、|Δx|≤2 同列、字形重叠 >2px、底部全宽条例外；
+    // 列对齐门槛仍看节点 x（同一左对齐列），纵向是否相撞看字形 y/height。
     // 底部固定浮层（全宽条）会盖住滚动内容，两者叠压属正常层级，不计入
     var bottomBarsR = [];
     var frH = fr.height, frW = fr.width;
@@ -490,20 +512,23 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
       for (var pi3 = 0; pi3 < arr2.length; pi3++) {
         for (var pj3 = pi3 + 1; pj3 < arr2.length; pj3++) {
           var A2 = arr2[pi3], B2 = arr2[pj3];
-          var first2 = A2.y <= B2.y ? A2 : B2;
-          var second2 = A2.y <= B2.y ? B2 : A2;
-          var dy2 = second2.y - first2.y;
-          if (dy2 < 0 || dy2 >= (first2.height || 0)) continue;
+          var ga2 = glyphBox(A2), gb2 = glyphBox(B2);
+          var first2 = ga2.y <= gb2.y ? A2 : B2;
+          var second2 = ga2.y <= gb2.y ? B2 : A2;
+          var gFirst2 = ga2.y <= gb2.y ? ga2 : gb2;
+          var gSecond2 = ga2.y <= gb2.y ? gb2 : ga2;
+          var dy2 = gSecond2.y - gFirst2.y;
+          if (dy2 < 0 || dy2 >= gFirst2.h) continue;
           if (Math.abs(first2.x - second2.x) > 2) continue;
-          var oy2 = Math.min(first2.y + first2.height, second2.y + second2.height) - Math.max(first2.y, second2.y);
+          var oy2 = Math.min(gFirst2.y + gFirst2.h, gSecond2.y + gSecond2.h) - Math.max(gFirst2.y, gSecond2.y);
           if (oy2 <= 2) continue;
           if (underBottomBar(first2) && underBottomBar(second2)) continue;
-          overlapPairs.push(first2.id + ' y=' + Math.round(first2.y) + 'h=' + Math.round(first2.height) + ' fs=' + first2.fontSize + ' || ' + second2.id + ' y=' + Math.round(second2.y) + 'h=' + Math.round(second2.height) + ' fs=' + second2.fontSize + ' | overlapY=' + Math.round(oy2));
+          overlapPairs.push(first2.id + ' glyphY=' + Math.round(gFirst2.y) + 'gH=' + Math.round(gFirst2.h) + ' fs=' + first2.fontSize + ' || ' + second2.id + ' glyphY=' + Math.round(gSecond2.y) + 'gH=' + Math.round(gSecond2.h) + ' fs=' + second2.fontSize + ' | glyphOverlapY=' + Math.round(oy2));
         }
       }
     }
     if (overlapPairs.length && violations.length < MAX_ITEMS) {
-      violations.push({ rule: 'text-row-overlap', page: page.name, screen: fr.name, count: overlapPairs.length, samples: overlapPairs.slice(0, 6), hint: '同一父级下标题/副标题字盒重叠（行距小于字高）：把副标题下移或缩小行高，避免文字相撞' });
+      violations.push({ rule: 'text-row-overlap', page: page.name, screen: fr.name, count: overlapPairs.length, samples: overlapPairs.slice(0, 6), hint: '同一父级下标题/副标题字形盒重叠（行距小于字高）：把副标题下移或缩小行高，避免文字相撞' });
     }
 
     // ---------- 规则 13：底部固定容器被屏幕裁切（滚动内容贴底裁切属正常滚动状态，不检查） ----------
