@@ -2031,14 +2031,16 @@ async function buildScreensPage(page, device) {
         if (Math.abs(existing.height - targetH) > 1) {
           var oldH = existing.height;
           existing.resize(existing.width, targetH);
-          if (targetH > oldH) applySafeTopInset(existing, screen.w, oldH, targetH - oldH);
+          if (targetH > oldH) { try { applySafeTopInset(existing, screen.w, oldH, targetH - oldH); } catch (e) {} }
         }
-        await centerBoxedLabels(existing);
-        await alignRowLabels(existing);
-        centerNarrowPillClusters(existing);
-        lowerHeaderBackdrops(existing);
+        try { await centerBoxedLabels(existing); } catch (e) {}
+        try { await alignRowLabels(existing); } catch (e) {}
+        try { centerNarrowPillClusters(existing); } catch (e) {}
+        try { lowerHeaderBackdrops(existing); } catch (e) {}
+        try { clampPillsInsideCards(existing); } catch (e) {}
         try { centerIconTextGroups(existing); } catch (e) {}
         try { normalizeRowTextInset(existing); } catch (e) {}
+        try { insetBoxedText(existing); } catch (e) {}
         try { await centerAvatarInitials(existing); } catch (e) {}
         try { alignHeaderAxis(existing); } catch (e) {}
         try { alignNavItems(existing); } catch (e) {}
