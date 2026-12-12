@@ -58,7 +58,7 @@
 	{#if !isSubPage}
 		<nav
 			aria-label="主导航"
-			class="fixed bottom-0 inset-x-0 z-[var(--cst-z-fixed)] pointer-events-none flex justify-center px-6 pb-[max(16px,env(safe-area-inset-bottom,16px))]"
+			class="fixed bottom-0 inset-x-0 z-[var(--cst-z-fixed)] pointer-events-none flex justify-center px-6 pb-[max(20px,env(safe-area-inset-bottom,20px))]"
 		>
 			<!-- 与手机同形态的悬浮 Dock 面板：圆角矩形 20、面板高 60（三端统一规格），仅保留更宽的最大宽度 -->
 			<div

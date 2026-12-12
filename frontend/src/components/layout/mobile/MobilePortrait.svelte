@@ -130,10 +130,10 @@
 		{#if !isSubPage}
 			<nav
 				aria-label="主导航"
-				class="fixed bottom-0 inset-x-0 z-[var(--cst-z-fixed)] pointer-events-none flex justify-center px-3.5 pb-[max(12px,env(safe-area-inset-bottom,12px))]"
+				class="fixed bottom-0 inset-x-0 z-[var(--cst-z-fixed)] pointer-events-none flex justify-center px-3.5 pb-[max(var(--cst-bottom-nav-pad-bottom),env(safe-area-inset-bottom))]"
 			>
 				<!-- 悬浮 Dock 面板：三端统一规格（鸿蒙 PhoneLayout / Android BottomNav 同口径）——
-				     圆角矩形 20（与内容卡同档）、面板高 60、左右缩 14、底部 max(12, 安全区) -->
+				     圆角矩形 20（与内容卡同档）、面板高 60、左右缩 14、底部 max(--cst-bottom-nav-pad-bottom=34, 安全区) -->
 				<div
 					class="pointer-events-auto flex items-center justify-between w-full max-w-md rounded-lg border border-border-default/70 bg-surface-island/95 px-1.5 h-[60px] shadow-raised-lg backdrop-blur-xl"
 				>

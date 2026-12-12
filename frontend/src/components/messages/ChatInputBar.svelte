@@ -238,7 +238,7 @@ import { previewOfMessage } from '@/lib/chat-reply';
      内部内容经 ChatColumn 与消息列同轴；背景透明，继承桌面软岛/移动画布，工具栏与内容连成一体 -->
 <div
 	class="shrink-0 border-t border-border-subtle bg-transparent"
-	style="padding-bottom:max(0.75rem, env(safe-area-inset-bottom));"
+	style="padding-bottom:max(var(--cst-bottom-nav-pad-bottom), env(safe-area-inset-bottom));"
 >
 	<ChatColumn class="px-4 pt-2.5">
 		{#if chat.failedSend}

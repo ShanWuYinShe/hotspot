@@ -78,11 +78,12 @@
     --cst-content-form-narrow: clamp(48rem, 36vw, 56rem);
     /* 移动壳导航几何（与桌面侧栏 token 对称）：
        横屏左侧 rail 宽 64px；rail 图标钮 52px；
-       竖屏底栏上下留白 8/20px（底部与 env(safe-area-inset-bottom) 取大）。 */
+       竖屏底栏上留白 8px、底部下限 34px（与 env(safe-area-inset-bottom) 取大，
+       env 更大时取 env；宽平板 Dock 下限 20px 为独立档，不共用此 token）。 */
     --cst-mobile-rail-width: 4rem;      /* 64px */
     --cst-mobile-rail-item: 3.25rem;    /* 52px */
     --cst-bottom-nav-pad-top: 0.5rem;   /* 8px */
-    --cst-bottom-nav-pad-bottom: 1.25rem; /* 20px */
+    --cst-bottom-nav-pad-bottom: 2.125rem; /* 34px：移动竖屏 Dock / 聊天输入条底部下限（#10） */
   }
 
   .desktop-workspace {

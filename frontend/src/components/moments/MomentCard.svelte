@@ -136,7 +136,7 @@
 	<!-- 纯文字动态主体（仅在无图时渲染）：文字优先海报式排版（大引号 + 放大正文），
 	     让无图卡读作「文字卡」而不是「缺图卡」；仍保持 4:5 / 3:4 卡位不变。 -->
 	{#if !hasCover && item.content}
-		<div class="pointer-events-none absolute inset-x-0 top-9 bottom-14 z-[1] flex flex-col justify-center px-3.5 sm:top-10 sm:px-4">
+		<div class="pointer-events-none absolute inset-x-0 top-9 bottom-14 z-[1] flex flex-col justify-center px-4 sm:top-10">
 			<p class="pointer-events-none line-clamp-3 text-sm font-semibold leading-relaxed text-text-primary text-balance sm:line-clamp-5 sm:text-base">
 				{item.content}
 			</p>
@@ -146,7 +146,7 @@
 	<!-- 底部信息托盘：紧凑排布在卡片底部 25% 区域，彻底腾出上方图片空间 -->
 	{#snippet footer({ onImage, horizontal }: { onImage: boolean; horizontal: boolean })}
 		{@const onCover = onImage && !horizontal}
-		<div class="pointer-events-none flex flex-col gap-1 p-2 sm:p-2.5 {isHorizontal ? 'gap-3 p-3 sm:p-4 justify-center' : ''}" data-card-footer>
+		<div class="pointer-events-none flex flex-col gap-1 p-4 {isHorizontal ? 'gap-3 justify-center' : ''}" data-card-footer>
 			<!-- 正文：普通卡 2 行，横排/巨幕卡 3 行（仅在有图片时在底部托盘渲染，无图时已由中央内容区承载） -->
 			{#if item.content && hasCover}
 				<p data-overlay-text="moment-title" class="pointer-events-none line-clamp-2 {isHorizontal || isHero ? 'line-clamp-3 sm:text-base' : ''} text-xs sm:text-sm font-semibold leading-snug {onCover ? 'text-content-inverse drop-shadow-xs' : 'text-text-primary'}">
@@ -156,7 +156,7 @@
 
 			<!-- 底行：左侧作者信息（头像+昵称），右侧核心操作（仅点赞与评论，无分享/收藏冗余） -->
 			<div class="flex items-center justify-between gap-1.5 pt-0.5">
-				<div class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+				<div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1">
 					{#if item.avatar || item.user}
 						{#if canOpenAuthor}
 							<button
@@ -173,7 +173,7 @@
 							<button
 								type="button"
 								data-overlay-text="moment-author"
-								class="pointer-events-auto min-w-[1.125rem] min-h-[1.125rem] truncate text-left text-xs font-semibold hit-slop-44 focus-ring {onCover ? 'text-content-inverse hover:underline' : 'text-text-primary hover:text-accent-default hover:underline'} transition-colors"
+								class="pointer-events-auto min-w-0 min-h-[1.125rem] truncate text-left text-xs font-semibold hit-slop-44 focus-ring {onCover ? 'text-content-inverse hover:underline' : 'text-text-primary hover:text-accent-default hover:underline'} transition-colors"
 								onclick={(e) => {
 									e.stopPropagation();
 									openAuthor();

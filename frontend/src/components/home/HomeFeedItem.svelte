@@ -303,7 +303,7 @@
 		<!-- 底部信息托盘（由 NearbyImageCard footer 槽渲染，默认即带 pointer-events-none 包装） -->
 		{#snippet footer({ onImage, horizontal }: { onImage: boolean; horizontal: boolean })}
 			{@const onCover = onImage && !horizontal}
-			<div class="pointer-events-none flex flex-col gap-1 p-2 sm:gap-1.5 sm:p-4" data-card-info>
+			<div class="pointer-events-none flex flex-col gap-1 p-4 sm:gap-1.5" data-card-info>
 				{#if moment.description && !useFallback}
 					<p data-overlay-text="feed-title" class="pointer-events-none line-clamp-2 text-md font-semibold leading-tight sm:text-lg {onCover
 						? 'text-content-inverse'
