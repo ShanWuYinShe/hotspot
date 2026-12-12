@@ -962,7 +962,7 @@ async function alignRowLabels(frame) {
     if (!hasCenter) continue;
     for (var d = 0; d < items.length; d++) {
       if (items[d].textAlignVertical === 'CENTER') continue;
-      try { if (items[d].fontName && typeof items[d].fontName === 'object') { await figma.loadFontAsync(items[d].fontName); } items[d].textAlignVertical = 'CENTER'; } catch (e) {}
+      try { if (items[d].fontName && typeof items[d].fontName === 'object') { await figma.loadFontAsync(items[d].fontName); } items[d].textAlignVertical = 'CENTER'; } catch (e) { try { items[d].textAlignVertical = 'CENTER'; } catch (e2) {} }
     }
   }
 }
@@ -972,40 +972,42 @@ async function alignRowLabels(frame) {
 // 实际是标签居中、数字被甩到右边，整体偏右 5px 左右——必须用 absoluteRenderBounds 取字形。
 function centerNarrowPillClusters(frame) {
   var pills = [];
-  try { pills = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 10 && n.height >= 18 && n.height <= 44 && n.width >= 28 && n.width <= 140; }); } catch (e) { return; }
+  try { pills = frame.findAll(function (n) { return n.type === 'RECTANGLE' && n.visible !== false && typeof n.cornerRadius === 'number' && n.cornerRadius >= 10 && n.height >= 18 && n.height <= 44 && n.width >= 40 && n.width <= 140; }); } catch (e) { return; }
+  if (!pills.length) return;
   var texts = [];
   try { texts = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) { return; }
-  function gbox(t) {
-    try { var r = t.absoluteRenderBounds; if (r && r.width > 0) return { x: r.x, y: r.y, w: r.width, h: r.height }; } catch (e) {}
-    var b = t.absoluteBoundingBox;
-    return b ? { x: b.x, y: b.y, w: b.width, h: b.height } : null;
+  // 字形盒只算一次（每屏上千个文本，按胶囊逐个算会退化成 O(胶囊×文本) 的渲染查询）
+  var boxes = [];
+  for (var i = 0; i < texts.length; i++) {
+    var t = texts[i];
+    var g = null;
+    try { var rb = t.absoluteRenderBounds; if (rb && rb.width > 0) g = { x: rb.x, y: rb.y, w: rb.width, h: rb.height }; } catch (e) {}
+    if (!g) { var ab = t.absoluteBoundingBox; if (ab) g = { x: ab.x, y: ab.y, w: ab.width, h: ab.height }; }
+    if (g) boxes.push({ t: t, g: g });
   }
-  for (var i = 0; i < pills.length; i++) {
-    var p = pills[i];
+  for (var pi = 0; pi < pills.length; pi++) {
+    var p = pills[pi];
     var pb = null;
     try { pb = p.absoluteBoundingBox; } catch (e) {}
     if (!pb) continue;
     var inside = [];
-    for (var j = 0; j < texts.length; j++) {
-      var t = texts[j];
-      var g = gbox(t);
-      if (!g) continue;
-      var gcx = g.x + g.w / 2, gcy = g.y + g.h / 2;
-      if (gcx < pb.x - 2 || gcx > pb.x + pb.width + 2 || gcy < pb.y - 2 || gcy > pb.y + pb.height + 2) continue;
-      if (g.h > pb.height) continue;
-      if (t.width > pb.width * 0.95) continue;
-      inside.push({ t: t, g: g });
+    for (var bi = 0; bi < boxes.length; bi++) {
+      var b = boxes[bi].g;
+      var cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      if (cx < pb.x - 2 || cx > pb.x + pb.width + 2 || cy < pb.y - 2 || cy > pb.y + pb.height + 2) continue;
+      if (b.h > pb.height || b.w > pb.width * 0.95) continue;
+      inside.push(boxes[bi]);
     }
     if (inside.length < 2) continue;
-    var glyphs = inside.map(function (o) { return o.g; });
     var minX = Infinity, maxX = -Infinity;
-    for (var k = 0; k < glyphs.length; k++) { minX = Math.min(minX, glyphs[k].x); maxX = Math.max(maxX, glyphs[k].x + glyphs[k].w); }
+    for (var k = 0; k < inside.length; k++) { minX = Math.min(minX, inside[k].g.x); maxX = Math.max(maxX, inside[k].g.x + inside[k].g.w); }
     if (maxX - minX > pb.width * 0.9) continue;
     var delta = (minX + maxX) / 2 - (pb.x + pb.width / 2);
     if (Math.abs(delta) <= 1) continue;
     for (var m = 0; m < inside.length; m++) { try { inside[m].t.x = inside[m].t.x - delta; } catch (e) {} }
   }
 }
+
 // 行内标签垂直居中：浏览器用 line-height 让字形在胶囊/单元格里天然居中；
 // Figma 文本默认 TOP 对齐，直接画出来会顶在上沿（「发布 / 喜欢 / 收藏」筛选胶囊、
 // 后台表格表头「标题 / 级别」这类 18~44 高的行内标签最明显）。
@@ -1039,7 +1041,7 @@ async function centerBoxedLabels(frame) {
       if (String(t.characters || "").length <= 2 && s.width <= s.height + 8) continue;
       if (t.x < s.x - 2 || t.x + t.width > s.x + s.width + 2) continue;
       if (t.y < s.y - 2 || t.y + t.height > s.y + s.height + 2) continue;
-      try { if (t.fontName && typeof t.fontName === 'object') { await figma.loadFontAsync(t.fontName); } t.textAlignVertical = 'CENTER'; } catch (err) {}
+      try { if (t.fontName && typeof t.fontName === 'object') { await figma.loadFontAsync(t.fontName); } t.textAlignVertical = 'CENTER'; } catch (err) { try { t.textAlignVertical = 'CENTER'; } catch (e2) {} }
       break;
     }
   }
