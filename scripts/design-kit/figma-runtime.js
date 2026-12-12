@@ -848,6 +848,9 @@ async function buildScreen(parent, screen, x, y) {
   try { normalizeRowTextInset(frame); } catch (e) {}
   try { insetBoxedText(frame); } catch (e) {}
   try { await centerAvatarInitials(frame); } catch (e) {}
+  try { alignHeaderAxis(frame); } catch (e) {}
+  try { alignNavItems(frame); } catch (e) {}
+  try { alignRowBaselines(frame); } catch (e) {}
   return frame;
 }
 
@@ -1222,6 +1225,207 @@ async function centerAvatarInitials(frame) {
   }
 }
 
+// ---- 页头/导航/行基线对齐（R4/R5/R6，规则见 .workwork/review/fix-rules-r2.md）----
+// 字形盒每屏只取一次：三个 pass 共用 axisGlyphData 缓存（按 frame.id 失效，入口遍历
+// 一次文本与图标并各取一次盒）；任一 pass 平移节点时同步更新缓存盒，后续 pass 读到
+// 的仍是当前绝对位置，避免在容器循环里重复取 absoluteRenderBounds（108 板重建曾因此耗时 1 小时）。
+var _axisGlyphCache = null;
+function axisGlyphData(frame) {
+  if (_axisGlyphCache && _axisGlyphCache.frameId === frame.id) return _axisGlyphCache;
+  var textNodes = [];
+  try { textNodes = frame.findAll(function (n) { return n.type === 'TEXT' && n.visible !== false; }); } catch (e) {}
+  var texts = [];
+  for (var i = 0; i < textNodes.length; i++) { var g = glyphBoxOf(textNodes[i]); if (g) texts.push({ t: textNodes[i], g: g }); }
+  var iconNodes = [];
+  try { iconNodes = frame.findAll(function (n) { return (n.type === 'FRAME' || n.type === 'VECTOR') && n.visible !== false && typeof n.width === 'number' && n.width <= 24 && typeof n.height === 'number' && n.height <= 24; }); } catch (e) {}
+  var icons = [];
+  for (var j = 0; j < iconNodes.length; j++) { var ib = absBoxOf(iconNodes[j]); if (ib) icons.push({ n: iconNodes[j], g: ib }); }
+  _axisGlyphCache = { frameId: frame.id, texts: texts, icons: icons };
+  return _axisGlyphCache;
+}
+function axisMedian(values) {
+  var s = values.slice().sort(function (a, b) { return a - b; });
+  var m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+// R4 页头标题与返回/动作按钮同轴（对应巡检 header-center）：页头区域（相对画板顶
+// y<160）左上角的圆形按钮（FRAME/ELLIPSE，或圆角≥10 的矩形；边长 30~54、宽高差≤6）
+// 与标题文字（节点高 20~40、单行）——单行时标题字形中心 y 对齐按钮中心 y，两行块
+// （标题下相邻小字行：字号<标题−3、|Δx|≤36、距标题字形顶 ≤44）时整块中心对齐；
+// 偏差 >2 才平移标题（两行一起移），按钮不动、标题横向不动（居中页与左对齐页均不改 x）。
+function alignHeaderAxis(frame) {
+  var fb = absBoxOf(frame);
+  if (!fb) return;
+  var buttons = [];
+  try { buttons = frame.findAll(function (n) {
+    if (n.visible === false) return false;
+    if (n.type !== 'FRAME' && n.type !== 'ELLIPSE' && n.type !== 'RECTANGLE') return false;
+    if (typeof n.width !== 'number' || typeof n.height !== 'number') return false;
+    if (n.width < 30 || n.width > 54 || n.height < 30 || n.height > 54) return false;
+    if (Math.abs(n.width - n.height) > 6) return false;
+    if (n.type === 'RECTANGLE' && !(typeof n.cornerRadius === 'number' && n.cornerRadius >= 10)) return false;
+    return true;
+  }); } catch (e) { return; }
+  var btnBox = null;
+  for (var i = 0; i < buttons.length; i++) {
+    var bb = absBoxOf(buttons[i]);
+    if (!bb) continue;
+    var rx = bb.x - fb.x;
+    var rcy = (bb.y + bb.h / 2) - fb.y;
+    if (rx < -2 || rx > 90 || rcy < 0 || rcy >= 160) continue;
+    if (!btnBox || rx < btnBox.x - fb.x) btnBox = bb;
+  }
+  if (!btnBox) return;
+  var data = axisGlyphData(frame);
+  var title = null;
+  for (var ti = 0; ti < data.texts.length; ti++) {
+    var t = data.texts[ti].t, tg = data.texts[ti].g;
+    if (t.height < 20 || t.height > 40) continue;
+    if (!String(t.characters || '').trim() || String(t.characters || '').indexOf('\n') >= 0) continue;
+    var tcy = (tg.y + tg.h / 2) - fb.y;
+    if (tcy < 0 || tcy >= 160) continue;
+    if (tg.x <= btnBox.x + btnBox.w - 6) continue;
+    var fs = typeof t.fontSize === 'number' ? t.fontSize : 0;
+    if (!title || fs > title.fs || (fs === title.fs && tg.y < title.g.y)) title = { t: t, g: tg, fs: fs };
+  }
+  if (!title) return;
+  var sub = null;
+  for (var si = 0; si < data.texts.length; si++) {
+    var c2 = data.texts[si];
+    if (c2.t === title.t) continue;
+    if (String(c2.t.characters || '').indexOf('\n') >= 0) continue;
+    var fs2 = typeof c2.t.fontSize === 'number' ? c2.t.fontSize : 0;
+    if (title.fs && fs2 >= title.fs - 3) continue;
+    if (Math.abs(c2.g.x - title.g.x) > 36) continue;
+    var dy = c2.g.y - title.g.y;
+    if (dy <= 0 || dy > 44) continue;
+    sub = c2; break;
+  }
+  var btnCy = btnBox.y + btnBox.h / 2;
+  var delta = sub
+    ? (title.g.y + sub.g.y + sub.g.h) / 2 - btnCy
+    : (title.g.y + title.g.h / 2) - btnCy;
+  if (Math.abs(delta) <= 2 || Math.abs(delta) > 40) return;
+  try { title.t.y = title.t.y - delta; title.g.y = title.g.y - delta; } catch (e) {}
+  if (sub) { try { sub.t.y = sub.t.y - delta; sub.g.y = sub.g.y - delta; } catch (e) {} }
+}
+
+// R5 导航项同基准（对应巡检 nav-item-indent）：同一条线上 ≥3 个「图标+文字」项
+// （图标 FRAME/VECTOR 边长≤24，文字字形高 10~20、单行，图标贴在文字左侧同行）成组；
+// 组内图标左缘、文字字形左缘各自与组内中位数偏差 >2 的项才平移（图标与文字各按自身
+// 基准回位），胶囊底/指示条/Dock 底不动。组按左缘基准聚类（文字与图标左缘距组首项
+// ≤48）再按纵向行距 >68 切分小节，页头品牌区（相对画板顶 y<64）不入组；只有 2 项、
+// 或组包围盒中心与画板中心偏差 ≤2（整体对称居中）的组跳过。
+function alignNavItems(frame) {
+  var fb = absBoxOf(frame);
+  if (!fb) return;
+  var data = axisGlyphData(frame);
+  var cands = [];
+  for (var i = 0; i < data.texts.length; i++) {
+    var t = data.texts[i].t, g = data.texts[i].g;
+    if (t.height < 10 || t.height > 30) continue;
+    if (g.h < 10 || g.h > 20) continue;
+    var chars = String(t.characters || '');
+    if (!chars.trim() || chars.indexOf('\n') >= 0) continue;
+    var cy = g.y + g.h / 2;
+    if (cy - fb.y < 64) continue;
+    cands.push({ t: t, g: g, cy: cy });
+  }
+  if (!cands.length) return;
+  var poss = [];
+  for (var ci = 0; ci < cands.length; ci++) {
+    for (var ii = 0; ii < data.icons.length; ii++) {
+      var ig = data.icons[ii].g;
+      if (Math.abs((ig.y + ig.h / 2) - cands[ci].cy) > 10) continue;
+      var gap = cands[ci].g.x - (ig.x + ig.w);
+      if (gap < -2 || gap > 60) continue;
+      poss.push({ ci: ci, ii: ii, gap: gap });
+    }
+  }
+  poss.sort(function (a, b) { return a.gap - b.gap; });
+  var usedText = [], usedIcon = [];
+  var pairs = [];
+  for (var pi = 0; pi < poss.length; pi++) {
+    if (usedText[poss[pi].ci] || usedIcon[poss[pi].ii]) continue;
+    usedText[poss[pi].ci] = true; usedIcon[poss[pi].ii] = true;
+    pairs.push({ text: cands[poss[pi].ci], icon: data.icons[poss[pi].ii] });
+  }
+  if (pairs.length < 3) return;
+  pairs.sort(function (a, b) { return a.text.g.x - b.text.g.x; });
+  var groups = [];
+  var cur = null;
+  for (var gi = 0; gi < pairs.length; gi++) {
+    var p = pairs[gi];
+    if (!cur || Math.abs(p.text.g.x - cur[0].text.g.x) > 48 || Math.abs(p.icon.g.x - cur[0].icon.g.x) > 48) { cur = []; groups.push(cur); }
+    cur.push(p);
+  }
+  for (var gj = 0; gj < groups.length; gj++) {
+    var grp = groups[gj].slice().sort(function (a, b) { return a.text.cy - b.text.cy; });
+    var subs = [];
+    var scur = null;
+    for (var sj = 0; sj < grp.length; sj++) {
+      if (!scur || grp[sj].text.cy - scur[scur.length - 1].text.cy > 68) { scur = []; subs.push(scur); }
+      scur.push(grp[sj]);
+    }
+    for (var sk = 0; sk < subs.length; sk++) {
+      var sub2 = subs[sk];
+      if (sub2.length < 3) continue;
+      var minX = Infinity, maxX = -Infinity, iconXs = [], textXs = [];
+      for (var m = 0; m < sub2.length; m++) {
+        minX = Math.min(minX, sub2[m].icon.g.x);
+        maxX = Math.max(maxX, sub2[m].text.g.x + sub2[m].text.g.w);
+        iconXs.push(sub2[m].icon.g.x); textXs.push(sub2[m].text.g.x);
+      }
+      if (Math.abs((minX + maxX) / 2 - (fb.x + fb.w / 2)) <= 2) continue;
+      var medIcon = axisMedian(iconXs), medText = axisMedian(textXs);
+      for (var n = 0; n < sub2.length; n++) {
+        var dxI = sub2[n].icon.g.x - medIcon;
+        if (Math.abs(dxI) > 2 && Math.abs(dxI) <= 60) { try { sub2[n].icon.n.x = sub2[n].icon.n.x - dxI; sub2[n].icon.g.x = sub2[n].icon.g.x - dxI; } catch (e) {} }
+        var dxT = sub2[n].text.g.x - medText;
+        if (Math.abs(dxT) > 2 && Math.abs(dxT) <= 60) { try { sub2[n].text.t.x = sub2[n].text.t.x - dxT; sub2[n].text.g.x = sub2[n].text.g.x - dxT; } catch (e) {} }
+      }
+    }
+  }
+}
+
+// R6 同行标签基线一致（对应巡检 tab-row-baseline）：同一 y 带（字形中心差 ≤4）内
+// ≥3 段单行文字（节点高 10~30）为一行，各段字形底边与行中位数偏差 >2 时平移文字
+// y 回位（偏差 ≤8 才移，胶囊底不动，胶囊内文字与相邻文字共用同一基线）；纯数字
+// 单段（如徽标「6」）不参与行基线（成组时归 R1）。
+function alignRowBaselines(frame) {
+  var data = axisGlyphData(frame);
+  var cands = [];
+  for (var i = 0; i < data.texts.length; i++) {
+    var t = data.texts[i].t, g = data.texts[i].g;
+    if (t.height < 10 || t.height > 30) continue;
+    var chars = String(t.characters || '').trim();
+    if (!chars || chars.indexOf('\n') >= 0) continue;
+    if (/^\d[\d.,]*\s*[+%‰]?$/.test(chars)) continue;
+    cands.push({ t: t, g: g, cy: g.y + g.h / 2 });
+  }
+  if (cands.length < 3) return;
+  cands.sort(function (a, b) { return a.cy - b.cy || a.g.x - b.g.x; });
+  var rows = [];
+  var cur = null;
+  for (var ri = 0; ri < cands.length; ri++) {
+    if (!cur || Math.abs(cands[ri].cy - cur[0].cy) > 4) { cur = []; rows.push(cur); }
+    cur.push(cands[ri]);
+  }
+  for (var qi = 0; qi < rows.length; qi++) {
+    var row = rows[qi];
+    if (row.length < 3) continue;
+    var bottoms = [];
+    for (var bi = 0; bi < row.length; bi++) bottoms.push(row[bi].g.y + row[bi].g.h);
+    var med = axisMedian(bottoms);
+    for (var mi = 0; mi < row.length; mi++) {
+      var dy = med - (row[mi].g.y + row[mi].g.h);
+      if (Math.abs(dy) <= 2 || Math.abs(dy) > 8) continue;
+      try { row[mi].t.y = row[mi].t.y + dy; row[mi].g.y = row[mi].g.y + dy; } catch (e) {}
+    }
+  }
+}
+
 function isCustomizedFrame(node) {
   if (!node) return false;
   var name = node.name || '';
@@ -1337,6 +1541,9 @@ async function buildScreensPage(page, device) {
         try { centerIconTextGroups(existing); } catch (e) {}
         try { normalizeRowTextInset(existing); } catch (e) {}
         try { await centerAvatarInitials(existing); } catch (e) {}
+        try { alignHeaderAxis(existing); } catch (e) {}
+        try { alignNavItems(existing); } catch (e) {}
+        try { alignRowBaselines(existing); } catch (e) {}
       } catch (e) {}
       continue;
     }
