@@ -2340,3 +2340,4 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **性能**：三个 pass 各自在入口一次性遍历文本并缓存字形盒（`glyphBoxOf`），容器循环只读缓存、不再重复取 `absoluteRenderBounds`——上一轮无缓存导致 108 板重建耗时 1 小时，本版避免该退化。
 - **「设计稿 10px → 实现 16px」对齐依据**：真实实现三端复核（`.workwork/review/web-padding.md`）实测后台表格单元格字形距左缘恒 16px（全后台表统一 `px-4`），设计稿旧值 10px 属设计侧落后、非实现错误；判定为改设计稿口径对齐实现（改实现降到 10px 需动全后台表、仅省 6px），故 R2 统一到 16px 而非旧 pass 的 +10。
 - **存量修正**：画布侧由另外三代理按页（02 移动 / 03 平板 / 04 桌面）以同一规则执行，生成器侧仅随重打包生效（`docs/design-kit/figma-plugin/code.js` 已由 `build-figma-plugin.mjs` 重打包）。
+- **嵌套修复（追加）**：`alignRowLabels` / `centerNarrowPillClusters` / `centerBoxedLabels` 三个后处理此前误嵌在 `applySafeTopInset` 函数体内，`buildScreen` 与保留态路径的调用全部 ReferenceError 被 try/catch 吞掉、生成器内从未真正执行（重建后 label-vcenter 仍残留的成因）；本次将三个函数原样搬到顶层（函数体零改动，`applySafeTopInset` 只剩自身安全区位移逻辑），与 R1/R2/R3 一并在两条路径生效。
