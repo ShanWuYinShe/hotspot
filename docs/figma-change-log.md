@@ -2362,3 +2362,19 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **存量**：本次仅生成器侧落地（只改仓库、不碰 Figma 文件）；`docs/design-kit/figma-plugin/code.js` 已由 `build-figma-plugin.mjs` 重打包，画布存量按同一规则书（fix-rules-r2.md）另行修正。重生成/重打包后仍以巡检三规则复核：`header-center` / `nav-item-indent` / `tab-row-baseline` 应随生成器逐批归零（混字号行的 `tab-row-baseline` 口径差除外，见上）。
 - **聚类修正（追加）**：`alignNavItems` 聚类主键改为文字左缘（距组首项 ≤48），图标不参与聚类。此前图标左缘也参与聚类（≤48），桌面后台侧栏激活项整行被右移时（图标 85 vs 其余 35，差 50；文字 108 vs 其余 71，差 37）该项单独成组、因组内 <3 项被跳过，巡检 `nav-item-indent` 的真阳性修不到；真实实现中该行文字 x=70 与其余项一致，确系生成偏差应回位。修正后该项与侧栏同组，图标按图标左缘中位数、文字按文字左缘中位数各自回位；组内 ≥3 项、页头品牌区（y<64）不入组、组整体对称居中（组中心≈画板中心 ±2）跳过等保护不变，底部 Dock（图标在文字上方、无左侧图标配对）仍不受影响。本地 mock 复测：侧栏 9 项（8 项文字 71/图标 35 + 1 项 108/85）正确回位到 71/35，底部 Dock 四项零位移。
 
+
+## 未绑定颜色治理（R7） · 2026-12-12
+
+- **背景**：巡检 `hardcoded-color` 统计全稿未绑定 SOLID 填充 2523 处、12 种颜色（02/03/04 页、height>780 顶层 FRAME）。构成：
+  - `#ffffff` **2385 处**：全部是 14~16px 的图标 FRAME（clipsContent，内含 1~2 个 VECTOR 子节点），系 SVG 导入残留底，清掉不影响图标；
+  - `#c31e4b` **74 处**：BadgeBg，接近 token `status-danger=#c81e4e` 但不逐位相同；
+  - `#888888` **37 处**：BadgeBg，`svgColorHex` 的兜底色；
+  - 其余为个别画板的自定义色，无精确 token 匹配。
+- **生成器修复**（`scripts/design-kit/figma-runtime.js`）：新增顶层函数 `normalizeUnboundColors(frame)`，在 `buildScreen` 与保留态画板两条路径各以独立 try/catch 调用，与 R4/R5/R6 同区、定义在顶层，不嵌入任何函数体（避免上一轮 pass 误嵌空转的坑重演）；规则与画布侧规则书（fix-rules-r3.md R7）同口径：
+  - R7-A 图标白底清除：FRAME 且 clipsContent、宽高均 ≤32、恰 1 个未绑定 SOLID `#ffffff` 填充、含 VECTOR/FRAME 子节点 → `fills = []`；不改尺寸与子节点；
+  - R7-B 精确匹配才绑定：其余未绑定 SOLID 填充按 round(c*255) 转 `#rrggbb`（与巡检 `hardcoded-color` 同口径），与 `SPEC.tokenColors` 某值逐位相同才用 `figma.variables.setBoundVariableForPaint` 绑定对应变量并回写 fills；同一 hex 对应多个 token 时按 tokenColors 顺序取第一个（确定性口径）；近色与无 token 色（如 `#c31e4b` / `#888888`）一律不动，只计入函数返回 stats 的 unmatched；
+  - 本 pass 只处理 fills（R7 统计口径即填充），strokes 不在本次范围内；已绑定的 paint 跳过，不重置重绑。
+- **验证**：本地 mock 节点实测通过（图标白底清除、非图标白填充绑定、精确色绑定、`#c31e4b` 近色与 `#888888` 不动、已绑定跳过；mock 脚本在 worktree `.workwork/`，不入库）；`node --check` 对 `figma-runtime.js` 与重打包后的 `code.js` 均通过；`docs/design-kit/figma-plugin/code.js` 已由 `build-figma-plugin.mjs` 重打包。
+- **存量**：本次仅生成器侧落地（只改仓库、不碰 Figma 文件）；画布存量由按页子代理以同一规则执行，未匹配颜色按「颜色 × 处数」清单交 lead 定映射或例外。
+
+
