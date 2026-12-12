@@ -1314,8 +1314,9 @@ function alignHeaderAxis(frame) {
 // R5 导航项同基准（对应巡检 nav-item-indent）：同一条线上 ≥3 个「图标+文字」项
 // （图标 FRAME/VECTOR 边长≤24，文字字形高 10~20、单行，图标贴在文字左侧同行）成组；
 // 组内图标左缘、文字字形左缘各自与组内中位数偏差 >2 的项才平移（图标与文字各按自身
-// 基准回位），胶囊底/指示条/Dock 底不动。组按左缘基准聚类（文字与图标左缘距组首项
-// ≤48）再按纵向行距 >68 切分小节，页头品牌区（相对画板顶 y<64）不入组；只有 2 项、
+// 基准回位），胶囊底/指示条/Dock 底不动。组只按文字左缘聚类（距组首项 ≤48，图标不
+// 参与聚类——侧栏激活项图标可右移 50、文字右移 37，仍同组按各自中位数回位），再按
+// 纵向行距 >68 切分小节，页头品牌区（相对画板顶 y<64）不入组；只有 2 项、
 // 或组包围盒中心与画板中心偏差 ≤2（整体对称居中）的组跳过。
 function alignNavItems(frame) {
   var fb = absBoxOf(frame);
@@ -1357,7 +1358,7 @@ function alignNavItems(frame) {
   var cur = null;
   for (var gi = 0; gi < pairs.length; gi++) {
     var p = pairs[gi];
-    if (!cur || Math.abs(p.text.g.x - cur[0].text.g.x) > 48 || Math.abs(p.icon.g.x - cur[0].icon.g.x) > 48) { cur = []; groups.push(cur); }
+    if (!cur || Math.abs(p.text.g.x - cur[0].text.g.x) > 48) { cur = []; groups.push(cur); }
     cur.push(p);
   }
   for (var gj = 0; gj < groups.length; gj++) {
