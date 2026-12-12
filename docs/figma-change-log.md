@@ -2321,7 +2321,7 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   - `centerBoxedLabels`：文字盒与同父矩形等高（18~44）且完全落入、且未被同父图片覆盖 → `textAlignVertical = CENTER`（写前 `loadFontAsync`，沙盒里字体未加载时不再静默失败）；
   - `alignRowLabels`：同一行里只要有一个标签已居中（带胶囊底的激活项），其余等高标签一并居中——解决「发布」居中而「喜欢/收藏」仍贴顶；
   - `centerNarrowPillClusters`：窄胶囊（≤140）内多段文字（标签+计数）按联合包围盒整体水平居中。
-  三个 pass 在 `buildScreen` 与保留态画板两条路径都执行，并各自 try/catch，单个失败不阻断建板。
+  三个 pass 在 `buildScreen` 路径各自独立 try/catch、单个失败不阻断建板；保留态路径当时为裸调用、仅共用外层 try/catch，并非各自独立 try/catch（此表述于 2026-12-12 独立复核时订正；保留态已在文末「生成器保留态路径补齐」一节改为逐条独立 try/catch）。
 - **全量重建**：三端 108 块画板按最新抓取规格整体重建（02=36 / 03=36 / 04=36，无重复板），节点 id 全部刷新；重建时若后处理被沙盒字体限制跳过，再用 MCP 补齐（本次补 396 处垂直居中 + 256 处同行对齐 + 38 处窄胶囊簇居中）。
 - **巡检补规则**（`audit-figma-design.js`）：新增 `label-vcenter`——同父容器内等高文字（含单元格单文字、胶囊内水平居中文字）`textAlignVertical ≠ CENTER` 即违规；头像/徽标单字、被图片覆盖的文字跳过。
 - **复核（重建后 108 板）**：`label-vcenter` **0**；`我的瞬间` 发布标签与喜欢/收藏同一字形中心线；总违规 309（`hardcoded-color` 108、`tab-row-baseline` 65、`card-chip-edge` 45、`nav-item-indent` 34、`header-center` 21、`safe-area-bottom` 12、`card-text-overflow` 11、`pill-bg-translucent` 9、`text-overflow-box` 2、`card-text-edge` 2）。
@@ -2352,7 +2352,7 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 
 - **生成器修复**（`scripts/design-kit/figma-runtime.js`）：在 `buildScreen` 与保留态画板两条路径各以独立 try/catch 新增三个后处理，与画布侧同一套规则（`.workwork/review/fix-rules-r2.md` R4/R5/R6）逐条对齐；坐标一律算绝对坐标，文字字形优先 `absoluteRenderBounds`、缺失时用 `absoluteBoundingBox`。三个函数全部定义在顶层（R1/R2/R3 同区，`centerAvatarInitials` 之后、`isCustomizedFrame` 之前），不进入任何函数体——避免上一轮「函数误嵌 `applySafeTopInset` 导致从未执行」的坑重演：
   - `alignHeaderAxis`（R4 页头标题与返回/动作按钮同轴）：页头区域（相对画板顶 y<160）左上角（相对 x≤90）的圆形按钮为候选（FRAME/ELLIPSE，或圆角 ≥10 的矩形；边长 30~54、宽高差 ≤6，取最靠左者），标题为节点高 20~40 的单行文字（在按钮右侧、页头带内，字号最大优先）；单行时标题字形中心 y 对齐按钮中心 y，两行块（标题下相邻小字行：字号 < 标题−3、|Δx| ≤36、距标题字形顶 ≤44）时整块（标题字形顶至副标题字形底）中心对齐。仅当偏差 >2（且 ≤40 防误配）时平移标题 y（两行一起移），按钮不动、标题横向不动（居中页与左对齐页都不改 x）。
-  - `alignNavItems`（R5 导航项同基准）：「图标+文字」项按图标贴在文字左侧同行配对（图标 FRAME/VECTOR 边长 ≤24，文字字形高 10~20、节点高 10~30、单行；图标中心与文字字形中心差 ≤10，间隙（文字字形左−图标右）∈ [-2,60]，贪心按间隙最小唯一配对）；组按左缘基准聚类（文字字形左缘与图标左缘距组首项各 ≤48）再按纵向行距 >68 切分小节，页头品牌区（相对画板顶 y<64）不入组。组内图标左缘、文字字形左缘各自与组内中位数偏差 >2（且 ≤60）的项才平移（图标、文字各按自身基准回位），胶囊底/指示条/Dock 底不动；只有 2 项、或组包围盒中心与画板中心偏差 ≤2（整体对称居中）的组跳过。底部 Dock 的图标在文字上方不配对、横排项左缘间距 >48 不成组，不会被误拉到同一基准。
+  - `alignNavItems`（R5 导航项同基准）：「图标+文字」项按图标贴在文字左侧同行配对（图标 FRAME/VECTOR 边长 ≤24，文字字形高 10~20、节点高 10~30、单行；图标中心与文字字形中心差 ≤10，间隙（文字字形左−图标右）∈ [-2,60]，贪心按间隙最小唯一配对）；组按左缘基准聚类（文字字形左缘与图标左缘距组首项各 ≤48）再按纵向行距 >68 切分小节，页头品牌区（相对画板顶 y<64）不入组。组内图标左缘、文字字形左缘各自与组内中位数偏差 >2（且 ≤60）的项才平移（图标、文字各按自身基准回位），胶囊底/指示条/Dock 底不动；只有 2 项、或组包围盒中心与画板中心偏差 ≤2（整体对称居中）的组跳过。底部 Dock 的图标在文字上方不配对、横排项左缘间距 >48 不成组，不会被误拉到同一基准。（注：组按左缘基准聚类的口径已由本节「聚类修正（追加）」取代——现聚类主键为文字左缘、图标不参与聚类。）
   - `alignRowBaselines`（R6 同行标签基线一致）：同一 y 带（字形中心差 ≤4）内 ≥3 段单行文字（节点高 10~30）为一行，各段字形底边与行中位数偏差 >2 时平移文字 y 回位（偏差 ≤8 才移，胶囊底不动，胶囊内文字与相邻文字共用同一基线）；纯数字单段（徽标「6」之类，只含数字与常见符号）剔除、不参与行基线（成组时归 R1）。
 - **性能**：字形盒每屏只取一次——R4/R5/R6 共用 `axisGlyphData` 缓存（按 `frame.id` 失效，入口遍历一次文本与图标并各取一次盒）；任一 pass 平移节点时同步更新缓存盒，后续 pass 读到的是当前绝对位置。本地用 mock 节点测过位移与缓存（页头单行/两行块平移、侧栏偏离项回中位数、纯数字剔除、同屏多次调用字形盒只读一次，13 项断言通过；mock 脚本在 `.workwork/`，不入库）；`node --check` 对 `figma-runtime.js` 与重打包后的 `code.js` 均通过。
 - **与巡检的对应关系**（`scripts/design-kit/audit-figma-design.js`）：
@@ -2372,8 +2372,8 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   - 其余为个别画板的自定义色，无精确 token 匹配。
 - **生成器修复**（`scripts/design-kit/figma-runtime.js`）：新增顶层函数 `normalizeUnboundColors(frame)`，在 `buildScreen` 与保留态画板两条路径各以独立 try/catch 调用，与 R4/R5/R6 同区、定义在顶层，不嵌入任何函数体（避免上一轮 pass 误嵌空转的坑重演）；规则与画布侧规则书（fix-rules-r3.md R7）同口径：
   - R7-A 图标白底清除：FRAME 且 clipsContent、宽高均 ≤32、恰 1 个未绑定 SOLID `#ffffff` 填充、含 VECTOR/FRAME 子节点 → `fills = []`；不改尺寸与子节点；
-  - R7-B 精确匹配才绑定：其余未绑定 SOLID 填充按 round(c*255) 转 `#rrggbb`（与巡检 `hardcoded-color` 同口径），与 `SPEC.tokenColors` 某值逐位相同才用 `figma.variables.setBoundVariableForPaint` 绑定对应变量并回写 fills；同一 hex 对应多个 token 时按 tokenColors 顺序取第一个（确定性口径）；近色与无 token 色（如 `#c31e4b` / `#888888`）一律不动，只计入函数返回 stats 的 unmatched；
-  - 本 pass 只处理 fills（R7 统计口径即填充），strokes 不在本次范围内；已绑定的 paint 跳过，不重置重绑。
+  - R7-B 精确匹配才绑定：其余未绑定 SOLID 填充按 round(c*255) 转 `#rrggbb`（与巡检 `hardcoded-color` 同口径），与 `SPEC.tokenColors` 某值逐位相同才用 `figma.variables.setBoundVariableForPaint` 绑定对应变量并回写 fills；同一 hex 对应多个 token 时按 tokenColors 顺序取第一个（确定性口径）；近色与无 token 色（如 `#c31e4b` / `#888888`）一律不动，只计入函数返回 stats 的 unmatched；（注：近色口径已由本节「追加口径（复核补正）」「追加口径（描边扩展）」「追加口径（近色补两条）」取代——`#c31e4b` 现经近色映射绑定 `status-danger`，`#888888` 仍按已知例外保留未绑定，详见追加口径。）
+  - 本 pass 只处理 fills（R7 统计口径即填充），strokes 不在本次范围内；已绑定的 paint 跳过，不重置重绑。（注：strokes 已由本节「追加口径（描边扩展）」纳入同口径治理，本句为修正前口径。）
 - **验证**：本地 mock 节点实测通过（图标白底清除、非图标白填充绑定、精确色绑定、`#c31e4b` 近色与 `#888888` 不动、已绑定跳过；mock 脚本在 worktree `.workwork/`，不入库）；`node --check` 对 `figma-runtime.js` 与重打包后的 `code.js` 均通过；`docs/design-kit/figma-plugin/code.js` 已由 `build-figma-plugin.mjs` 重打包。
 - **存量**：本次仅生成器侧落地（只改仓库、不碰 Figma 文件）；画布存量由按页子代理以同一规则执行，未匹配颜色按「颜色 × 处数」清单交 lead 定映射或例外。
 - **追加口径（复核补正）**：宽高均 >32 且 ≤64 的大白底图标 FRAME（36×48 地图选点针、40×40 群组图标，白底是视觉组成部分）改为绑定 `surface-primary`（颜色不变）、不清空，≤32 仍按 R7-A 清空；近色映射 `NEAR_COLOR_MAP` 只保留 `#c31e4b` → `status-danger`（绑定后保留原 fill 的 opacity）；`#888888` 为 svgColorHex 兜底色（BadgeBg 底），设计系统暂无中性徽标底 token，暂不绑定、按已知例外保留未绑定，表外未匹配色（如 `#4c82f7` 等单例）仍不动并计入 unmatched。
@@ -2390,6 +2390,13 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   - `solidifyTranslucentPills(frame)`（R11，口径已改）：RECTANGLE（圆角 ≥6、高 16~28、宽 24~220）SOLID 填充 opacity 在 0.3~0.8 且内含反白文字（字面亮度 >0.75）时，不再做成不透明（那会破坏图上玻璃徽标的设计语言，落地未绑定色还会引入 `hardcoded-color`）：fill 已绑定变量且变量名匹配 /scrim|overlay/（玻璃/遮罩 token）→ 跳过，半透明即设计意图；其余已绑变量同样不改绑；未绑定的半透明底 → 绑定 `surface-media-scrim-strong` 并保留原 paint.opacity（如 0.549），不改不透明、不写死颜色；目标变量不存在时原样跳过（本轮不走「绑定后仍不可读 → 落不透明」的极端路径）。白字保持不动。
 - **验证**：本地 mock 节点实测通过（Dock 上移 34px 且 Home Indicator/全屏背景不动、desktop 不生效、输入条底栏不动仅内容上移、卡片正文 HEIGHT 换行与仍溢出时 ENDING 截断、右上角文字内距归一且胶囊内文字不动、R11 已绑玻璃变量跳过、未绑定绑 `surface-media-scrim-strong` 且保留原 opacity、目标变量缺失时不写死色、深色文字不动（23 项断言）；mock 脚本在 worktree `.workwork/`，不入库）；`node --check` 对 `figma-runtime.js` 与重打包后的 `code.js` 均通过；`docs/design-kit/figma-plugin/code.js` 已由 `build-figma-plugin.mjs` 重打包。
 - **存量**：本次仅生成器侧落地（只改仓库、不碰 Figma 文件）；画布存量由按页代理以同一规则书（fix-rules-r4.md）另行修正。
+
+## 生成器保留态路径补齐（独立 try/catch 与缺失 pass） · 2026-12-12
+
+- **问题**（独立复核）：保留态路径中 `centerBoxedLabels` / `alignRowLabels` / `centerNarrowPillClusters` / `lowerHeaderBackdrops` 为裸调用（仅共用外层 try/catch），任一抛错会跳过后续全部 pass；且缺失 `clampPillsInsideCards`、`insetBoxedText` 两个 pass，与 `buildScreen` 路径的 18 条逐条独立 try/catch 不一致。
+- **修复**（`scripts/design-kit/figma-runtime.js`）：保留态路径改为与 `buildScreen` 完全同序的 18 条 pass（`applySafeTopInset` 沿用第 4 步条件调用并包独立 try/catch，其余 17 条逐条独立 try/catch），补入 `clampPillsInsideCards`（`lowerHeaderBackdrops` 之后）与 `insetBoxedText`（`normalizeRowTextInset` 之后），顺序以 `buildScreen` 现有顺序为准。
+- **验证**：已重打包 `docs/design-kit/figma-plugin/code.js`（`build-figma-plugin.mjs`），`node --check` 对 `figma-runtime.js` 与 `code.js` 均通过；仅改仓库、不碰 Figma 画布。
+- **订正**：上文「行内标签垂直居中（胶囊 / 表头）+ 全量重建」节关于保留态三函数「各自 try/catch」的表述与当时事实不符，已在该节订正；`alignNavItems` 聚类旧口径与 R7 近色/描边旧口径已分别标注由本节各「追加」口径取代，不再并存两说。
 
 
 
