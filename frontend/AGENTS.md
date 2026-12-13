@@ -105,8 +105,7 @@ bash scripts/browser-qa.sh --base http://localhost:8889 --mobile
 沙盒/受限环境两个坑：
 1. 脚本按 `command -v agent-browser` 找二进制，沙盒内可能解析到绕过 wrapper 的裸
    二进制（socket 目录不可写直接全 FAIL）——用 `AB=~/.local/bin/agent-browser`
-   前缀显式指到 wrapper；被拦后按现行方案对该命令申请 `danger-full-access`
-   （提权原生启动；插件有意不放行 `~/.agent-browser`）；
+   前缀显式指到 wrapper；被拦后按现行方案对该命令按当前 harness 的提权语义申请提权（DSH/Codex 为 `danger-full-access`）原生启动；插件有意不放行 `~/.agent-browser`）；
 2. qa 会话是独立 `--session` 实例、自带独立临时 profile，与既有
    会话无 profile 冲突；`close --all` 属红线禁止（会关掉全机所有会话，wrapper 会直接
    拦截并给出正确指引）。浏览器起不来时先 `agent-browser session list` 复查残留，
