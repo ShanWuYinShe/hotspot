@@ -204,7 +204,7 @@ fun AdminTagsScreen(onBack: () -> Unit) {
 private fun TagRow(item: AdminTagItem, onSetBan: () -> Unit) {
     val colors = HotSpotTheme.colors
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.sm2), // 外层 ListGroup 8 + 内层 8 = 16
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

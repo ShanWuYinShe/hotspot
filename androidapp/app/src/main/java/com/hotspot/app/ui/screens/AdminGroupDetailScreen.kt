@@ -283,7 +283,7 @@ fun AdminGroupDetailScreen(groupId: String, onBack: () -> Unit) {
                                         )
                                         else -> shownMembers.forEachIndexed { index, member ->
                                             Row(
-                                                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+                                                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.sm2), // 外层 ListGroup 8 + 内层 8 = 16
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 Avatar(
@@ -379,7 +379,7 @@ private fun SectionLabel(text: String) {
 private fun InfoRow(label: String, value: String) {
     val colors = HotSpotTheme.colors
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.sm2), // 外层 ListGroup 8 + 内层 8 = 16
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

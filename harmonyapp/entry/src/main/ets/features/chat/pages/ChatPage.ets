@@ -1094,7 +1094,7 @@ export struct ChatPage {
               .fontColor(this.getCurrentThemePalette().textTertiary)
           }
           .width('100%')
-          .padding({ left: DesignConstants.SPACING.MD, right: DesignConstants.SPACING.MD, top: DesignConstants.SPACING.SM, bottom: DesignConstants.SPACING.SM })
+          .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG, top: DesignConstants.SPACING.SM, bottom: DesignConstants.SPACING.SM })
         }
       }, (c: MentionCandidate) => c.id)
     }

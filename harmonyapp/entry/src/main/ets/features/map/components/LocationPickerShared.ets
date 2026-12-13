@@ -152,8 +152,8 @@ export function TopBar(props: TopBarProps) {
   }
   .width('100%')
   .padding({
-    left: DesignConstants.SPACING.MD,
-    right: DesignConstants.SPACING.MD,
+    left: DesignConstants.SPACING.LG,
+    right: DesignConstants.SPACING.LG,
     top: SafeAreaUtils.resolveTopPadding(props.safeAreaTop, DesignConstants.SPACING.XS)
   })
   .hitTestBehavior(HitTestMode.Default)
@@ -197,7 +197,7 @@ export function FilterMenuItem(props: FilterMenuItemProps) {
     }
     .width('100%')
     .height(DesignConstants.COMPONENT.SHEET_ACTION_HEIGHT)
-    .padding({ left: DesignConstants.SPACING.MD, right: DesignConstants.SPACING.MD })
+    .padding({ left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM }) // 外层面板 8 + 内层 8 = 16
     .justifyContent(FlexAlign.Center)
     .alignItems(VerticalAlign.Center)
     .backgroundColor(props.active
@@ -280,7 +280,7 @@ export function FilterDropdownPanel(props: FilterPanelProps) {
       }
       .width('100%')
       .height(DesignConstants.COMPONENT.SHEET_ACTION_HEIGHT)
-      .padding({ left: DesignConstants.SPACING.MD, right: DesignConstants.SPACING.MD })
+      .padding({ left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM }) // 外层面板 8 + 内层 8 = 16
       .alignItems(VerticalAlign.Center)
       .borderRadius(DesignConstants.RADIUS.LG)
       .accessibilityText('回到浏览锚点')
@@ -498,8 +498,8 @@ export struct SearchPanel {
                     }
                     .width('100%')
                     .padding({
-                      left: DesignConstants.SPACING.MD,
-                      right: DesignConstants.SPACING.MD,
+                      left: DesignConstants.SPACING.LG,
+                      right: DesignConstants.SPACING.LG,
                       top: DesignConstants.SPACING.MD,
                       bottom: DesignConstants.SPACING.MD
                     })
@@ -737,8 +737,8 @@ export struct MainPanel {
                     }
                     .width('100%')
                     .padding({
-                      left: DesignConstants.SPACING.MD,
-                      right: DesignConstants.SPACING.MD,
+                      left: DesignConstants.SPACING.LG,
+                      right: DesignConstants.SPACING.LG,
                       top: DesignConstants.SPACING.MD,
                       bottom: DesignConstants.SPACING.MD
                     })

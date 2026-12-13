@@ -479,7 +479,7 @@ private fun NotificationRow(item: NotifyItem, onClick: () -> Unit) {
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
             .background(if (item.isRead) colors.surface else colors.accentSoftBg)
             .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.md, vertical = Spacing.md2),
+            .padding(horizontal = Spacing.lg, vertical = Spacing.md2),
         verticalAlignment = Alignment.Top,
     ) {
         Box {
@@ -708,7 +708,7 @@ private fun AnnouncementCard(announcement: SystemAnnouncementItem) {
         else -> "通知"
     }
     SystemCard(
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.md),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.lg),
         modifier = if (actionUrl.isNotBlank()) Modifier.clickable { openAction() } else Modifier,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

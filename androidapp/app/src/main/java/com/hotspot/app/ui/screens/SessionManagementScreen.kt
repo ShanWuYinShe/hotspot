@@ -210,7 +210,7 @@ private fun SessionCard(item: SessionItem, onRevoke: () -> Unit) {
     val colors = HotSpotTheme.colors
     SystemCard(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(Spacing.md),
+        contentPadding = PaddingValues(Spacing.lg),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

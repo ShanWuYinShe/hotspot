@@ -248,7 +248,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(Spacing.lg))
             SettingsSectionTitle(title = "账号信息", subtitle = "当前登录的账号信息与个人主页入口")
             Spacer(Modifier.height(Spacing.sm))
-            SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+            SystemCard(contentPadding = PaddingValues(Spacing.lg)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -307,7 +307,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(Spacing.xl))
             SettingsSectionTitle(title = "通知偏好", subtitle = "管理新消息、互动提及与关注流的系统提醒方式")
             Spacer(Modifier.height(Spacing.sm))
-            SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+            SystemCard(contentPadding = PaddingValues(Spacing.lg)) {
                 Text(
                     text = "附近新瞬间通知",
                     style = MaterialTheme.typography.titleSmall,
@@ -331,7 +331,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(Spacing.xl))
             SettingsSectionTitle(title = "隐私与安全", subtitle = "控制个人主页可见性、位置共享与账号保护")
             Spacer(Modifier.height(Spacing.sm))
-            SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+            SystemCard(contentPadding = PaddingValues(Spacing.lg)) {
                 Text(
                     text = "账号可见性",
                     style = MaterialTheme.typography.titleSmall,
@@ -383,7 +383,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(Spacing.xl))
             SettingsSectionTitle(title = "互动与发现", subtitle = "控制他人能否搜索到你、关注你或给你发私信")
             Spacer(Modifier.height(Spacing.sm))
-            SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+            SystemCard(contentPadding = PaddingValues(Spacing.lg)) {
                 Text(
                     text = "允许被搜索",
                     style = MaterialTheme.typography.titleSmall,
@@ -447,7 +447,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(Spacing.xl))
             SettingsSectionTitle(title = "资料展示", subtitle = "控制个人主页上哪些信息对他人可见")
             Spacer(Modifier.height(Spacing.sm))
-            SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+            SystemCard(contentPadding = PaddingValues(Spacing.lg)) {
                 VisibilityToggle(
                     title = "在线状态",
                     description = if (presenceVisible) "他人可看到你的在线状态与最近活跃时间" else "你的在线状态与最近活跃时间对他人隐藏",
@@ -612,7 +612,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(Spacing.xl))
             SettingsSectionTitle(title = "地图与位置", subtitle = "附近与发现使用的浏览锚点，可在选点页重新选择")
             Spacer(Modifier.height(Spacing.sm))
-            SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+            SystemCard(contentPadding = PaddingValues(Spacing.lg)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         painter = painterResource(R.drawable.ic_map_cta_pin),

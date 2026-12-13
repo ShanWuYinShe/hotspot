@@ -408,7 +408,7 @@ private fun AnnouncementRow(
     onDelete: () -> Unit,
 ) {
     val colors = HotSpotTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm2)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.sm2)) { // 外层 ListGroup 8 + 内层 8 = 16
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = "[" + severityLabel(item.severity) + "] " + item.title,

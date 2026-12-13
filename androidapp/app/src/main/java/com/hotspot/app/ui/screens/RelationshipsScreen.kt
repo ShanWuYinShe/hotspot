@@ -481,7 +481,7 @@ private fun BlockedRelationshipRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onOpenUser)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Avatar(name = item.user.nickname, imageUrl = item.user.avatarUrl, size = Dimens.avatarSm)
@@ -532,7 +532,7 @@ private fun RelationshipRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onOpenUser)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Avatar(name = user.user.nickname, imageUrl = user.user.avatarUrl, size = Dimens.avatarSm)

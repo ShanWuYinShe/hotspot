@@ -316,7 +316,7 @@ fun PublishScreen() {
             Spacer(Modifier.height(Spacing.lg))
             SystemCard(
                 modifier = Modifier.clickable { locationPickerOpen = true },
-                contentPadding = PaddingValues(Spacing.md),
+                contentPadding = PaddingValues(Spacing.lg),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(

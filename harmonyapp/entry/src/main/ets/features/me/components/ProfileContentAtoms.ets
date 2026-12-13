@@ -80,7 +80,7 @@ export struct ProfileMenuItem {
     }
     .width('100%')
     .padding({
-      left: DesignConstants.SPACING.MD, right: DesignConstants.SPACING.MD,
+      left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM, // 外层 ListGroup 8 + 内层 8 = 16
       top: DesignConstants.SPACING.MD, bottom: DesignConstants.SPACING.MD
     })
     // 分组语言：软岛卡内行间用 gap（ListGroup），行本身不再画底线（divider 参数保留兼容）

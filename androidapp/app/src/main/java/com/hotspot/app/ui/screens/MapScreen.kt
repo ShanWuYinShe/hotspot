@@ -237,7 +237,7 @@ fun MapScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 14.dp, end = 14.dp, top = 15.dp)
+                .padding(start = Spacing.lg, end = Spacing.lg, top = 15.dp)
                 .height(Dimens.minTouchTarget),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -205,7 +205,7 @@ fun NearbyScreen(
                 } else {
                     // 附近的人预览包一张软岛卡（对齐设计稿 87:4409 / Web ListContainer bordered），
                     // 行内不再自带横向留白，由卡片 contentPadding 统一。
-                    SystemCard(contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.xs)) {
+                    SystemCard(contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs)) {
                         Column {
                             nearbyPeople.take(4).forEach { user ->
                                 NearbyUserRow(

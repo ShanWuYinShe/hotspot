@@ -1149,8 +1149,8 @@ export struct GroupPage {
     }
     .width('100%')
     .padding({
-      left: DesignConstants.SPACING.MD,
-      right: DesignConstants.SPACING.MD,
+      left: DesignConstants.SPACING.SM, // 外层 8 + 内层 8 = 16
+      right: DesignConstants.SPACING.SM,
       top: DesignConstants.SPACING.MD,
       bottom: DesignConstants.SPACING.MD
     })
