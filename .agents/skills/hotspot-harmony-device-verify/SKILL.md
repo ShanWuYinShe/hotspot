@@ -120,7 +120,7 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 
 ### 1) 启动模拟器（无合格真机时；沙盒内直接直启）
 
-`~/.Huawei/Emulator/deployed`（实例镜像，含 `*.qcow2`/`ram.bin`）在 DSH 沙盒下已由 sandbox-extra-roots 插件放行（其他 harness 按其自身沙盒配置放行），沙盒内直接 `"$EMULATOR" -start <实例名>` 即可（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查；就绪判据以 `hdc list targets -v` 出现 `Connected` 为准，不固定等待时间）。**不要把实例克隆到 `.workwork/` 或改 `config.ini` 重定向路径**。
+`~/.Huawei/Emulator/deployed`（实例镜像，含 `*.qcow2`/`ram.bin`）按当前 harness 的沙盒目录放行配置处理（DSH 的放行清单见 `sandbox-adaptation`），沙盒内直接 `"$EMULATOR" -start <实例名>` 即可（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查；就绪判据以 `hdc list targets -v` 出现 `Connected` 为准，不固定等待时间）。**不要把实例克隆到 `.workwork/` 或改 `config.ini` 重定向路径**。
 
 - `-stop` 可能 hang，清场用 `pkill -9 -f "$EMULATOR"`。
 - 只读系统镜像在 `~/Library/Huawei/Sdk/system-image/...`，读不受限，无需搬运。

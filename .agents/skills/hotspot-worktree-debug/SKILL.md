@@ -106,7 +106,7 @@ git branch -d <分支名>
 ## worktree 内跑 Go 工具链（直接跑，含 pre-commit 门禁）
 
 `~/Library/Caches/go-build`、`~/go`（整棵：`pkg/mod`、`pkg/sumdb`、`bin`）、
-`~/Library/Application Support/go` 在 DSH 沙盒下已由 sandbox-extra-roots 插件放行（其他 harness 按其自身沙盒配置放行），worktree 内
+`~/Library/Application Support/go` 按当前 harness 的沙盒目录放行配置处理（DSH 的放行清单见 `sandbox-adaptation`），worktree 内
 `go build/vet/test`（含 `.husky/pre-commit` 钩子触发的门禁）直接跑即可，**不要 `export GOCACHE/GOMODCACHE`**。
 若报 EPERM，把报错目录加进当前 harness 的沙盒放行配置（DSH 的写法见 `sandbox-adaptation` skill）。
 
@@ -141,7 +141,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --force-rec
 
 ## worktree 内跑鸿蒙 hvigor（直接跑，DSH 沙盒环境）
 
-`~/.hvigor`、`~/.ohpm`、`~/.npm` 在 DSH 沙盒下已由 sandbox-extra-roots 插件放行（其他 harness 按其自身沙盒配置放行），worktree 内
+`~/.hvigor`、`~/.ohpm`、`~/.npm` 按当前 harness 的沙盒目录放行配置处理（DSH 的放行清单见 `sandbox-adaptation`），worktree 内
 hvigorw 构建（含 `.husky/pre-commit` 钩子触发的 harmonyapp 门禁）直接跑即可，
 **不要 `export HVIGOR_USER_HOME`/`npm_config_cache` 重定向**。若报 EPERM，把报错目录
 加进当前 harness 的沙盒放行配置（DSH 的写法见 `sandbox-adaptation` skill）。
