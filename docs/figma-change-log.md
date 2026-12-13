@@ -2444,3 +2444,10 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 
 
 
+
+## 平板首页品牌区间隙统一 8px · 2026-12-13
+
+- **背景**：口径冲突裁定（复核报告 `impl-overlap-qa.md` #12 待确认条）。三端首页品牌行 Logo→HotSpot 字形左缘间隙实测（Figma MCP `use_figma` 只读量测，坐标相对画板）：桌面端胶囊 `品牌标志 / BrandLogo`（x=20、w=149）内 Logo x=33 w=24、文字 x=65、折叠图标 x=141 w=14，间隙 8.0px（桌面 36 板胶囊一致）；移动端首页 Logo x=16 w=26、文字 x=50，间隙 8.0px；平板端首页（834 板，独立节点非胶囊组件）Logo x=16 w=28、文字 x=54，间隙 10.0px，为三端唯一离群。实现同口径：桌面 `DesktopLayout.svelte:278` `gap-2`、移动 `HomeMobile.svelte:28` `gap-2` 均为 8px，平板 `HomeTablet.svelte:29` 写死 `gap-2.5`（10px）——根因是平板首页组件独立拼品牌行时抄了 `BrandLockup` 的 `gap-2.5`，非响应式断点导致（`TabletLayout.svelte` 本身无品牌行）。
+- **裁定**：以多数端 + 品牌行组件契约（8px）为准，设计稿与实现两侧同改。登录/注册/分享落地页的居中 `BrandLockup` 字标间隙 10px（三端画布与实现一致，属另一表面契约）不在本次范围，不动。
+- **画布修改**（Figma MCP）：`03 · 平板端 Tablet` 页共 36 板，仅「首页信息流 · /」（1301:5646）1 板含该品牌行；文字节点 1301:5649 左移 2px（x 54→52），间隙 10→8px；Logo、右侧控件、分段器位置不变。已存版本里程碑（file_version_id=2432293812845930019，标题「平板品牌区间隙统一 8px（rb-brand-tablet）」）。
+- **实现修改**：`frontend/src/components/home/tablet/HomeTablet.svelte:29` `gap-2.5` → `gap-2`，与桌面/移动品牌行一致。生成器屏幕由 DOM capture 生成（`build-design-spec.mjs`），实现修复后重建即为 8px，不另改生成器（桌面品牌行已有 `alignBrandRow` pass 锁定 8px 口径）。

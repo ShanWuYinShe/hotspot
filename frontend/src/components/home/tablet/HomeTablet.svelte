@@ -26,7 +26,7 @@
 	<div class="w-full bg-surface-page/80 backdrop-blur-md sticky top-0 z-20 pb-3 pt-2">
 		<div class="w-full max-w-4xl md:max-w-5xl mx-auto px-4">
 			<div class="flex items-center justify-between py-2">
-				<div class="flex items-center gap-2.5">
+				<div class="flex items-center gap-2">
 					<img src={imgHotSpot} decoding="async" alt="HotSpot" class="size-7 rounded-full object-cover shadow-xs" />
 					<span class="text-lg font-bold tracking-tight text-text-primary">HotSpot</span>
 				</div>
