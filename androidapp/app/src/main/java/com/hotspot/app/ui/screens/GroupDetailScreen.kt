@@ -1580,7 +1580,7 @@ private fun GroupHeaderCard(group: GroupItem) {
                     text = firstTag,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .padding(start = Spacing.lg2),
+                        .padding(start = Spacing.lg),
                 )
             }
         }
@@ -1589,7 +1589,7 @@ private fun GroupHeaderCard(group: GroupItem) {
                 .fillMaxWidth()
                 .height(GroupNameBandHeight)
                 .background(colors.surface)
-                .padding(horizontal = Spacing.lg2),
+                .padding(horizontal = Spacing.lg),
             contentAlignment = Alignment.CenterStart,
         ) {
             Text(

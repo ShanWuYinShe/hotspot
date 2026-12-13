@@ -514,7 +514,7 @@ export struct CreateMomentPage {
               // ==================== 发布位置 ====================
               Column() {
                 SystemCard({
-                  cardPadding: DesignConstants.SPACING.MD,
+                  cardPadding: DesignConstants.SPACING.LG,
                   showBorder: false
                 }) {
                 Row({ space: DesignConstants.SPACING.SM }) {

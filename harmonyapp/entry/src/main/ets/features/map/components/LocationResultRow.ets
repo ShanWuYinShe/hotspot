@@ -46,8 +46,8 @@ export struct LocationResultRow {
     }
     .width('100%')
     .padding({
-      left: DesignConstants.SPACING.MD,
-      right: DesignConstants.SPACING.MD,
+      left: DesignConstants.SPACING.LG,
+      right: DesignConstants.SPACING.LG,
       top: DesignConstants.SPACING.MD,
       bottom: DesignConstants.SPACING.MD
     })

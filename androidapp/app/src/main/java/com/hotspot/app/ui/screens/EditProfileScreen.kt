@@ -178,7 +178,7 @@ fun EditProfileScreen(onBack: () -> Unit) {
         ) {
             Spacer(Modifier.height(Spacing.xs))
             // 头像卡
-            SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+            SystemCard(contentPadding = PaddingValues(Spacing.lg)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box {
                         Avatar(

@@ -1403,14 +1403,14 @@ private fun MentionCandidatePanel(
             text = "选择要 @ 的成员" + if (query.keyword.isBlank()) "" else "（" + query.keyword + "）",
             style = MaterialTheme.typography.labelSmall,
             color = colors.textSecondary,
-            modifier = Modifier.padding(horizontal = Spacing.md2, vertical = Spacing.xs),
+            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
         )
         candidates.forEach { member ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onPick(member) }
-                    .padding(horizontal = Spacing.md2, vertical = Spacing.sm),
+                    .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Avatar(

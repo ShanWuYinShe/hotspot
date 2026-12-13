@@ -706,7 +706,7 @@ private fun AdminRow(
     val colors = HotSpotTheme.colors
     val hasAll = item.permissions.contains("*")
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.sm2), // 外层 ListGroup 8 + 内层 8 = 16
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Avatar(name = item.user.nickname, imageUrl = item.user.avatarUrl, size = Dimens.avatarSm)
@@ -753,7 +753,7 @@ private fun RoleRow(
     onDelete: () -> Unit,
 ) {
     val colors = HotSpotTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm2)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.sm2)) { // 外层 ListGroup 8 + 内层 8 = 16
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = role.name,
@@ -806,7 +806,7 @@ private fun RoleRow(
 @Composable
 private fun PermissionRow(permission: AdminPermissionItem) {
     val colors = HotSpotTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm2)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.sm2)) { // 外层 ListGroup 8 + 内层 8 = 16
         Text(
             text = permission.key,
             style = MaterialTheme.typography.bodyLarge,

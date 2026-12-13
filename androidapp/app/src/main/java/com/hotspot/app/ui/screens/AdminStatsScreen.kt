@@ -354,7 +354,7 @@ fun AdminStatsScreen(onBack: () -> Unit) {
                                                             drilldownGroupId = item.objectId
                                                         }
                                                     }
-                                                    .padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+                                                    .padding(horizontal = Spacing.sm, vertical = Spacing.sm2), // 外层 ListGroup 8 + 内层 8 = 16
                                             ) {
                                                 Text(
                                                     text = item.title.ifBlank { item.objectId },
@@ -494,7 +494,7 @@ private fun TrendChart(
 private fun PlaceRow(rank: Int, place: AdminPlaceRankItem) {
     val colors = HotSpotTheme.colors
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.sm2), // 外层 ListGroup 8 + 内层 8 = 16
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -537,7 +537,7 @@ private fun RegionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+            .padding(horizontal = Spacing.sm, vertical = Spacing.sm2), // 外层 ListGroup 8 + 内层 8 = 16
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

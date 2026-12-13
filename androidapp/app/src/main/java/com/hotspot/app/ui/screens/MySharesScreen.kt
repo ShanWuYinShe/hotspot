@@ -225,7 +225,7 @@ fun MySharesScreen(onBack: () -> Unit) {
 @Composable
 private fun ShareCard(item: ShareListItem, onCopy: () -> Unit, onRevoke: () -> Unit) {
     val colors = HotSpotTheme.colors
-    SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+    SystemCard(contentPadding = PaddingValues(Spacing.lg)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Badge(text = shareTypeLabel(item.shareType), tone = BadgeTone.NEUTRAL)
             Spacer(Modifier.padding(horizontal = Spacing.xs))

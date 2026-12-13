@@ -484,8 +484,8 @@ export struct MyReportsPage {
     .alignItems(HorizontalAlign.Start)
     .width('100%')
     .padding({
-      left: DesignConstants.SPACING.LG,
-      right: DesignConstants.SPACING.LG,
+      left: DesignConstants.SPACING.SM, // 外层 ListGroup 8 + 内层 8 = 16
+      right: DesignConstants.SPACING.SM,
       top: DesignConstants.SPACING.MD,
       bottom: DesignConstants.SPACING.MD
     })

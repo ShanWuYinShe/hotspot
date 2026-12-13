@@ -181,7 +181,7 @@ fun MeGroupsScreen(
             )
             if (invites.isNotEmpty()) {
                 Spacer(Modifier.height(Spacing.md))
-                SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+                SystemCard(contentPadding = PaddingValues(Spacing.lg)) {
                     Text(
                         text = "入群邀请（" + invites.size + "）",
                         style = MaterialTheme.typography.titleSmall,
@@ -260,7 +260,7 @@ fun MeGroupsScreen(
             }
             if (applications.isNotEmpty()) {
                 Spacer(Modifier.height(Spacing.md))
-                SystemCard(contentPadding = PaddingValues(Spacing.md)) {
+                SystemCard(contentPadding = PaddingValues(Spacing.lg)) {
                     Text(
                         text = "我的入群申请（" + applications.size + "）",
                         style = MaterialTheme.typography.titleSmall,

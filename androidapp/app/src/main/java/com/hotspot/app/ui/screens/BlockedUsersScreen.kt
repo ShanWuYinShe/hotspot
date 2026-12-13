@@ -229,7 +229,7 @@ private fun BlockedUserRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onOpen)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm2),
+            .padding(horizontal = Spacing.sm, vertical = Spacing.sm2), // 外层 ListGroup 8 + 内层 8 = 16
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Avatar(name = item.user.nickname, imageUrl = item.user.avatarUrl, size = Dimens.avatarSm)

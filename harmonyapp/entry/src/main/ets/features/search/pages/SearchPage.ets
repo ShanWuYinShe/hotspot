@@ -1249,8 +1249,8 @@ export struct SearchPage {
     }
     .width('100%')
     .padding({
-      left: DesignConstants.SPACING.LG,
-      right: DesignConstants.SPACING.LG,
+      left: DesignConstants.SPACING.SM, // 外层 ListGroup 8 + 内层 8 = 16
+      right: DesignConstants.SPACING.SM,
       top: DesignConstants.SPACING.MD2,
       bottom: DesignConstants.SPACING.MD2
     })
@@ -1324,8 +1324,8 @@ export struct SearchPage {
     }
     .width('100%')
     .padding({
-      left: DesignConstants.SPACING.LG,
-      right: DesignConstants.SPACING.LG,
+      left: DesignConstants.SPACING.SM, // 外层 ListGroup 8 + 内层 8 = 16
+      right: DesignConstants.SPACING.SM,
       top: DesignConstants.SPACING.MD2,
       bottom: DesignConstants.SPACING.MD2
     })
@@ -1357,8 +1357,8 @@ export struct SearchPage {
     }
     .width('100%')
     .padding({
-      left: DesignConstants.SPACING.LG,
-      right: DesignConstants.SPACING.LG,
+      left: DesignConstants.SPACING.SM, // 外层 ListGroup 8 + 内层 8 = 16
+      right: DesignConstants.SPACING.SM,
       top: DesignConstants.SPACING.MD,
       bottom: DesignConstants.SPACING.MD
     })
@@ -1377,7 +1377,7 @@ export struct SearchPage {
             ListGroup() {
               ForEach(this.recentSearches, (item: string, index: number) => {
                 if (index > 0) {
-                  ListRowDivider({ startMargin: DesignConstants.SPACING.LG })
+                  ListRowDivider({ startMargin: DesignConstants.SPACING.SM }) // 与发现行首列对齐：外层 8 + 内层 8 = 16
                 }
                 this.buildDiscoveryRecentRow(item)
               }, (item: string) => `recent-${item}`)

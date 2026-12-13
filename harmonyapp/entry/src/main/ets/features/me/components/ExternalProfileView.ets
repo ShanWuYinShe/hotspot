@@ -522,8 +522,8 @@ export struct ExternalProfileView {
       .fontColor(this.getPalette().textSecondary)
       .width('100%')
       .padding({
-        left: DesignConstants.SPACING.MD,
-        right: DesignConstants.SPACING.MD,
+        left: DesignConstants.SPACING.LG,
+        right: DesignConstants.SPACING.LG,
         top: DesignConstants.SPACING.SM,
         bottom: DesignConstants.SPACING.SM
       })
@@ -575,8 +575,8 @@ export struct ExternalProfileView {
             }
             .width('100%')
             .padding({
-              left: DesignConstants.SPACING.MD,
-              right: DesignConstants.SPACING.MD,
+              left: DesignConstants.SPACING.LG,
+              right: DesignConstants.SPACING.LG,
               top: DesignConstants.SPACING.SM,
               bottom: DesignConstants.SPACING.SM
             })

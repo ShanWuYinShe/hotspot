@@ -943,7 +943,7 @@ private fun CollectionNote(text: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(AppShapes.card)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm)
+            .padding(horizontal = Spacing.lg, vertical = Spacing.sm)
             .background(colors.subtle),
     )
 }
