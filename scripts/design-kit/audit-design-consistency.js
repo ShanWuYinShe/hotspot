@@ -38,9 +38,11 @@ var INTEGRATED_ROUTES = [
   // 平板/桌面渲染 ProfilePage（integrated 变体，但平板及以上基线同为 20px），
   // 因此 /me 三端基线都是 20，不列入本清单。
 ];
+// 路由提取：屏名形如「名称  ·  /path」；深色对照稿为「名称  ·  /path  ·  inkwash-dark」，
+// 故按「以 / 开头的片段」取路由，避免把模式后缀当成路由。
 function routeOf(screenName) {
-  var parts = String(screenName).split('·');
-  return parts.length > 1 ? parts[parts.length - 1].trim() : '';
+  var m = String(screenName).match(/\/[^\s·]*/);
+  return m ? m[0] : '';
 }
 function isIntegratedRoute(route) {
   if (!route) return false;

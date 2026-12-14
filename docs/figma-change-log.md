@@ -2986,3 +2986,23 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   消息/附近顶级页标题实测为 20vp。
 - **教训**：改一端的档位后，**三端与技能文档必须一并复核** —— 本轮就是「Web 已改、鸿蒙未改、
   三份 skill 仍写着旧口径」的滞后被跨端门禁一次抓出来。
+
+## 深色 9 屏对照稿：inkwash-dark 补稿（§9 第 5 步）· 2026-12-15 05:40
+
+- **可行性探针**：Figma 插件 API **支持** `node.setExplicitVariableModeForCollection(collectionId, modeId)`；
+  本文件变量集合为 **HotSpot Tokens**，6 个模式 id：vibrant-light `5:0` / vibrant-dark `5:1` /
+  forest-light `5:2` / forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`；
+  功能页此前 108 屏全部解析为 `5:0`（vibrant-light），与 §4.5 的结论一致。
+- **改动（画布）**：为 **首页信息流 / 瞬间详情 / 通知中心 × 移动 / 平板 / 桌面** 共 9 屏各克隆一份，
+  切到 `5:5`（inkwash-dark），置于同端页面右列与浅色原板同行（浅/深横向对照），
+  命名为 `「<原名>  ·  inkwash-dark」`。实测换肤生效：底色 `#EFF3F9` → `#181A1C`、
+  正文转暖白 `#EAE6DA`、徽标转暖橙 `#DF7F6A`（inkwash 暖色系）；截图导出核对（深/浅同构对照）。
+- **改动（门禁）**：`audit-design-consistency.js` 的 `routeOf()` 改为按「以 / 开头的片段」取路由，
+  以吃下「…  ·  /path  ·  inkwash-dark」的命名；否则模式后缀会被当成路由。
+- **基线刷新**：画布直遍历基线更新为 **117 屏 / 5679 文本 / 1048 圆**（108→117、5153→5679、899→1048），
+  刻度外字号仍为 **0**、低于 14px 的头像首字仍为 **0**；全量门禁 **violations 0 / warnings 41**。
+- **一次自纠（务必记住）**：清理遗留克隆时按「mode = inkwash-dark」全局筛选，**误删了 01 设计规范页的
+  `mode/inkwash-dark` 色卡**（该卡本身就在 dark 模式下）—— 已按原位 (1400, 180) 与尺寸 250×210，
+  以 `mode/inkwash-light` 为模板克隆 + 切模式 + 改标题文案（「inkwash · light」→「inkwash · dark」）还原，
+  01 页 6 张模式卡已复验齐全（x = 0/280/560/840/1120/1400，模式 5:0~5:5）。
+  **教训：按模式/属性筛选节点做删除时，必须同时限定页与命名，不能只按属性值全局删。**
