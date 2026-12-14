@@ -2826,3 +2826,25 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   **超时自动选中「改设计稿 44→48」但未经确认**，故暂缓，方案与执行口径记在 10.4 第 1 条。
 - **教训**：口径类统计（数量、众数、占比）**必须用画布直遍历**；
   带 depth 的导出缓存只能用来**定位节点**，不能用来**计数**。
+
+## 安卓头像首字改为随直径缩放（补齐三端最后破口）· 2026-12-15 02:00
+
+- **问题**：`androidapp/.../ui/components/Avatar.kt` 的首字固定 `MaterialTheme.typography.titleMedium`
+  （= `FontSize.md` = 14sp），**不随头像直径放大** —— 80dp 大头像下首字占比只有 17.5%，
+  而 Web / 鸿蒙是 42%。鸿蒙注释写明了 14 的来源（「Android 固定 titleMedium 14 —— 小头像不缩到不可读」），
+  即「下限」被继承了、「比例」一直没同步，安卓是三端最后一个破口。
+- **口径统一**：首字 = **max(下限 14, 直径 × 比例 0.42)**，与另两端及设计稿（88px 圆内 36px）一致。
+- **改动**：
+  - token 走生成链路（AGENTS.md：Android 设计 token 不手写）：`scripts/design-tokens/gen-android.mjs`
+    新增 `AVATAR_SPEC`（`--cst-avatar-initial-min/ratio`），产出 `design-tokens.json.avatar` 与
+    `Tokens.Avatar.initialMin / initialRatio`；`frontend/scripts/check-cross-platform-android.mjs`
+    同步覆盖该组（CSS ↔ JSON ↔ Tokens.kt 三段比对）；
+  - `Avatar.kt`：首字改为 `avatarInitialFontSizeSp(直径) = max(initialMin, 直径 × initialRatio)`，
+    lineHeight 取 1.5 倍（与 titleMedium 的 21/14 同比），并抽出纯函数便于单测；
+  - `frontend/scripts/check-cross-platform-avatar.mjs`：安卓段由「固定 titleMedium」改为
+    「必须用 Tokens.Avatar.initialMin / initialRatio 且按直径缩放」，并校验 token 真实取值。
+- **验证**：新增 `AvatarInitialFontSizeTest`（3 条：22/32/33dp→14sp、40dp→16.8sp、48dp→20.16sp、
+  80dp→33.6sp、NaN→14sp）；`./gradlew assembleDebug testDebugUnitTest` BUILD SUCCESSFUL，
+  全量 **132 条单测 0 失败**；门禁反向验证（把公式改回固定 14sp）立即报红 2 条。
+- **未做视觉验证**：安卓端未上真机/模拟器 —— 首字只在图片缺失/失败的兜底态可见，
+  本机 dev 栈后端不健康无法造出该状态；取值口径由单测 + 双门禁锁定。

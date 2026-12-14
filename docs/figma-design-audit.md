@@ -513,9 +513,13 @@ python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.j
 
 | 端 | 首字字号公式 | 最小头像档 | 该档首字 |
 |---|---|---|---|
-| Web | `px × 0.42`（**无下限**） | `AVATAR_SIZES.xs = 20` | **8.4px** ❌ |
+| Web | `max(--cst-avatar-initial-min = 14px, px × --cst-avatar-initial-ratio = 0.42)` | `AVATAR_SIZES.xs = 20` | 14px ✅ |
 | 鸿蒙 | `max(FONT.SIZE.MD = 14, px × COMPONENT.ICON_GLYPH_RATIO = 0.42)` | `AVATAR_SIZE.XXS = 22` | 14vp ✅ |
-| Android | 固定 `MaterialTheme.typography.titleMedium`（= `FontSize.md` = 14sp） | `Dimens.avatarSm = 40dp` | 14sp ✅ |
+| Android | `max(Tokens.Avatar.initialMin = 14, 直径 × Tokens.Avatar.initialRatio = 0.42)` | `Dimens.avatarXxs = 22dp` | 14sp ✅ |
+
+> 三端口径在 2026-12-15 全部对齐（见 10.6）：Web 补下限、鸿蒙本来就合规、
+> **Android 此前固定 titleMedium 14sp 不随直径放大**（80dp 头像下首字占比 17.5%，是最后那个破口），
+> 现已改为按比例缩放，且下限/比例改由 **Web CSS token 生成**（`--cst-avatar-initial-*` → `Tokens.Avatar`）。
 
 **Web 是三端唯一没有下限的一端**，设计稿的 8.4px 忠实记录了 Web 的行为；鸿蒙注释已写明口径
 （「字号最小 14（Android 固定 titleMedium 14 —— 小头像不缩到不可读）」）。
@@ -573,8 +577,33 @@ python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.j
    两边**各有对方没有的档位**：设计稿的 34（嵌套内芯）、72、88 在实现里没有；
    实现的 22/32/40/52/68/96 设计稿没用齐。
    此前「收敛到 28/36/44/64」的结论**只统计了 28~64 区间、且只认 `cornerRadius ≥ 100` 的圆**，结论作废（见 4.3）。
-3. **Android 首字固定 14sp 不随比例放大**：80dp 大头像下首字占比 17.5%（Web/鸿蒙为 42%），
-   本轮只保证「下限」三端一致，比例差留待 Android 侧单独收敛。
+3. ~~**Android 首字固定 14sp 不随比例放大**~~ ✅ **已修（见 10.6）**：改为
+   `max(Tokens.Avatar.initialMin, 直径 × Tokens.Avatar.initialRatio)`，80dp 头像首字由 14sp → 33.6sp。
+
+### 10.6 Android 首字改为随直径缩放（已修 · 补齐三端最后破口）
+
+- **问题**：安卓 `Avatar.kt` 的首字固定 `MaterialTheme.typography.titleMedium`（= `FontSize.md` = 14sp），
+  **不随头像直径放大** —— 80dp 大头像下首字占比只有 17.5%，而 Web / 鸿蒙是 42%。
+  鸿蒙的注释写明了 14 的来源（「Android 固定 titleMedium 14 —— 小头像不缩到不可读」），
+  也就是说「下限」被继承了、「比例」一直没同步，安卓成了三端最后一个破口。
+- **口径**：与另两端统一为 **首字 = max(下限 14, 直径 × 比例 0.42)**；
+  设计稿也支持该口径（88px 圆内首字 36px ≈ 0.42×88）。
+- **改动**
+  - **token 走生成链路**（AGENTS.md：Android 设计 token 不手写）：
+    `scripts/design-tokens/gen-android.mjs` 新增 `AVATAR_SPEC`（`--cst-avatar-initial-min/ratio`），
+    产出 `design-tokens.json.avatar` 与 `Tokens.Avatar.initialMin / initialRatio`；
+    `frontend/scripts/check-cross-platform-android.mjs` 同步覆盖该组（CSS ↔ JSON ↔ Tokens.kt 三段）。
+  - `Avatar.kt`：首字字号改为 `avatarInitialFontSizeSp(直径) = max(initialMin, 直径 × initialRatio)`，
+    lineHeight 取 1.5 倍（与 titleMedium 的 21/14 同比）；抽出纯函数便于单测。
+  - `frontend/scripts/check-cross-platform-avatar.mjs`：安卓段由「固定 titleMedium」改为
+    「必须用 `Tokens.Avatar.initialMin / initialRatio` 且按直径缩放」，并校验 token 真实取值。
+- **验证**
+  - 新增 `AvatarInitialFontSizeTest`（3 条）：22/32/33dp → 14sp、40dp → 16.8sp、48dp → 20.16sp、
+    80dp → 33.6sp、NaN → 14sp；
+  - `./gradlew assembleDebug testDebugUnitTest`：**BUILD SUCCESSFUL**，全量 **132 条单测 0 失败**；
+  - 门禁反向验证：把安卓公式改回固定 14sp，`check-cross-platform-avatar.mjs` 立即报红 2 条。
+- **未做视觉验证**：安卓端真机/模拟器未跑（首字只在图片缺失/失败的兜底态可见，
+  且本机 dev 栈后端不健康，无法造出该状态）。取值口径已由单测 + 双门禁锁定。
 
 ### 10.5 方法论教训（本轮踩坑，必记）
 
