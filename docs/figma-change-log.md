@@ -2773,7 +2773,7 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   `AVATAR_SIZES.xs = 20` 档渲染 **8.4px**；鸿蒙 `SystemAvatar.ets` 已是
   `max(FONT.SIZE.MD = 14, size × ICON_GLYPH_RATIO = 0.42)`、安卓 `Avatar.kt` 固定 `titleMedium`（14sp）
   —— **Web 是三端唯一破口**，设计稿忠实记录了 8.4px。
-- **设计稿实测**（画布直遍历 108 屏 / 5153 文本 / 899 圆）：圆内首字 252 个节点，
+- **设计稿实测**（画布直遍历 108 屏 / 5153 文本 / 899 圆）：圆内首字共 **260** 个节点，
   其中 20px 圆内 8px 共 31 个、24px 圆内 10px 共 25 个、36px 圆内 16px 2 个、44px 圆内 16px 9 个
   —— 全稿低于 10px 的文本 22 个，全部是 20px 圆内的 8px 首字。截图确认 20px 圆内「夜 / 大」不可读。
 - **改动**：
@@ -2789,7 +2789,10 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
     C6 `avatar-initial-too-small`（<14px 违规）、C7 `avatar-initial-size-mixed`（同直径混档警告）；
     `FONT_SCALE` 移除 8；直径统计带 28~64 → 20~96；圆形判定补「圆角 ≈ 半边长」写法。
 - **验证**：画布直遍历全量门禁 **violations 0 / warnings 45**；截图复核（附近瞬间 20px 圆首字由不可读变为清晰）；
-  `bun run check` 全绿（svelte-check 0 error）；`Avatar.test.ts` 6 条通过（新增 1 条断言下限接线）。
+  `bun run check` 全绿（svelte-check 0 error）；`Avatar.test.ts` 6 条通过（新增 1 条断言下限接线）；
+  `bun run build` 产物中确认 `--cst-avatar-initial-min:.875rem` 已输出（`--text-md` 因 `@theme inline` 不输出，故未采用）。
+  **未做视觉验证**：Web 端 20px 圆内 14px 首字未在浏览器里看过 —— 本机 dev 栈后端不健康（8888 → 502/503），
+  验证只到「token 已接线 + 单测断言 + 构建产物含该变量」这一层。
 - **未修（需产品决策）**：
   1. 44px 圆首字 18/20 混档 40 处（附近的人 / 附近枢纽）——两端实现都用 48px 头像
      （Web `UserCard size={48}`、鸿蒙 `buildCardCenter AVATAR_SIZE.MEDIUM=48`），
