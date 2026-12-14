@@ -2747,6 +2747,25 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   不能只按画布几何（高度/覆盖率）判断。同一个「实底」在两个组件里是两种设计语言。
   本轮我按几何一刀切，误伤了 3 处；靠读实现源码才纠正回来。
 
+## 客户端对齐：鸿蒙顶部压图遮罩改为贴合内容 · 2026-12-14
+
+- **问题**：用户反馈「卡片上模板太大，图片都被黑色模板盖住了」。审计定位到根因在**鸿蒙客户端**：
+  整卡图卡的顶部遮罩是固定 `MEDIA_SCRIM_TOP_HEIGHT = 128`（对齐 web 早期标定值），
+  而 Web（贴合作者行 + 末尾 20px 渐隐）与 Android（48/72dp 局部遮罩）都随内容走。
+  128vp 在 232vp 高的手机卡上占 55%，与底部 58% 遮罩相加超出卡高，照片上半部被压黑。
+- **改法**：
+  - `CardScrimTop` 改为 **@BuilderParam 内容包裹**：渐变贴合作者行，末尾 `MEDIA_SCRIM_TOP_FADE`（20vp）渐隐；
+    实底覆盖作者行全高（0~0.62），与 web「实底铺满文字区 + 末尾 20px 渐隐」同构；
+  - `MEDIA_SCRIM_TOP_HEIGHT`（128）删除，替换为 `MEDIA_SCRIM_TOP_FADE: 20`；
+  - `NearbyImageCard` 顶部无压图文字（角标自带底色），移除整幅顶部遮罩（web MomentCard 亦无）；
+  - 底部遮罩比例（58%/62%）按口径保留不动。
+- **门禁**：新增 `scripts/design-kit/check-cross-platform-scrim.mjs`（只读），检查
+  「顶部遮罩不得是固定大高度」等 5 项；main 上报 3 处（问题存在），本分支 0 违规。
+  支持 `--root=<dir>` 以便在 worktree 上验证。
+- **验证**：本机未安装 HarmonyOS API 20 SDK，hvigor 无法编译（`DEVECO_SDK_HOME` 指向的
+  SDK 缺 api 目录），故以括号配平校验 + 逐行人工复核替代；真机截图待补。
+- **版本**：分支 `feat/scrim-content-fit`（worktree `.agents/worktrees/feat/scrim-content-fit`）。
+
 
 ## 头像首字字号可读下限统一 · 2026-12-15 00:55
 

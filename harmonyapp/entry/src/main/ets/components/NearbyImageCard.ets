@@ -8,7 +8,7 @@ import { DEFAULT_RESOLVED_THEME_ID, KEY_RESOLVED_THEME_ID } from '../core/theme/
 import { AppIcon } from './SystemIcon';
 import { curves } from '@kit.ArkUI';
 import { LucideIcon } from '../components/LucideIcon';
-import { CardScrimTop, CardScrimBottom, CardFallbackBackground } from './media/MediaOverlay';
+import { CardScrimBottom, CardFallbackBackground } from './media/MediaOverlay';
 
 @Builder
 function emptyNearbyCardSlot() {
@@ -304,9 +304,10 @@ export struct NearbyImageCard {
 
       if (this.mediaOverlay) {
         if (this.hasMedia()) {
-          // 顶/底遮罩（纯装饰，不拦截触摸）；fallback 不用白字遮罩（BRIEF 例外）
+          // 仅底部遮罩（纯装饰，不拦截触摸）；fallback 不用白字遮罩（BRIEF 例外）。
+          // 顶部不再铺固定 128vp 遮罩：本卡顶部没有压图文字（角标自带底色），
+          // 整幅顶部遮罩只会把照片上半部压暗；web MomentCard 亦无顶部遮罩。
           Column() {
-            CardScrimTop()
             Blank()
             CardScrimBottom({ heightRatio: '62%' })
           }

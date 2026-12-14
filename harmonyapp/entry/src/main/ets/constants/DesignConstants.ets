@@ -481,8 +481,11 @@ export interface LayoutSystem {
   MIN_HIT_TARGET: number;
   /** 统计标签列宽（60，对齐前端明细标签列） */
   LABEL_WIDTH: number;
-  /** R2 整卡图片卡：顶部遮罩高度（对齐 web 128px；作者行时间行 37~52px 覆盖需要） */
-  MEDIA_SCRIM_TOP_HEIGHT: number;
+  /**
+   * 整卡图片卡：顶部遮罩渐隐尾巴高度（作者行下方的渐隐带，对齐 web pb-5 = 20px）。
+   * 顶部遮罩本身改为贴合内容（见 MediaOverlay.ets / CardScrimTop），不再有固定总高。
+   */
+  MEDIA_SCRIM_TOP_FADE: number;
   /** R2 整卡图片卡：底部遮罩高度比例（对齐 web ~58% 卡高） */
   MEDIA_SCRIM_BOTTOM_HEIGHT_RATIO: number;
   /** 会话列表行尾未读徽章直径（对齐前端 size-5=20px） */
@@ -847,8 +850,10 @@ const LAYOUT: LayoutSystem = {
   PAGE_HEADER_ROW_HEIGHT: 52,
   MIN_HIT_TARGET: 44,
   LABEL_WIDTH: 60,
-  // ===== R2 整卡图片卡遮罩几何（对齐 web：顶 128px、底 58%/62% 卡高）=====
-  MEDIA_SCRIM_TOP_HEIGHT: 128,
+  // ===== 整卡图片卡遮罩几何 =====
+  // 顶部：贴合作者行（行高 32 + 渐隐尾巴 20 = 52，对齐 web 52px / Android 48~72dp）
+  MEDIA_SCRIM_TOP_FADE: 20,
+  // 底部：按卡高比例（58% / 62%），对齐 web 与 Android
   MEDIA_SCRIM_BOTTOM_HEIGHT_RATIO: 0.58,
   /** 会话列表行尾未读徽章直径（对齐前端 size-5=20px） */
   UNREAD_BADGE_SIZE: 20,
