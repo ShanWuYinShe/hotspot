@@ -33,6 +33,15 @@ describe('Avatar', () => {
 		expect(wrapper.style.height).toBe('3rem');
 	});
 
+	it('首字字号有 14px 可读下限（对齐鸿蒙 FONT.SIZE.MD / Android titleMedium）', () => {
+		const { container } = render(Avatar, { props: { name: '鹿鸣', size: 20 } });
+		const placeholder = container.querySelector('span') as HTMLElement;
+		const style = placeholder.getAttribute('style') ?? '';
+		// xs(20) 档按比例应为 8.4px，必须被 14px 下限兜住
+		expect(style).toContain('max(var(--cst-avatar-initial-min)');
+		expect(style).toContain('var(--cst-avatar-initial-ratio)');
+	});
+
 	it('外层容器不带 overflow-hidden，内层裁剪层持有 overflow-hidden 保护角标不被裁切', () => {
 		const { container } = render(Avatar, { props: { name: '测试', size: 44 } });
 		const wrapper = container.firstElementChild as HTMLElement;

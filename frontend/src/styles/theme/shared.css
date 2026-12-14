@@ -35,6 +35,16 @@
   --cst-border-width-heavy: 3px;
 }
 
+/* ── Avatar placeholder initial ──────────────────────────────────────
+   头像占位首字字号 = 直径 × 0.42，但不得低于可读下限 14px：
+   鸿蒙 FONT.SIZE.MD 与 Android titleMedium 同为 14（小头像不缩到不可读），
+   Web 此前无下限，xs(20) 档渲染 8.4px（低于全站最小字号 --text-xxs 10px）。
+   三端由 scripts/check-cross-platform-avatar.mjs 强制一致。 */
+:root {
+  --cst-avatar-initial-min: 0.875rem;   /* 14px @16 */
+  --cst-avatar-initial-ratio: 0.42;     /* 首字直径比 */
+}
+
 /* ── System rhythm and interaction tokens ─────────────────────────── */
 :root {
   --cst-motion-instant: 100ms;

@@ -6,23 +6,37 @@
 //   C2 头像离群 avatar-diameter-outlier  圆形头像直径在本端出现 ≤2 次 → 警告
 //   C3 圆角离群 radius-off-scale    矩形圆角不在圆角刻度上（圆形按半径≈半宽排除）→ 警告
 //   C4 页头标题 title-size-mixed    同端内页头标题字号与本端众数不一致 → 警告
+//   C5 最小字号 font-too-small       文本字号 < 10px（= 全站最小字号 --text-xxs）→ 违规
+//   C6 头像首字 avatar-initial-too-small  圆形头像内首字 < 14px（三端可读下限）→ 违规
+//   C7 头像首字混档 avatar-initial-size-mixed  同一直径头像出现多种首字字号 → 警告
 //
 // 阈值取自 docs/figma-design-audit.md 与 docs/design-system.md 的实测口径。
 // 返回值：{ summary, violations, warnings }
 // ============================================================================
-var FONT_SCALE = [8, 10, 11, 12, 14, 15, 16, 18, 20, 24, 30, 32, 36];
+var FONT_SCALE = [10, 11, 12, 14, 15, 16, 18, 20, 24, 30, 32, 36];
 var RADIUS_SCALE = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 28];
-var AVATAR_MIN = 28, AVATAR_MAX = 64;
+// 头像直径统计带：20~96（16~18 为状态点/图标，不算头像；此前 28~64 会漏掉 xs/sm 档）
+var AVATAR_MIN = 20, AVATAR_MAX = 96;
+// 全站最小字号 10px（= 前端 --text-xxs / 鸿蒙 FONT.SIZE.XS2）
+var MIN_FONT_PX = 10;
+// 头像首字可读下限 14px（= 鸿蒙 FONT.SIZE.MD / Android titleMedium；见 check-cross-platform-avatar.mjs）
+var AVATAR_INITIAL_MIN_PX = 14;
 
 function round1(v) { return Math.round(v * 10) / 10; }
 function inScale(v, arr) {
   for (var i = 0; i < arr.length; i++) if (Math.abs(v - arr[i]) < 0.01) return true;
   return false;
 }
+// 圆形判定：全圆角哨兵值（cornerRadius >= 100，常见 9999）或「圆角 ≈ 半边长」的等效写法
+function isCircleShape(n) {
+  if (n.type !== 'RECTANGLE' && n.type !== 'FRAME' && n.type !== 'ELLIPSE') return false;
+  if (typeof n.cornerRadius !== 'number') return false;
+  if (n.width < 8 || n.height < 8) return false;
+  if (Math.abs(n.width - n.height) >= 2) return false;
+  return n.cornerRadius >= 100 || Math.abs(n.cornerRadius * 2 - Math.min(n.width, n.height)) <= 2;
+}
 function isCircle(n) {
-  if (n.type !== 'RECTANGLE' && n.type !== 'FRAME') return false;
-  if (typeof n.cornerRadius !== 'number' || n.cornerRadius < 100) return false;
-  return Math.abs(n.width - n.height) < 2 && n.width >= AVATAR_MIN && n.width <= AVATAR_MAX;
+  return isCircleShape(n) && n.width >= AVATAR_MIN && n.width <= AVATAR_MAX;
 }
 
 var pages = figma.root.children.filter(function (p) { return p.type === 'PAGE' && p.name.indexOf('01 ') !== 0; });
@@ -41,6 +55,7 @@ for (var pi = 0; pi < pages.length; pi++) {
   var pageTitles = [];
   var pageCircles = [];
   var pageRadiusBad = [];
+  var pageInitial = {};
 
   for (var fi = 0; fi < tops.length; fi++) {
     var fr = tops[fi];
@@ -59,11 +74,19 @@ for (var pi = 0; pi < pages.length; pi++) {
           if (s.trim()) {
             stats.texts++;
             var fs = typeof k.fontSize === 'number' ? k.fontSize : null;
+            // C5 最小字号：低于全站最小字号（10px）不可读
+            if (fs !== null && fs < MIN_FONT_PX - 0.01) {
+              violations.push({
+                rule: 'font-too-small', page: page.name, screen: screenName, nodeId: k.id,
+                fontSize: round1(fs), text: s.slice(0, 14),
+                hint: '字号低于全站最小字号 10px（--text-xxs / 鸿蒙 FONT.SIZE.XS2），不可读'
+              });
+            }
             if (fs !== null && !inScale(fs, FONT_SCALE)) {
               violations.push({
                 rule: 'font-off-scale', page: page.name, screen: screenName, nodeId: k.id,
                 fontSize: round1(fs), text: s.slice(0, 14),
-                hint: '字号不在设计刻度（8/10/11/12/14/15/16/18/20/24/30/32/36）上，多为缩放残留'
+                hint: '字号不在设计刻度（10/11/12/14/15/16/18/20/24/30/32/36）上，多为缩放残留'
               });
             }
             // 页头标题：绝对 y < 160、字号 ≥15、文案与屏名首段匹配
@@ -76,6 +99,26 @@ for (var pi = 0; pi < pages.length; pi++) {
           pageDiam[d] = (pageDiam[d] || 0) + 1;
           pageCircles.push({ nodeId: k.id, d: d, screen: screenName });
           stats.circles++;
+          // C6/C7 头像首字：圆内文本的字号下限与同直径一致性
+          if (k.children) {
+            for (var ci2 = 0; ci2 < k.children.length; ci2++) {
+              var ct = k.children[ci2];
+              if (ct.type !== 'TEXT') continue;
+              var cfs = typeof ct.fontSize === 'number' ? ct.fontSize : null;
+              if (cfs === null) continue;
+              var cstr = String(ct.characters || '');
+              if (!cstr.trim()) continue;
+              if (cfs < AVATAR_INITIAL_MIN_PX - 0.01) {
+                violations.push({
+                  rule: 'avatar-initial-too-small', page: page.name, screen: screenName, nodeId: ct.id,
+                  diameter: d, fontSize: round1(cfs), text: cstr.slice(0, 8),
+                  hint: '头像首字低于 14px 可读下限（鸿蒙 FONT.SIZE.MD / Android titleMedium 同口径）'
+                });
+              }
+              if (!pageInitial[d]) pageInitial[d] = [];
+              pageInitial[d].push({ fs: round1(cfs), nodeId: ct.id, screen: screenName, text: cstr.slice(0, 8) });
+            }
+          }
         } else if (k.type === 'RECTANGLE' && typeof k.cornerRadius === 'number' && k.cornerRadius >= 4) {
           stats.rects++;
           var r = k.cornerRadius;
@@ -100,6 +143,26 @@ for (var pi = 0; pi < pages.length; pi++) {
   }
 
   for (var wi2 = 0; wi2 < pageRadiusBad.length; wi2++) warnings.push(pageRadiusBad[wi2]);
+
+  // C7 同一直径头像出现多种首字字号 → 警告（列出非众数的那部分）
+  for (var dkey in pageInitial) {
+    var list = pageInitial[dkey];
+    if (list.length < 2) continue;
+    var fcount = {};
+    for (var fi3 = 0; fi3 < list.length; fi3++) fcount[list[fi3].fs] = (fcount[list[fi3].fs] || 0) + 1;
+    var modeFs = null, modeN = 0;
+    for (var k2 in fcount) if (fcount[k2] > modeN) { modeN = fcount[k2]; modeFs = parseFloat(k2); }
+    for (var li = 0; li < list.length; li++) {
+      if (Math.abs(list[li].fs - modeFs) > 0.01) {
+        warnings.push({
+          rule: 'avatar-initial-size-mixed', page: page.name, screen: list[li].screen,
+          nodeId: list[li].nodeId, diameter: parseInt(dkey, 10), fontSize: list[li].fs,
+          modeFontSize: modeFs, text: list[li].text,
+          hint: '同一直径 ' + dkey + 'px 的头像首字有多种字号（众数 ' + modeFs + '）；建议统一到 max(14, 直径×0.42) 档位值'
+        });
+      }
+    }
+  }
 
   for (var ci = 0; ci < pageCircles.length; ci++) {
     var c = pageCircles[ci];

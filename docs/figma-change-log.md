@@ -2746,3 +2746,40 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **教训**：给「批量视觉修正」定规则前，必须先按**实现侧的组件语义**分类（贴合条 vs 封面渐变），
   不能只按画布几何（高度/覆盖率）判断。同一个「实底」在两个组件里是两种设计语言。
   本轮我按几何一刀切，误伤了 3 处；靠读实现源码才纠正回来。
+
+
+## 头像首字字号可读下限统一 · 2026-12-15 00:55
+
+- **问题（实测源码）**：Web `components/shared/Avatar.svelte` 首字字号 = `px × 0.42` **无下限**，
+  `AVATAR_SIZES.xs = 20` 档渲染 **8.4px**；鸿蒙 `SystemAvatar.ets` 已是
+  `max(FONT.SIZE.MD = 14, size × ICON_GLYPH_RATIO = 0.42)`、安卓 `Avatar.kt` 固定 `titleMedium`（14sp）
+  —— **Web 是三端唯一破口**，设计稿忠实记录了 8.4px。
+- **设计稿实测**（画布直遍历 108 屏 / 5153 文本 / 899 圆）：圆内首字 252 个节点，
+  其中 20px 圆内 8px 共 31 个、24px 圆内 10px 共 25 个、36px 圆内 16px 2 个、44px 圆内 16px 9 个
+  —— 全稿低于 10px 的文本 22 个，全部是 20px 圆内的 8px 首字。截图确认 20px 圆内「夜 / 大」不可读。
+- **改动**：
+  - Web：`shared.css` 新增 `--cst-avatar-initial-min: 0.875rem` / `--cst-avatar-initial-ratio: 0.42`；
+    `Avatar.svelte` 首字改为 `max(var(--cst-avatar-initial-min), calc(var(--cst-avatar-initial-ratio) × 直径/16 × 1rem))`。
+    鸿蒙 / 安卓无需改动。
+  - 设计稿：**67 个节点**（20px 圆 8→14 共 31；24px 圆 10→14 共 25；36px 圆 16→15 共 2；44px 圆 16→18 共 9）。
+    写画布用远程 MCP `use_figma`，逐节点 `loadFontAsync(node.fontName)` 后改 `fontSize`，0 错误。
+- **门禁**：
+  - 新增 `frontend/scripts/check-cross-platform-avatar.mjs`：断言三端首字下限 14px、比例 0.42 一致，
+    并回查 `--text-md` / `FONT.SIZE.MD` / `FontSize.md` 的真实取值；接入 `bun run check:theme`，支持 `--root=<dir>`。
+  - `scripts/design-kit/audit-design-consistency.js` 新增 C5 `font-too-small`（<10px 违规）、
+    C6 `avatar-initial-too-small`（<14px 违规）、C7 `avatar-initial-size-mixed`（同直径混档警告）；
+    `FONT_SCALE` 移除 8；直径统计带 28~64 → 20~96；圆形判定补「圆角 ≈ 半边长」写法。
+- **验证**：画布直遍历全量门禁 **violations 0 / warnings 45**；截图复核（附近瞬间 20px 圆首字由不可读变为清晰）；
+  `bun run check` 全绿（svelte-check 0 error）；`Avatar.test.ts` 6 条通过（新增 1 条断言下限接线）。
+- **未修（需产品决策）**：
+  1. 44px 圆首字 18/20 混档 40 处（附近的人 / 附近枢纽）——两端实现都用 48px 头像
+     （Web `UserCard size={48}`、鸿蒙 `buildCardCenter AVATAR_SIZE.MEDIUM=48`），
+     是**设计稿把圆画成 44**而非字写大；两案（改稿 44→48 / 改端 48→44）待拍板。
+  2. 头像直径阶梯整体与三端实现不一致（设计稿 16 档 vs 实现 4~5 档），
+     此前「收敛到 28/36/44/64」的统计口径漏档，**结论作废需重做**。
+  3. 安卓首字固定 14sp 不随比例放大（80dp 头像下占比 17.5% vs Web/鸿蒙 42%）。
+- **方法论教训（务必记住）**：**插件导出的带 depth 节点树会漏节点** —— 本轮用 `depth:4` 缓存统计出的
+  头像节点数（20px 圆 9、24px 圆 13、36px 圆 23、44px 圆 88）比画布直遍历真值（31 / 25 / 41 / 111）**少近一半**，
+  第一批只改了 33 个节点、靠门禁才发现还有 34 个漏网。
+  我曾用「同一画板 depth 4/6/8/12 抓取节点数相同」判定「depth 不截断」，**该结论只在浅层画板成立**。
+  **凡「全量统计」结论必须以画布直遍历为准，带 depth 的导出缓存只能用于定位，不能用于计数。**
