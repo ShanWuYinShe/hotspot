@@ -38,6 +38,19 @@ function isCircleShape(n) {
 function isCircle(n) {
   return isCircleShape(n) && n.width >= AVATAR_MIN && n.width <= AVATAR_MAX;
 }
+// 真头像 = 圆内含首字占位文本节点。
+// 画布直遍历实测：全稿 985 个圆形节点里只有 260 个圆内含首字（真头像），
+// 8 个含图片/大图位，其余 717 个是状态点/装饰环/纯底色圆 —— 把它们当头像计会污染直径档位判断。
+function isAvatarCircle(n) {
+  if (!isCircle(n)) return false;
+  var kids = n.children;
+  if (!kids) return false;
+  for (var i = 0; i < kids.length; i++) {
+    var c = kids[i];
+    if (c.type === 'TEXT' && String(c.characters || '').trim()) return true;
+  }
+  return false;
+}
 
 var pages = figma.root.children.filter(function (p) { return p.type === 'PAGE' && p.name.indexOf('01 ') !== 0; });
 var violations = [], warnings = [];
@@ -96,9 +109,12 @@ for (var pi = 0; pi < pages.length; pi++) {
           }
         } else if (isCircle(k)) {
           var d = Math.round(k.width);
-          pageDiam[d] = (pageDiam[d] || 0) + 1;
-          pageCircles.push({ nodeId: k.id, d: d, screen: screenName });
           stats.circles++;
+          // 只有「圆内含首字」的真头像计入直径档位（装饰圆/状态点不参与）
+          if (isAvatarCircle(k)) {
+            pageDiam[d] = (pageDiam[d] || 0) + 1;
+            pageCircles.push({ nodeId: k.id, d: d, screen: screenName });
+          }
           // C6/C7 头像首字：圆内文本的字号下限与同直径一致性
           if (k.children) {
             for (var ci2 = 0; ci2 < k.children.length; ci2++) {
@@ -164,10 +180,27 @@ for (var pi = 0; pi < pages.length; pi++) {
     }
   }
 
+  // 近邻双轨：同端内两个都常用（各 >2 个真头像）且直径相差 ≤2px —— 真双轨（如 34 与 36）。
+  // 只报一次（按档位对），避免同档几十个节点刷屏。
+  var diamKeys = [];
+  for (var pk in pageDiam) diamKeys.push(parseInt(pk, 10));
+  diamKeys.sort(function (a, b) { return a - b; });
+  for (var di = 0; di + 1 < diamKeys.length; di++) {
+    var d1 = diamKeys[di], d2 = diamKeys[di + 1];
+    if (d2 - d1 > 2) continue;
+    if (pageDiam[d1] <= 2 || pageDiam[d2] <= 2) continue;
+    warnings.push({
+      rule: 'avatar-diameter-near-neighbor', page: page.name, screen: '(本端整体)',
+      nodeId: '', diameter: d1, diameter2: d2,
+      count1: pageDiam[d1], count2: pageDiam[d2],
+      hint: '同端内 ' + d1 + 'px 与 ' + d2 + 'px 两档真头像都常用（相差仅 ' + (d2 - d1) + 'px）；建议并为一档'
+    });
+  }
+
   for (var ci = 0; ci < pageCircles.length; ci++) {
     var c = pageCircles[ci];
-    // 只报「稀少且与常用档相邻（≤4px）」的直径：
-    // 28/56 这类单例角色（列表小头像、个人主页大头像）是设计意图，不应报警
+    // 只报「稀少且与常用档相邻（≤2px）」的直径：
+    // 64/88 这类单例角色（个人主页大头像）是设计意图，不应报警
     var nearCommon = false;
     for (var dk in pageDiam) {
       if (parseInt(dk, 10) !== c.d && pageDiam[dk] > 2 && Math.abs(parseInt(dk, 10) - c.d) <= 2) nearCommon = true;
@@ -203,10 +236,21 @@ var byRule = { violations: {}, warnings: {} };
 for (var vi = 0; vi < violations.length; vi++) byRule.violations[violations[vi].rule] = (byRule.violations[violations[vi].rule] || 0) + 1;
 for (var wj = 0; wj < warnings.length; wj++) byRule.warnings[warnings[wj].rule] = (byRule.warnings[warnings[wj].rule] || 0) + 1;
 
+// 报告裁剪：按规则分组，每条规则最多留 5 个样本，避免单一规则刷屏淹没其它规则
+function sampleByRule(list, perRule) {
+  var seen = {}, out = [];
+  for (var i = 0; i < list.length; i++) {
+    var r = list[i].rule || 'unknown';
+    seen[r] = (seen[r] || 0) + 1;
+    if (seen[r] <= perRule) out.push(list[i]);
+  }
+  return out;
+}
+
 return {
   summary: { pages: stats.pages, screens: stats.screens, texts: stats.texts, circles: stats.circles, rects: stats.rects,
              violations: violations.length, warnings: warnings.length,
              pass: violations.length === 0, byRule: byRule },
-  violations: violations.slice(0, 30),
-  warnings: warnings.slice(0, 30)
+  violations: sampleByRule(violations, 10),
+  warnings: sampleByRule(warnings, 5)
 };
