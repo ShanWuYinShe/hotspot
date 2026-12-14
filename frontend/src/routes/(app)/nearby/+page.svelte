@@ -134,7 +134,6 @@
 		<PageHeader
 			variant="integrated"
 			title="附近"
-			titleSize={device === 'desktop' ? 'xl' : '2xl'}
 			subtitle={locationName ? `${locationName} · 5km 内` : '5km 内 · 实时更新'}
 		>
 			{#snippet islandIcon()}

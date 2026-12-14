@@ -28,6 +28,18 @@ function inScale(v, arr) {
   return false;
 }
 // 圆形判定：全圆角哨兵值（cornerRadius >= 100，常见 9999）或「圆角 ≈ 半边长」的等效写法
+// 标题文案与屏名的相关性判定
+function isTitleLike(text, seg) {
+  var t = text.trim();
+  if (!t || !seg) return false;
+  // 单字文本（如头像首字「个」）不参与包含判定，否则会把头像首字误判成标题
+  if (t.length >= 2 && (t.indexOf(seg) >= 0 || seg.indexOf(t) >= 0)) return true;
+  var words = seg.split(/[-・\s\/]+/).filter(function (w) { return w.length >= 2; });
+  for (var i = 0; i < words.length; i++) {
+    if (t.indexOf(words[i]) >= 0) return true;
+  }
+  return false;
+}
 function isCircleShape(n) {
   if (n.type !== 'RECTANGLE' && n.type !== 'FRAME' && n.type !== 'ELLIPSE') return false;
   if (typeof n.cornerRadius !== 'number') return false;
@@ -102,8 +114,11 @@ for (var pi = 0; pi < pages.length; pi++) {
                 hint: '字号不在设计刻度（10/11/12/14/15/16/18/20/24/30/32/36）上，多为缩放残留'
               });
             }
-            // 页头标题：绝对 y < 160、字号 ≥15、文案与屏名首段匹配
-            if (ay < 160 && fs && fs >= 15 && seg && (s.indexOf(seg) >= 0 || seg.indexOf(s.trim()) >= 0)) {
+            // 页头标题：绝对 y < 160、字号 ≥15、文案与屏名首段相关
+            // 相关判定：① 直接包含 / 被包含；② 屏名按「- / · 空格」分词后，
+            // 任一 ≥2 字的词出现在标题里（如「管理后台-公告」↔「系统公告」）——
+            // 只按整串匹配会漏掉后台这批标题，标题统一类改动就守不住。
+            if (ay < 160 && fs && fs >= 15 && seg && isTitleLike(s, seg)) {
               pageTitles.push({ fs: fs, text: s.slice(0, 10), nodeId: k.id, screen: screenName, ay: round1(ay) });
             }
           }
@@ -210,6 +225,18 @@ for (var pi = 0; pi < pages.length; pi++) {
         rule: 'avatar-diameter-outlier', page: page.name, screen: c.screen, nodeId: c.nodeId,
         diameter: c.d, sameSizeInPage: pageDiam[c.d],
         hint: '该直径在本端仅出现 ≤2 次，属近邻双轨或漏改值；建议并入相邻档位'
+      });
+    }
+  }
+
+  // 页头标题必须是 20（项目基线：三端统一，见 docs/figma-design-audit.md §9 第 1 步）
+  for (var pt = 0; pt < pageTitles.length; pt++) {
+    if (Math.abs(pageTitles[pt].fs - 20) > 0.01) {
+      violations.push({
+        rule: 'title-size-not-20', page: page.name, screen: pageTitles[pt].screen,
+        nodeId: pageTitles[pt].nodeId, fontSize: round1(pageTitles[pt].fs),
+        text: pageTitles[pt].text,
+        hint: '页头标题必须为 20px（三端统一基线），当前 ' + round1(pageTitles[pt].fs)
       });
     }
   }

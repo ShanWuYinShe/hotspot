@@ -164,7 +164,6 @@
 				title={meta.title}
 				islandMeta={sectionIslandMeta}
 				maxWidth="var(--cst-content-breath)"
-				titleSize={device === 'desktop' ? 'xl' : '2xl'}
 				onBack={() => smartBack(ROUTES.me)}
 			>
 				{#snippet islandIcon()}
@@ -196,7 +195,6 @@
 				subtitle="你的公开资料、内容与关系的入口"
 				islandMeta={overviewIslandMeta}
 				maxWidth="var(--cst-content-breath)"
-				titleSize={device === 'desktop' ? 'xl' : '2xl'}
 			>
 				{#snippet islandIcon()}
 					<UserRound class="size-3.5 text-accent-default" strokeWidth={1.75} />

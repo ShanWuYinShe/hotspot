@@ -62,7 +62,7 @@ import {
 		desktopVisible = false,
 		maxWidth,
 		/** 标题字号档位（--text-* 刻度，替代内联 px：18→lg、20→xl、22/24→2xl、16→base）。 */
-		titleSize = 'lg',
+		titleSize = 'xl',
 		/** 副标题字号档位（默认 11 = xs）。 */
 		subtitleSize = 'xs',
 		/** glass：半透明毛玻璃背景（对齐 Figma nearby 页 sticky header）。 */
