@@ -1,0 +1,149 @@
+// ============================================================================
+// audit-design-consistency.js —— 设计一致性门禁（只读）
+//
+// 覆盖四类「不成体系」的问题（形状类缺陷由 audit-figma-design / audit-*-over-text 管）：
+//   C1 字号刻度 font-off-scale      字号不在设计刻度上 → 违规
+//   C2 头像离群 avatar-diameter-outlier  圆形头像直径在本端出现 ≤2 次 → 警告
+//   C3 圆角离群 radius-off-scale    矩形圆角不在圆角刻度上（圆形按半径≈半宽排除）→ 警告
+//   C4 页头标题 title-size-mixed    同端内页头标题字号与本端众数不一致 → 警告
+//
+// 阈值取自 docs/figma-design-audit.md 与 docs/design-system.md 的实测口径。
+// 返回值：{ summary, violations, warnings }
+// ============================================================================
+var FONT_SCALE = [8, 10, 11, 12, 14, 15, 16, 18, 20, 24, 30, 32, 36];
+var RADIUS_SCALE = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 28];
+var AVATAR_MIN = 28, AVATAR_MAX = 64;
+
+function round1(v) { return Math.round(v * 10) / 10; }
+function inScale(v, arr) {
+  for (var i = 0; i < arr.length; i++) if (Math.abs(v - arr[i]) < 0.01) return true;
+  return false;
+}
+function isCircle(n) {
+  if (n.type !== 'RECTANGLE' && n.type !== 'FRAME') return false;
+  if (typeof n.cornerRadius !== 'number' || n.cornerRadius < 100) return false;
+  return Math.abs(n.width - n.height) < 2 && n.width >= AVATAR_MIN && n.width <= AVATAR_MAX;
+}
+
+var pages = figma.root.children.filter(function (p) { return p.type === 'PAGE' && p.name.indexOf('01 ') !== 0; });
+var violations = [], warnings = [];
+var stats = { pages: 0, screens: 0, texts: 0, circles: 0, rects: 0 };
+
+for (var pi = 0; pi < pages.length; pi++) {
+  var page = pages[pi];
+  await figma.setCurrentPageAsync(page);
+  await page.loadAsync();
+  stats.pages++;
+  var tops = page.children.filter(function (c) {
+    return c.type === 'FRAME' || c.type === 'COMPONENT' || c.type === 'SECTION';
+  });
+  var pageDiam = {};
+  var pageTitles = [];
+  var pageCircles = [];
+  var pageRadiusBad = [];
+
+  for (var fi = 0; fi < tops.length; fi++) {
+    var fr = tops[fi];
+    stats.screens++;
+    var screenName = String(fr.name || '');
+    var seg = screenName.split('·')[0].trim();
+
+    (function scan(node, ox, oy) {
+      var kids = node.children;
+      if (!kids) return;
+      for (var i = 0; i < kids.length; i++) {
+        var k = kids[i];
+        var ax = ox + (k.x || 0), ay = oy + (k.y || 0);
+        if (k.type === 'TEXT') {
+          var s = String(k.characters || '');
+          if (s.trim()) {
+            stats.texts++;
+            var fs = typeof k.fontSize === 'number' ? k.fontSize : null;
+            if (fs !== null && !inScale(fs, FONT_SCALE)) {
+              violations.push({
+                rule: 'font-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+                fontSize: round1(fs), text: s.slice(0, 14),
+                hint: '字号不在设计刻度（8/10/11/12/14/15/16/18/20/24/30/32/36）上，多为缩放残留'
+              });
+            }
+            // 页头标题：绝对 y < 160、字号 ≥15、文案与屏名首段匹配
+            if (ay < 160 && fs && fs >= 15 && seg && (s.indexOf(seg) >= 0 || seg.indexOf(s.trim()) >= 0)) {
+              pageTitles.push({ fs: fs, text: s.slice(0, 10), nodeId: k.id, screen: screenName, ay: round1(ay) });
+            }
+          }
+        } else if (isCircle(k)) {
+          var d = Math.round(k.width);
+          pageDiam[d] = (pageDiam[d] || 0) + 1;
+          pageCircles.push({ nodeId: k.id, d: d, screen: screenName });
+          stats.circles++;
+        } else if (k.type === 'RECTANGLE' && typeof k.cornerRadius === 'number' && k.cornerRadius >= 4) {
+          stats.rects++;
+          var r = k.cornerRadius;
+          // r >= 100 是全圆角胶囊/圆形哨兵值（9999），不算圆角刻度问题
+          var isPill = r >= 100;
+          // 细条（进度条/分割条）：半径 ≈ 高度一半属圆头正确写法，不算离群
+          var isThinBar = k.height <= 8 && Math.abs(r * 2 - k.height) <= 1;
+          var looksCircle = isPill || isThinBar || Math.abs(r * 2 - Math.min(k.width, k.height)) <= 2;
+          if (!looksCircle && !inScale(r, RADIUS_SCALE)) {
+            pageRadiusBad.push({
+              rule: 'radius-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+              radius: round1(r), w: Math.round(k.width), h: Math.round(k.height),
+              hint: '圆角不在刻度（4/6/8/10/12/16/20/24/28）上'
+            });
+          }
+        }
+        if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') {
+          scan(k, ax, ay);
+        }
+      }
+    })(fr, 0, 0);
+  }
+
+  for (var wi2 = 0; wi2 < pageRadiusBad.length; wi2++) warnings.push(pageRadiusBad[wi2]);
+
+  for (var ci = 0; ci < pageCircles.length; ci++) {
+    var c = pageCircles[ci];
+    // 只报「稀少且与常用档相邻（≤4px）」的直径：
+    // 28/56 这类单例角色（列表小头像、个人主页大头像）是设计意图，不应报警
+    var nearCommon = false;
+    for (var dk in pageDiam) {
+      if (parseInt(dk, 10) !== c.d && pageDiam[dk] > 2 && Math.abs(parseInt(dk, 10) - c.d) <= 2) nearCommon = true;
+    }
+    if ((pageDiam[c.d] || 0) <= 2 && nearCommon) {
+      warnings.push({
+        rule: 'avatar-diameter-outlier', page: page.name, screen: c.screen, nodeId: c.nodeId,
+        diameter: c.d, sameSizeInPage: pageDiam[c.d],
+        hint: '该直径在本端仅出现 ≤2 次，属近邻双轨或漏改值；建议并入相邻档位'
+      });
+    }
+  }
+
+  if (pageTitles.length > 3) {
+    var fcount = {};
+    for (var ti = 0; ti < pageTitles.length; ti++) fcount[pageTitles[ti].fs] = (fcount[pageTitles[ti].fs] || 0) + 1;
+    var modeFs = null, modeN = 0;
+    for (var key in fcount) if (fcount[key] > modeN) { modeN = fcount[key]; modeFs = parseFloat(key); }
+    for (var tj = 0; tj < pageTitles.length; tj++) {
+      if (Math.abs(pageTitles[tj].fs - modeFs) > 0.01) {
+        warnings.push({
+          rule: 'title-size-mixed', page: page.name, screen: pageTitles[tj].screen,
+          nodeId: pageTitles[tj].nodeId, fontSize: round1(pageTitles[tj].fs),
+          modeFontSize: modeFs, text: pageTitles[tj].text,
+          hint: '本端页头标题众数为 ' + modeFs + '，该屏为 ' + round1(pageTitles[tj].fs)
+        });
+      }
+    }
+  }
+}
+
+var byRule = { violations: {}, warnings: {} };
+for (var vi = 0; vi < violations.length; vi++) byRule.violations[violations[vi].rule] = (byRule.violations[violations[vi].rule] || 0) + 1;
+for (var wj = 0; wj < warnings.length; wj++) byRule.warnings[warnings[wj].rule] = (byRule.warnings[warnings[wj].rule] || 0) + 1;
+
+return {
+  summary: { pages: stats.pages, screens: stats.screens, texts: stats.texts, circles: stats.circles, rects: stats.rects,
+             violations: violations.length, warnings: warnings.length,
+             pass: violations.length === 0, byRule: byRule },
+  violations: violations.slice(0, 30),
+  warnings: warnings.slice(0, 30)
+};

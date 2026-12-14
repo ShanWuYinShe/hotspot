@@ -97,3 +97,6 @@ androidapp/*.iml
 *.key
 *.p12
 *.pfx
+
+# Figma Local Bridge 运行时产物（守护进程 PID）
+scripts/design-kit/plugins/bridge/server.pid
