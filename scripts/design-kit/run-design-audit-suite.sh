@@ -1,0 +1,56 @@
+#!/bin/bash
+# ============================================================================
+# run-design-audit-suite.sh —— 设计稿门禁一键复跑（只读）
+#
+# 依次跑四条只读门禁并汇总结果；远程写通道按会话限次，脚本会先建新会话。
+# 用法：bash scripts/design-kit/run-design-audit-suite.sh <fileKey>
+# 对照基线见 docs/figma-design-audit.md 「八、回归基线」。
+# ============================================================================
+set -u
+KEY="${1:-}"
+if [ -z "$KEY" ]; then echo "用法: $0 <fileKey>"; exit 1; fi
+FMC="${FIGMA_MCP_BIN:-$HOME/.agents/bin/figma-mcp}"
+DESC='对 HotSpot 设计稿跑四条一致性/几何门禁做回归复核（徽章压字、胶囊压正文、设计一致性、图层遮挡），只读不改画布。产出面：终端报告。'
+
+python3 -c "
+import json, sys
+json.dump({'fileKey': sys.argv[1], 'description': '''$DESC'''}, open('/tmp/cs_suite.json','w'), ensure_ascii=False)
+" "$KEY"
+
+SID=""
+for i in 1 2 3 4 5; do
+  cs=$("$FMC" call create_session /tmp/cs_suite.json 2>&1)
+  SID=$(printf '%s' "$cs" | python3 -c "
+import json,sys
+try: print(json.loads(sys.stdin.read()).get('sessionId',''))
+except Exception: print('')
+")
+  [ -n "$SID" ] && break
+  echo "  session retry $i"; sleep 40
+done
+if [ -z "$SID" ]; then echo "无法建立会话，检查凭据或稍后重试"; exit 2; fi
+echo "session: $SID"
+
+FAIL=0
+run() {
+  local name=$1 file=$2
+  python3 -c "
+import json, sys
+code = open(sys.argv[1], encoding='utf-8').read()
+json.dump({'fileKey': sys.argv[2], 'sessionId': sys.argv[3], 'code': code, 'description': '回归基线：' + sys.argv[4]}, open('/tmp/suite_args.json','w'), ensure_ascii=False)
+" "$file" "$KEY" "$SID" "$name"
+  out=$(timeout 250 "$FMC" call use_figma /tmp/suite_args.json 2>&1)
+  line=$(printf '%s' "$out" | head -c 400)
+  echo "--- $name ---"
+  echo "  $line"
+  printf '%s' "$out" | grep -q '"pass":true' || FAIL=$((FAIL+1))
+}
+run badge       scripts/design-kit/audit-badge-overlap.js
+run chip        scripts/design-kit/audit-chip-over-text.js
+run consistency scripts/design-kit/audit-design-consistency.js
+run layers      scripts/design-kit/audit-layers-icons.js
+run scrim       scripts/design-kit/audit-scrim-fit.js
+
+echo
+if [ "$FAIL" -eq 0 ]; then echo "全部通过（新增违规应为 0）"; else echo "有 $FAIL 条门禁未通过"; fi
+exit $FAIL
