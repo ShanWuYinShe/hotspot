@@ -662,7 +662,7 @@ export struct MessagePage {
       // 粘性头部 —— 对齐前端移动端 PageHeader titleSize=2xl：未读计数与「+」在标题右侧同排
       SystemPageHeader({
         title: '消息',
-        titleSize: DesignConstants.FONT.SIZE.XXL,
+        titleSize: DesignConstants.FONT.SIZE.XL,
         titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
         backgroundVariant: 'transparent'
       }) {

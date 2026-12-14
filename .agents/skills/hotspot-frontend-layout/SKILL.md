@@ -26,7 +26,7 @@ description: hotspot 前端页面布局契约：StandardPageLayout / SplitPageLa
 StandardPageLayout                     # 全站唯一外层布局（components/layout/page/）
 ├── header snippet
 │   └── PageHeader                     # 三端统一页头
-│       ├── title / titleSize          # 统一档：桌面 xl(20) / 平板·移动 2xl(24)
+│       ├── title / titleSize          # 统一档：全站 xl(20)（三端一致，见 docs/figma-design-audit.md §9 第 1 步）
 │       ├── trailing snippet           # 计数、精选等右上信息
 │       └── below snippet              # 搜索框 + 分类 Tab 栏（随 header 吸顶）
 └── children                           # 正文，直接放 ContentColumn 内

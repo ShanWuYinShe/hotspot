@@ -181,7 +181,7 @@ export struct SubscriptionsPage {
       // 标题栏 —— 统一走 SystemPageHeader（居中标题 + 返回）
       SystemPageHeader({
         title: '通知偏好',
-        titleSize: DesignConstants.FONT.SIZE.XXL,
+        titleSize: DesignConstants.FONT.SIZE.XL,
         titleWeight: DesignConstants.FONT.WEIGHT.MEDIUM,
         showBackButton: true,
         onBack: () => { AppRouter.pop(); },

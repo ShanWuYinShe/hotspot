@@ -217,11 +217,11 @@ export struct NearbyPage {
         SystemPageHeader({
           title: '附近',
           subtitle: this.getLocationSubtitle(),
-          // 对齐 web nearby/+page：H1 titleSize 2xl(24)/600，位置副标题与标题同行
+          // 对齐 web nearby/+page：H1 titleSize xl(20)/600，位置副标题与标题同行
           subtitleIcon: AppIcon.LOCATION,
           subtitleCapsule: true,
           subtitleInline: true,
-          titleSize: DesignConstants.FONT.SIZE.XXL,
+          titleSize: DesignConstants.FONT.SIZE.XL,
           titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
           backgroundVariant: 'transparent'
         }) {

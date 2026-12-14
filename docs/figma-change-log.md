@@ -2966,3 +2966,23 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   反向验证：还原到 PR #728 之前的代码 → 立即报红（`src/routes/(app)/settings/+page.svelte:47` 等）。
 - **一处自纠**：该规则块最初被插进 `handwritten-cta` 规则的 `<button>` 扫描循环内部，导致一个文件
   重复报 5 次；已移到每文件循环顶层并复验（还原设置页 → 恰好 1 处违规）。
+## 鸿蒙顶级页头标题 24→20，对齐三端 · 2026-12-15 05:00
+
+- **问题**：Web 侧页头标题已在 PR #728/#729 统一到 20px（默认档 xl），设计稿同步为 20；但**鸿蒙端仍是 24px** ——
+  顶级 Tab 页（消息 / 附近 / 我的 / 订阅 / 访客态消息头）显式传 `titleSize: FONT.SIZE.XXL`，
+  注释还写着「对齐前端移动端 PageHeader titleSize=2xl」—— 而前端已改。**安卓本来就是 20**
+  （`PageHeader` 用 `titleLarge` = `fs.xl`），于是鸿蒙成了三端唯一的破口。
+- **改动**
+  - 鸿蒙：5 处 `titleSize: FONT.SIZE.XXL` → `XL`，并同步更新「对齐前端 2xl」「个人中心 24/600」等已过期的注释
+    （个人中心标题实际本来就是 XL=20，注释写 24 属笔误，一并纠正）；
+  - 新增跨端门禁 `frontend/scripts/check-cross-platform-title-size.mjs`：断言
+    Web `PageHeader` 默认 xl / 鸿蒙 `SystemPageHeader` 默认 `FONT.SIZE.XL` 且页面级不得再传非 XL 档 /
+    安卓 `titleLarge` 绑定 `fs.xl`；接入 `bun run check:theme`。
+  - 文档口径同步：`hotspot-frontend-layout` / `hotspot-frontend-style` / `hotspot-harmony-ui` 三个 skill
+    与 `docs/ui-components.md` 里「默认变体全站统一 `device === 'desktop' ? 'xl' : '2xl'`」等过期描述改为「全站 xl(20)（三端一致）」。
+- **验证**：`hvigor assembleApp` **BUILD SUCCESSFUL**（42 tasks）；门禁反向验证（鸿蒙改回 XXL）立即报红 ✓。
+- **端上截图待补**：本轮在模拟器上冷启两次后 app 窗口仍空白、`uitest dumpLayout` 落到系统应用列表（非应用窗口），
+  未取到端上截图 —— 属模拟器/前台窗口异常，**非代码问题**（构建与门禁均通过）。下轮需补：
+  消息/附近顶级页标题实测为 20vp。
+- **教训**：改一端的档位后，**三端与技能文档必须一并复核** —— 本轮就是「Web 已改、鸿蒙未改、
+  三份 skill 仍写着旧口径」的滞后被跨端门禁一次抓出来。

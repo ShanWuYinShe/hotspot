@@ -930,8 +930,8 @@ export struct ProfilePage {
                 onBack: () => { this.cancelUpgrade(); }
               })
             } else {
-              // 页头对齐 web ProfileMobile PageHeader（sticky, titleSize=2xl）：
-              // 「个人中心」24/600 leading-none，pt-2.5(10) / pb-2(8)，无返回、无 trailing。
+              // 页头对齐 web ProfileMobile PageHeader（sticky, titleSize=xl）：
+              // 「个人中心」20/600 leading-none，pt-2.5(10) / pb-2(8)，无返回、无 trailing。
               // 横向留白由 PageShellContainer gutter 提供；设置入口只在身份卡操作行
               //（Web 同款契约：同页仅一处设置入口）。
               this.buildSelfPageHeader()

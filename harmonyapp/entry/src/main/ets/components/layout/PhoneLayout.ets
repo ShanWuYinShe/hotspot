@@ -172,7 +172,7 @@ export struct PhoneLayout {
                   // 对齐 web /messages 访客态：标题仍保留在页内引导上方
                   SystemPageHeader({
                     title: '消息',
-                    titleSize: DesignConstants.FONT.SIZE.XXL,
+                    titleSize: DesignConstants.FONT.SIZE.XL,
                     titleWeight: DesignConstants.FONT.WEIGHT.SEMIBOLD,
                     backgroundVariant: 'transparent'
                   })
