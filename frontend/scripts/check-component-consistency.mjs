@@ -265,18 +265,6 @@ for (const abs of files) {
 			}
 		}
 
-		// R14 手写实底 accent 胶囊 CTA（应走 Button；派 B chip 请用 FollowButton/TagPill）
-		if (!isAllowed('handwritten-cta', file)) {
-			const re = /<button\b/g;
-			let m;
-			while ((m = re.exec(markup))) {
-				const tag = readTag(markup, m.index);
-				const tokens = classTokens(tag);
-				const cta =
-					tokens.includes('bg-accent-default') &&
-					tokens.includes('rounded-full') &&
-					tokens.some((t) => /^px-/.test(t));
-	
 	// ── 页头标题档位（三端统一 20）：页面级禁止再传 titleSize="2xl"（24px）──
 	// 依据：docs/figma-design-audit.md §9 第 1 步（默认档 xl=20；integrated 内容内页头
 	// 另有紧凑档 18 的有意契约，由 PageHeader 内部写死，不在页面级暴露）。
@@ -297,7 +285,21 @@ for (const abs of files) {
 		if (!dm || dm[1] !== 'xl') {
 			report('page-title-size', file, lineOf(text, Math.max(0, text.indexOf('titleSize'))), 'PageHeader 默认 titleSize 必须是 xl（20px），当前 ' + (dm ? dm[1] : '未找到'));
 		}
-	}			if (cta) report('handwritten-cta', file, lineOf(markup, m.index), tag.replace(/\s+/g, ' ').slice(0, 120));
+	}
+
+		// R14 手写实底 accent 胶囊 CTA（应走 Button；派 B chip 请用 FollowButton/TagPill）
+		if (!isAllowed('handwritten-cta', file)) {
+			const re = /<button\b/g;
+			let m;
+			while ((m = re.exec(markup))) {
+				const tag = readTag(markup, m.index);
+				const tokens = classTokens(tag);
+				const cta =
+					tokens.includes('bg-accent-default') &&
+					tokens.includes('rounded-full') &&
+					tokens.some((t) => /^px-/.test(t));
+	
+			if (cta) report('handwritten-cta', file, lineOf(markup, m.index), tag.replace(/\s+/g, ' ').slice(0, 120));
 			}
 		}
 
@@ -331,7 +333,7 @@ for (const abs of files) {
 }
 
 if (violations.length === 0) {
-	console.log('UI 一致性 OK：输入族 + 徽章/按钮圆角/头像/弹层等 16 条同类型原语约束全部满足（扫描 ' + files.length + ' 文件）。');
+	console.log('UI 一致性 OK：输入族 + 徽章/按钮圆角/头像/弹层/页头标题档位等 ' + Object.keys(RULES).length + ' 条同类型原语约束全部满足（扫描 ' + files.length + ' 文件）。');
 	process.exit(0);
 }
 
