@@ -8,8 +8,17 @@
 //   C4 页头标题 title-size-mixed    同端内页头标题字号与本端众数不一致 → 警告
 //   C5 最小字号 font-too-small       文本字号 < 10px（= 全站最小字号 --text-xxs）→ 违规
 //   C6 头像首字 avatar-initial-too-small  圆形头像内首字 < 14px（三端可读下限）→ 违规
-//   C7 头像首字混档 avatar-initial-size-mixed  同一直径头像出现多种首字字号 → 警告
+//   C7 头像首字混档 avatar-initial-size-mixed  同一可见外径头像出现多种首字字号 → 警告
+//   C8 头像内底错径 avatar-inner-base-mismatch  头像实心内底直径 ≠ 内容框直径 → 违规
+//   C9 头像首字比例 avatar-initial-off-ratio  首字 ≠ max(14, floor(0.42 x 可见外径)) → 违规
 //
+// 头像直径口径（2026-12-15 修正）：一律用**可见外径**，不用内容框宽度。
+//   实测：带 1px 描边的头像由「36 外圈 + 34 实心内底 + 34 内容框」三层构成 ——
+//   34 是 box-sizing 内区（对齐 Web Avatar md=36 + border），**不是独立档位**。
+//   按内容框统计会把 34 误判成新档位，进而诱发「34→36」的错误画布改动
+//   （内容框比内底大 2px、竖直圆心偏 1px）。故：内容框外若存在同心 +2 的描边环，
+//   可见外径 = 内容框 + 2。
+
 // 阈值取自 docs/figma-design-audit.md 与 docs/design-system.md 的实测口径。
 // 返回值：{ summary, violations, warnings }
 // ============================================================================
@@ -21,6 +30,11 @@ var AVATAR_MIN = 20, AVATAR_MAX = 96;
 var MIN_FONT_PX = 10;
 // 头像首字可读下限 14px（= 鸿蒙 FONT.SIZE.MD / Android titleMedium；见 check-cross-platform-avatar.mjs）
 var AVATAR_INITIAL_MIN_PX = 14;
+// 头像首字比例：首字 = max(下限 14, 直径 x 0.42)（与三端实现同口径）
+var AVATAR_INITIAL_RATIO = 0.42;
+// 头像外圈探测容差：同心 +2 视为「描边环」，可见外径 = 内容框 + 2
+var AVATAR_RING_DELTA = 2;
+var AVATAR_CENTER_TOL = 1.5;
 
 function round1(v) { return Math.round(v * 10) / 10; }
 function inScale(v, arr) {
@@ -113,6 +127,27 @@ for (var pi = 0; pi < pages.length; pi++) {
     var screenName = String(fr.name || '');
     var seg = screenName.split('·')[0].trim();
 
+    // 本屏所有圆形节点（含无内容的实心底/描边环），用于探测头像的可见外径
+    var screenCircles = [];
+    (function collectCircles(node, ox, oy) {
+      var kids = node.children;
+      if (!kids) return;
+      for (var ci = 0; ci < kids.length; ci++) {
+        var k = kids[ci];
+        var ax = ox + (k.x || 0), ay = oy + (k.y || 0);
+        if (isCircleShape(k) && k.width <= 200) {
+          screenCircles.push({
+            node: k, d: Math.round(k.width), cx: ax + k.width / 2, cy: ay + k.height / 2,
+            solid: (k.fills || []).length > 0 && k.fills[0].type === 'SOLID',
+            stroke: (k.strokes || []).length > 0
+          });
+        }
+        if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') {
+          collectCircles(k, ax, ay);
+        }
+      }
+    })(fr, 0, 0);
+
     (function scan(node, ox, oy) {
       var kids = node.children;
       if (!kids) return;
@@ -152,27 +187,63 @@ for (var pi = 0; pi < pages.length; pi++) {
           stats.circles++;
           // 只有「圆内含首字」的真头像计入直径档位（装饰圆/状态点不参与）
           if (isAvatarCircle(k)) {
-            pageDiam[d] = (pageDiam[d] || 0) + 1;
-            pageCircles.push({ nodeId: k.id, d: d, screen: screenName });
-          }
-          // C6/C7 头像首字：圆内文本的字号下限与同直径一致性
-          if (k.children) {
-            for (var ci2 = 0; ci2 < k.children.length; ci2++) {
-              var ct = k.children[ci2];
-              if (ct.type !== 'TEXT') continue;
-              var cfs = typeof ct.fontSize === 'number' ? ct.fontSize : null;
-              if (cfs === null) continue;
-              var cstr = String(ct.characters || '');
-              if (!cstr.trim()) continue;
-              if (cfs < AVATAR_INITIAL_MIN_PX - 0.01) {
-                violations.push({
-                  rule: 'avatar-initial-too-small', page: page.name, screen: screenName, nodeId: ct.id,
-                  diameter: d, fontSize: round1(cfs), text: cstr.slice(0, 8),
-                  hint: '头像首字低于 14px 可读下限（鸿蒙 FONT.SIZE.MD / Android titleMedium 同口径）'
-                });
+            // 可见外径：内容框外若存在同心 +2 的描边环，则外径 = 内容框 + 2
+            // （34 内容框 + 36 描边环 = 36px 头像的 box-sizing 内区，见文件头口径说明）
+            var tier = d;
+            var cx = ax + k.width / 2, cy = ay + k.height / 2;
+            for (var ri = 0; ri < screenCircles.length; ri++) {
+              var rc = screenCircles[ri];
+              if (rc.node.id === k.id) continue;
+              if (rc.d !== d + AVATAR_RING_DELTA) continue;
+              if (Math.abs(rc.cx - cx) > AVATAR_CENTER_TOL) continue;
+              if (Math.abs(rc.cy - cy) > AVATAR_CENTER_TOL) continue;
+              if (!rc.stroke) continue;         // 只认描边环（实心底不算外径）
+              tier = rc.d;
+              break;
+            }
+            pageDiam[tier] = (pageDiam[tier] || 0) + 1;
+            pageCircles.push({ nodeId: k.id, d: tier, screen: screenName });
+            // C8 实心内底必须与内容框同径（不同径 = 内容框溢出内底，画布破版）
+            for (var bi = 0; bi < screenCircles.length; bi++) {
+              var bc = screenCircles[bi];
+              if (bc.node.id === k.id || !bc.solid) continue;
+              if (Math.abs(bc.cx - cx) > AVATAR_CENTER_TOL) continue;
+              if (Math.abs(bc.cy - cy) > AVATAR_CENTER_TOL) continue;
+              if (bc.d === d) continue;
+              violations.push({
+                rule: 'avatar-inner-base-mismatch', page: page.name, screen: screenName, nodeId: k.id,
+                contentDiameter: d, baseDiameter: bc.d, baseNodeId: bc.node.id,
+                hint: '头像实心内底直径(' + bc.d + ') ≠ 内容框直径(' + d + ')：内容框会溢出内底，需二者同径同位'
+              });
+            }
+            // C6/C7/C9 头像首字：可读下限、同外径一致性、与外径比例
+            if (k.children) {
+              for (var ci2 = 0; ci2 < k.children.length; ci2++) {
+                var ct = k.children[ci2];
+                if (ct.type !== 'TEXT') continue;
+                var cfs = typeof ct.fontSize === 'number' ? ct.fontSize : null;
+                if (cfs === null) continue;
+                var cstr = String(ct.characters || '');
+                if (!cstr.trim()) continue;
+                if (cfs < AVATAR_INITIAL_MIN_PX - 0.01) {
+                  violations.push({
+                    rule: 'avatar-initial-too-small', page: page.name, screen: screenName, nodeId: ct.id,
+                    diameter: tier, fontSize: round1(cfs), text: cstr.slice(0, 8),
+                    hint: '头像首字低于 14px 可读下限（鸿蒙 FONT.SIZE.MD / Android titleMedium 同口径）'
+                  });
+                }
+                // C9 首字必须 = max(下限, floor(0.42 x 可见外径))
+                var expectFs = Math.max(AVATAR_INITIAL_MIN_PX, Math.floor(AVATAR_INITIAL_RATIO * tier + 0.001));
+                if (Math.abs(cfs - expectFs) > 0.01) {
+                  violations.push({
+                    rule: 'avatar-initial-off-ratio', page: page.name, screen: screenName, nodeId: ct.id,
+                    diameter: tier, fontSize: round1(cfs), expected: expectFs, text: cstr.slice(0, 8),
+                    hint: '头像首字应为 max(14, floor(0.42 x ' + tier + ')) = ' + expectFs + 'px，当前 ' + round1(cfs) + 'px'
+                  });
+                }
+                if (!pageInitial[tier]) pageInitial[tier] = [];
+                pageInitial[tier].push({ fs: round1(cfs), nodeId: ct.id, screen: screenName, text: cstr.slice(0, 8) });
               }
-              if (!pageInitial[d]) pageInitial[d] = [];
-              pageInitial[d].push({ fs: round1(cfs), nodeId: ct.id, screen: screenName, text: cstr.slice(0, 8) });
             }
           }
         } else if (k.type === 'RECTANGLE' && typeof k.cornerRadius === 'number' && k.cornerRadius >= 4) {
@@ -200,7 +271,7 @@ for (var pi = 0; pi < pages.length; pi++) {
 
   for (var wi2 = 0; wi2 < pageRadiusBad.length; wi2++) warnings.push(pageRadiusBad[wi2]);
 
-  // C7 同一直径头像出现多种首字字号 → 警告（列出非众数的那部分）
+  // C7 同一可见外径的头像出现多种首字字号 → 警告（列出非众数的那部分）
   for (var dkey in pageInitial) {
     var list = pageInitial[dkey];
     if (list.length < 2) continue;
@@ -214,14 +285,15 @@ for (var pi = 0; pi < pages.length; pi++) {
           rule: 'avatar-initial-size-mixed', page: page.name, screen: list[li].screen,
           nodeId: list[li].nodeId, diameter: parseInt(dkey, 10), fontSize: list[li].fs,
           modeFontSize: modeFs, text: list[li].text,
-          hint: '同一直径 ' + dkey + 'px 的头像首字有多种字号（众数 ' + modeFs + '）；建议统一到 max(14, 直径×0.42) 档位值'
+          hint: '同一可见外径 ' + dkey + 'px 的头像首字有多种字号（众数 ' + modeFs + '）；建议统一到 max(14, 外径×0.42) 档位值'
         });
       }
     }
   }
 
-  // 近邻双轨：同端内两个都常用（各 >2 个真头像）且直径相差 ≤2px —— 真双轨（如 34 与 36）。
+  // 近邻双轨：同端内两个都常用（各 >2 个真头像）且**可见外径**相差 ≤2px —— 真双轨。
   // 只报一次（按档位对），避免同档几十个节点刷屏。
+  // 注意：口径为可见外径，故「34 内容框 + 36 描边环」不再被误判成 34/36 双轨。
   var diamKeys = [];
   for (var pk in pageDiam) diamKeys.push(parseInt(pk, 10));
   diamKeys.sort(function (a, b) { return a - b; });
@@ -233,7 +305,7 @@ for (var pi = 0; pi < pages.length; pi++) {
       rule: 'avatar-diameter-near-neighbor', page: page.name, screen: '(本端整体)',
       nodeId: '', diameter: d1, diameter2: d2,
       count1: pageDiam[d1], count2: pageDiam[d2],
-      hint: '同端内 ' + d1 + 'px 与 ' + d2 + 'px 两档真头像都常用（相差仅 ' + (d2 - d1) + 'px）；建议并为一档'
+      hint: '同端内 ' + d1 + 'px 与 ' + d2 + 'px 两档真头像都常用（可见外径相差仅 ' + (d2 - d1) + 'px）；建议并为一档'
     });
   }
 
@@ -249,7 +321,7 @@ for (var pi = 0; pi < pages.length; pi++) {
       warnings.push({
         rule: 'avatar-diameter-outlier', page: page.name, screen: c.screen, nodeId: c.nodeId,
         diameter: c.d, sameSizeInPage: pageDiam[c.d],
-        hint: '该直径在本端仅出现 ≤2 次，属近邻双轨或漏改值；建议并入相邻档位'
+        hint: '该可见外径在本端仅出现 ≤2 次，属近邻双轨或漏改值；建议并入相邻档位'
       });
     }
   }
