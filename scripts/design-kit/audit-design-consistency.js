@@ -28,6 +28,26 @@ function inScale(v, arr) {
   return false;
 }
 // 圆形判定：全圆角哨兵值（cornerRadius >= 100，常见 9999）或「圆角 ≈ 半边长」的等效写法
+// 页头标题基线：integrated 内容内页头的路由清单
+// （与 frontend 中 PageHeader variant="integrated" 的页面逐条对齐，2026-12-15 实测）
+var INTEGRATED_ROUTES = [
+  '/nearby', '/nearby/groups', '/nearby/moments', '/nearby/people',
+  '/me/moments', '/me/groups', '/me/shares', '/me/relationships', '/me/reports', '/me/edit',
+  '/settings', '/search', '/admin'
+];
+function routeOf(screenName) {
+  var parts = String(screenName).split('·');
+  return parts.length > 1 ? parts[parts.length - 1].trim() : '';
+}
+function isIntegratedRoute(route) {
+  if (!route) return false;
+  for (var i = 0; i < INTEGRATED_ROUTES.length; i++) {
+    var r = INTEGRATED_ROUTES[i];
+    if (route === r || route.indexOf(r + '/') === 0) return true;
+  }
+  return false;
+}
+
 // 标题文案与屏名的相关性判定
 function isTitleLike(text, seg) {
   var t = text.trim();
@@ -229,30 +249,48 @@ for (var pi = 0; pi < pages.length; pi++) {
     }
   }
 
-  // 页头标题必须是 20（项目基线：三端统一，见 docs/figma-design-audit.md §9 第 1 步）
+  // 页头标题基线（两种形态，别混为一谈）：
+  //   · integrated 内容内页头（hub/列表页）：移动端紧凑档 18、平板及以上 20 ——
+  //     PageHeader 的 variant="integrated" 标题**不随 titleSize 变**（见 PageHeader.test.ts），
+  //     页面清单与 frontend 里 variant="integrated" 的用法逐条对齐；
+  //   · 其余页面（default / floating 变体）：20px（三端统一基线）。
   for (var pt = 0; pt < pageTitles.length; pt++) {
-    if (Math.abs(pageTitles[pt].fs - 20) > 0.01) {
+    var route = routeOf(pageTitles[pt].screen);
+    var integrated = isIntegratedRoute(route);
+    var expectFs = integrated && String(page.name).slice(0, 2) === '02' ? 18 : 20;
+    if (Math.abs(pageTitles[pt].fs - expectFs) > 0.01) {
       violations.push({
-        rule: 'title-size-not-20', page: page.name, screen: pageTitles[pt].screen,
+        rule: 'title-size-off-baseline', page: page.name, screen: pageTitles[pt].screen,
         nodeId: pageTitles[pt].nodeId, fontSize: round1(pageTitles[pt].fs),
-        text: pageTitles[pt].text,
-        hint: '页头标题必须为 20px（三端统一基线），当前 ' + round1(pageTitles[pt].fs)
+        expected: expectFs, text: pageTitles[pt].text, route: route,
+        hint: (integrated ? 'integrated 内容内页头（移动端紧凑档）应为 18px' : '页头标题应为 20px（三端统一）') +
+          '，当前 ' + round1(pageTitles[pt].fs)
       });
     }
   }
 
-  if (pageTitles.length > 3) {
-    var fcount = {};
-    for (var ti = 0; ti < pageTitles.length; ti++) fcount[pageTitles[ti].fs] = (fcount[pageTitles[ti].fs] || 0) + 1;
-    var modeFs = null, modeN = 0;
-    for (var key in fcount) if (fcount[key] > modeN) { modeN = fcount[key]; modeFs = parseFloat(key); }
-    for (var tj = 0; tj < pageTitles.length; tj++) {
-      if (Math.abs(pageTitles[tj].fs - modeFs) > 0.01) {
+  // 同变体内比较众数：integrated（内容内页头）与 default（大标题页）是两种形态，
+  // 混在一起比会得到「混档」假象（移动端 integrated=18 与 default=20 本就不同）。
+  var groups = {};
+  for (var gi = 0; gi < pageTitles.length; gi++) {
+    var gkey = isIntegratedRoute(routeOf(pageTitles[gi].screen)) ? 'integrated' : 'default';
+    if (!groups[gkey]) groups[gkey] = [];
+    groups[gkey].push(pageTitles[gi]);
+  }
+  for (var gk in groups) {
+    var list2 = groups[gk];
+    if (list2.length <= 3) continue;
+    var fcount2 = {};
+    for (var fi4 = 0; fi4 < list2.length; fi4++) fcount2[list2[fi4].fs] = (fcount2[list2[fi4].fs] || 0) + 1;
+    var modeFs2 = null, modeN2 = 0;
+    for (var key2 in fcount2) if (fcount2[key2] > modeN2) { modeN2 = fcount2[key2]; modeFs2 = parseFloat(key2); }
+    for (var tj2 = 0; tj2 < list2.length; tj2++) {
+      if (Math.abs(list2[tj2].fs - modeFs2) > 0.01) {
         warnings.push({
-          rule: 'title-size-mixed', page: page.name, screen: pageTitles[tj].screen,
-          nodeId: pageTitles[tj].nodeId, fontSize: round1(pageTitles[tj].fs),
-          modeFontSize: modeFs, text: pageTitles[tj].text,
-          hint: '本端页头标题众数为 ' + modeFs + '，该屏为 ' + round1(pageTitles[tj].fs)
+          rule: 'title-size-mixed', page: page.name, screen: list2[tj2].screen,
+          nodeId: list2[tj2].nodeId, fontSize: round1(list2[tj2].fs),
+          modeFontSize: modeFs2, variant: gk, text: list2[tj2].text,
+          hint: '本端 ' + gk + ' 页头标题众数为 ' + modeFs2 + '，该屏为 ' + round1(list2[tj2].fs)
         });
       }
     }
