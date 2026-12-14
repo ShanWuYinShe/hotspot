@@ -44,7 +44,8 @@ const RULES = {
 	'untiered-radius': '圆角只允许登记档位（禁止 rounded-2xl/3xl 等未注册档）',
 	'handwritten-cta': '实底 accent 胶囊 CTA 必须用 Button（禁止手写 <button> 拼语言）',
 	'raw-avatar-img': '头像必须使用 shared/Avatar（裸 <img rounded-full> 会丢占位/兜底/渐显）',
-	'sheet-radius-override': 'Dialog 圆角由组件档位决定（浮层卡片用 floating，禁止调用方覆盖 rounded-*）'
+	'sheet-radius-override': 'Dialog 圆角由组件档位决定（浮层卡片用 floating，禁止调用方覆盖 rounded-*）',
+	'page-title-size': '页头标题走默认档 xl(20px，三端统一)；页面级禁止再传 titleSize="2xl"(24px)'
 };
 
 function loadAllowlist() {
@@ -275,7 +276,28 @@ for (const abs of files) {
 					tokens.includes('bg-accent-default') &&
 					tokens.includes('rounded-full') &&
 					tokens.some((t) => /^px-/.test(t));
-				if (cta) report('handwritten-cta', file, lineOf(markup, m.index), tag.replace(/\s+/g, ' ').slice(0, 120));
+	
+	// ── 页头标题档位（三端统一 20）：页面级禁止再传 titleSize="2xl"（24px）──
+	// 依据：docs/figma-design-audit.md §9 第 1 步（默认档 xl=20；integrated 内容内页头
+	// 另有紧凑档 18 的有意契约，由 PageHeader 内部写死，不在页面级暴露）。
+	if (file.endsWith('.svelte') && !isAllowed('page-title-size', file)) {
+		const noComment = mask(text, /<!--[\s\S]*?-->/g);
+		const re = /titleSize\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})/g;
+		let m;
+		while ((m = re.exec(noComment))) {
+			const raw = m[1] ?? m[2] ?? m[3] ?? '';
+			if (raw.includes('2xl')) {
+				report('page-title-size', file, lineOf(noComment, m.index), 'titleSize 含 2xl(24px)：' + raw.replace(/\s+/g, ' ').slice(0, 100));
+			}
+		}
+	}
+	// PageHeader 默认档必须是 xl（20px）——三端统一的页头标题基线
+	if (file === 'src/components/layout/page/PageHeader.svelte') {
+		const dm = text.match(/titleSize\s*=\s*'([^']*)'/);
+		if (!dm || dm[1] !== 'xl') {
+			report('page-title-size', file, lineOf(text, Math.max(0, text.indexOf('titleSize'))), 'PageHeader 默认 titleSize 必须是 xl（20px），当前 ' + (dm ? dm[1] : '未找到'));
+		}
+	}			if (cta) report('handwritten-cta', file, lineOf(markup, m.index), tag.replace(/\s+/g, ' ').slice(0, 120));
 			}
 		}
 
