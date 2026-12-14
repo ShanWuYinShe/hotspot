@@ -34,6 +34,9 @@ var INTEGRATED_ROUTES = [
   '/nearby', '/nearby/groups', '/nearby/moments', '/nearby/people',
   '/me/moments', '/me/groups', '/me/shares', '/me/relationships', '/me/reports', '/me/edit',
   '/settings', '/search', '/admin'
+  // 注：/me 按设备分派 —— 移动端渲染 ProfileMobile（default 变体，20px），
+  // 平板/桌面渲染 ProfilePage（integrated 变体，但平板及以上基线同为 20px），
+  // 因此 /me 三端基线都是 20，不列入本清单。
 ];
 function routeOf(screenName) {
   var parts = String(screenName).split('·');
