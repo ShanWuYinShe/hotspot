@@ -123,6 +123,12 @@ for (const theme of THEMES) {
   }
 }
 
+// 头像占位首字：JSON ↔ CSS
+for (const [key, value] of Object.entries(model.avatar.values)) {
+  if (json.avatar[key] !== value) fail('avatar.' + key + '：JSON ' + json.avatar[key] + ' ≠ CSS ' + value);
+  if (json.avatarTokens[key] !== model.avatar.tokens[key]) fail('avatarTokens.' + key + ' 来源 token 不一致');
+}
+
 // 字号 / 圆角 / 动效：JSON ↔ CSS
 for (const [key, value] of Object.entries(model.typography.fontSize)) {
   if (json.typography[key] !== value) fail('typography.' + key + '：JSON ' + json.typography[key] + ' ≠ CSS ' + value + 'px');
@@ -161,6 +167,7 @@ const kt = {
   ambient: {},
   fontSize: {},
   radius: {},
+  avatar: {},
   motion: {},
   easings: {},
 };
@@ -170,7 +177,7 @@ let colorBlock = null;
 for (const rawLine of ktText.split('\n')) {
   const line = rawLine.trim();
   const indent = rawLine.length - rawLine.trimStart().length;
-  const sectionMatch = /^object (Palette|Semantic|Ambient|FontSize|Radius|Motion) \{/.exec(line);
+  const sectionMatch = /^object (Palette|Semantic|Ambient|FontSize|Radius|Avatar|Motion) \{/.exec(line);
   if (sectionMatch) {
     section = sectionMatch[1];
     colorBlock = null;
@@ -209,6 +216,7 @@ for (const rawLine of ktText.split('\n')) {
     const name = numberMatch[1];
     if (section === 'FontSize') kt.fontSize[name] = Number(numberMatch[3]);
     else if (section === 'Radius') kt.radius[name] = Number(numberMatch[3]);
+    else if (section === 'Avatar') kt.avatar[name] = Number(numberMatch[3]);
     else if (section === 'Motion') kt.motion[name] = Number(numberMatch[3]);
     else fail('Tokens.kt 数值行位置非法：' + line);
     continue;
@@ -267,6 +275,10 @@ for (const [key, expected] of Object.entries(json.typography)) {
 for (const [key, expected] of Object.entries(json.radius)) {
   if (!kt.radius[key]) fail('Tokens.kt Radius 缺少 ' + key);
   else if (kt.radius[key] !== expected) fail('Tokens.kt Radius.' + key + ' = ' + kt.radius[key] + ' ≠ JSON ' + expected);
+}
+for (const [key, expected] of Object.entries(json.avatar)) {
+  if (!kt.avatar[key]) fail('Tokens.kt Avatar 缺少 ' + key);
+  else if (kt.avatar[key] !== expected) fail('Tokens.kt Avatar.' + key + ' = ' + kt.avatar[key] + ' ≠ JSON ' + expected);
 }
 for (const [key, expected] of Object.entries(json.motion)) {
   if (!kt.motion[key]) fail('Tokens.kt Motion 缺少 ' + key);

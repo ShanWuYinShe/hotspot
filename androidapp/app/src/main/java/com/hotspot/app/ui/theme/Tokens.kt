@@ -779,6 +779,12 @@ object Tokens {
         const val xl: Float = 24f // --cst-shape-xl
     }
 
+    /** 头像占位首字：下限（sp）与直径比 —— 对齐 Web --cst-avatar-initial-* */
+    object Avatar {
+        const val initialMin: Float = 14f // --cst-avatar-initial-min
+        const val initialRatio: Float = 0.42f // --cst-avatar-initial-ratio
+    }
+
     /** 动效常量（ms）与曲线：对齐 design-system §10.1 */
     object Motion {
         const val ambient: Int = 24000 // --cst-motion-ambient

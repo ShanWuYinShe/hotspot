@@ -108,6 +108,12 @@ const RADIUS_SPEC = [
   ['sheet', '--radius-sheet'],
 ];
 
+/** 头像占位首字：下限（sp）与直径比 —— 对齐 Web shared.css 的 --cst-avatar-initial-*。 */
+const AVATAR_SPEC = [
+  ['initialMin', '--cst-avatar-initial-min'],
+  ['initialRatio', '--cst-avatar-initial-ratio'],
+];
+
 /** 动效时长 token：--cst-motion-* / 页面进场 / 内容淡入。 */
 const MOTION_SPEC = [
   ['instant', '--cst-motion-instant'],
@@ -426,6 +432,18 @@ export function buildTokenModel() {
     radiusTokens[name] = token;
   }
 
+  const avatar = {};
+  const avatarTokens = {};
+  for (const [name, token] of AVATAR_SPEC) {
+    const raw = sharedVars[token];
+    if (raw === undefined) throw new Error('缺少头像 token：' + token);
+    // initialMin 是长度（rem→px），initialRatio 是无量纲比例
+    avatar[name] = name.endsWith('Ratio')
+      ? roundTiny(parseDimension(raw, 'number'))
+      : roundTiny(parseDimension(raw, 'length'));
+    avatarTokens[name] = token;
+  }
+
   const durations = {};
   const durationTokens = {};
   for (const [name, token] of MOTION_SPEC) {
@@ -448,6 +466,7 @@ export function buildTokenModel() {
     themes,
     typography: { fontSize: sortObject(fontSize), tokens: fontSizeTokens },
     radius: { values: sortObject(radius), tokens: radiusTokens },
+    avatar: { values: sortObject(avatar), tokens: avatarTokens },
     motion: { durations: sortObject(durations), tokens: durationTokens, easings },
   };
 }
@@ -483,6 +502,8 @@ export function buildTokensJson(model) {
       typographyTokens: model.typography.tokens,
       radius: model.radius.values,
       radiusTokens: model.radius.tokens,
+      avatar: model.avatar.values,
+      avatarTokens: model.avatar.tokens,
       motion: model.motion.durations,
       motionTokens: model.motion.tokens,
       easings: model.motion.easings,
@@ -560,6 +581,13 @@ export function buildTokensKotlin(model) {
   lines.push('    object Radius {');
   for (const [name, value] of Object.entries(model.radius.values)) {
     lines.push('        const val ' + name + ': Float = ' + value + 'f // ' + model.radius.tokens[name]);
+  }
+  lines.push('    }');
+  lines.push('');
+  lines.push('    /** 头像占位首字：下限（sp）与直径比 —— 对齐 Web --cst-avatar-initial-* */');
+  lines.push('    object Avatar {');
+  for (const [name, value] of Object.entries(model.avatar.values)) {
+    lines.push('        const val ' + name + ': Float = ' + value + 'f // ' + model.avatar.tokens[name]);
   }
   lines.push('    }');
   lines.push('');

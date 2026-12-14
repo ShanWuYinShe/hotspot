@@ -113,16 +113,31 @@ if (!/DesignConstants\.COMPONENT\.ICON_GLYPH_RATIO/.test(systemAvatar)) {
 	fail('SystemAvatar.ets 首字字号未使用 DesignConstants.COMPONENT.ICON_GLYPH_RATIO 比例');
 }
 
-// ── 4. Android：titleMedium → fs.md（14sp，Tokens.kt 由 Web CSS 生成） ──
+// ── 4. Android：Tokens.Avatar（由 Web CSS --cst-avatar-initial-* 生成）────
+// 首字 = max(initialMin, 直径 × initialRatio)：与 Web / 鸿蒙同口径，
+// 大头像随直径放大、小头像不缩到不可读（此前固定 titleMedium 14sp 不缩放，是三端唯一破口）。
 const tokensKt = read(
 	join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/theme/Tokens.kt'),
 	'androidapp/.../Tokens.kt'
 );
-const fsMd = tokensKt.match(/const val md: Float = ([\d.]+)f/);
-let androidFloor = fsMd ? Number(fsMd[1]) : null;
-if (androidFloor === null) fail('Tokens.kt 未找到 FontSize.md（Android 头像首字下限档）');
-else if (androidFloor !== EXPECT_FLOOR_PX) {
-	fail('头像首字下限漂移：Android FontSize.md = ' + androidFloor + '，应为 ' + EXPECT_FLOOR_PX);
+const avatarKtBlock = tokensKt.match(/object Avatar \{([\s\S]*?)\n {4}\}/);
+let androidFloor = null;
+let androidRatio = null;
+if (!avatarKtBlock) {
+	fail('Tokens.kt 缺少 object Avatar（头像占位首字 token）');
+} else {
+	const ktMin = avatarKtBlock[1].match(/initialMin: Float = ([\d.]+)f/);
+	const ktRatio = avatarKtBlock[1].match(/initialRatio: Float = ([\d.]+)f/);
+	if (!ktMin) fail('Tokens.kt Avatar 缺少 initialMin');
+	else androidFloor = Number(ktMin[1]);
+	if (!ktRatio) fail('Tokens.kt Avatar 缺少 initialRatio');
+	else androidRatio = Number(ktRatio[1]);
+	if (androidFloor !== null && androidFloor !== EXPECT_FLOOR_PX) {
+		fail('头像首字下限漂移：Android Avatar.initialMin = ' + androidFloor + '，应为 ' + EXPECT_FLOOR_PX);
+	}
+	if (androidRatio !== null && androidRatio !== EXPECT_RATIO) {
+		fail('头像首字比例漂移：Android Avatar.initialRatio = ' + androidRatio + '，应为 ' + EXPECT_RATIO);
+	}
 }
 const typeKt = read(
 	join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/theme/Type.kt'),
@@ -136,7 +151,19 @@ const androidAvatar = read(
 	'androidapp/.../Avatar.kt'
 );
 if (!/MaterialTheme\.typography\.titleMedium/.test(androidAvatar)) {
-	fail('Avatar.kt 首字未使用 MaterialTheme.typography.titleMedium');
+	fail('Avatar.kt 首字未使用 MaterialTheme.typography.titleMedium 样式');
+}
+if (!/Tokens\.Avatar\.initialMin/.test(androidAvatar)) {
+	fail('Avatar.kt 首字未使用生成的 Tokens.Avatar.initialMin 下限');
+}
+if (!/Tokens\.Avatar\.initialRatio/.test(androidAvatar)) {
+	fail('Avatar.kt 首字未使用生成的 Tokens.Avatar.initialRatio 比例');
+}
+if (!/max\(/.test(androidAvatar)) {
+	fail('Avatar.kt 首字字号未套用下限（缺少 max(...)）');
+}
+if (!/[\w.]+\s*\*\s*Tokens\.Avatar\.initialRatio/.test(androidAvatar)) {
+	fail('Avatar.kt 首字字号未按头像直径缩放（缺少「直径 × Tokens.Avatar.initialRatio」）');
 }
 
 // ── 5. 汇总 ──
@@ -145,7 +172,7 @@ if (problems.length > 0) {
 	for (const p of problems) console.error('  - ' + p);
 	console.error(
 		'修正方向：下限与比例三端同源（Web --cst-avatar-initial-min/ratio、' +
-			'鸿蒙 FONT.SIZE.MD / COMPONENT.ICON_GLYPH_RATIO、Android FontSize.md / titleMedium）；' +
+			'鸿蒙 FONT.SIZE.MD / COMPONENT.ICON_GLYPH_RATIO、Android Tokens.Avatar.initialMin/initialRatio）；' +
 			'改动任一端后同步另两端。'
 	);
 	process.exit(1);
@@ -157,7 +184,7 @@ console.log(
 		webFloorPx +
 		'px / 鸿蒙 FONT.SIZE.MD = ' +
 		arkFloor +
-		' / Android FontSize.md = ' +
+		' / Android Tokens.Avatar.initialMin = ' +
 		androidFloor +
 		'），比例 ' +
 		EXPECT_RATIO +
@@ -165,5 +192,7 @@ console.log(
 		webRatio +
 		' / 鸿蒙 ICON_GLYPH_RATIO = ' +
 		arkRatio +
+		' / Android Tokens.Avatar.initialRatio = ' +
+		androidRatio +
 		'）。'
 );

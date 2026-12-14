@@ -816,6 +816,14 @@
     "full": "--cst-shape-full",
     "sheet": "--radius-sheet"
   },
+  "avatar": {
+    "initialMin": 14,
+    "initialRatio": 0.42
+  },
+  "avatarTokens": {
+    "initialMin": "--cst-avatar-initial-min",
+    "initialRatio": "--cst-avatar-initial-ratio"
+  },
   "motion": {
     "ambient": 24000,
     "ambientSlow": 36000,
