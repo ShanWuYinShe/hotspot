@@ -88,7 +88,9 @@
 		<span
 			class="absolute inset-0 flex items-center justify-center bg-accent-bg text-text-accent-on-soft font-semibold"
 			aria-hidden="true"
-			style={initial ? `font-size:${(px * 0.42) / 16}rem;` : ''}
+			/* 首字字号 = 直径 × 0.42，下限 14px（--cst-avatar-initial-min）：对齐鸿蒙
+			   FONT.SIZE.MD / Android titleMedium，小头像不缩到不可读。 */
+			style={initial ? `font-size:max(var(--cst-avatar-initial-min), calc(var(--cst-avatar-initial-ratio) * ${px / 16} * 1rem));` : ''}
 		>
 			{#if initial}
 				{initial}
