@@ -20,23 +20,35 @@ import { LucideIcon } from '../LucideIcon';
 
 @Component
 export struct CardScrimTop {
+  /**
+   * 顶部遮罩：**渐变贴合被包裹的顶部内容**（作者行），末尾 MEDIA_SCRIM_TOP_FADE 像素渐隐。
+   *
+   * 口径：作者行实高 = 头像 22 + 上内距 10 = 32；加 20vp 渐隐尾巴 = 52，
+   * 实底覆盖前 32/52 ≈ 0.62，其后渐隐 —— 与 web HomeFeedItem 的
+   * 「实底铺满文字区 + 末尾 20px 渐隐」同构（对齐 Android MomentCard 的 48/72dp 局部遮罩）。
+   *
+   * 历史：旧实现是固定 128vp 的整幅遮罩（对齐 web 早期标定值），在 232vp 高的
+   * 手机卡上占 55%，把照片上半部压得过暗 —— 已改为随内容。
+   */
+  @BuilderParam content: () => void;
   @StorageProp(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
 
   build() {
-    Column()
-      .width('100%')
-      .height(DesignConstants.LAYOUT.MEDIA_SCRIM_TOP_HEIGHT)
-      // 三段（R2 复审修复，提升顶部作者行白字对比度）：0% 0.86 → 40% 0.64 → 100% 透明
-      .linearGradient({
-        direction: GradientDirection.Bottom,
-        colors: [
-          [AppThemeManager.getPaletteById(this.resolvedThemeId).cardScrimTop, 0],
-          [AppThemeManager.getPaletteById(this.resolvedThemeId).cardScrimTopMid, 0.40],
-          [DesignConstants.COLOR.TRANSPARENT, 1]
-        ]
-      })
-      .hitTestBehavior(HitTestMode.None)
-      .accessibilityLevel('no')
+    Column() {
+      this.content()
+    }
+    .width('100%')
+    .padding({ bottom: DesignConstants.LAYOUT.MEDIA_SCRIM_TOP_FADE })
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [
+        [AppThemeManager.getPaletteById(this.resolvedThemeId).cardScrimTop, 0],
+        [AppThemeManager.getPaletteById(this.resolvedThemeId).cardScrimTop, 0.62],
+        [DesignConstants.COLOR.TRANSPARENT, 1]
+      ]
+    })
+    // 自身不吃触摸（渐隐带不拦截卡片点击），但子节点仍可点（作者行跳转）
+    .hitTestBehavior(HitTestMode.Transparent)
   }
 }
 

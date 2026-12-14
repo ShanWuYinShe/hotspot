@@ -398,10 +398,11 @@ export struct MomentFeedCard {
         CardFallbackBackground({ icon: AppIcon.QUOTE, showIcon: false })
       }
 
-      // 顶/底遮罩：纯装饰，不拦触摸、不进无障碍树
+      // 底部遮罩：纯装饰，不拦触摸、不进无障碍树。
+      // 顶部遮罩不在这一层：它改为贴在作者行上（见下方 CardScrimTop 包裹），
+      // 固定 128vp 的整幅遮罩会把 232vp 高的卡上半部压得过暗。
       if (this.hasCover()) {
         Column() {
-          CardScrimTop()
           Blank()
           CardScrimBottom({ heightRatio: '58%' })
         }
@@ -413,49 +414,52 @@ export struct MomentFeedCard {
 
       Column() {
         // 顶部作者行：头像 + 昵称（可跳主页），右侧多图角标
-        Row() {
-          Row({ space: DesignConstants.SPACING.SM }) {
-            SystemAvatar({
-              avatarUrl: this.moment.user?.avatar_url ?? '',
-              name: this.moment.user?.nickname ?? '匿名用户',
-              avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.XXS,
-              shape: 'circle'
-            })
-            Text(this.moment.user?.nickname ?? '匿名用户')
-              .fontSize(DesignConstants.FONT.SIZE.XS)
-              .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
-              .fontColor(this.overlayTextColor())
-              .maxLines(1)
-              .textOverflow({ overflow: TextOverflow.Ellipsis })
-          }
-          .layoutWeight(1)
-          .alignItems(VerticalAlign.Center)
-          .onTouch((event: TouchEvent) => {
-            event.stopPropagation();
-          })
-          .onClick(() => this.openUserProfile(this.moment.user))
-
-          if (this.moment.images && this.moment.images.length > 1) {
-            Text('1/' + this.moment.images.length)
-              .fontSize(DesignConstants.FONT.SIZE.XS2)
-              .fontColor(DesignConstants.COLOR.WHITE)
-              .backgroundColor(DesignConstants.COLOR.IMAGE_OVERLAY_END)
-              .borderRadius(DesignConstants.RADIUS.FULL)
-              .padding({
-                left: DesignConstants.SPACING.SM,
-                right: DesignConstants.SPACING.SM,
-                top: DesignConstants.SPACING.HALF,
-                bottom: DesignConstants.SPACING.HALF
+        // 渐变贴合：实底只覆盖作者行本身，末尾 20vp 渐隐（对齐 web HomeFeedItem）
+        CardScrimTop() {
+          Row() {
+            Row({ space: DesignConstants.SPACING.SM }) {
+              SystemAvatar({
+                avatarUrl: this.moment.user?.avatar_url ?? '',
+                name: this.moment.user?.nickname ?? '匿名用户',
+                avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.XXS,
+                shape: 'circle'
               })
+              Text(this.moment.user?.nickname ?? '匿名用户')
+                .fontSize(DesignConstants.FONT.SIZE.XS)
+                .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+                .fontColor(this.overlayTextColor())
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+            }
+            .layoutWeight(1)
+            .alignItems(VerticalAlign.Center)
+            .onTouch((event: TouchEvent) => {
+              event.stopPropagation();
+            })
+            .onClick(() => this.openUserProfile(this.moment.user))
+
+            if (this.moment.images && this.moment.images.length > 1) {
+              Text('1/' + this.moment.images.length)
+                .fontSize(DesignConstants.FONT.SIZE.XS2)
+                .fontColor(DesignConstants.COLOR.WHITE)
+                .backgroundColor(DesignConstants.COLOR.IMAGE_OVERLAY_END)
+                .borderRadius(DesignConstants.RADIUS.FULL)
+                .padding({
+                  left: DesignConstants.SPACING.SM,
+                  right: DesignConstants.SPACING.SM,
+                  top: DesignConstants.SPACING.HALF,
+                  bottom: DesignConstants.SPACING.HALF
+                })
+            }
           }
+          .width('100%')
+          .padding({
+            left: DesignConstants.SPACING.MD2,
+            right: DesignConstants.SPACING.MD2,
+            top: DesignConstants.SPACING.MD2
+          })
+          .alignItems(VerticalAlign.Center)
         }
-        .width('100%')
-        .padding({
-          left: DesignConstants.SPACING.MD2,
-          right: DesignConstants.SPACING.MD2,
-          top: DesignConstants.SPACING.MD2
-        })
-        .alignItems(VerticalAlign.Center)
 
         Blank()
 
