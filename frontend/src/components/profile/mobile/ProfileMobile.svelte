@@ -115,7 +115,6 @@
 		<PageHeader
 			title="个人中心"
 			sticky
-			titleSize="2xl"
 		/>
 	{/snippet}
 

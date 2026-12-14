@@ -44,7 +44,6 @@
 			onBack={() => smartBack()}
 			showBackOnDesktop={false}
 			maxWidth={device === 'desktop' ? '1040px' : 'var(--cst-content-form)'}
-			titleSize={device === 'desktop' ? 'xl' : '2xl'}
 		>
 			{#snippet islandIcon()}
 				<Settings class="size-3.5 text-accent-default" strokeWidth={1.75} />

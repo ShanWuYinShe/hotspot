@@ -103,7 +103,6 @@
 			title={headerTitle}
 			subtitle={headerMeta}
 			islandMeta={headerMeta}
-			titleSize={device === 'desktop' ? 'xl' : '2xl'}
 			onBack={() => smartBack()}
 		>
 			{#snippet islandIcon()}

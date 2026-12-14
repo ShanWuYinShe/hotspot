@@ -177,7 +177,6 @@
 			title="我的分享"
 			islandMeta={TABS.find((t) => t.id === activeTab)?.label ?? '分享管理'}
 			maxWidth="var(--cst-content-breath)"
-			titleSize={device === 'desktop' ? 'xl' : '2xl'}
 			onBack={() => smartBack(ROUTES.settings)}
 		>
 			{#snippet islandIcon()}

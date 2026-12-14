@@ -39,7 +39,6 @@
 			islandMeta={page.islandMeta}
 			maxWidth="var(--cst-content-form-narrow)"
 			onBack={() => smartBack()}
-			titleSize={device === 'desktop' ? 'xl' : '2xl'}
 		>
 			{#snippet islandIcon()}
 				<UserRound class="size-3.5 text-accent-default" strokeWidth={1.75} />
