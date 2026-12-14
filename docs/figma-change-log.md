@@ -3049,3 +3049,30 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
      无法反映卡内对比 → 需按「同级绘制顺序」解析实际承托表面。
   - 结论：这两种自动化都**不足以替代逐屏目视**，当前以「门禁 0 违规 + 逐屏截图目视 + 单点像素复核」为准。
 - **附**：9 屏深浅对照渲染图已导出至 `.workwork/evidence/dark9/`（18 张，m/t/d × home/detail/notify × light/dark）。
+
+## 鸿蒙作者行白字端上核对：环境阻塞与复现口径 · 2026-12-15 06:45
+
+- **待补项**：PR #723（鸿蒙整卡图卡顶部遮罩改贴合内容）缺「作者行白字对比度」的端上截图。
+- **本轮尝试**：本机 DevEco 模拟器 `Mate X7`（2210×2416）冷启动 → `hdc rport tcp:8888 tcp:8888` →
+  安装当前 main 的 signed HAP → 拉起 → 取 dump 与截图。
+- **现象与根因**：app 进程在（`pidof com.lsyb.social` 有值 ✓）、无崩溃日志 ✓、但**窗口全白**且
+  `uitest dumpLayout` 落到系统启动器（节点为「设置 / 图库 / 文件管理 / 日历」）✗ ——
+  即 SceneBoard 没能把 app 窗口渲染出来。实例日志给出直接原因：
+  `~/.Huawei/Emulator/deployed/Mate X7/Log/Emulator.log` →
+  `QemuManager.cpp(CheckGuestMem) The free mem is too low, remain memory 491 M`（**实例可用内存耗尽**）。
+  同一实例 03:51 / 04:14 也有同一条 warning，而当时（内存尚可时）app 渲染正常 → 与「内存耗尽即渲染不出」吻合。
+- **已排除**：① 非代码问题（hvigor 构建 BUILD SUCCESSFUL ✓、无 crash/ANR 日志 ✓、进程存活 ✓）；
+  ② 非 rport 残留（`rport` 已重设成功 ✓、`reboot` 后仍复现 ✗）；③ 非签名/安装失败（`install` 返回 success ✓）。
+- **复现步骤**：
+  ```bash
+  EMU=/Applications/DevEco-Studio.app/Contents/tools/emulator
+  "$EMU" -start "Mate X7"            # 冷启动实例（2GB RAM）
+  HDC=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc
+  $HDC -t 127.0.0.1:5555 rport tcp:8888 tcp:8888
+  hdc install -r harmonyapp/entry/build/default/outputs/default/entry-default-signed.hap
+  $HDC -t 127.0.0.1:5555 shell aa start -b com.lsyb.social -a EntryAbility
+  grep -i 'free mem is too low' ~/.Huawei/Emulator/deployed/'Mate X7'/Log/Emulator.log | tail -1
+  ```
+  判据：`free mem is too low` 命中 + app 窗口全白 + dump 落到系统启动器 → 判定为实例内存耗尽，非应用缺陷。
+- **待办**：换用内存充足的实例（或提高该实例 `hw.ramSize`）后补「首页信息流卡片作者行白字对比度」端上截图。
+  期间该改动的证据为：hvigor 构建通过 + `check-cross-platform-scrim.mjs` 三端口径一致 + 设计稿侧压图实底门禁 0 违规。
