@@ -21,8 +21,8 @@ Figma 设计稿云端自动化修改、清洗与同步规程。基于 Figma MCP 
 
 ### 1. 执行通道（按读写分工）
 - **写画布 / 巡检 / 打里程碑：桌面 Local Bridge**。桌面端 Figma 打开目标设计稿并运行「Figma Local Bridge」插件窗口后，本机执行 `node scripts/design-kit/figma-bridge.mjs status` 应同时看到「服务状态: 运行中」与「桌面插件: 已连接」；CLI 在守护进程未起时会自动后台拉起服务，但不会替你打开桌面插件——插件未连接时如实告知需要打开 Figma 桌面端，不要绕道别的通道。
-- **读画布：Figma 官方桌面本地 MCP server**（`http://127.0.0.1:3845/mcp`，无凭据、只读）：`get_metadata` 看结构、`get_design_context` 看样式与变量绑定、`get_screenshot` 取节点截图、`get_variable_defs` 取变量；调用只需要 nodeId。连接方式：DSH 会话见用户级 skill `figma-mcp-dsh`；其他 harness 按其 MCP 配置接入该 URL（桌面 server 无凭据）。
-- **桌面桥不可用时的兜底：远程 MCP 命令行** `~/.agents/bin/figma-mcp`（`use <fileKey> <code.js>` 写画布、`shot` 截图），依赖本机已授权的 Figma OAuth token，配置、续期与远程沙盒限制见用户级 skill `figma-mcp-dsh`（仅 DSH 加载；其他 harness 直接使用该 CLI）；桌面桥协议见用户级 skill `figma-local-bridge`。
+- **读画布：Figma 官方桌面本地 MCP server**（`http://127.0.0.1:3845/mcp`，无凭据、只读）：`get_metadata` 看结构、`get_design_context` 看样式与变量绑定、`get_screenshot` 取节点截图、`get_variable_defs` 取变量；调用只需要 nodeId。连接方式见用户级 skill `figma-mcp-dsh`（DSH 专属，桌面 server 无凭据）。
+- **桌面桥不可用时的兜底：远程 MCP 命令行** `~/.agents/bin/figma-mcp`（`use <fileKey> <code.js>` 写画布、`shot` 截图），依赖本机已授权的 Figma OAuth token，配置、续期与远程沙盒限制见用户级 skill `figma-mcp-dsh`（仅 DSH 加载）；桌面桥协议见用户级 skill `figma-local-bridge`（仅 DSH 加载）。
 - 脚本落 `.workwork/`（不入库），统计类输出先落 JSON 再用脚本分析。
 - **动态页面节点加载（必读）**：文档可能处于 dynamic-page 模式，`page.children` / `findOne` 只返回已加载节点，直接遍历会漏掉状态稿等顶层画板，导致误判“缺稿”并重复新建、坐标压叠。读取/统计前先 `await figma.setCurrentPageAsync(page); await page.loadAsync();`，或直接 `await figma.getNodeByIdAsync(id)`；新建画板前必须用加载后的 `page.children` 计算页面底部与相交检测。
 
@@ -129,6 +129,18 @@ Figma 设计稿云端自动化修改、清洗与同步规程。基于 Figma MCP 
   - `nav-item-indent`：同一侧边栏内导航文字或图标 x 偏离基准 > 2px（典型为激活项缩进）→ 违规，按 §18 修复。
   - `card-text-overflow`：圆角卡片内左对齐文案渲染超出卡片右缘，或压住同行右侧小图标（10-16px）→ 违规，按 §19 修复。
   - `card-inner-band`：圆角卡片内出现方形（圆角 0）行带矩形 → 警告，按 §19 处理。
+  - `audit-scrim-fit.js`（独立只读）：`scrim-overshoot` —— 图片卡片上的压图实底（深色实底/渐变）高度不得超出「文字块墨迹高 + 2×24px 容差」。
+    实测修复前 83 处超出，群详情三端是**整张照片被压黑**（卡高 220/234/340，实底 100% 高，文字仅 57~61px）；已按「文字块 + 上下各 14px、下缘对齐卡片底」修复 65 处。
+    观感判据：实底的作用是保证文字可读，不是给卡片压暗；实底应贴合文字墨迹范围。
+  - `audit-layers-icons.js`（独立只读）：D1 `z-order-occlusion` 顶部浮动操作被全出血媒体遮挡（违规）；D2 `icon-size-outlier` 图标尺寸双轨；D3 `generic-name` 自动命名图层（聚合统计，不逐条报）。
+    修复铁律：应按「媒体 → 胶囊底 → 图标/文字」的语义顺序 insertChild，切勿一律 appendChild 到最上层（会反过来盖住图标）。
+  - `audit-design-consistency.js`（独立只读门禁，不属形状类规则）：覆盖四类「不成体系」问题 —— C1 `font-off-scale`字号不在刻度（违规）、C2 `avatar-diameter-outlier`头像直径近邻双轨、C3 `radius-off-scale`圆角不在刻度、C4 `title-size-mixed`同端页头标题字号不统一。
+    口径细节：全圆角胶囊（r≥100）与「半径≈半宽」的圆形不算离群；头像只报「极少且与常用档相距 ≤4px」的近邻双轨，28/56 这类单例角色（列表小头像、个人主页大头像）不报。
+  - `chip-over-text`：计数/角标胶囊压住**长正文**（badge-overlap-text 只覆盖 ≤6 字短标签）→ 违规。独立脚本 `scripts/design-kit/audit-chip-over-text.js`；实测命中桌面端消息列表/群聊/私聊三屏的表情计数胶囊（压住正文 13.5px）。口径：正文 3~24 字、字号 9~18；折行文本（估算字形宽 > 框宽）跳过，避免误判；胶囊内自己的数字跳过。
+  - `badge-overlap-text`：计数徽章压住标签文字（徽章左缘落进标签字形区间）→ 违规。
+    独立脚本 `scripts/design-kit/audit-badge-overlap.js`（只读，单独跑；主巡检脚本
+    `audit-figma-design.js` 已超 50000 字符上限，远程 MCP 通道装不下，故拆分为独立脚本）。
+    根因见 §29。
 
 ### 16. 卡片右上角时间标签必须内缩（禁止贴边/出血）
 
@@ -344,7 +356,7 @@ node scripts/design-kit/figma-bridge.mjs eval -f scripts/design-kit/audit-figma-
 ### 6. 走查截图与拼图
 
 - 规则巡检不新增 ≠ 视觉正确：改完的节点逐个截图，与本轮同步前的截图同条件并排核对（见「命令 / 脚本通道 3」）。
-- 走查基线：三端主题刻意区分（02 vibrant-light / 03 forest-light / 04 vivid-dark 即 inkwash）不算不一致；浅红条 = destructive 危险操作区（注销账号/退出登录）是合规设计；滚动画板内容延伸出屏底属正常滚动表现，「没有更多了」类列表尾提示应锚定内容流末尾而非屏内固定点。
+- 走查基线：三端主题：实测 108 屏全部解析为 \`vibrant-light\`，其余 5 个模式在功能页零覆盖——三端并非各用一套主题；浅红条 = destructive 危险操作区（注销账号/退出登录）是合规设计；滚动画板内容延伸出屏底属正常滚动表现，「没有更多了」类列表尾提示应锚定内容流末尾而非屏内固定点。
 
 ## 陷阱 / 限制
 
@@ -368,5 +380,24 @@ node scripts/design-kit/figma-bridge.mjs eval -f scripts/design-kit/audit-figma-
 
 - **桌面桥与版本控制 CLI**：`scripts/design-kit/figma-bridge.mjs`（守护进程 `scripts/design-kit/plugins/bridge/server.mjs`，插件侧 `scripts/design-kit/plugins/bridge/code.js`）
 - **同步后巡检脚本**：`scripts/design-kit/audit-figma-design.js`
-- **只读通道**：Figma 官方桌面本地 MCP server（`http://127.0.0.1:3845/mcp`）；远程兜底 CLI `~/.agents/bin/figma-mcp`（配置见用户级 skill `figma-mcp-dsh`，仅 DSH 加载；其他 harness 直接使用该 CLI）
+- **只读通道**：Figma 官方桌面本地 MCP server（`http://127.0.0.1:3845/mcp`）；远程兜底 CLI `~/.agents/bin/figma-mcp`（配置见用户级 skill `figma-mcp-dsh`，仅 DSH 加载）
 - **Figma 设计稿目标**：HotSpot UI Design Kit（`fileKey` 取自设计稿链接的 `/design/<fileKey>/` 段，不写入仓库）
+
+### 29. 计数徽章不得压住标签文字（badge-overlap-text）
+
+- **现象**：筛选/分类 Tab 行里「标签 + 计数徽章」——徽章左缘落进标签字形区间，视觉上压住末字。
+  实测：通知中心「全部」+「6」压住「部」字 7.2px，移动 / 平板 / 桌面三端同款。
+- **根因（不是生成器画错，是抓取口径错）**：画板由 Web DOM 抓取生成，
+  `scripts/design-kit/extract-dom.js:76` 只收集元素的**直接子文本节点**，
+  于是「标签 + 徽章」的 `<button>` 被整体记成一个文本节点，矩形宽度含徽章 span（46.4px）；
+  该矩形再按 CENTER 对齐渲染，字形（24px）居中于框内，徽章（x=44）便落进字形区间（27.2~51.2）。
+- **实现侧不压字**：Web `TabBar` 用 flex `gap-1`、Android `Row spacedBy`、鸿蒙 `TabsPillGroup` 用 Row 间距，
+  文本与徽章是流式兄弟节点，实际渲染正常 —— 属设计稿与其来源 DOM 的口径缺陷。
+- **判定口径**：徽章底 = RECTANGLE 圆角 ≥6、14~40 宽、14~28 高；标签 = 同父级 TEXT、字号 9~16；
+  字形宽按 CJK=字号 / 拉丁=0.55 字号估算；同行 = 纵向重叠 ≥50%；
+  徽章中心落在字形区间内（即徽章自己的数字）不算；水平重叠 > 1px 即违规。
+- **修法**：设计稿侧把徽章底与标签文本拆成同级节点，徽章左缘移到标签**字形**右缘之外（间隙 ≥ 4px）；
+  或在抓取阶段对「文本 + 徽章」复合元素改用 `Range` 量字形宽度，而不是元素盒宽。
+- **排查手法**（通用）：设计稿里的「压字」多半不是坐标写错，而是**文本框宽度 ≠ 字形宽度**。
+  文本框比字形宽时（CENTER 对齐），按框右缘定位的徽章/图标/胶囊必然压字；
+  排查时先用「字形区间」而不是「文本框区间」判断重叠。
