@@ -711,6 +711,21 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **验证**：copy 门禁 `pages:3 screens:117 texts:5676 violations:0 pass:true`；一致性门禁 `violations:0 warnings:0`（C1–C29，font 修正后复跑）；badge 458/8795 0 违规、chip 458/5473 0 违规、layers 4664 0 违规（1 条既有 generic-name warning）、scrim 152/119 0 违规；改前/改后截图对照（附近瞬间、管理后台-群组）。
 - **说明**：C30 只收明确的 QA/测试残留模式，不误伤 seed 管理员昵称「巡检员」与后台合法数字配置值；后台「复测」相关审计日志条目与剩余空字段为捕获数据固有残留，另案处理。
 
+### 4.25 列表孤立头像行 + 地图选点桌面左列重排 + 新增 C31 门禁（audit-orphan-avatar.js）· 2026-12-16 04:03
+
+- **问题（渲染复核发现）**：桌面端地图选点（`1303:12921`）左列列表 `1303:12979`（x268 y151 w340 h631）出现明显空白行与孤立头像：
+  - 暗房共学小组（行首 y302）与旧城漫步小组（y506）之间缺 2 行（约 136px 空白，行距 68px）；
+  - R28 审核群（y574）与可乐苏打粉看看是老大（y710）之间只剩一个 44×44 的「R」头像帧 `1303:13044`（y642），右侧无标题/分类/距离；
+  - 列表底部还夹着 1 个被 `clipsContent` 裁切的孤立行文本 `1303:13063`（y630，原测试群名「1231232」→ §4.24 替换为「胶片时光」，无头像/分类/距离）。
+- **根因**：历史清理测试群行时只删除了 3 条测试群行的文字/部分节点，未同步重排剩余行，也未清掉残留的头像帧与裁切文本（`.workwork/review/fix-last.md` 已登记「板 1303:12921，删 3 条，几何空位本轮未测」）。
+- **修复（画布）**：
+  1. 删除孤立头像帧 `1303:13044`（含子节点 `1303:13045` BadgeBg、`1303:13046`「R」）与孤立裁切文本 `1303:13063`（胶片时光）；
+  2. 其余 4 行按 68px 行距上移收拢（列表内子节点与顶层头像帧同步平移）：旧城漫步小组 `-136`（y355→219，头像帧 `1303:13024` 506→370）、R28 审核群 `-136`（y423→287，头像帧 `1303:13034` 574→438）、可乐苏打粉看看是老大 `-204`（y559→355，头像帧 `1303:13054` 710→506）；
+  3. 改后 4 行连续等距（列表局部 y=151/219/287/355），与附近群组三端「4 个群组」内容一致（暗房/旧城/R28/可乐），列表下部留白为固定列表面板的正常余量。
+- **门禁**：新增独立只读门禁 **C31 `orphan-avatar-row`**（`scripts/design-kit/audit-orphan-avatar.js`，已挂入 `run-design-audit-suite.sh` 成为第 7 条门禁）—— 同一屏内同 x 列（±4px）已有 ≥2 个头像首字方块（36..52 方形 FRAME + 单个可见字符 TEXT）右侧存在行文字（水平 8..280px、垂直重叠 ≥8px），而该头像右侧无行文字 → 判为孤立头像行；修复前精确命中 1 条（`1303:13044`）→ 修复后 0（全量 117 屏 / 204 头像 / 0 违规）。
+- **验证**：orphan 门禁 `pages:3 screens:117 avatars:204 violations:0 pass:true`；copy 门禁 `texts:5674 violations:0 pass:true`；一致性门禁 `texts:5674 circles:1045 rects:2952 icons:1816 contrastChecked:1553 violations:0 warnings:0 pass:true`（C1–C29）；badge 458/8795 0 违规、chip 458/5473 0 违规、layers 4663 自动命名节点 0 违规（1 条既有 generic-name warning）、scrim 152/119 0 违规；改前/改后截图对照（左列 4 行等距、无孤立头像与空白洞）。
+- **说明**：C31 只框「同列已有 ≥2 条带标签行」的孤立头像残留，不误伤网格卡片头像（文字在头像下方）与装饰头像；行间距空洞本身无节点可扫，靠删行后同步重排 + 渲染复核兜底，本轮全库扫描其余 117 屏无同类命中。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -813,36 +828,38 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑六条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑七条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
-| `scripts/design-kit/audit-copy-leak.js` | 只读巡检：QA/测试残留文案（C30 `qa-copy-leak`；117 屏 / 5676 文本，0 违规） |
+| `scripts/design-kit/audit-copy-leak.js` | 只读巡检：QA/测试残留文案（C30 `qa-copy-leak`；117 屏 / 5674 文本，0 违规） |
+| `scripts/design-kit/audit-orphan-avatar.js` | 只读巡检：列表孤立头像行（C31 `orphan-avatar-row`；117 屏 / 204 头像，0 违规） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-16 03:44 按当前画布直遍历刷新 · 117 屏 / 6 条门禁）
+## 八、回归基线（2026-12-16 04:03 按当前画布直遍历刷新 · 117 屏 / 7 条门禁）
 
-六条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+七条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
 | `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8795 短标签 | **0** | — | ✅ |
 | `audit-chip-over-text.js` | 117 屏 / 458 胶囊 / 5473 正文 | **0** | — | ✅ |
-| `audit-design-consistency.js` | 117 屏 / 5676 文本 / 1045 圆 / 2952 矩形 / 1816 图标 / 1553 实底文字（C1–C29） | **0** | **0** | ✅ |
-| `audit-layers-icons.js` | 117 屏 / 4664 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
+| `audit-design-consistency.js` | 117 屏 / 5674 文本 / 1045 圆 / 2952 矩形 / 1816 图标 / 1553 实底文字（C1–C29） | **0** | **0** | ✅ |
+| `audit-layers-icons.js` | 117 屏 / 4663 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
 | `audit-scrim-fit.js` | 117 屏 / 152 图片卡 / 119 实底 | **0** | — | ✅（封面类除外） |
-| `audit-copy-leak.js` | 117 屏 / 5676 文本（C30 `qa-copy-leak`） | **0** | — | ✅ |
+| `audit-copy-leak.js` | 117 屏 / 5674 文本（C30 `qa-copy-leak`） | **0** | — | ✅ |
+| `audit-orphan-avatar.js` | 117 屏 / 204 头像（C31 `orphan-avatar-row`） | **0** | — | ✅ |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑六条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑七条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"
@@ -853,7 +870,7 @@ python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.j
 > 连续跑多个门禁需先 `create_session` 拿新 sid。会话过期后报的仍是
 > 「Figma could not access the requested file」，与权限无关，别误判。
 
-**当前警告**：仅 `audit-layers-icons.js` 的 1 条 `generic-name`（4664 个自动命名节点聚合，既有）；`audit-design-consistency.js` 已 **0 警告**（原 4 条页头标题混用已随 §9 第 1 步统一清零）。
+**当前警告**：仅 `audit-layers-icons.js` 的 1 条 `generic-name`（4663 个自动命名节点聚合，既有）；`audit-design-consistency.js` 已 **0 警告**（原 4 条页头标题混用已随 §9 第 1 步统一清零）。
 
 ## 九、审美 / UI 改进计划（基于现场实测）
 
