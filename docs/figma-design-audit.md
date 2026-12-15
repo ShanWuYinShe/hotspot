@@ -697,6 +697,20 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **验证**：一致性门禁 `texts:5676 circles:1045 rects:2952 icons:1816 contrastChecked:1553 violations:0 warnings:0 pass:true`（C1–C29）；其余 4 门禁全绿；改前/改后截图对比正文左内距恢复、与胶囊/头像对齐。
 - **说明**：C29 只框「长正文（≥12 字、≥12px、宽≥200）贴 x≤1」的内容轴缺陷，不误伤标题/短标签与桌面内容列（桌面正文 px-0 允许贴内容列左缘，本轮全量扫描 0 其它命中）。
 
+### 4.24 QA / 测试残留文案清理 + 新增 C30 文案门禁（audit-copy-leak.js）· 2026-12-16 03:44
+
+- **问题（文案层审计）**：全量 117 屏扫描 QA 测试残留，命中 **49 个文本节点**，分三类：
+  1. **公开页测试动态/昵称**（附近瞬间、附近枢纽、分享落地页、地图选点）：作者「大傻的是」9 处（头像首字「大」5 处）、「夜巡二号」3 处（头像首字「夜」3 处），文案「1231232」5 处（含地图选点群组行）、夜巡/巡夜/巡检草稿 9 处（`夜巡第二夜：地图缩放修好了，手感 linear。` / `巡夜第二晚，路灯比昨晚亮一些。` / `深夜巡检：夜色不错，随手记一条。`）、垃圾重复「我我我我我发表了什么什么什么」1 处；
+  2. **管理后台 QA 数据**（管理后台-群组、管理后台-审计）：群名「UI审查群」3 /「复测群」3 /「复测群2」2 /「复测群3」2 /「切换语义复测群」1 /「层级验证群」8，群主「测试账号A」3；
+  3. 纯数字配置值（`10000` / `50000`）为合法业务值，不计入。
+- **修复（画布 57 节点字符替换，0 错误）**：
+  - 公开页统一收敛到既有 seed 人格与文案池：「大傻的是」→「木樨」（头像首字 大→木 ×5）、「夜巡二号」→「青柠」（夜→青 ×3）、「1231232」→「胶片时光」；四条草稿替换为「老街的清晨属于早餐摊和遛狗的人。」「今天的云很像被谁随手揉皱的纸。」「雨停之后空气很清，适合把窗打开。」「户部山的台阶被雨水冲洗得很干净。」；
+  - 后台群名/群主：「UI审查群」→「城市摄影群」、「复测群」→「周末徒步群」、「复测群2」→「夜间散步群」、「复测群3」→「晨间摄影群」、「切换语义复测群」→「旧物交换群」、「层级验证群」→「社区读书会」、「测试账号A」→「青柠」；
+  - 顺带把 `1231232 → 胶片时光` 的 5 个数字节点（原 Inter/Regular）改绑 `Noto Sans SC/Regular`，满足 C25 中文字族要求。
+- **门禁**：新增独立只读门禁 **C30 `qa-copy-leak`**（`scripts/design-kit/audit-copy-leak.js`，已挂入 `run-design-audit-suite.sh` 成为第 6 条门禁；独立脚本避免一致性脚本 50k 字符上限）—— 扫描测试账号/审查群/复测群/层级验证群/切换语义/大傻的是/夜巡/巡夜/深夜巡检/我我我/1231232 等 QA 残留模式；修复前 49 条 → 修复后 0。
+- **验证**：copy 门禁 `pages:3 screens:117 texts:5676 violations:0 pass:true`；一致性门禁 `violations:0 warnings:0`（C1–C29，font 修正后复跑）；badge 458/8795 0 违规、chip 458/5473 0 违规、layers 4664 0 违规（1 条既有 generic-name warning）、scrim 152/119 0 违规；改前/改后截图对照（附近瞬间、管理后台-群组）。
+- **说明**：C30 只收明确的 QA/测试残留模式，不误伤 seed 管理员昵称「巡检员」与后台合法数字配置值；后台「复测」相关审计日志条目与剩余空字段为捕获数据固有残留，另案处理。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -799,34 +813,36 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑五条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑六条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
+| `scripts/design-kit/audit-copy-leak.js` | 只读巡检：QA/测试残留文案（C30 `qa-copy-leak`；117 屏 / 5676 文本，0 违规） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-16 03:29 按当前画布直遍历刷新 · 117 屏 / 5 条门禁）
+## 八、回归基线（2026-12-16 03:44 按当前画布直遍历刷新 · 117 屏 / 6 条门禁）
 
-五条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+六条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
-| `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8792 短标签 | **0** | — | ✅ |
-| `audit-chip-over-text.js` | 117 屏 / 458 胶囊 / 5502 正文 | **0** | — | ✅ |
+| `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8795 短标签 | **0** | — | ✅ |
+| `audit-chip-over-text.js` | 117 屏 / 458 胶囊 / 5473 正文 | **0** | — | ✅ |
 | `audit-design-consistency.js` | 117 屏 / 5676 文本 / 1045 圆 / 2952 矩形 / 1816 图标 / 1553 实底文字（C1–C29） | **0** | **0** | ✅ |
 | `audit-layers-icons.js` | 117 屏 / 4664 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
 | `audit-scrim-fit.js` | 117 屏 / 152 图片卡 / 119 实底 | **0** | — | ✅（封面类除外） |
+| `audit-copy-leak.js` | 117 屏 / 5676 文本（C30 `qa-copy-leak`） | **0** | — | ✅ |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑五条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑六条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"
