@@ -3344,6 +3344,32 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
     要先看**框是怎么来的**（extract-dom 只抓 borderTopWidth）。
   · 修图画布之外必须修**生成器**（否则下次重建复发），本次同步补 extract-dom → build-design-spec → figma-runtime 三环。
 
+## 新增设计稿审计维度：图标尺寸刻度 + 门禁 C18（85 处离群收敛）· 2026-12-15 18:55
+
+- **审计（画布直遍历，117 屏 / 1807 个纯矢量图标框）**：85 个图标框边长不在三端图标刻度上、且低于文档「最小可见档 14」：
+  - 13×13 ×36：桌面端顶栏「探索」Search 图标 —— Web `DesktopLayout.svelte` `size={13}`；
+  - 11×11 ×26：附近群组卡片元信息 Users（人数）×14 / MapPin（距离）×12 —— Web `GroupCard.svelte` `size={11}`；
+  - 10×10 ×20：Globe/Lock 压图角标 ×12、置顶 Badge 内 Pin ×3、会话头像角标 GroupChatBadge ×5 —— Web `size={10}` / `size-2.5`；
+  - 15×15 ×3：群详情「打开群聊」按钮内 MessageCircle（三端各 1）—— Web `GroupActionCard.svelte` `size={15}`。
+- **三端对照**：鸿蒙 `GroupCard.ets` 用 `ICON_SIZE_2XS=14`、安卓 `NearbyCards.kt` 用 `Dimens.icon2xs=14`；只有 Web 仍写 10/11/13/15。
+  **已知差异**：鸿蒙 `SystemButton` 大按钮图标为 `ICON_SIZE_MD=24`，与 Web 按钮图标 16 不同口径；本轮只把 Web 收敛到 Web 自身图标刻度，不追求按钮图标跨端同值。
+- **修复**：
+  1. **画布**：85 个图标框等比缩放 + 中心锚定（10→12 / 11→14 / 13→14 / 15→16），子矢量随 `rescale()` 同步缩放；
+     另由门禁精度修正（`round1` 判定）揪出 10 个品牌标志 27.5×27.5（Web `BrandLockup` `size-7`=28，桌面同标志 28）→ 统一到 28×28；合计 95 个；
+     读回直方图 `{12:146, 14:495, 16:463, 18:505, 20:99, 22:18, 24:40, 25:30, 28:11}`（共 1807），离群 0。
+  2. **Web 代码**（14 文件 33 处）：`GroupCard` Users/MapPin 11→14、Lock/Globe 10→12、Sparkles 11→12；
+     `DesktopLayout` Search 13→14；`GroupActionCard` MessageCircle/Settings/X 15→16、Bell 13→14；
+     `AnnouncementsList` Megaphone/PencilLine/Trash2 13→14、Pin 10→12；`GroupOverviewTab` Pin 10→12；
+     `MembersList` UserPlus 13→14；`InviteMembersSheet` X/UserPlus 15→16、Check 11→12；
+     `MemberActionSheet` 7 处 15→16、Clock 13→14；`GroupChatBadge` `size-2.5`→`size-3`；
+     `ReportDialog` / `ProfileGroupTile` `size-2.5`→`size-3`；地图 `Heart` `size-2.5`→`size-3.5`、`MapAnchorMarker` `Navigation` `size-2.5`→`size-3`。
+  3. **门禁**：新增 **C18 `icon-size-off-scale`** —— 纯矢量图标框（正方形 8..64、无填充/描边、圆角≤4、子树仅矢量）
+     边长 ∉ `[12,14,16,18,20,22,24,25,28,32,38,48]` → 违规；12 微档（126 处既有）/25 Dock/28 状态/38 品牌登记为已知例外。
+     负测：把 `1303:15806` 临时缩到 13px → C18 精确命中（`width:13`）→ 恢复 14 后全绿。
+- **验证**：全量门禁回归 117 屏 consistency `icons:1807 / violations:0 / warnings:0`，其余四条门禁全通过；
+  `bun run check` 通过；Figma 渲染改后局部复核（附近群组卡片元信息 / 桌面探索入口 / 群详情打开群聊）无重叠溢位；
+  改前/改后图标 4x 对照（Search 13→14、MapPin/Users 11→14、Pin/Globe/角标 10→12、MessageCircle 15→16）见 PR 附件。
+
 
 
 

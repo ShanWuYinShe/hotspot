@@ -444,7 +444,7 @@
 							{/if}
 							{#if selectedPin.likes}
 								<span class="flex items-center gap-1">
-									<Heart class="size-2.5 text-status-danger" strokeWidth={1.5} />
+									<Heart class="size-3.5 text-status-danger" strokeWidth={1.5} />
 									<span class="text-xs tabular-nums text-text-secondary">{selectedPin.likes}</span>
 								</span>
 							{/if}

@@ -539,6 +539,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   `ICON_SIZE_MD 24` / `ICON_SIZE_LG 32` / `ICON_SIZE_EMPTY 48`（与 `FONT.SIZE` 解耦的独立
   ICON 刻度，图标尺寸一律走此档，不用字号 token）/ `STATUS_ICON_SIZE 28` /
   `LOADING_ICON_SIZE 20` / `LOADING_GLYPH_SIZE 24` / `BRAND_ICON_SIZE 38`；
+  画布侧由设计稿门禁 **C18 `icon-size-off-scale`** 按同一刻度校验（Dock 图标 25、既有 12 微档登记为已知例外）；
   **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
   输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；
   **页头**：返回 20 字形（42 视觉圆 + 44 热区）、图标动作 24 字形（36 视觉圆 + 44 热区），

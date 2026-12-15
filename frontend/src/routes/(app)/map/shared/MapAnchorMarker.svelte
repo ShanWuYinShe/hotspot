@@ -48,7 +48,7 @@
 	}}
 >
 	<span class="flex max-w-40 items-center gap-1 rounded-full bg-accent-default px-2 py-0.5 text-xxs font-semibold leading-none text-text-on-accent shadow-raised-sm">
-		<Navigation class="size-2.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+		<Navigation class="size-3 shrink-0" strokeWidth={2.25} aria-hidden="true" />
 		<span class="truncate">锚点 · {anchorDisplayName(anchor)}</span>
 	</span>
 	<span class="mx-auto mt-0.5 block size-1.5 rotate-45 bg-accent-default" aria-hidden="true"></span>

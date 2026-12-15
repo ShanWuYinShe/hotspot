@@ -526,6 +526,30 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **残留（不属同类，不纳入门禁）**：全稿复核后剩 5 处「四边描边盒贴边」均为**胶囊或圆角盒**
   （rad 9999 / 12 / 16 的 40×40 头像框与 18px 名字胶囊），与「border-t 被画成四边框」的方角盒不同类。
 
+### 4.12 图标尺寸刻度门禁（C18）· 2026-12-15
+
+- **新增规则 C18 `icon-size-off-scale`**：判定「纯矢量图标框」——FRAME/INSTANCE/COMPONENT，8≤边长≤64、正方形误差≤0.75、无填充/无描边、圆角≤4，且子树仅 VECTOR/LINE/BOOLEAN 与嵌套 FRAME/GROUP（按钮/头像容器、图文合成框、非方形图钉 36×48 不在此列）。
+  边长 ∉ `ICON_SIZE_SCALE = [12,14,16,18,20,22,24,25,28,32,38,48]` → 违规。
+- **已知档位/例外（冻结现状，不宣称全部合规）**：
+  - **12 微档**：设计稿既有 126 处（角标/选中勾/内联 chevron 等，来自 Web `size-3`）。文档 §12.2 的严格口径是「只有压图/状态角标与分段选中勾允许 12」，这批既有 12 未逐一按语境收窄，本轮只登记为已知档位；
+  - **25 Dock**：Web `NavTab` 显式 `iconSize=25`（「移动/平板统一基准 25px」）；**28 状态图标**（`STATUS_ICON_SIZE`）、**38 品牌图标**（`BRAND_ICON_SIZE`）。
+- **首轮审计结果（画布直遍历，117 屏 / 1807 个纯矢量图标框）**：85 个图标框边长不在刻度上、且低于文档「最小可见档 14」：
+
+| 尺寸 | 数量 | 归属 | Web 出处 | 目标档 |
+|---|---|---|---|---|
+| 13×13 | 36 | 桌面端顶栏「探索」检索入口 Search（36 桌面屏各 1） | `DesktopLayout.svelte` `size={13}` | 14 |
+| 11×11 | 26 | 附近群组卡片元信息：Users（人数）×14、MapPin（距离）×12 | `GroupCard.svelte` `size={11}` | 14 |
+| 10×10 | 20 | 压图/角标小图标：Globe/Lock 压图角标 ×12、置顶 Badge 内 Pin ×3、会话头像角标 GroupChatBadge ×5 | `GroupCard.svelte` `size={10}`、`GroupChatBadge.svelte` `size-2.5` | 12 |
+| 15×15 | 3 | 群详情「打开群聊」按钮内 MessageCircle（三端各 1） | `GroupActionCard.svelte` `size={15}` | 16 |
+
+- **三端对照（Web 是唯一破口）**：鸿蒙 `GroupCard.ets` 元信息图标全用 `ICON_SIZE_2XS=14`；安卓 `NearbyCards.kt` 用 `Dimens.icon2xs=14`；安卓 `GroupActionTip` 的铃铛也用 `icon2xs`（注释「13」为过时文字）。
+  **已知差异（记录在案，不追求跨端同值）**：鸿蒙 `SystemButton` 的大按钮图标为 `ICON_SIZE_MD=24`（「打开群聊」），与 Web 按钮图标 16 口径不同；本轮把 Web 15→16 对齐 Web 自身按钮图标刻度（常见 `size-4` / `size-3.5`）。
+- **修复**：
+  1. **画布**：85 个图标框按目标档位 `rescale()` 等比缩放并中心锚定（10→12、11→14、13→14、15→16），子矢量同步缩放；另由门禁精度修正（`round1` 判定而非取整）揪出 **10 个品牌标志 27.5×27.5**（移动/平板顶栏，Web `BrandLockup` 应为 `size-7`=28，桌面同标志已是 28）→ 统一到 28×28；合计修复 95 个图标框。读回直方图 `{12:146, 14:495, 16:463, 18:505, 20:99, 22:18, 24:40, 25:30, 28:11}`（共 1807），离群 0。
+  2. **Web 代码**（14 文件 33 处）：`GroupCard` Users/MapPin 11→14、Lock/Globe 10→12、Sparkles 11→12；`DesktopLayout` Search 13→14；`GroupActionCard` MessageCircle/Settings/X 15→16、Bell 13→14；`AnnouncementsList` Megaphone/PencilLine/Trash2 13→14、Pin 10→12；`GroupOverviewTab` Pin 10→12；`MembersList` UserPlus 13→14；`InviteMembersSheet` X/UserPlus 15→16、Check 11→12；`MemberActionSheet` 7 处 15→16、Clock 13→14；`GroupChatBadge` `size-2.5`→`size-3`；`ReportDialog` / `ProfileGroupTile` `size-2.5`→`size-3`；地图 `Heart` `size-2.5`→`size-3.5`（14）、`MapAnchorMarker` `Navigation` `size-2.5`→`size-3`。
+  3. **门禁**：见上；**负测**：把 `1303:15806` 临时缩到 13px → C18 精确命中 `icon-size-off-scale`（`width:13`）→ 恢复 14 后全绿。
+- **验证**：全量套件 117 屏 consistency `icons:1807, violations:0, warnings:0`（其余四条门禁全通过）；`bun run check` 通过（svelte-check 0 error、lint/主题/UI 一致性）；改前/改后图标 4x 对照见 PR 附件。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

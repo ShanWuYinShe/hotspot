@@ -93,7 +93,7 @@
 						<span class="flex min-w-0 items-center gap-2">
 							{#if latest.isPinned}
 								<Badge tone="accent" class="shrink-0 gap-1">
-									<Pin size={10} strokeWidth={2} />
+									<Pin size={12} strokeWidth={2} />
 									置顶
 								</Badge>
 							{/if}

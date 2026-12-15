@@ -162,7 +162,7 @@
 				class="mb-1 shrink-0"
 				onclick={onInvite}
 			>
-				<UserPlus size={13} strokeWidth={1.75} />
+				<UserPlus size={14} strokeWidth={1.75} />
 				添加成员
 			</Button>
 		{/if}

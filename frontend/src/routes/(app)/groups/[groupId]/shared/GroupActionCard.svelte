@@ -29,12 +29,12 @@
 <section aria-label="群组操作" class="flex h-fit flex-col gap-3.5 rounded-lg bg-surface-island p-4 shadow-xs">
 	{#if joined}
 		<Button type="button" variant="primary" size="lg" class="w-full" onclick={onOpenChat}>
-			<MessageCircle size={15} />
+			<MessageCircle size={16} />
 			打开群聊
 		</Button>
 		{#if myRole === 'owner' || myRole === 'admin'}
 			<Button type="button" variant="soft" size="lg" class="w-full" onclick={onOpenSettings}>
-				<Settings size={15} />
+				<Settings size={16} />
 				群管理
 			</Button>
 		{/if}
@@ -58,7 +58,7 @@
 			class="w-full"
 			onclick={onCancelApplication}
 		>
-			<X size={15} strokeWidth={1.75} />
+			<X size={16} strokeWidth={1.75} />
 			审核中 · 点击取消申请
 		</Button>
 		<p class="px-2 text-center text-xs leading-5 text-text-secondary">群主通过申请后即可进入群聊</p>
@@ -73,7 +73,7 @@
 			<span class="inline-flex" use:popOn={joinPop}>加入群组</span>
 		</Button>
 		<p class="px-2 text-center text-xs leading-5 text-text-secondary flex items-center justify-center gap-1.5">
-			<Bell size={13} class="text-accent-default/80 shrink-0" />
+			<Bell size={14} class="text-accent-default/80 shrink-0" />
 			<span>加入后可管理群组通知并进入群聊</span>
 		</p>
 	{/if}
