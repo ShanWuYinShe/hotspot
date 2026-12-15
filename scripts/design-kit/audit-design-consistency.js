@@ -2,16 +2,11 @@
 // audit-design-consistency.js —— 设计一致性门禁（只读）
 //
 // 覆盖四类「不成体系」的问题（形状类缺陷由 audit-figma-design / audit-*-over-text 管）：
-//   C1 字号 font-off-scale / C2 头像离群 avatar-diameter-outlier(警告) / C3 圆角离群 radius-off-scale(警告)
-//   C4 页头标题 title-size-mixed(警告) / C5 最小字号 font-too-small(<10) / C6 头像首字 avatar-initial-too-small(<14)
-//   C7 首字混档 avatar-initial-size-mixed(警告) / C8 内底错径 avatar-inner-base-mismatch / C9 首字比例 avatar-initial-off-ratio
-//   C10/11 描边宽/透明度 stroke-*-off-scale / C12/13 投影几何/透明度 shadow-*-off-scale
-//   C14 行高 line-height-off-scale / C15 字重 font-weight-off-scale / C16 字距 letter-spacing-off-scale
-//   C17 描边盒内容贴边 box-content-touching-border / C18 图标尺寸 icon-size-off-scale / C19 图标框带实底 icon-frame-solid-fill
-//   C20 容器底盖内容 bg-covers-earlier-text / C21 透明度 opacity-off-scale / C22 标题被遮挡 header-title-occluded
-//   C23 重复头像帧 duplicate-avatar-frame / C24 实底文字对比度 text-contrast-low / C25 中文字族 cjk-font-missing
-//   C26 文本溢出承托盒 text-overflows-backplate  字形墨迹超出紧邻下方圆角承托形状（r>=4，非全屏）边界 >2px
-//   C27 可见空卡片 empty-card-visible  屏内完全可见的圆角 SOLID 卡片无文字/图片内容 → 违规
+//   C1 字号 / C2 头像离群(警告) / C3 圆角离群(警告) / C4 页头标题混档(警告) / C5 最小字号(<10) / C6 头像首字(<14)
+//   C7 首字混档(警告) / C8 头像内底错径 / C9 首字比例 / C10-C11 描边宽/透明度 / C12-C13 投影几何/透明度
+//   C14 行高 / C15 字重 / C16 字距 / C17 描边盒内容贴边 / C18 图标尺寸 / C19 图标框带实底 / C20 容器底盖内容
+//   C21 透明度 / C22 标题被遮挡 / C23 重复头像帧 / C24 实底文字对比度 / C25 中文字族 / C26 文本溢出承托盒
+//   C27 可见空卡片 / C28 分节标题被卡片遮挡
 //
 // 头像直径口径：一律用**可见外径**（36 外圈 + 34 内底 + 34 内容框= box-sizing 内区，非独立档位；
 //   内容框外若有同心 +2 描边环，可见外径 = 内容框 + 2）。阈值取自 audit/design-system 实测口径。
@@ -25,7 +20,7 @@ var RADIUS_SCALE = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 28];
 var AVATAR_MIN = 20, AVATAR_MAX = 96;
 // 全站最小字号 10px（= 前端 --text-xxs / 鸿蒙 FONT.SIZE.XS2）
 var MIN_FONT_PX = 10;
-// 头像首字可读下限 14px（= 鸿蒙 FONT.SIZE.MD / Android titleMedium；见 check-cross-platform-avatar.mjs）
+// 头像首字下限 14px（三端一致）
 var AVATAR_INITIAL_MIN_PX = 14;
 // 头像首字比例：首字 = max(下限 14, 直径 x 0.42)（与三端实现同口径）
 var AVATAR_INITIAL_RATIO = 0.42;
@@ -44,7 +39,7 @@ var SHADOW_SCALE = {
   '16|0,6': 'raised-lg',
   '2|0,1': 'glow-sm'
 };
-// 投影透明度已知档位（CSS rgba 里的 alpha）：对齐 --cst-elevation-shadow-dark(0.08) / glow 体系(0.05~0.32)
+// 投影透明度已知档（elevation/glow 体系）
 var SHADOW_ALPHA_KNOWN = [0.03, 0.05, 0.08, 0.12, 0.14, 0.15, 0.18, 0.22, 0.26, 0.28, 0.32, 1];
 // 行高已知档：Tailwind v4 默认行高 + 单行 leading-none + 头像内单字等比缩放；只拦新增刻度外值。
 var LINE_HEIGHT_KNOWN = {
@@ -72,7 +67,7 @@ var AVATAR_LINE_HEIGHT_KNOWN = {
   '72|30': [45.4],
   '88|36': [55.4]
 };
-// 字重刻度：三端共同档（Regular 400 / Medium 500 / SemiBold 600 / Bold 700），不登记 Light/Black。
+// 字重刻度：Regular/Medium/SemiBold/Bold（不登记 Light/Black）
 var FONT_WEIGHT_SCALE = {
   'Regular': 400,
   'Medium': 500,
@@ -83,10 +78,9 @@ var FONT_WEIGHT_SCALE = {
 var TRACKING_SCALE_EM = [
   -0.025, -0.02, -0.01, 0, 0.025, 0.05, 0.08, 0.12, 0.14
 ];
-// 图标尺寸刻度：对齐三端档 14/16/18/20/22/24/32/48 + 已知档（12 微档、25 Dock、28 状态、38 品牌、40 水印）。
-// 只判纯矢量图标框（正方形 8..64、无填充/描边、圆角<=4、子树仅矢量）；按钮/头像/图钉等不在此列。详见 audit §4.12。
+// 图标尺寸刻度 14..48 + 已知档（12/25/28/38/40）；只判纯矢量图标框（详见 audit §4.12）
 var ICON_SIZE_SCALE = [12, 14, 16, 18, 20, 22, 24, 25, 28, 32, 38, 40, 48];
-// 节点透明度刻度：--cst-opacity-* 各档 + watermark .08，容差 ±0.006；刻度外多为动画中间帧残影。
+// 节点透明度刻度：--cst-opacity-* + watermark .08（容差 ±0.006）
 var OPACITY_SCALE = [0, 0.08, 0.13, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.84, 0.9, 0.95, 1];
 // 场景专属投影（有对应 token、非通用刻度）登记为已知例外：状态点光晕/徽标轻投影/地图图钉/侧向浮层/编辑资料大卡。
 var SHADOW_GEOMETRY_KNOWN = [
@@ -292,7 +286,7 @@ for (var pi = 0; pi < pages.length; pi++) {
               var fam0 = k.fontName && k.fontName.family ? String(k.fontName.family) : '';
               if (fam0 !== 'Noto Sans SC') violations.push({ rule: 'cjk-font-missing', page: page.name, screen: screenName, nodeId: k.id, fontFamily: fam0, text: s.slice(0, 14), hint: '中文须用 Noto Sans SC（当前 ' + (fam0 || '?') + '）' });
             }
-            // C26 文本溢出承托盒：字形墨迹不得超出紧邻下方圆角承托形状边界 >2px
+            // C26 文本溢出：字形墨迹不得超出紧邻下方圆角承托形状边界 >2px
             if (k.visible !== false && frAbs) {
               var rb = null;
               try { rb = k.absoluteRenderBounds; } catch (e1) {}
@@ -321,7 +315,7 @@ for (var pi = 0; pi < pages.length; pi++) {
                 }
               }
             }
-            // C24 实底文字对比度：仅当文字不透明 SOLID 且紧邻承托为单个不透明 SOLID 实底时量（tint/图/渐变跳过）
+            // C24 实底文字对比度：仅量不透明文字 × 单个不透明 SOLID 实底（tint/图/渐变跳过）
             if (k.visible !== false) {
               var tfills = k.fills || [];
               var tf0 = tfills.length ? tfills[0] : null;
@@ -347,7 +341,7 @@ for (var pi = 0; pi < pages.length; pi++) {
                     violations.push({ rule: 'text-contrast-low', page: page.name, screen: screenName, nodeId: k.id,
                       fontSize: fs, text: s.slice(0, 14), contrast: Math.round(crv * 100) / 100, required: needCr,
                       fg: '#' + hex2(fgRgb), bg: '#' + hex2(bgRgb), bgShapeId: sh.id,
-                      hint: '实底对比度 ' + Math.round(crv * 100) / 100 + ':1 < ' + needCr + '；反白字应绑 text-on-accent / text-on-status' });
+                      hint: '实底对比度 ' + Math.round(crv * 100) / 100 + ':1 < ' + needCr });
                   }
                   break;
                 }
@@ -358,7 +352,7 @@ for (var pi = 0; pi < pages.length; pi++) {
               violations.push({
                 rule: 'font-too-small', page: page.name, screen: screenName, nodeId: k.id,
                 fontSize: round1(fs), text: s.slice(0, 14),
-                hint: '字号低于全站最小字号 10px（--text-xxs / 鸿蒙 FONT.SIZE.XS2），不可读'
+                hint: '字号 < 10px 最小字号'
               });
             }
             if (fs !== null && !inScale(fs, FONT_SCALE)) {
@@ -391,12 +385,11 @@ for (var pi = 0; pi < pages.length; pi++) {
                   rule: 'letter-spacing-off-scale', page: page.name, screen: screenName, nodeId: k.id,
                   fontSize: fs, letterSpacingPx: round1(lsp.value), em: Math.round(em * 10000) / 10000,
                   text: s.slice(0, 14),
-                  hint: '字距换算 em 后不在刻度（' + TRACKING_SCALE_EM.join('/') + '）上；新增字距应复用前端 tracking-* 档位'
+                  hint: '字距 em 不在刻度（' + TRACKING_SCALE_EM.join('/') + '）'
                 });
               }
             }
-            // C14 行高档位：行高必须落在该字号的已知档位集合内
-            // （Tailwind v4 默认行高 + 单行 leading-none + 头像框内等比缩放，见 LINE_HEIGHT_KNOWN 注释）
+            // C14 行高档位：行高须在该字号已知档内（见 LINE_HEIGHT_KNOWN）
             var lh = k.lineHeight;
             if (fs !== null && lh && typeof lh === 'object' && lh.unit !== 'AUTO' && typeof lh.value === 'number' && lh.value > 0) {
               var lhv = Math.round(lh.value * 100) / 100;
@@ -444,7 +437,7 @@ for (var pi = 0; pi < pages.length; pi++) {
             var se = fx[shi];
             if (se.type !== 'DROP_SHADOW') continue;
             if (se.visible === false) continue;
-            // radius/spread/offset 可能是 Figma 的 mixed 符号（多值混合），此时无法判定刻度 → 跳过
+            // radius/spread/offset 可能是 mixed 符号，无法判定刻度时跳过 → 跳过
             if (typeof se.radius !== 'number' || typeof se.spread !== 'number') continue;
             if (se.offset && (typeof se.offset.x !== 'number' || typeof se.offset.y !== 'number')) continue;
             var sAlpha = se.color && typeof se.color.a === 'number' ? se.color.a : 1;
@@ -460,7 +453,7 @@ for (var pi = 0; pi < pages.length; pi++) {
                 rule: 'shadow-geometry-off-scale', page: page.name, screen: screenName, nodeId: k.id,
                 blur: sRadius, offsetX: sOx, offsetY: sOy, alpha: round1(sAlpha), type: k.type,
                 name: String(k.name || '').slice(0, 20),
-                hint: '投影几何不在刻度（raised-sm 0/1/3、raised-md 0/2/8、raised-lg 0/6/16、glow-sm 0/1/2）上'
+                hint: '投影几何不在刻度（raised-sm/md/lg、glow-sm）'
               });
             }
             if (!inScale(Math.round(sAlpha * 100) / 100, SHADOW_ALPHA_KNOWN)) {
@@ -482,7 +475,7 @@ for (var pi = 0; pi < pages.length; pi++) {
               violations.push({
                 rule: 'stroke-width-off-scale', page: page.name, screen: screenName, nodeId: k.id,
                 strokeWidth: sw, type: k.type, name: String(k.name || '').slice(0, 20),
-                hint: 'UI 描边宽度不在刻度（1/1.5/2/3px，对齐 --cst-border-width-*）上'
+                hint: 'UI 描边宽度不在刻度（1/1.5/2/3）'
               });
             }
             if (Math.abs(sw - 1) < 0.01) {
@@ -528,7 +521,7 @@ for (var pi = 0; pi < pages.length; pi++) {
               violations.push({
                 rule: 'avatar-inner-base-mismatch', page: page.name, screen: screenName, nodeId: k.id,
                 contentDiameter: d, baseDiameter: bc.d, baseNodeId: bc.node.id,
-                hint: '头像实心内底直径(' + bc.d + ') ≠ 内容框直径(' + d + ')：内容框会溢出内底，需二者同径同位'
+                hint: '头像内底(' + bc.d + ') ≠ 内容框(' + d + ')'
               });
             }
             // C6/C7/C9 头像首字：可读下限、同外径一致性、与外径比例
@@ -544,7 +537,7 @@ for (var pi = 0; pi < pages.length; pi++) {
                   violations.push({
                     rule: 'avatar-initial-too-small', page: page.name, screen: screenName, nodeId: ct.id,
                     diameter: tier, fontSize: round1(cfs), text: cstr.slice(0, 8),
-                    hint: '头像首字低于 14px 可读下限（鸿蒙 FONT.SIZE.MD / Android titleMedium 同口径）'
+                    hint: '头像首字 < 14px 可读下限'
                   });
                 }
                 // C9 首字必须 = max(下限, floor(0.42 x 可见外径))
@@ -553,7 +546,7 @@ for (var pi = 0; pi < pages.length; pi++) {
                   violations.push({
                     rule: 'avatar-initial-off-ratio', page: page.name, screen: screenName, nodeId: ct.id,
                     diameter: tier, fontSize: round1(cfs), expected: expectFs, text: cstr.slice(0, 8),
-                    hint: '头像首字应为 max(14, floor(0.42 x ' + tier + ')) = ' + expectFs + 'px，当前 ' + round1(cfs) + 'px'
+                    hint: '头像首字应为 ' + expectFs + 'px（当前 ' + round1(cfs) + 'px）'
                   });
                 }
                 if (!pageInitial[tier]) pageInitial[tier] = [];
@@ -574,7 +567,7 @@ for (var pi = 0; pi < pages.length; pi++) {
             pageRadiusBad.push({
               rule: 'radius-off-scale', page: page.name, screen: screenName, nodeId: k.id,
               radius: round1(r), w: Math.round(k.width), h: Math.round(k.height),
-              hint: '圆角不在刻度（4/6/8/10/12/16/20/24/28）上'
+              hint: '圆角不在刻度（4..28）'
             });
           }
         }
@@ -600,7 +593,7 @@ for (var pi = 0; pi < pages.length; pi++) {
             violations.push({
               rule: 'opacity-off-scale', page: page.name, screen: screenName, nodeId: k.id,
               opacity: oq, type: k.type, name: String(k.name || '').slice(0, 18),
-              hint: '节点 opacity ' + oq + ' 不在透明度刻度（' + OPACITY_SCALE.join('/') + '）上；多为动画中间帧残影，应移除或吸附到 token 档位'
+              hint: 'opacity ' + oq + ' 不在透明度刻度（' + OPACITY_SCALE.join('/') + '）上'
             });
           }
         }
@@ -625,8 +618,8 @@ for (var pi = 0; pi < pages.length; pi++) {
       }
     })(fr, 0, 0, null);
 
-    // C17 描边方盒内容贴边：四边描边方角盒（r<=4）内文字距盒边 <=2px → 违规（圆角胶囊不属此类）
-    // C27 可见空卡片：屏内完全可见的圆角 SOLID 卡片（r>=12、宽140..500、高120..420、比0.45..2.2、不透明>=0.5）无文字/图片内容
+    // C17 描边方盒内容贴边：四边描边方角盒（r<=4）内文字距盒边 <=2px
+    // C27 可见空卡片：屏内圆角 SOLID 卡片（r>=12、140..500×120..420、op>=0.5）无文字/图片
     (function checkEmptyCard() {
       var cs = [], ts = [], is = [];
       (function wE(n, ox, oy) {
@@ -652,7 +645,39 @@ for (var pi = 0; pi < pages.length; pi++) {
         var has = false;
         for (var ti = 0; ti < ts.length && !has; ti++) { var t = ts[ti]; if (t[0] + t[2] / 2 >= c[1] && t[0] + t[2] / 2 <= c[1] + c[3] && t[1] + t[3] / 2 >= c[2] && t[1] + t[3] / 2 <= c[2] + c[4]) has = true; }
         for (var ii = 0; ii < is.length && !has; ii++) { var im = is[ii]; var ix = Math.max(0, Math.min(c[1] + c[3], im[0] + im[2]) - Math.max(c[1], im[0])); var iy = Math.max(0, Math.min(c[2] + c[4], im[1] + im[3]) - Math.max(c[2], im[1])); if (ix * iy > 0.25 * c[3] * c[4]) has = true; }
-        if (!has) violations.push({ rule: 'empty-card-visible', page: page.name, screen: screenName, nodeId: c[0], rect: [Math.round(c[1]), Math.round(c[2]), Math.round(c[3]), Math.round(c[4])], hint: '可见圆角卡片无文字/图片；应补内容或删除并同步计数' });
+        if (!has) violations.push({ rule: 'empty-card-visible', page: page.name, screen: screenName, nodeId: c[0], hint: '可见圆角卡片无文字/图片；应补内容或删除并同步计数' });
+      }
+    })();
+
+    // C28 分节标题被圆角卡片行内覆盖 >20%
+    (function checkSectionHeadingCovered() {
+      var hs = [], ts = [], seq = 0;
+      (function wC(n, ox, oy) {
+        var ks = n.children; if (!ks) return;
+        for (var i = 0; i < ks.length; i++) {
+          var k = ks[i], ax = ox + (k.x || 0), ay = oy + (k.y || 0), w = k.width || 0, h = k.height || 0, sq = seq++;
+          if (k.visible !== false) {
+            if (k.type === 'TEXT' && String(k.characters || '').trim()) {
+              var fs = typeof k.fontSize === 'number' ? k.fontSize : 0;
+              if (fs >= 14 && fs <= 20) ts.push({ seq: sq, id: k.id, ch: String(k.characters).slice(0, 12), x: ax, y: ay, w: w, h: h });
+            } else if ((k.type === 'RECTANGLE' || k.type === 'FRAME' || k.type === 'INSTANCE' || k.type === 'COMPONENT') && k.fills && k.fills.length && k.fills[0].visible !== false && k.fills[0].type === 'SOLID' && k.fills[0].color) {
+              var r = typeof k.cornerRadius === 'number' ? k.cornerRadius : 0, op = (k.fills[0].opacity === undefined ? 1 : k.fills[0].opacity) * (typeof k.opacity === 'number' ? k.opacity : 1);
+              if (r >= 12 && w >= 120 && h >= 100 && op >= 0.5 && !(w >= (fr.width || 0) - 4 && h >= (fr.height || 0) - 4)) hs.push({ seq: sq, id: k.id, x: ax, y: ay, w: w, h: h });
+            }
+          }
+          if (k.children) wC(k, ax, ay);
+        }
+      })(fr, 0, 0);
+      for (var ti = 0; ti < ts.length; ti++) {
+        var t = ts[ti], ta = t.w * t.h; if (ta <= 0) continue;
+        for (var si = 0; si < hs.length; si++) {
+          var s = hs[si]; if (s.seq <= t.seq || !(s.y > t.y + 2 && s.y < t.y + t.h - 2)) continue;
+          var ix = Math.max(0, Math.min(t.x + t.w, s.x + s.w) - Math.max(t.x, s.x)), iy = Math.min(t.y + t.h, s.y + s.h) - s.y;
+          if (ix * iy > 0.2 * ta) {
+            violations.push({ rule: 'section-heading-occluded', page: page.name, screen: screenName, nodeId: t.id, text: t.ch, cardId: s.id, hint: '分节标题被卡片遮挡；修正纵向排布' });
+            break;
+          }
+        }
       }
     })();
 
@@ -700,8 +725,7 @@ for (var pi = 0; pi < pages.length; pi++) {
       })(fr, 0, 0);
     })();
 
-    // C20 容器底盖内容：后序圆角实底矩形（顶栏胶囊 250..460×30..44 r>=16 y<=30 / 小胶囊 40..200×14..44 r>=8 比>=1.5）
-    // 盖住同父前序文字（len>=2 中心落入）→ 违规（z-index 未沿子树继承）。
+    // C20 容器底盖内容：后序圆角实底矩形盖住同父前序文字（len>=2 中心落入）→ 违规
     (function checkBgCoversText() {
       function isCandRect(k, ay) {
         if (k.type !== 'RECTANGLE' || (k.fills || []).length !== 1 || k.fills[0].type !== 'SOLID') return false;
@@ -832,7 +856,7 @@ for (var pi = 0; pi < pages.length; pi++) {
               violations.push({
                 rule: 'duplicate-avatar-frame', page: page.name, screen: screenName, nodeId: B.id,
                 firstNodeId: A.id, x: round1(bx), y: round1(by), w: Math.round(bw), h: Math.round(bh),
-                hint: '同一坐标出现重复头像帧（' + A.id + ' 与 ' + B.id + '）；常为滚动内容头像被重复生成并盖到吸底栏上，应删除重复残片'
+                hint: '同坐标重复头像帧（' + A.id + '/' + B.id + '）；应删除后序残片'
               });
             }
           }
@@ -861,14 +885,13 @@ for (var pi = 0; pi < pages.length; pi++) {
           rule: 'avatar-initial-size-mixed', page: page.name, screen: list[li].screen,
           nodeId: list[li].nodeId, diameter: parseInt(dkey, 10), fontSize: list[li].fs,
           modeFontSize: modeFs, text: list[li].text,
-          hint: '同一可见外径 ' + dkey + 'px 的头像首字有多种字号（众数 ' + modeFs + '）；建议统一到 max(14, 外径×0.42) 档位值'
+          hint: dkey + 'px 头像首字混档（众数 ' + modeFs + '）；统一到 max(14, 外径×0.42)'
         });
       }
     }
   }
 
-  // 近邻双轨：同端内两个都常用（各 >2 个真头像）且**可见外径**相差 ≤2px —— 真双轨。
-  // 只报一次（按档位对），避免同档几十个节点刷屏。
+  // 近邻双轨：两端各 >2 真头像且可见外径差 ≤2px，按档位对只报一次
   // 注意：口径为可见外径，故「34 内容框 + 36 描边环」不再被误判成 34/36 双轨。
   var diamKeys = [];
   for (var pk in pageDiam) diamKeys.push(parseInt(pk, 10));
@@ -881,7 +904,7 @@ for (var pi = 0; pi < pages.length; pi++) {
       rule: 'avatar-diameter-near-neighbor', page: page.name, screen: '(本端整体)',
       nodeId: '', diameter: d1, diameter2: d2,
       count1: pageDiam[d1], count2: pageDiam[d2],
-      hint: '同端内 ' + d1 + 'px 与 ' + d2 + 'px 两档真头像都常用（可见外径相差仅 ' + (d2 - d1) + 'px）；建议并为一档'
+      hint: '两档真头像都常用（' + d1 + '/' + d2 + '）；建议并为一档'
     });
   }
 
