@@ -35,6 +35,13 @@ var AVATAR_INITIAL_RATIO = 0.42;
 // 头像外圈探测容差：同心 +2 视为「描边环」，可见外径 = 内容框 + 2
 var AVATAR_RING_DELTA = 2;
 var AVATAR_CENTER_TOL = 1.5;
+// UI 描边宽度刻度（对齐前端 --cst-border-width-{hairline,regular,strong,heavy} = 1/1.5/2/3px）
+// 只管 UI 描边框（RECTANGLE/FRAME/ELLIPSE）；VECTOR 是图标矢量描边，随图标缩放，不属此刻度
+var STROKE_WIDTH_SCALE = [1, 1.5, 2, 3];
+// 1px UI 描边的**已知**透明度档位（实现侧 4 个描边色 token + 设计稿既有的轻量描边表达）。
+// 设计稿用「accent 蓝 × 低透明度」表达极轻边界/徽标底，与实现侧用色 token 表达层级是两种写法；
+// 本轮不动画布收敛（已记为已知例外），门禁只拦**新增**的刻度外透明度。
+var STROKE_OPACITY_KNOWN = [0.05, 0.06, 0.07, 0.08, 0.14, 0.16, 0.18, 0.22, 0.24, 0.25, 0.28, 0.32, 1];
 
 function round1(v) { return Math.round(v * 10) / 10; }
 function inScale(v, arr) {
@@ -88,6 +95,13 @@ function isCircleShape(n) {
 }
 function isCircle(n) {
   return isCircleShape(n) && n.width >= AVATAR_MIN && n.width <= AVATAR_MAX;
+}
+// UI 描边框判定：只有矩形类节点（RECTANGLE/FRAME/ELLIPSE/COMPONENT/INSTANCE）承载 UI 描边刻度。
+// VECTOR / LINE 是图标矢量描边 —— 随图标缩放（Figma 会把 1.5px 描边按比例缩放成 0.83~2.5px 等），
+// 不属于 UI 描边刻度；若把 VECTOR 计入，会得到 19 个「散值」的假象。
+function isUIStrokeShape(n) {
+  return n.type === 'RECTANGLE' || n.type === 'FRAME' || n.type === 'ELLIPSE' ||
+         n.type === 'COMPONENT' || n.type === 'INSTANCE';
 }
 // 真头像 = 圆内含首字占位文本节点。
 // 画布直遍历实测：全稿 985 个圆形节点里只有 260 个圆内含首字（真头像），
@@ -182,7 +196,35 @@ for (var pi = 0; pi < pages.length; pi++) {
               pageTitles.push({ fs: fs, text: s.slice(0, 10), nodeId: k.id, screen: screenName, ay: round1(ay) });
             }
           }
-        } else if (isCircle(k)) {
+        }
+        // C10/C11 UI 描边刻度（独立分支，不参与下方 else-if 链：
+        // 带描边的圆（头像外圈等）必须继续走 isCircle 分支，否则会漏掉档位统计与首字检查）
+        if (isUIStrokeShape(k)) {
+          // 宽度须在 1/1.5/2/3 刻度内；1px 描边透明度须为已知档位
+          var strokes = k.strokes || [];
+          if (strokes.length && strokes[0].type === 'SOLID' && typeof k.strokeWeight === 'number') {
+            var sw = Math.round(k.strokeWeight * 100) / 100;
+            if (!inScale(sw, STROKE_WIDTH_SCALE)) {
+              violations.push({
+                rule: 'stroke-width-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+                strokeWidth: sw, type: k.type, name: String(k.name || '').slice(0, 20),
+                hint: 'UI 描边宽度不在刻度（1/1.5/2/3px，对齐 --cst-border-width-*）上'
+              });
+            }
+            if (Math.abs(sw - 1) < 0.01) {
+              var sop = strokes[0].opacity === undefined ? 1 : Math.round(strokes[0].opacity * 100) / 100;
+              if (!inScale(sop, STROKE_OPACITY_KNOWN)) {
+                violations.push({
+                  rule: 'stroke-opacity-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+                  strokeOpacity: sop, type: k.type, name: String(k.name || '').slice(0, 20),
+                  hint: '1px UI 描边透明度不在已知档位（' + STROKE_OPACITY_KNOWN.join('/') +
+                        '）上；新增描边应复用实现侧描边色 token，不要另起透明度'
+                });
+              }
+            }
+          }
+        }
+        if (isCircle(k)) {
           var d = Math.round(k.width);
           stats.circles++;
           // 只有「圆内含首字」的真头像计入直径档位（装饰圆/状态点不参与）
@@ -246,7 +288,8 @@ for (var pi = 0; pi < pages.length; pi++) {
               }
             }
           }
-        } else if (k.type === 'RECTANGLE' && typeof k.cornerRadius === 'number' && k.cornerRadius >= 4) {
+        }
+        if (k.type === 'RECTANGLE' && typeof k.cornerRadius === 'number' && k.cornerRadius >= 4) {
           stats.rects++;
           var r = k.cornerRadius;
           // r >= 100 是全圆角胶囊/圆形哨兵值（9999），不算圆角刻度问题
