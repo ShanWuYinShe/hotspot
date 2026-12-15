@@ -93,7 +93,7 @@ var AVATAR_LINE_HEIGHT_KNOWN = {
 // **只登记实现侧确实存在的档位** —— Light/Thin/Black 等在两端都不存在，
 // 登记进白名单会让规则对这类新问题漏判（初版就踩了这个坑：误把 Light 当合规档）。
 var FONT_WEIGHT_SCALE = {
-  'Regular': 400, 'Book': 400,
+  'Regular': 400,
   'Medium': 500,
   'Semi Bold': 600, 'Demi Bold': 600,
   'Bold': 700
