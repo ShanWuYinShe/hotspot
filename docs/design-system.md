@@ -543,7 +543,8 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   **C19 `icon-frame-solid-fill`** 校验纯矢量图标框不得残留 SOLID 底填充（水印/半透明图标应透明底 + 节点 opacity），
   **C20 `bg-covers-earlier-text`** 校验容器底不得排在内容之后盖住文字（z-index 须沿子树继承），
   **C21 `opacity-off-scale`** 校验节点 opacity 落在 `--cst-opacity-*` / watermark 透明度刻度上，
-  **C22 `header-title-occluded`** 校验顶部页头标题不被后序实底形状盖住；
+  **C22 `header-title-occluded`** 校验顶部页头标题不被后序实底形状盖住，
+  **C23 `duplicate-avatar-frame`** 校验同一坐标不得残留重复的头像帧；
   **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
   输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；
   **页头**：返回 20 字形（42 视觉圆 + 44 热区）、图标动作 24 字形（36 视觉圆 + 44 热区），

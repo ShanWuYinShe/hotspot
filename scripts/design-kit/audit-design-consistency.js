@@ -22,6 +22,7 @@
 //   C20 容器底盖内容 bg-covers-earlier-text  后序圆角实底矩形压住其内前序文字（z 序错位）→ 违规
 //   C21 透明度刻度 opacity-off-scale  节点 opacity 不在实现侧透明度档（含动画中间帧残影）→ 违规
 //   C22 页头标题被形状遮挡 header-title-occluded  顶部字号>=18 标题被后序圆角实底形状覆盖 >20% → 违规
+//   C23 同坐标重复头像帧 duplicate-avatar-frame  同父下同坐标出现 ≥2 个含 IMAGE 的头像 FRAME → 违规
 //
 // 头像直径口径（2026-12-15 修正）：一律用**可见外径**，不用内容框宽度。
 //   实测：带 1px 描边的头像由「36 外圈 + 34 实心内底 + 34 内容框」三层构成 ——
@@ -737,6 +738,54 @@ for (var pi = 0; pi < pages.length; pi++) {
                       '，' + Math.round(op * 100) + '%）遮盖 —— 清理该覆盖形状，或把它裁切到不遮挡标题的位置'
               });
               break;
+            }
+          }
+        }
+        for (var q = 0; q < kids.length; q++) {
+          var k = kids[q];
+          if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') walkSiblings(k, ox + (k.x || 0), oy + (k.y || 0));
+        }
+      })(fr, 0, 0);
+    })();
+
+    // C23 同坐标重复头像帧：同一父节点下出现 ≥2 个位置重合（|dx|<=1 且 |dy|<=1）、边长 16..60 的
+    // FRAME/INSTANCE，且都含 IMAGE 填充子节点（头像图像层）→ 违规（每个重复组报后续节点）。
+    // 实测：瞬间详情桌面端吸底评论条处，滚动内容里的评论头像帧被重复生成并排在白条之后，戳出白条 8px。
+    (function checkDuplicateAvatars() {
+      function hasImageChild(n) {
+        var ks = n.children || [];
+        for (var i = 0; i < ks.length; i++) {
+          var k = ks[i];
+          if (k.type === 'RECTANGLE') {
+            var fs = k.fills || [];
+            for (var fi = 0; fi < fs.length; fi++) if (fs[fi].type === 'IMAGE') return true;
+          }
+          if ((k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'INSTANCE') && hasImageChild(k)) return true;
+        }
+        return false;
+      }
+      (function walkSiblings(node, ox, oy) {
+        var kids = node.children || [];
+        for (var i = 0; i < kids.length; i++) {
+          var A = kids[i];
+          if (A.type !== 'FRAME' && A.type !== 'INSTANCE') continue;
+          var aw = A.width || 0, ah = A.height || 0;
+          if (aw < 16 || ah < 16 || aw > 60 || ah > 60) continue;
+          if (!hasImageChild(A)) continue;
+          var ax = ox + (A.x || 0), ay = oy + (A.y || 0);
+          for (var j = i + 1; j < kids.length; j++) {
+            var B = kids[j];
+            if (B.type !== 'FRAME' && B.type !== 'INSTANCE') continue;
+            var bw = B.width || 0, bh = B.height || 0;
+            if (bw < 16 || bh < 16 || bw > 60 || bh > 60) continue;
+            if (!hasImageChild(B)) continue;
+            var bx = ox + (B.x || 0), by = oy + (B.y || 0);
+            if (Math.abs(ax - bx) <= 1 && Math.abs(ay - by) <= 1) {
+              violations.push({
+                rule: 'duplicate-avatar-frame', page: page.name, screen: screenName, nodeId: B.id,
+                firstNodeId: A.id, x: round1(bx), y: round1(by), w: Math.round(bw), h: Math.round(bh),
+                hint: '同一坐标出现重复头像帧（' + A.id + ' 与 ' + B.id + '）；常为滚动内容头像被重复生成并盖到吸底栏上，应删除重复残片'
+              });
             }
           }
         }
