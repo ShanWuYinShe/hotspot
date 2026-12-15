@@ -3311,6 +3311,39 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **结论**：鸿蒙端顶部遮罩「贴合内容」改动在真机上白字可读性达标（≥6.85:1），PR #723 的证据缺口已闭合。
 - **证据**：真机首页信息流整屏截图 + 作者行裁剪图（PR 附件）。
 
+## 修复「border-t 被画成四边框」：举报卡等 45 个描边方盒内容贴边 · 2026-12-15 13:55
+
+- **问题（用户报：举报卡片内容贴着边缘）**：管理后台-举报的卡片页脚（举报人 / 裁决按钮）画在一个
+  **四边描边、零内距**的矩形盒里（`1303:11261` `@300,283 520×45`，r=0，stroke `#2c5eb1@0.18`）：
+  「举报人 巡检员」x 与盒左缘同值（gapL=0）、裁决按钮 772..820 贴盒右缘 820 且贴盒底 328。
+- **根因（设计包管线）**：Web 用 `border-t`（仅上边框）做分隔线，但
+  · `scripts/design-kit/extract-dom.js` 只读 `borderTopWidth` → 记成不带方向的 `node.border`；
+  · `scripts/design-kit/figma-runtime.js` `applyCommon()` 把 `node.bd` 落成 `node.strokes`（四边）。
+  ⇒ 所有 `border-t` 元素在画布上被画成闭合方框，贴左/右缘的文字和按钮看起来顶在边框上。
+  正确示例（Web `admin/reports/+page.svelte`）：卡片 `p-4` + 页脚 `border-t border-border-subtle pt-3`。
+- **影响面（画布直遍历，45 个无填充 r≤4 描边盒 / 12 屏）**：
+  管理后台-举报 ×16（移动 3 / 平板 5 / 桌面 8）、管理后台概览 ×3、群详情 ×3、个人中心 ×2、他人主页 ×2、
+  群聊会话 ×3、私聊会话 ×3、瞬间详情 ×3 + 深色 ×3、附近枢纽 ×3、分享落地页 ×3、地图选点 ×1。
+  每处都对应 Web `border-t` 用法（admin/reports 页脚、admin 概览统计条、GroupActionCard、
+  ProfileCompleteness / IdentityHero、ChatInputBar、MomentPostBody 评论区、HeroStats、LocationDesktopPanel 等）。
+- **修复**：
+  1. **画布**：45 个盒改为**仅上边框**（`strokeTopWeight=1`，right/bottom/left 置 0）；
+     渲染复核：举报卡页脚只剩顶部发丝线，白字不再贴边框，与 Web 一致。
+  2. **生成器**：`extract-dom.js` 记录实际有边框的边（`borderSides`，四边都有则缺省不写）；
+     `build-design-spec.mjs` 透传 `o.bs`；`figma-runtime.js applyCommon()` 按 `bs` 落各边 `stroke*Weight`；
+     重建 `docs/design-kit/figma-plugin/code.js`（+13 行）。
+  3. **门禁**：新增 **C17 `box-content-touching-border`**：四边描边方盒（r≤4）内左/右对齐文字距盒边 ≤2px → 违规。
+     负测：把 `1303:11261` 临时改回四边描边 → C17 精确命中（`text:"举报人 巡检员"`）→ 恢复后全绿。
+- **三端代码核对**：Web 举报卡已是 `p-4` + `border-t pt-3`；安卓 `ListGroup 8 + 行内 8 = 16`；
+  鸿蒙 `MyReportsPage` 行内距 8+8＝16 —— **三端均无「描边盒内容贴边」同类缺陷，无需改码**。
+- **残留（不属同类，不纳入门禁）**：修复后剩 5 处「四边描边盒贴边」均为胶囊/圆角盒（rad 9999 / 12 / 16）。
+- **验证**：全量门禁回归（117 屏 / 5679 文本 / 1048 圆）violations 0 / warnings 0，另四条门禁全通过；
+  渲染前后对照（举报卡页脚四边框 → 仅上边框）见 PR 附件。
+- **教训**：
+  · **「四边框」不一定是设计画了框**——是 CSS 单边 border 在画布上被画成了整圈；量「内容是否贴边」
+    要先看**框是怎么来的**（extract-dom 只抓 borderTopWidth）。
+  · 修图画布之外必须修**生成器**（否则下次重建复发），本次同步补 extract-dom → build-design-spec → figma-runtime 三环。
+
 
 
 

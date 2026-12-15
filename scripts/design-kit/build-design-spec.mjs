@@ -229,6 +229,7 @@ function compactNode(n, vw) {
   if (n.bg) { const f = colorToToken(n.bg, n.bgA === undefined ? 1 : n.bgA, 'fill'); o.f = f.c; if (f.a < 1) o.fa = f.a; }
   if (n.bgImg) { const g = gradientId(n.bgImg, n.h); if (g !== null) o.g = g; }
   if (n.border) { const b = colorToToken(n.border.c, n.border.a, 'border'); o.bd = [n.border.w, b.c, b.a < 1 ? b.a : 1]; }
+  if (n.borderSides) o.bs = n.borderSides;
   if (n.r) o.r = n.r.map((v) => round(v));
   if (n.shadow) { const s = shadowId(n.shadow); if (s !== null) o.sh = s; }
   if (n.clip) { o.cl = [round(n.clip.x), round(n.clip.y), round(n.clip.w), round(n.clip.h)].concat(n.clip.r.map((v) => round(v))); }

@@ -11,6 +11,12 @@
 //   C7 头像首字混档 avatar-initial-size-mixed  同一可见外径头像出现多种首字字号 → 警告
 //   C8 头像内底错径 avatar-inner-base-mismatch  头像实心内底直径 ≠ 内容框直径 → 违规
 //   C9 头像首字比例 avatar-initial-off-ratio  首字 ≠ max(14, floor(0.42 x 可见外径)) → 违规
+//   C10/C11 UI 描边刻度 stroke-{width,opacity}-off-scale  描边宽/透明度不在刻度 → 违规
+//   C12/C13 投影刻度 shadow-{geometry,alpha}-off-scale  投影几何/透明度不在刻度 → 违规
+//   C14 行高档位 line-height-off-scale  行高不在「上下文+字号」已知档 → 违规
+//   C15 字重档位 font-weight-off-scale  字重不在实现侧刻度 → 违规
+//   C16 字距档位 letter-spacing-off-scale  字距 em 不在刻度 → 违规
+//   C17 描边方盒内容贴边 box-content-touching-border  四边描边方盒（r<=4）内文字距盒边 ≤2px → 违规
 //
 // 头像直径口径（2026-12-15 修正）：一律用**可见外径**，不用内容框宽度。
 //   实测：带 1px 描边的头像由「36 外圈 + 34 实心内底 + 34 内容框」三层构成 ——
@@ -487,6 +493,53 @@ for (var pi = 0; pi < pages.length; pi++) {
         }
       }
     })(fr, 0, 0);
+
+    // C17 描边方盒内文字贴边：四边都有边框的方角盒（r<=4）内，左/右对齐文字距盒边 <=2px → 违规。
+    // 根因类：Web 的 border-t（仅上边框）被设计包管线画成整圈四边描边，容器里的左对齐文字
+    // 与右对齐按钮看起来「顶在边框上」（如管理后台-举报页脚）。胶囊/圆角盒（r>4）不属此类。
+    (function checkBoxContentTouching() {
+      var texts = [];
+      (function collectTexts(node, ox, oy) {
+        var kids = node.children;
+        if (!kids) return;
+        for (var i = 0; i < kids.length; i++) {
+          var k = kids[i];
+          var ax = ox + (k.x || 0), ay = oy + (k.y || 0);
+          if (k.type === 'TEXT' && String(k.characters || '').trim()) {
+            texts.push({ x: ax, y: ay, w: k.width, h: k.height, align: k.textAlignHorizontal, t: String(k.characters || '').trim().slice(0, 14) });
+          }
+          if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') collectTexts(k, ax, ay);
+        }
+      })(fr, 0, 0);
+      (function walkBoxes(node, ox, oy) {
+        var kids = node.children;
+        if (!kids) return;
+        for (var i = 0; i < kids.length; i++) {
+          var k = kids[i];
+          var ax = ox + (k.x || 0), ay = oy + (k.y || 0);
+          if (k.type === 'RECTANGLE' && (k.strokes || []).length && typeof k.cornerRadius === 'number' && k.cornerRadius <= 4
+              && (k.strokeTopWeight || 0) > 0 && (k.strokeRightWeight || 0) > 0
+              && (k.strokeBottomWeight || 0) > 0 && (k.strokeLeftWeight || 0) > 0) {
+            for (var ti = 0; ti < texts.length; ti++) {
+              var tx = texts[ti];
+              var cx = tx.x + tx.w / 2, cy = tx.y + tx.h / 2;
+              if (cx < ax || cx > ax + k.width || cy < ay || cy > ay + k.height) continue;
+              var gapL = tx.x - ax, gapR = (ax + k.width) - (tx.x + tx.w);
+              if (tx.align !== 'CENTER' && (gapL <= 2 || gapR <= 2)) {
+                violations.push({
+                  rule: 'box-content-touching-border', page: page.name, screen: screenName, nodeId: k.id,
+                  boxW: Math.round(k.width), boxH: Math.round(k.height), text: tx.t,
+                  gapL: round1(gapL), gapR: round1(gapR),
+                  hint: '四边描边方盒内的文字距盒边 ≤2px（内容顶着边框）；应改为仅上边框（Web border-t）或给盒加内距'
+                });
+                break;
+              }
+            }
+          }
+          if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') walkBoxes(k, ax, ay);
+        }
+      })(fr, 0, 0);
+    })();
   }
 
   for (var wi2 = 0; wi2 < pageRadiusBad.length; wi2++) warnings.push(pageRadiusBad[wi2]);

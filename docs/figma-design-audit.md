@@ -497,6 +497,35 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 
 
+### 4.11 描边方盒内容贴边（border-t 被画成四边框）· 2026-12-15
+
+- **问题（用户报：举报卡片内容贴边）**：管理后台-举报的卡片页脚（举报人 / 裁决按钮）被画在一个
+  **四边描边、零内距**的矩形盒里（`@300,283 520×45`，r=0，stroke `#2c5eb1@0.18`）：
+  左对齐的「举报人 巡检员」x 与盒左缘同值（gapL=0）、裁决按钮贴盒右缘（820=820）且贴盒底缘（328=328）。
+- **根因（设计包管线）**：Web 用 `border-t`（**仅上边框**）做分隔线，但：
+  - `scripts/design-kit/extract-dom.js` 只读 `borderTopWidth`，记成不带方向的 `node.border`；
+  - `scripts/design-kit/figma-runtime.js` 的 `applyCommon()` 把 `node.bd` 落成 `node.strokes`（**四边**）。
+  ⇒ 所有 `border-t` 元素在画布上被画成闭合方框，容器内贴左/右缘的文字与按钮就「顶在边框上」。
+  正确样式见 Web `admin/reports/+page.svelte`：卡片 `p-4` + 页脚 `border-t border-border-subtle pt-3`（只有上边框）。
+- **影响面（画布直遍历，全稿 45 个无填充 r≤4 描边盒 / 12 屏）**：
+  - 管理后台-举报 ×16（三端：移动 3 / 平板 5 / 桌面 8）；管理后台概览 ×3；群详情 ×3；个人中心 ×2；
+    他人主页 ×2；群聊会话 ×3；私聊会话 ×3；瞬间详情 ×3 + 深色 ×3；附近枢纽 ×3；分享落地页 ×3；地图选点 ×1。
+  - 全部对应 Web `border-t` 用法：`admin/reports` 页脚、`admin/+page` 统计条、`GroupActionCard`、
+    `ProfileCompleteness` / `IdentityHero`、`ChatInputBar`、`MomentPostBody` 评论区、`HeroStats`、
+    `LocationDesktopPanel` 等。
+- **修复**：
+  1. **画布**：45 个盒改为**仅上边框**（`strokeTopWeight=1`，right/bottom/left 置 0）——对齐 Web `border-t`；
+     渲染复核：举报卡页脚只剩顶部发丝线，白字不再贴任何边框，与 Web 截图一致。
+  2. **生成器**：`extract-dom.js` 记录实际有边框的边（`borderSides`，四边都有则缺省不写）；
+     `build-design-spec.mjs` 透传 `o.bs`；`figma-runtime.js` `applyCommon()` 按 `bs` 落各边 `stroke*Weight`；
+     重建 `docs/design-kit/figma-plugin/code.js`。
+  3. **门禁**：新增 **C17 `box-content-touching-border`**——四边描边方盒（r≤4）内左/右对齐文字距盒边 ≤2px → 违规；
+     负测：把 `1303:11261` 临时改回四边描边 → C17 精确命中（`text:"举报人 巡检员"`）→ 恢复后全绿。
+- **三端代码核对**：Web 举报卡已是 `p-4` + `border-t pt-3`（无四边框），安卓 `ListGroup 8 + 行内 8 = 16`，
+  鸿蒙 `MyReportsPage` 行内距 8+8＝16 —— **三端均无「描边盒内内容贴边」同类缺陷，无需改码**。
+- **残留（不属同类，不纳入门禁）**：全稿复核后剩 5 处「四边描边盒贴边」均为**胶囊或圆角盒**
+  （rad 9999 / 12 / 16 的 40×40 头像框与 18px 名字胶囊），与「border-t 被画成四边框」的方角盒不同类。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
