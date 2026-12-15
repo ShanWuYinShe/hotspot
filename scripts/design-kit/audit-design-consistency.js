@@ -2,29 +2,15 @@
 // audit-design-consistency.js —— 设计一致性门禁（只读）
 //
 // 覆盖四类「不成体系」的问题（形状类缺陷由 audit-figma-design / audit-*-over-text 管）：
-//   C1 字号刻度 font-off-scale      字号不在设计刻度上 → 违规
-//   C2 头像离群 avatar-diameter-outlier  圆形头像直径在本端出现 ≤2 次 → 警告
-//   C3 圆角离群 radius-off-scale    矩形圆角不在圆角刻度上（圆形按半径≈半宽排除）→ 警告
-//   C4 页头标题 title-size-mixed    同端内页头标题字号与本端众数不一致 → 警告
-//   C5 最小字号 font-too-small       文本字号 < 10px（= 全站最小字号 --text-xxs）→ 违规
-//   C6 头像首字 avatar-initial-too-small  圆形头像内首字 < 14px（三端可读下限）→ 违规
-//   C7 头像首字混档 avatar-initial-size-mixed  同一可见外径头像出现多种首字字号 → 警告
-//   C8 头像内底错径 avatar-inner-base-mismatch  头像实心内底直径 ≠ 内容框直径 → 违规
-//   C9 头像首字比例 avatar-initial-off-ratio  首字 ≠ max(14, floor(0.42 x 可见外径)) → 违规
-//   C10/C11 UI 描边刻度 stroke-{width,opacity}-off-scale  描边宽/透明度不在刻度 → 违规
-//   C12/C13 投影刻度 shadow-{geometry,alpha}-off-scale  投影几何/透明度不在刻度 → 违规
-//   C14 行高档位 line-height-off-scale  行高不在「上下文+字号」已知档 → 违规
-//   C15 字重档位 font-weight-off-scale  字重不在实现侧刻度 → 违规
-//   C16 字距档位 letter-spacing-off-scale  字距 em 不在刻度 → 违规
-//   C17 描边方盒内容贴边 box-content-touching-border  四边描边方盒（r<=4）内文字距盒边 ≤2px → 违规
-//   C18 图标尺寸刻度 icon-size-off-scale  纯矢量图标框边长不在三端图标刻度 → 违规
-//   C19 图标框带实底 icon-frame-solid-fill  纯矢量图标框带 SOLID 底填充（SVG 导入残留白底/水印白块）→ 违规
-//   C20 容器底盖内容 bg-covers-earlier-text  后序圆角实底矩形压住其内前序文字（z 序错位）→ 违规
-//   C21 透明度刻度 opacity-off-scale  节点 opacity 不在实现侧透明度档（含动画中间帧残影）→ 违规
-//   C22 页头标题被形状遮挡 header-title-occluded  顶部字号>=18 标题被后序圆角实底形状覆盖 >20% → 违规
-//   C23 同坐标重复头像帧 duplicate-avatar-frame  同父下同坐标出现 ≥2 个含 IMAGE 的头像 FRAME → 违规
-//   C24 实底文字对比度 text-contrast-low  不透明文字压不透明 SOLID 实底 < AA（大号 3 其余 4.5）→ 违规
-//   C25 中文字族缺失 cjk-font-missing  含 CJK 字符的文本字族非 Noto Sans SC → 违规
+//   C1 字号 font-off-scale / C2 头像离群 avatar-diameter-outlier(警告) / C3 圆角离群 radius-off-scale(警告)
+//   C4 页头标题 title-size-mixed(警告) / C5 最小字号 font-too-small(<10) / C6 头像首字 avatar-initial-too-small(<14)
+//   C7 首字混档 avatar-initial-size-mixed(警告) / C8 内底错径 avatar-inner-base-mismatch / C9 首字比例 avatar-initial-off-ratio
+//   C10/11 描边宽/透明度 stroke-*-off-scale / C12/13 投影几何/透明度 shadow-*-off-scale
+//   C14 行高 line-height-off-scale / C15 字重 font-weight-off-scale / C16 字距 letter-spacing-off-scale
+//   C17 描边盒内容贴边 box-content-touching-border / C18 图标尺寸 icon-size-off-scale / C19 图标框带实底 icon-frame-solid-fill
+//   C20 容器底盖内容 bg-covers-earlier-text / C21 透明度 opacity-off-scale / C22 标题被遮挡 header-title-occluded
+//   C23 重复头像帧 duplicate-avatar-frame / C24 实底文字对比度 text-contrast-low / C25 中文字族 cjk-font-missing
+//   C26 文本溢出承托盒 text-overflows-backplate  字形墨迹超出紧邻下方圆角承托形状（r>=4，非全屏）边界 >2px
 //
 // 头像直径口径：一律用**可见外径**（36 外圈 + 34 内底 + 34 内容框= box-sizing 内区，非独立档位；
 //   内容框外若有同心 +2 描边环，可见外径 = 内容框 + 2）。阈值取自 audit/design-system 实测口径。
@@ -64,11 +50,7 @@ var SHADOW_SCALE = {
 };
 // 投影透明度已知档位（CSS rgba 里的 alpha）：对齐 --cst-elevation-shadow-dark(0.08) / glow 体系(0.05~0.32)
 var SHADOW_ALPHA_KNOWN = [0.03, 0.05, 0.08, 0.12, 0.14, 0.15, 0.18, 0.22, 0.26, 0.28, 0.32, 1];
-// 行高（leading）已知档位：按字号给出该字号在设计稿中实际使用的行高集合。
-// 判据来源：前端 Tailwind v4 默认行高（鸿蒙 DesignConstants.textLineHeight 注释已逐档列出实测值：
-//   10x1.5=15 / 11x1.3333=14.67 / 12x1.4286=17.14 / 14x1.5=21 / 16x1.5556=24.89 / 20x1.4=28 / 24x1.3333=32 / 30x1.2=36），
-// 加上单行文本的 leading-none(=字号) 与头像框内单字按框尺寸等比缩放的取值。
-// 门禁只拦**新增**的刻度外行高；既有取值冻结为已知档位。
+// 行高已知档：Tailwind v4 默认行高 + 单行 leading-none + 头像内单字等比缩放；只拦新增刻度外值。
 var LINE_HEIGHT_KNOWN = {
   10: [10, 13.3, 13.8, 14.3, 15, 15.1, 16, 17],
   11: [11, 12.7, 14.7, 15.1, 17.9, 18.7, 20],
@@ -83,9 +65,7 @@ var LINE_HEIGHT_KNOWN = {
   32: [50.4],
   36: [45]
 };
-// 头像框内单字的行高：按「框尺寸 + 字号」建立期望表。
-// 头像里的单字是**视觉占位**（一个字的姓名首字），行高随框尺寸等比缩放（如 20px 框 14px 字 → lh 12.6；
-// 24px 框 → 15.1；48px 框 20px 字 → 30.2），与普通文本的默认行高体系无关，故单独判定。
+// 头像内单字按「框尺寸|字号」等比行高（视觉占位，与正文行高体系解耦）。
 var AVATAR_LINE_HEIGHT_KNOWN = {
   '20|14': [12.6],
   '24|14': [15.1],
@@ -96,50 +76,23 @@ var AVATAR_LINE_HEIGHT_KNOWN = {
   '72|30': [45.4],
   '88|36': [55.4]
 };
-// 字重刻度：Figma fontStyle → 数值字重。
-// 判据来源（三端共同存在的档位）：
-//   鸿蒙 DesignConstants.FONT.WEIGHT：REGULAR 400 / MEDIUM 500 / SEMIBOLD 600 / BOLD 700；
-//   前端 --cst-font-weight-{normal 400, medium 500}。
-// **只登记实现侧确实存在的档位** —— Light/Thin/Black 等在两端都不存在，
-// 登记进白名单会让规则对这类新问题漏判（初版就踩了这个坑：误把 Light 当合规档）。
+// 字重刻度：三端共同档（Regular 400 / Medium 500 / SemiBold 600 / Bold 700），不登记 Light/Black。
 var FONT_WEIGHT_SCALE = {
   'Regular': 400,
   'Medium': 500,
   'Semi Bold': 600, 'Demi Bold': 600,
   'Bold': 700
 };
-// 字距刻度（em）：前端自定义 5 档 + Tailwind v4 默认档（项目未覆写 tracking-* 默认值）。
-//   自定义：eyebrow 0.14 / label 0.12 / field 0.08 / title -0.01 / display -0.02
-//   Tailwind 默认：tight -0.025 / wide 0.025 / wider 0.05
-// 画布用 PIXELS 记录字距，判定时按「像素值 ÷ 字号」换算 em 后比对。
+// 字距刻度 em：前端自定义 eyebrow .14/label .12/field .08/title -.01/display -.02 + Tailwind tight/wider 档。
 var TRACKING_SCALE_EM = [
   -0.025, -0.02, -0.01, 0, 0.025, 0.05, 0.08, 0.12, 0.14
 ];
-// 图标尺寸刻度：对齐三端图标档（鸿蒙 ICON_SIZE_2XS 14 / XS 16 / MEDIA_ACTION 18 / SM 20 / SM_PLUS 22 /
-// MD 24 / LG 32 / EMPTY 48；安卓 icon2xs 14 / iconXs 16 / iconSm 20 / iconMd 24 / iconLg 32 / iconEmpty 48）。
-// 已知档位/例外（冻结现状，**不宣称全部合规**）：
-//   · 12 微档：设计稿既有 126 处（角标/选中勾/内联 chevron 等，来自 Web size-3）。
-//     文档 §12.2 的严格口径是「只有压图/状态角标与分段选中勾允许 12」——这批既有 12 未逐一按语境收窄，
-//     本轮只登记为已知档位；后续如需收紧，另立「12 仅限角标/勾」的上下文规则；
-//   · 25 Dock 图标：Web NavTab 的显式口径（iconSize=25，「移动/平板统一基准 25px」）；
-//   · 28 状态图标（STATUS_ICON_SIZE）、38 品牌图标（BRAND_ICON_SIZE）；
-//   · 40 水印/装饰大图标（Web `size-10`：MediaCard / MomentPostBody 无图 Photo 水印，配 opacity-watermark 0.08）。
-// 只判「纯矢量图标框」：正方形、无填充/描边、圆角<=4，且子树仅 VECTOR/LINE/BOOLEAN 与嵌套 FRAME/GROUP ——
-// 按钮/头像/徽标容器、图文合成框与非方形图标（如地图图钉 36×48）不在此列。
+// 图标尺寸刻度：对齐三端档 14/16/18/20/22/24/32/48 + 已知档（12 微档、25 Dock、28 状态、38 品牌、40 水印）。
+// 只判纯矢量图标框（正方形 8..64、无填充/描边、圆角<=4、子树仅矢量）；按钮/头像/图钉等不在此列。详见 audit §4.12。
 var ICON_SIZE_SCALE = [12, 14, 16, 18, 20, 22, 24, 25, 28, 32, 38, 40, 48];
-// 节点透明度刻度：实现侧透明度档（前端 --cst-opacity-* → themes palette-opacity-*：
-// none 0 / faint .30 / subtle .40 / muted .50 / dim .60 / soft .70 / emphasis .80 / tap .84 /
-// hover .90 / full 1 / active .13 / glow .95，另加 --cst-opacity-watermark .08）。
-// 允许容差 ±0.006（Figma 存 0.079999998 这类浮点）；刻度外值多为动画中间帧被抓到的残影（如 .radar-ping 尾帧 0.01）。
+// 节点透明度刻度：--cst-opacity-* 各档 + watermark .08，容差 ±0.006；刻度外多为动画中间帧残影。
 var OPACITY_SCALE = [0, 0.08, 0.13, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.84, 0.9, 0.95, 1];
-// 场景专属投影（实现侧有对应 token，只是**不属于 raised/glow 通用刻度**）——登记为已知例外，不算缺陷：
-//   4|0,1 a0.26 + 1|0,0.5 a0.14  22x22 圆形光晕（配置/设置页状态点）
-//   2|0,1 a0.12 / a0.08           50x28 徽标胶囊轻投影（配置/设置页）
-//   14|0,4 a0.14                  地图选点 44x44 图钉卡
-//   40|0,-8 a0.18 + 0|0,-2 a0.18  地图选点侧向浮层（对齐 --cst-elevation-side-sheet）
-//   20|0,6 a0.22                  编辑资料 80x80 大圆角卡
-//   3|0,-1 a0.03                  编辑资料 390x67 横向条
-// 门禁只拦**新增**的刻度外几何，既有不改（与描边维度的处理原则一致）。
+// 场景专属投影（有对应 token、非通用刻度）登记为已知例外：状态点光晕/徽标轻投影/地图图钉/侧向浮层/编辑资料大卡。
 var SHADOW_GEOMETRY_KNOWN = [
   '4|0,1', '1|0,0.5', '2|0,1', '14|0,4', '40|0,-8', '0|0,-2', '20|0,6', '3|0,-1', '0|0,1'
 ];
@@ -314,6 +267,8 @@ for (var pi = 0; pi < pages.length; pi++) {
 
     // C24：按绘制顺序累积本屏实底形状（先放屏幕底），文字对比度只看它之前绘制的形状
     var contrastShapes = [];
+    var frAbs = null;
+    try { var fbb = fr.absoluteBoundingBox; if (fbb) frAbs = { x: fbb.x, y: fbb.y }; } catch (e0) {}
     var fs0 = fr.fills || [];
     if (fs0.length && fs0[0].visible !== false && fs0[0].type === 'SOLID' && fs0[0].color) {
       var fa0 = (fs0[0].opacity === undefined ? 1 : fs0[0].opacity) * (typeof fr.opacity === 'number' ? fr.opacity : 1);
@@ -337,7 +292,7 @@ for (var pi = 0; pi < pages.length; pi++) {
             if (vx1 > vx0 && vy1 > vy0) {
               if (kf0.type === 'SOLID' && kf0.color) {
                 var ka = (kf0.opacity === undefined ? 1 : kf0.opacity) * (typeof k.opacity === 'number' ? k.opacity : 1);
-                if (ka > 0.01) contrastShapes.push({ id: k.id, x: vx0, y: vy0, w: vx1 - vx0, h: vy1 - vy0, rgb: [kf0.color.r, kf0.color.g, kf0.color.b], a: ka, opaque: ka >= 0.99 });
+                if (ka > 0.01) contrastShapes.push({ id: k.id, x: vx0, y: vy0, w: vx1 - vx0, h: vy1 - vy0, rgb: [kf0.color.r, kf0.color.g, kf0.color.b], a: ka, opaque: ka >= 0.99, rad: typeof k.cornerRadius === 'number' ? k.cornerRadius : 0 });
               } else if (kf0.type === 'IMAGE' || kf0.type.indexOf('GRADIENT') === 0) contrastShapes.push({ id: k.id, x: vx0, y: vy0, w: vx1 - vx0, h: vy1 - vy0, unknown: true });
             }
           }
@@ -352,6 +307,35 @@ for (var pi = 0; pi < pages.length; pi++) {
               var fam0 = k.fontName && k.fontName.family ? String(k.fontName.family) : '';
               if (fam0 !== 'Noto Sans SC') violations.push({ rule: 'cjk-font-missing', page: page.name, screen: screenName, nodeId: k.id, fontFamily: fam0, text: s.slice(0, 14), hint: '中文须用 Noto Sans SC（当前 ' + (fam0 || '?') + '）' });
             }
+            // C26 文本溢出承托盒：字形墨迹不得超出紧邻下方圆角承托形状边界 >2px
+            if (k.visible !== false && frAbs) {
+              var rb = null;
+              try { rb = k.absoluteRenderBounds; } catch (e1) {}
+              var tx0 = rb && rb.width > 0 ? rb.x - frAbs.x : ax, ty0 = rb && rb.height > 0 ? rb.y - frAbs.y : ay;
+              var tx1 = tx0 + (rb && rb.width > 0 ? rb.width : kwv), ty1 = ty0 + (rb && rb.height > 0 ? rb.height : khv);
+              if (clip) { tx0 = Math.max(tx0, clip.x0); ty0 = Math.max(ty0, clip.y0); tx1 = Math.min(tx1, clip.x1); ty1 = Math.min(ty1, clip.y1); }
+              if (tx1 > tx0 && ty1 > ty0) {
+                var ocx = tx0 + (tx1 - tx0) / 2, ocy = ty0 + (ty1 - ty0) / 2;
+                for (var oxi = contrastShapes.length - 1; oxi >= 0; oxi--) {
+                  var osh = contrastShapes[oxi];
+                  if (osh.w >= (fr.width || 0) - 4 && osh.h >= (fr.height || 0) - 4) continue;
+                  if (!(osh.rad >= 4)) continue;
+                  var oin = ocx >= osh.x && ocx <= osh.x + osh.w && ocy >= osh.y && ocy <= osh.y + osh.h;
+                  var oovW = Math.max(0, Math.min(tx1, osh.x + osh.w) - Math.max(tx0, osh.x));
+                  var oovH = Math.max(0, Math.min(ty1, osh.y + osh.h) - Math.max(ty0, osh.y));
+                  var oov = (tx1 - tx0) * (ty1 - ty0) > 0 ? (oovW * oovH) / ((tx1 - tx0) * (ty1 - ty0)) : 0;
+                  if (!oin && oov < 0.6) continue;
+                  if (osh.unknown) break;
+                  var oL = osh.x - tx0, oR = tx1 - (osh.x + osh.w), oT = osh.y - ty0, oB = ty1 - (osh.y + osh.h);
+                  var oM = Math.max(oL, oR, oT, oB);
+                  if (oM > 2) violations.push({ rule: 'text-overflows-backplate', page: page.name, screen: screenName, nodeId: k.id,
+                    text: s.slice(0, 14), overflowPx: Math.round(oM * 10) / 10, side: oM === oR ? 'right' : oM === oL ? 'left' : oM === oB ? 'bottom' : 'top',
+                    ink: [Math.round(tx0), Math.round(ty0), Math.round(tx1), Math.round(ty1)], backplateId: osh.id, backplate: [Math.round(osh.x), Math.round(osh.y), Math.round(osh.x + osh.w), Math.round(osh.y + osh.h)],
+                    hint: '文字「' + s.slice(0, 10) + '」字形超出承托形状 ' + (Math.round(oM * 10) / 10) + 'px（应约束文本框宽度并截断或收窄文案）' });
+                  break;
+                }
+              }
+            }
             // C24 实底文字对比度：仅当文字不透明 SOLID 且紧邻承托为单个不透明 SOLID 实底时量（tint/图/渐变跳过）
             if (k.visible !== false) {
               var tfills = k.fills || [];
@@ -363,12 +347,11 @@ for (var pi = 0; pi < pages.length; pi++) {
                 var tw0 = tvx1 - tvx0, th0 = tvy1 - tvy0, tcx = tvx0 + tw0 / 2, tcy = tvy0 + th0 / 2;
                 for (var csi = contrastShapes.length - 1; csi >= 0 && tw0 > 0 && th0 > 0; csi--) {
                   var sh = contrastShapes[csi];
-                  if (sh.unknown) break;
                   var inC = tcx >= sh.x && tcx <= sh.x + sh.w && tcy >= sh.y && tcy <= sh.y + sh.h;
                   var ovW = Math.max(0, Math.min(tvx1, sh.x + sh.w) - Math.max(tvx0, sh.x));
                   var ovH = Math.max(0, Math.min(tvy1, sh.y + sh.h) - Math.max(tvy0, sh.y));
                   if (!inC && (tw0 * th0 <= 0 || (ovW * ovH) / (tw0 * th0) < 0.6)) continue;
-                  if (!sh.opaque) break;
+                  if (sh.unknown || !sh.opaque) break;
                   var fgRgb = [tf0.color.r * 255, tf0.color.g * 255, tf0.color.b * 255];
                   var bgRgb = [sh.rgb[0] * 255, sh.rgb[1] * 255, sh.rgb[2] * 255];
                   var crv = contrastRatio(fgRgb, bgRgb);

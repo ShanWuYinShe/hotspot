@@ -3454,6 +3454,15 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   3. `harmonyapp/scripts/check_status_parity.py` 补 `accentText == --cst-palette-on-accent` 6 配置比对与 `accentText on accentBackground ≥4.5` 断言。
 - **验证**：一致性门禁 `contrastChecked:1297, violations:0, warnings:0`（C1–C25）；parity PASS（24 项 on-soft + 6 项 on-accent）；旧主巡检仅余 1 条 `tab-row-baseline` 两列卡片跨列分组误报（`1303:11357` vs 右列 `1303:11373/11374`）。
 
+## 修复文本溢出承托盒 3 处（截断/定位）+ 新增 C26 文本溢出承托盒门禁 · 2026-12-16 02:12
+
+- **问题（117 屏字形墨迹审计）**：群详情移动端公告简介 `1298:83` 右溢卡片 7.8px；附近群组平板「13 人在线」`1302:8352` 右溢胶囊 6.4px；群聊会话桌面选中行预览 `1303:15965` 右溢选中底 11.8px（硬切无省略号）。
+- **根因**：单行 TEXT 默认 `WIDTH_AND_HEIGHT` 忽略 DOM 捕获框宽；Web 侧 `truncate` 写法正确，缺陷在画布生成；胶囊内居中文本 x 偏右。
+- **修复**：
+  1. 画布：`1298:83` 宽 256 + TRUNCATE/ENDING；`1303:15965` 宽 193 + TRUNCATE/ENDING；`1302:8352` x 768.3→748.8。
+  2. 门禁：新增 **C26 `text-overflows-backplate`**（墨迹 vs 圆角承托形状 >2px）；并修复 C24/C26 unknown 形状提前 break（先几何覆盖再判 unknown），contrastChecked 1297→1553。
+- **验证**：一致性门禁 `contrastChecked:1553 violations:0 warnings:0`（C1–C26）；3 处改前后截图确认省略号与胶囊居中；其余 4 条门禁复跑不变。
+
 
 
 
