@@ -21,6 +21,7 @@
 //   C19 图标框带实底 icon-frame-solid-fill  纯矢量图标框带 SOLID 底填充（SVG 导入残留白底/水印白块）→ 违规
 //   C20 容器底盖内容 bg-covers-earlier-text  后序圆角实底矩形压住其内前序文字（z 序错位）→ 违规
 //   C21 透明度刻度 opacity-off-scale  节点 opacity 不在实现侧透明度档（含动画中间帧残影）→ 违规
+//   C22 页头标题被形状遮挡 header-title-occluded  顶部字号>=18 标题被后序圆角实底形状覆盖 >20% → 违规
 //
 // 头像直径口径（2026-12-15 修正）：一律用**可见外径**，不用内容框宽度。
 //   实测：带 1px 描边的头像由「36 外圈 + 34 实心内底 + 34 内容框」三层构成 ——
@@ -686,6 +687,55 @@ for (var pi = 0; pi < pages.length; pi++) {
                         '」之后并把文字盖住；该底应排在内容之前（z-index 须沿子树继承，勿让容器底分离到子内容之后）'
                 });
               }
+              break;
+            }
+          }
+        }
+        for (var q = 0; q < kids.length; q++) {
+          var k = kids[q];
+          if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') walkSiblings(k, ox + (k.x || 0), oy + (k.y || 0));
+        }
+      })(fr, 0, 0);
+    })();
+
+    // C22 页头标题被形状遮挡：屏幕顶部（绝对中心 y<=130）字号>=18 的标题文字，被后序圆角实底形状
+    // （RECTANGLE、单个 SOLID 填充、有效不透明度>=0.5、圆角>=8、非全屏背景）覆盖 >20% 面积 → 违规。
+    // 实测：群聊会话移动端顶部被一条部分滚出视口的发出消息气泡（蓝色 206×50）盖住群名「回龙窝胶片会」。
+    // 这是「滚动容器裁切丢失」的可见症状之一；本规则先兜住顶部标题可读性。
+    (function checkHeaderOccluded() {
+      (function walkSiblings(node, ox, oy) {
+        var kids = node.children || [];
+        for (var i = 0; i < kids.length; i++) {
+          var T = kids[i];
+          if (T.type !== 'TEXT') continue;
+          var tstr = String(T.characters || '').trim();
+          if (!tstr) continue;
+          var fs = typeof T.fontSize === 'number' ? T.fontSize : 0;
+          if (fs < 18) continue;
+          var tx = ox + (T.x || 0), ty = oy + (T.y || 0);
+          var tw = T.width || 0, th = T.height || 0;
+          if (ty + th / 2 > 130) continue;
+          for (var j = i + 1; j < kids.length; j++) {
+            var B = kids[j];
+            if (B.type !== 'RECTANGLE') continue;
+            if ((B.fills || []).length !== 1 || B.fills[0].type !== 'SOLID') continue;
+            var op = (B.fills[0].opacity === undefined ? 1 : B.fills[0].opacity) * (typeof B.opacity === 'number' ? B.opacity : 1);
+            if (op < 0.5) continue;
+            var rad = typeof B.cornerRadius === 'number' ? B.cornerRadius : 0;
+            if (rad < 8) continue;
+            var bx = ox + (B.x || 0), by = oy + (B.y || 0), bw = B.width || 0, bh = B.height || 0;
+            if (bw >= (fr.width || 0) - 4 && bh >= (fr.height || 0) - 4) continue; // 全屏背景不算遮挡
+            var ix = Math.max(0, Math.min(tx + tw, bx + bw) - Math.max(tx, bx));
+            var iy = Math.max(0, Math.min(ty + th, by + bh) - Math.max(ty, by));
+            var ta = tw * th;
+            if (ta > 0 && ix * iy > 0.2 * ta) {
+              violations.push({
+                rule: 'header-title-occluded', page: page.name, screen: screenName, nodeId: B.id,
+                text: tstr.slice(0, 14), textNodeId: T.id, fontSize: round1(fs),
+                rectW: Math.round(bw), rectH: Math.round(bh), coverage: Math.round(ix * iy / ta * 100) / 100,
+                hint: '顶部标题「' + tstr.slice(0, 10) + '」被后序实底形状（' + Math.round(bw) + '×' + Math.round(bh) +
+                      '，' + Math.round(op * 100) + '%）遮盖 —— 清理该覆盖形状，或把它裁切到不遮挡标题的位置'
+              });
               break;
             }
           }
