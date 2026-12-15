@@ -86,6 +86,25 @@ var AVATAR_LINE_HEIGHT_KNOWN = {
   '72|30': [45.4],
   '88|36': [55.4]
 };
+// 字重刻度：Figma fontStyle → 数值字重。
+// 判据来源（三端共同存在的档位）：
+//   鸿蒙 DesignConstants.FONT.WEIGHT：REGULAR 400 / MEDIUM 500 / SEMIBOLD 600 / BOLD 700；
+//   前端 --cst-font-weight-{normal 400, medium 500}。
+// **只登记实现侧确实存在的档位** —— Light/Thin/Black 等在两端都不存在，
+// 登记进白名单会让规则对这类新问题漏判（初版就踩了这个坑：误把 Light 当合规档）。
+var FONT_WEIGHT_SCALE = {
+  'Regular': 400, 'Book': 400,
+  'Medium': 500,
+  'Semi Bold': 600, 'Demi Bold': 600,
+  'Bold': 700
+};
+// 字距刻度（em）：前端自定义 5 档 + Tailwind v4 默认档（项目未覆写 tracking-* 默认值）。
+//   自定义：eyebrow 0.14 / label 0.12 / field 0.08 / title -0.01 / display -0.02
+//   Tailwind 默认：tight -0.025 / wide 0.025 / wider 0.05
+// 画布用 PIXELS 记录字距，判定时按「像素值 ÷ 字号」换算 em 后比对。
+var TRACKING_SCALE_EM = [
+  -0.025, -0.02, -0.01, 0, 0.025, 0.05, 0.08, 0.12, 0.14
+];
 // 场景专属投影（实现侧有对应 token，只是**不属于 raised/glow 通用刻度**）——登记为已知例外，不算缺陷：
 //   4|0,1 a0.26 + 1|0,0.5 a0.14  22x22 圆形光晕（配置/设置页状态点）
 //   2|0,1 a0.12 / a0.08           50x28 徽标胶囊轻投影（配置/设置页）
@@ -242,6 +261,33 @@ for (var pi = 0; pi < pages.length; pi++) {
                 fontSize: round1(fs), text: s.slice(0, 14),
                 hint: '字号不在设计刻度（10/11/12/14/15/16/18/20/24/30/32/36）上，多为缩放残留'
               });
+            }
+            // C15 字重档位：字重必须在刻度内（对齐鸿蒙 FONT.WEIGHT / 前端 --cst-font-weight-*）
+            var fstyle = k.fontName && k.fontName.style ? String(k.fontName.style) : '';
+            if (fstyle && !FONT_WEIGHT_SCALE[fstyle]) {
+              violations.push({
+                rule: 'font-weight-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+                fontStyle: fstyle, fontSize: fs, text: s.slice(0, 14),
+                hint: '字重档位不在刻度（Regular 400 / Medium 500 / Semi Bold 600 / Bold 700）上'
+              });
+            }
+            // C16 字距档位：像素字距 ÷ 字号 换算 em 后须落在已知档位内
+            var lsp = k.letterSpacing;
+            if (lsp && typeof lsp === 'object' && typeof lsp.value === 'number' && lsp.value !== 0
+                && fs !== null && fs > 0) {
+              var em = lsp.value / fs;
+              var trkOk = false;
+              for (var ti = 0; ti < TRACKING_SCALE_EM.length; ti++) {
+                if (Math.abs(em - TRACKING_SCALE_EM[ti]) < 0.003) { trkOk = true; break; }
+              }
+              if (!trkOk) {
+                violations.push({
+                  rule: 'letter-spacing-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+                  fontSize: fs, letterSpacingPx: round1(lsp.value), em: Math.round(em * 10000) / 10000,
+                  text: s.slice(0, 14),
+                  hint: '字距换算 em 后不在刻度（' + TRACKING_SCALE_EM.join('/') + '）上；新增字距应复用前端 tracking-* 档位'
+                });
+              }
             }
             // C14 行高档位：行高必须落在该字号的已知档位集合内
             // （Tailwind v4 默认行高 + 单行 leading-none + 头像框内等比缩放，见 LINE_HEIGHT_KNOWN 注释）
