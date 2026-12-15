@@ -728,33 +728,37 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 4. **审美收口**（第五节）：字号层级、间距两级节奏、圆角补登 12 档。
 5. **补巡检门禁（已完成）**：两个 P0 均已规则化 —— `badge-overlap-text`（徽章压短标签）+ `chip-over-text`（计数胶囊压长正文），离线对 108 屏复跑：前者 0 违规，后者精确命中 3 处（即 3.2 的三屏）、零误报。
 
-## 七、本轮新增的巡检与修复脚本
+## 七、巡检与修复脚本清单
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（108 屏 0 违规） |
-| `scripts/design-kit/fix-badge-overlap.js` | 修复通知中心三端压字（幂等） |
-| `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（108 屏命中 3 处、零误报） |
-| `scripts/design-kit/fix-reaction-chip-overlap.js` | 修复桌面端消息页表情胶囊压正文（幂等） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑五条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
+| `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
+| `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C23（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧） |
+| `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
+| `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
+| `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
+| `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
+| `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-| `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（116 卡 / 83 实底、0 违规） |
-| `scripts/design-kit/normalize-type-scale.js` | 字号吸附刻度（幂等） |
-| `scripts/design-kit/sanitize-copy.js` | 文案无菌化（幂等） |
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑五条门禁并汇总 |
+## 八、回归基线（2026-12-15 23:55 按当前画布直遍历刷新 · 117 屏 / 5 条门禁）
 
-## 八、回归基线（2026-12-14 21:40；2026-12-15 01:40 按画布直遍历刷新）
-
-四条只读门禁对全量 108 屏的当前结果，后续任何改动都应与本表对照（**新增必须为 0**）：
+五条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
-| `audit-badge-overlap.js` | 108 屏 / 401 个徽章候选 / 7826 个短标签 | **0** | — | ✅ |
-| `audit-chip-over-text.js` | 108 屏 / 401 个胶囊 / 4807 个正文 | **0** | — | ✅ |
-| `audit-design-consistency.js` | 108 屏 / 5153 文本 / 679 圆 / 2226 矩形 | **0** | 4（页头标题混用） | ✅ |
-| `audit-layers-icons.js` | 108 屏 | **0** | 1（自动命名 4221 处，聚合） | ✅ |
-| `audit-scrim-fit.js` | 108 屏 / 116 图片卡 / 83 实底 | **0** | — | ✅ |（封面类除外）
+| `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8792 短标签 | **0** | — | ✅ |
+| `audit-chip-over-text.js` | 117 屏 / 458 胶囊 / 5502 正文 | **0** | — | ✅ |
+| `audit-design-consistency.js` | 117 屏 / 5676 文本 / 1045 圆 / 2954 矩形 / 1818 图标（C1–C23） | **0** | **0** | ✅ |
+| `audit-layers-icons.js` | 117 屏 / 4670 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
+| `audit-scrim-fit.js` | 117 屏 / 152 图片卡 / 119 实底 | **0** | — | ✅（封面类除外） |
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑四条门禁并汇总，它会自己建会话）；也可单条跑：
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧。
+
+> 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
+
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑五条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"
@@ -765,8 +769,7 @@ python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.j
 > 连续跑多个门禁需先 `create_session` 拿新 sid。会话过期后报的仍是
 > 「Figma could not access the requested file」，与权限无关，别误判。
 
-**当前仅剩的 4 条警告**全部是页头标题字号混用（个人中心 24 / 消息列表 24 / 通知中心 20，移动端众数 18），
-属产品级口径问题：改稿前须先定口径并同步改实现（`PageHeader` 的 `titleSize`），否则重抓画板还会带回来。
+**当前警告**：仅 `audit-layers-icons.js` 的 1 条 `generic-name`（4670 个自动命名节点聚合，既有）；`audit-design-consistency.js` 已 **0 警告**（原 4 条页头标题混用已随 §9 第 1 步统一清零）。
 
 ## 九、审美 / UI 改进计划（基于现场实测）
 
