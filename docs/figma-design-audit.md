@@ -688,6 +688,15 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **验证**：一致性门禁 `texts:5676 circles:1045 rects:2952 icons:1816 contrastChecked:1553 violations:0 warnings:0 pass:true`（C1–C28）；其余 4 门禁全绿；改前/改后截图对比标题完整可读。
 - **已知残留（另案）**：同屏「附近瞬间」前两张卡片内容缺失（仅剩头像首字「禾」占位，DOM 抓取残留，三端一致）属于抓取数据缺失，需重建数据后另案修复，本轮不编造内容。
 
+### 4.23 正文左贴画板边（C29）+ 瞬间详情移动端正文内距修复 · 2026-12-16 03:28
+
+- **问题（渲染复核发现）**：瞬间详情移动端（浅 `1299:2750` / 深色 `1555` 同源节点）正文「云龙湖的落日把水面染成金色，风一吹全是碎光。」文本框 x=0、w=374，紧贴画板左缘（无 16px 内距）；同为移动端内容轴的作者头像 x=16、位置/时间行 x≈65、#云龙湖胶囊 x≈20 均有内距，正文是全屏唯一无左内距的长文本，截图留白明显失衡。
+- **Web 口径**：`MomentPostBody.svelte` 正文 `px-4 sm:px-0` —— 移动端应 16px 内距、宽 358（与同屏 header/tag/actions 对齐），桌面端才贴到内容列左缘。
+- **修复**：画布 2 个节点（`1299:2773`、`1555:363`）`x 0→16`、宽度 `374→358`（保留 h=37；读出墨迹 x=17..315 落在内距内，单行不重排）。
+- **门禁**：新增 **C29 `text-flush-screen-edge`** —— 可见长正文（len≥12、字号≥12、宽≥200）绝对 x≤1 贴画板左缘 → 违规；全量 117 屏修复前精确命中 2 条（浅/深瞬间详情移动端）→ 修复后 0。
+- **验证**：一致性门禁 `texts:5676 circles:1045 rects:2952 icons:1816 contrastChecked:1553 violations:0 warnings:0 pass:true`（C1–C29）；其余 4 门禁全绿；改前/改后截图对比正文左内距恢复、与胶囊/头像对齐。
+- **说明**：C29 只框「长正文（≥12 字、≥12px、宽≥200）贴 x≤1」的内容轴缺陷，不误伤标题/短标签与桌面内容列（桌面正文 px-0 允许贴内容列左缘，本轮全量扫描 0 其它命中）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -793,7 +802,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/run-design-audit-suite.sh` | 一键跑五条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
-| `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C28（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡） |
+| `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
@@ -801,7 +810,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-16 03:11 按当前画布直遍历刷新 · 117 屏 / 5 条门禁）
+## 八、回归基线（2026-12-16 03:29 按当前画布直遍历刷新 · 117 屏 / 5 条门禁）
 
 五条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
@@ -809,11 +818,11 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 |---|---|---|---|---|
 | `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8792 短标签 | **0** | — | ✅ |
 | `audit-chip-over-text.js` | 117 屏 / 458 胶囊 / 5502 正文 | **0** | — | ✅ |
-| `audit-design-consistency.js` | 117 屏 / 5676 文本 / 1045 圆 / 2952 矩形 / 1816 图标 / 1553 实底文字（C1–C28） | **0** | **0** | ✅ |
+| `audit-design-consistency.js` | 117 屏 / 5676 文本 / 1045 圆 / 2952 矩形 / 1816 图标 / 1553 实底文字（C1–C29） | **0** | **0** | ✅ |
 | `audit-layers-icons.js` | 117 屏 / 4664 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
 | `audit-scrim-fit.js` | 117 屏 / 152 图片卡 / 119 实底 | **0** | — | ✅（封面类除外） |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
