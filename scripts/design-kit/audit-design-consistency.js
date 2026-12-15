@@ -43,6 +43,29 @@ var STROKE_WIDTH_SCALE = [1, 1.5, 2, 3];
 // 本轮不动画布收敛（已记为已知例外），门禁只拦**新增**的刻度外透明度。
 var STROKE_OPACITY_KNOWN = [0.05, 0.06, 0.07, 0.08, 0.14, 0.16, 0.18, 0.22, 0.24, 0.25, 0.28, 0.32, 1];
 
+// 投影（elevation）刻度：对齐前端 --shadow-raised-{sm,md,lg} 与 --shadow-glow-sm
+//   raised-sm = 0 1px 3px、raised-md = 0 2px 8px、raised-lg = 0 6px 16px、glow-sm = 0 1px 2px
+// key = 'blur|offsetX,offsetY'（Figma radius=CSS blur，offset=CSS 偏移）
+var SHADOW_SCALE = {
+  '3|0,1': 'raised-sm',
+  '8|0,2': 'raised-md',
+  '16|0,6': 'raised-lg',
+  '2|0,1': 'glow-sm'
+};
+// 投影透明度已知档位（CSS rgba 里的 alpha）：对齐 --cst-elevation-shadow-dark(0.08) / glow 体系(0.05~0.32)
+var SHADOW_ALPHA_KNOWN = [0.03, 0.05, 0.08, 0.12, 0.14, 0.15, 0.18, 0.22, 0.26, 0.28, 0.32, 1];
+// 场景专属投影（实现侧有对应 token，只是**不属于 raised/glow 通用刻度**）——登记为已知例外，不算缺陷：
+//   4|0,1 a0.26 + 1|0,0.5 a0.14  22x22 圆形光晕（配置/设置页状态点）
+//   2|0,1 a0.12 / a0.08           50x28 徽标胶囊轻投影（配置/设置页）
+//   14|0,4 a0.14                  地图选点 44x44 图钉卡
+//   40|0,-8 a0.18 + 0|0,-2 a0.18  地图选点侧向浮层（对齐 --cst-elevation-side-sheet）
+//   20|0,6 a0.22                  编辑资料 80x80 大圆角卡
+//   3|0,-1 a0.03                  编辑资料 390x67 横向条
+// 门禁只拦**新增**的刻度外几何，既有不改（与描边维度的处理原则一致）。
+var SHADOW_GEOMETRY_KNOWN = [
+  '4|0,1', '1|0,0.5', '2|0,1', '14|0,4', '40|0,-8', '0|0,-2', '20|0,6', '3|0,-1', '0|0,1'
+];
+
 function round1(v) { return Math.round(v * 10) / 10; }
 function inScale(v, arr) {
   for (var i = 0; i < arr.length; i++) if (Math.abs(v - arr[i]) < 0.01) return true;
@@ -199,6 +222,47 @@ for (var pi = 0; pi < pages.length; pi++) {
         }
         // C10/C11 UI 描边刻度（独立分支，不参与下方 else-if 链：
         // 带描边的圆（头像外圈等）必须继续走 isCircle 分支，否则会漏掉档位统计与首字检查）
+        if (isUIStrokeShape(k)) {
+          // C12 投影刻度：真实模糊投影须落在实现侧 elevation 刻度上。
+          // 两类**豁免**（不是缺陷，勿误判）：
+          //   ① 空投影槽：radius=0 / offset=0 / alpha=0 —— 三端共通的「扁平化归零占位」
+          //      （鸿蒙 DesignConstants.SHADOW.* 全为 radius:0 + #00000000，语义一致）；
+          //   ② 零模糊扩距（radius=0 且 spread>0）：设计稿用「零模糊 + 扩距」模拟描边/外扩，
+          //      CSS box-shadow 无 spread 概念，稿↔端本就无一一对应。
+          var fx = k.effects || [];
+          for (var shi = 0; shi < fx.length; shi++) {
+            var se = fx[shi];
+            if (se.type !== 'DROP_SHADOW') continue;
+            if (se.visible === false) continue;
+            // radius/spread/offset 可能是 Figma 的 mixed 符号（多值混合），此时无法判定刻度 → 跳过
+            if (typeof se.radius !== 'number' || typeof se.spread !== 'number') continue;
+            if (se.offset && (typeof se.offset.x !== 'number' || typeof se.offset.y !== 'number')) continue;
+            var sAlpha = se.color && typeof se.color.a === 'number' ? se.color.a : 1;
+            var sRadius = Math.round(se.radius * 100) / 100;
+            var sSpread = Math.round(se.spread * 100) / 100;
+            var sOx = se.offset ? Math.round(se.offset.x * 100) / 100 : 0;
+            var sOy = se.offset ? Math.round(se.offset.y * 100) / 100 : 0;
+            if (sAlpha === 0 && sRadius === 0 && sOx === 0 && sOy === 0 && sSpread === 0) continue;  // ① 空槽
+            if (sRadius === 0) continue;                                                        // ② 零模糊扩距
+            var sKey = sRadius + '|' + sOx + ',' + sOy;
+            if (!SHADOW_SCALE[sKey] && SHADOW_GEOMETRY_KNOWN.indexOf(sKey) < 0) {
+              violations.push({
+                rule: 'shadow-geometry-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+                blur: sRadius, offsetX: sOx, offsetY: sOy, alpha: round1(sAlpha), type: k.type,
+                name: String(k.name || '').slice(0, 20),
+                hint: '投影几何不在刻度（raised-sm 0/1/3、raised-md 0/2/8、raised-lg 0/6/16、glow-sm 0/1/2）上'
+              });
+            }
+            if (!inScale(Math.round(sAlpha * 100) / 100, SHADOW_ALPHA_KNOWN)) {
+              violations.push({
+                rule: 'shadow-alpha-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+                blur: sRadius, offsetX: sOx, offsetY: sOy, alpha: round1(sAlpha), type: k.type,
+                name: String(k.name || '').slice(0, 20),
+                hint: '投影透明度不在已知档位（' + SHADOW_ALPHA_KNOWN.join('/') + '）上'
+              });
+            }
+          }
+        }
         if (isUIStrokeShape(k)) {
           // 宽度须在 1/1.5/2/3 刻度内；1px 描边透明度须为已知档位
           var strokes = k.strokes || [];
