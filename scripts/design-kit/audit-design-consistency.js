@@ -19,6 +19,7 @@
 //   C17 描边方盒内容贴边 box-content-touching-border  四边描边方盒（r<=4）内文字距盒边 ≤2px → 违规
 //   C18 图标尺寸刻度 icon-size-off-scale  纯矢量图标框边长不在三端图标刻度 → 违规
 //   C19 图标框带实底 icon-frame-solid-fill  纯矢量图标框带 SOLID 底填充（SVG 导入残留白底/水印白块）→ 违规
+//   C20 容器底盖内容 bg-covers-earlier-text  后序圆角实底矩形压住其内前序文字（z 序错位）→ 违规
 //
 // 头像直径口径（2026-12-15 修正）：一律用**可见外径**，不用内容框宽度。
 //   实测：带 1px 描边的头像由「36 外圈 + 34 实心内底 + 34 内容框」三层构成 ——
@@ -615,6 +616,64 @@ for (var pi = 0; pi < pages.length; pi++) {
             }
           }
           if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') walkBoxes(k, ax, ay);
+        }
+      })(fr, 0, 0);
+    })();
+
+    // C20 容器底盖内容：后序圆角实底矩形压住其内前序文字 → 违规。
+    // 根因类：extract-dom 的 z-index 未沿子树继承 + build-design-spec 按 z 升序重排，
+    // 使 z-50 灵动岛外壳、z-10/z-20 按钮的「背景节点」被排到自己的子内容（z=0）之后并盖住内容
+    // （实测：桌面端 36 屏灵动岛标题/控件被白胶囊盖住；关系页「发消息」按钮变空白灰胶囊）。
+    // 判定对象只取两类容器底，避免误伤滚动吸底/头像等其它叠加：
+    //   ① 顶栏胶囊：宽 250..460、高 30..44、圆角>=16、绝对 y<=30（桌面 PageIsland）
+    //   ② 小胶囊/按钮：宽 40..200、高 14..44、圆角>=8、宽高比>=1.5（Button / 已关注 chip 等）
+    // 被盖文字要求 len>=2、中心点落在矩形内、且在同父节点 children 中位于矩形之前。
+    (function checkBgCoversText() {
+      function isCandRect(k, ay) {
+        if (k.type !== 'RECTANGLE' || (k.fills || []).length !== 1 || k.fills[0].type !== 'SOLID') return false;
+        var op = k.fills[0].opacity === undefined ? 1 : k.fills[0].opacity;
+        var nop = typeof k.opacity === 'number' ? k.opacity : 1;
+        if (op * nop < 0.15) return false;
+        var w = k.width || 0, h = k.height || 0;
+        if (w < 40 || h < 14) return false;
+        var rad = typeof k.cornerRadius === 'number' ? k.cornerRadius : 0;
+        if (rad < 8) return false;
+        if (w >= 250 && w <= 460 && h >= 30 && h <= 44 && rad >= 16 && ay <= 30) return true;
+        if (w >= 40 && w <= 200 && h >= 14 && h <= 44 && w >= h * 1.5) return true;
+        return false;
+      }
+      var seenBg = {};
+      (function walkSiblings(node, ox, oy) {
+        var kids = node.children || [];
+        for (var i = 0; i < kids.length; i++) {
+          var T = kids[i];
+          var tstr = T.type === 'TEXT' ? String(T.characters || '').trim() : '';
+          if (tstr.length < 2) continue;
+          var tx = ox + (T.x || 0), ty = oy + (T.y || 0);
+          var cx = tx + T.width / 2, cy = ty + T.height / 2;
+          for (var j = i + 1; j < kids.length; j++) {
+            var B = kids[j];
+            var by = oy + (B.y || 0);
+            if (!isCandRect(B, by)) continue;
+            var bx = ox + (B.x || 0), bw = B.width, bh = B.height;
+            if (cx > bx && cx < bx + bw && cy > by && cy < by + bh) {
+              if (!seenBg[B.id]) {
+                seenBg[B.id] = true;
+                violations.push({
+                  rule: 'bg-covers-earlier-text', page: page.name, screen: screenName, nodeId: B.id,
+                  text: tstr.slice(0, 14), textNodeId: T.id,
+                  rectW: Math.round(bw), rectH: Math.round(bh), radius: round1(B.cornerRadius),
+                  hint: '圆角实底矩形（' + Math.round(bw) + '×' + Math.round(bh) + '）在 z 序上位于其内文字「' + tstr.slice(0, 10) +
+                        '」之后并把文字盖住；该底应排在内容之前（z-index 须沿子树继承，勿让容器底分离到子内容之后）'
+                });
+              }
+              break;
+            }
+          }
+        }
+        for (var q = 0; q < kids.length; q++) {
+          var k = kids[q];
+          if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') walkSiblings(k, ox + (k.x || 0), oy + (k.y || 0));
         }
       })(fr, 0, 0);
     })();
