@@ -54,6 +54,38 @@ var SHADOW_SCALE = {
 };
 // 投影透明度已知档位（CSS rgba 里的 alpha）：对齐 --cst-elevation-shadow-dark(0.08) / glow 体系(0.05~0.32)
 var SHADOW_ALPHA_KNOWN = [0.03, 0.05, 0.08, 0.12, 0.14, 0.15, 0.18, 0.22, 0.26, 0.28, 0.32, 1];
+// 行高（leading）已知档位：按字号给出该字号在设计稿中实际使用的行高集合。
+// 判据来源：前端 Tailwind v4 默认行高（鸿蒙 DesignConstants.textLineHeight 注释已逐档列出实测值：
+//   10x1.5=15 / 11x1.3333=14.67 / 12x1.4286=17.14 / 14x1.5=21 / 16x1.5556=24.89 / 20x1.4=28 / 24x1.3333=32 / 30x1.2=36），
+// 加上单行文本的 leading-none(=字号) 与头像框内单字按框尺寸等比缩放的取值。
+// 门禁只拦**新增**的刻度外行高；既有取值冻结为已知档位。
+var LINE_HEIGHT_KNOWN = {
+  10: [10, 13.3, 13.8, 14.3, 15, 15.1, 16, 17],
+  11: [11, 12.7, 14.7, 15.1, 17.9, 18.7, 20],
+  12: [16.5, 17.1, 18, 19.5, 24],
+  14: [17.5, 20, 21, 24.5],
+  15: [22.7, 25.2],
+  16: [25.2, 26],
+  18: [22.5, 24.8, 27.7, 28],
+  20: [20, 24, 28, 30.2],
+  24: [24, 32],
+  30: [36],
+  32: [50.4],
+  36: [45]
+};
+// 头像框内单字的行高：按「框尺寸 + 字号」建立期望表。
+// 头像里的单字是**视觉占位**（一个字的姓名首字），行高随框尺寸等比缩放（如 20px 框 14px 字 → lh 12.6；
+// 24px 框 → 15.1；48px 框 20px 字 → 30.2），与普通文本的默认行高体系无关，故单独判定。
+var AVATAR_LINE_HEIGHT_KNOWN = {
+  '20|14': [12.6],
+  '24|14': [15.1],
+  '34|15': [22.7],
+  '36|15': [22.7, 25.2],
+  '44|18': [25.2, 27.7],
+  '48|20': [30.2],
+  '72|30': [45.4],
+  '88|36': [55.4]
+};
 // 场景专属投影（实现侧有对应 token，只是**不属于 raised/glow 通用刻度**）——登记为已知例外，不算缺陷：
 //   4|0,1 a0.26 + 1|0,0.5 a0.14  22x22 圆形光晕（配置/设置页状态点）
 //   2|0,1 a0.12 / a0.08           50x28 徽标胶囊轻投影（配置/设置页）
@@ -210,6 +242,41 @@ for (var pi = 0; pi < pages.length; pi++) {
                 fontSize: round1(fs), text: s.slice(0, 14),
                 hint: '字号不在设计刻度（10/11/12/14/15/16/18/20/24/30/32/36）上，多为缩放残留'
               });
+            }
+            // C14 行高档位：行高必须落在该字号的已知档位集合内
+            // （Tailwind v4 默认行高 + 单行 leading-none + 头像框内等比缩放，见 LINE_HEIGHT_KNOWN 注释）
+            var lh = k.lineHeight;
+            if (fs !== null && lh && typeof lh === 'object' && lh.unit !== 'AUTO' && typeof lh.value === 'number' && lh.value > 0) {
+              var lhv = Math.round(lh.value * 100) / 100;
+              // 头像框内单字按「框尺寸+字号」判定；其余文本按字号判定
+              var par = k.parent;
+              var inAvatarBox = (par && par.type === 'FRAME' && typeof par.cornerRadius === 'number' && par.cornerRadius >= 100
+                                 && par.width >= 18 && par.width <= 100 && Math.abs(par.width - par.height) < 1);
+              var known = null, ctx = '';
+              if (inAvatarBox) {
+                var bkey = Math.round(par.width) + '|' + fs;
+                known = AVATAR_LINE_HEIGHT_KNOWN[bkey];
+                ctx = '头像框 ' + Math.round(par.width) + 'px 内 ' + fs + 'px 字';
+              } else {
+                known = LINE_HEIGHT_KNOWN[fs];
+                ctx = '字号 ' + fs + 'px';
+              }
+              var lhOk = false;
+              if (known) {
+                for (var lhi = 0; lhi < known.length; lhi++) {
+                  if (Math.abs(lhv - known[lhi]) < 0.06) { lhOk = true; break; }
+                }
+              }
+              if (!lhOk) {
+                violations.push({
+                  rule: 'line-height-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+                  fontSize: fs, lineHeight: lhv, text: s.slice(0, 14),
+                  known: known || [],
+                  hint: known
+                    ? (ctx + ' 的行高 ' + lhv + ' 不在已知档位（' + known.join('/') + '）上')
+                    : (ctx + ' 尚无已知行高档位，请先确认设计取值再落稿')
+                });
+              }
             }
             // 页头标题：绝对 y < 160、字号 ≥15、文案与屏名首段相关
             // 相关判定：① 直接包含 / 被包含；② 屏名按「- / · 空格」分词后，
