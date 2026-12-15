@@ -547,7 +547,8 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   **C23 `duplicate-avatar-frame`** 校验同一坐标不得残留重复的头像帧，
   **C24 `text-contrast-low`** 校验不透明文字压不透明 SOLID 实底的 WCAG AA 对比度（≥24px 或 ≥18px 粗体 3:1，其余 4.5:1；tint 软底/图片/渐变承托跳过），
   **C25 `cjk-font-missing`** 校验含中文文本字族必须为 Noto Sans SC（Inter 缺中文字形），
-  **C26 `text-overflows-backplate`** 校验字形墨迹不得超出紧邻下方圆角承托形状（r≥4、非全屏）>2px（溢出应约束宽度并截断）；
+  **C26 `text-overflows-backplate`** 校验字形墨迹不得超出紧邻下方圆角承托形状（r≥4、非全屏）>2px（溢出应约束宽度并截断），
+  **C27 `empty-card-visible`** 校验屏内完全可见的圆角 SOLID 卡片（r≥12、140..500×120..420）不得无文字/图片内容（空卡片应补内容或删除并同步计数）；
   前端 `check-soft-text-contrast.mjs`（`bun run check` → `check:ui-consistency`）静态拦截：tint 淡底同色字必须 on-soft、悬停淡底须配 hover on-soft、实底反白字必须 `text-text-on-accent` / `text-text-on-status`（禁 `content-inverse`）；
   **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
   输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；

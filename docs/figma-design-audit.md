@@ -669,6 +669,16 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
   2. **门禁**：新增 **C26 `text-overflows-backplate`** —— 字形墨迹超出紧邻下方圆角承托形状（r≥4、非全屏底）>2px → 违规；修复前命中 3 条 → 修复后 0。顺带修正 C24 的 unknown 形状提前 break 缺口（现在先判几何覆盖再判 unknown），`contrastChecked` 1297 → **1553**，0 违规。
 - **验证**：一致性门禁 `texts:5676 circles:1045 rects:2954 icons:1818 contrastChecked:1553 violations:0 warnings:0 pass:true`（C1–C26）；改前/改后截图对照：选中会话预览出现「…」、公告简介出现「…」、在线胶囊文字回到胶囊内居中。
 
+### 4.21 可见空卡片（C27）+ 附近群组空卡片清理与四卡重排 · 2026-12-16 02:48
+
+- **问题（渲染复核发现）**：附近群组平板端 / 桌面端网格第 3 格出现一张**空白白卡**（只有圆角卡底 + 一个孤立的成员数人物图标，无头像/标题/人数/位置/加入按钮）；同时三端副标题写着「5 个群组」，而移动端只呈现 4 张内容卡，数据自相矛盾。
+- **根因**：DOM 抓取时该网格槽位只捕获到卡片底与成员数图标 Frame（平板 `1302:8405`/`1302:8420`，桌面 `1303:16852`/`1303:16867`），其余内容缺失；真实 seed 只有 4 个群组，副标题计数沿用了多余空项。
+- **修复**：
+  1. **画布**：删除平板 `1302:8405` / `1302:8420` 与桌面 `1303:16852` / `1303:16867` 两处空卡片节点（读回不存在）；按 4 卡三列网格重排整卡（底 + 内容 Frame + 成员数 Frame 共 3 节点同步平移）：平板「可乐苏打粉看看是老大」`(28,348)→(556,139)`（+528,-209）、「暗房共学小组」`(292,348)→(28,348)`（-264,0）；桌面「可乐…」`(288,369)→(1036,80)`（+748,-289）、「暗房…」`(662,369)→(288,369)`（-374,0）；三端副标题 / islandMeta「5 个群组」→「4 个群组」（`1299:2859` / `1302:8340` / `1303:16754`，写 characters 前先 loadFontAsync）。
+  2. **门禁**：新增 **C27 `empty-card-visible`** —— 屏内完全可见的圆角 SOLID 卡片（r≥12、宽 140..500、高 120..420、宽高比 0.45..2.2、有效不透明度≥0.5）内无文字中心且无图片/渐变覆盖 ≥25% → 违规；修复前精确命中 2 条 → 修复后 0。
+- **验证**：一致性门禁 `texts:5676 circles:1045 rects:2952 icons:1816 contrastChecked:1553 violations:0 warnings:0`（C1–C27）；其余 4 门禁全绿（layers 自动命名节点 4670 → 4664）；改后截图：平板/桌面第 2 行只保留「暗房共学小组」，三端均 4 张卡 + 「4 个群组」。
+- **说明**：C27 限定「完全在屏内」且卡片尺寸/比例合理，排除首页信息流 / 个人中心 / 设置等滚动出屏卡片（被视口裁切，本身不可见）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -774,7 +784,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/run-design-audit-suite.sh` | 一键跑五条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
-| `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C26（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒） |
+| `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C27（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
@@ -782,7 +792,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-16 02:12 按当前画布直遍历刷新 · 117 屏 / 5 条门禁）
+## 八、回归基线（2026-12-16 02:48 按当前画布直遍历刷新 · 117 屏 / 5 条门禁）
 
 五条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
@@ -790,11 +800,11 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 |---|---|---|---|---|
 | `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8792 短标签 | **0** | — | ✅ |
 | `audit-chip-over-text.js` | 117 屏 / 458 胶囊 / 5502 正文 | **0** | — | ✅ |
-| `audit-design-consistency.js` | 117 屏 / 5676 文本 / 1045 圆 / 2954 矩形 / 1818 图标 / 1553 实底文字（C1–C26） | **0** | **0** | ✅ |
-| `audit-layers-icons.js` | 117 屏 / 4670 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
+| `audit-design-consistency.js` | 117 屏 / 5676 文本 / 1045 圆 / 2952 矩形 / 1816 图标 / 1553 实底文字（C1–C27） | **0** | **0** | ✅ |
+| `audit-layers-icons.js` | 117 屏 / 4664 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
 | `audit-scrim-fit.js` | 117 屏 / 152 图片卡 / 119 实底 | **0** | — | ✅（封面类除外） |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
@@ -809,7 +819,7 @@ python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.j
 > 连续跑多个门禁需先 `create_session` 拿新 sid。会话过期后报的仍是
 > 「Figma could not access the requested file」，与权限无关，别误判。
 
-**当前警告**：仅 `audit-layers-icons.js` 的 1 条 `generic-name`（4670 个自动命名节点聚合，既有）；`audit-design-consistency.js` 已 **0 警告**（原 4 条页头标题混用已随 §9 第 1 步统一清零）。
+**当前警告**：仅 `audit-layers-icons.js` 的 1 条 `generic-name`（4664 个自动命名节点聚合，既有）；`audit-design-consistency.js` 已 **0 警告**（原 4 条页头标题混用已随 §9 第 1 步统一清零）。
 
 ## 九、审美 / UI 改进计划（基于现场实测）
 

@@ -11,6 +11,7 @@
 //   C20 容器底盖内容 bg-covers-earlier-text / C21 透明度 opacity-off-scale / C22 标题被遮挡 header-title-occluded
 //   C23 重复头像帧 duplicate-avatar-frame / C24 实底文字对比度 text-contrast-low / C25 中文字族 cjk-font-missing
 //   C26 文本溢出承托盒 text-overflows-backplate  字形墨迹超出紧邻下方圆角承托形状（r>=4，非全屏）边界 >2px
+//   C27 可见空卡片 empty-card-visible  屏内完全可见的圆角 SOLID 卡片无文字/图片内容 → 违规
 //
 // 头像直径口径：一律用**可见外径**（36 外圈 + 34 内底 + 34 内容框= box-sizing 内区，非独立档位；
 //   内容框外若有同心 +2 描边环，可见外径 = 内容框 + 2）。阈值取自 audit/design-system 实测口径。
@@ -31,17 +32,12 @@ var AVATAR_INITIAL_RATIO = 0.42;
 // 头像外圈探测容差：同心 +2 视为「描边环」，可见外径 = 内容框 + 2
 var AVATAR_RING_DELTA = 2;
 var AVATAR_CENTER_TOL = 1.5;
-// UI 描边宽度刻度（对齐前端 --cst-border-width-{hairline,regular,strong,heavy} = 1/1.5/2/3px）
-// 只管 UI 描边框（RECTANGLE/FRAME/ELLIPSE）；VECTOR 是图标矢量描边，随图标缩放，不属此刻度
+// UI 描边宽度刻度 1/1.5/2/3（VECTOR 图标描边不属此列）
 var STROKE_WIDTH_SCALE = [1, 1.5, 2, 3];
-// 1px UI 描边的**已知**透明度档位（实现侧 4 个描边色 token + 设计稿既有的轻量描边表达）。
-// 设计稿用「accent 蓝 × 低透明度」表达极轻边界/徽标底，与实现侧用色 token 表达层级是两种写法；
-// 本轮不动画布收敛（已记为已知例外），门禁只拦**新增**的刻度外透明度。
+// 1px UI 描边已知透明度档（既有例外冻结，只拦新增刻度外值）
 var STROKE_OPACITY_KNOWN = [0.05, 0.06, 0.07, 0.08, 0.14, 0.16, 0.18, 0.22, 0.24, 0.25, 0.28, 0.32, 1];
 
-// 投影（elevation）刻度：对齐前端 --shadow-raised-{sm,md,lg} 与 --shadow-glow-sm
-//   raised-sm = 0 1px 3px、raised-md = 0 2px 8px、raised-lg = 0 6px 16px、glow-sm = 0 1px 2px
-// key = 'blur|offsetX,offsetY'（Figma radius=CSS blur，offset=CSS 偏移）
+// 投影刻度：raised-sm/md/lg + glow-sm；key = 'blur|offsetX,offsetY'
 var SHADOW_SCALE = {
   '3|0,1': 'raised-sm',
   '8|0,2': 'raised-md',
@@ -109,16 +105,12 @@ function inScale(v, arr) {
   for (var i = 0; i < arr.length; i++) if (Math.abs(v - arr[i]) < 0.01) return true;
   return false;
 }
-// 圆形判定：全圆角哨兵值（cornerRadius >= 100，常见 9999）或「圆角 ≈ 半边长」的等效写法
-// 页头标题基线：integrated 内容内页头的路由清单
-// （与 frontend 中 PageHeader variant="integrated" 的页面逐条对齐，2026-12-15 实测）
+// 圆形判定：cornerRadius>=100 或 ≈ 半边长；integrated 页头路由清单（与 frontend 对齐）
 var INTEGRATED_ROUTES = [
   '/nearby', '/nearby/groups', '/nearby/moments', '/nearby/people',
   '/me/moments', '/me/groups', '/me/shares', '/me/relationships', '/me/reports', '/me/edit',
   '/settings', '/search', '/admin'
-  // 注：/me 按设备分派 —— 移动端渲染 ProfileMobile（default 变体，20px），
-  // 平板/桌面渲染 ProfilePage（integrated 变体，但平板及以上基线同为 20px），
-  // 因此 /me 三端基线都是 20，不列入本清单。
+  // /me 三端基线均为 20，不列入本清单
 ];
 // 路由提取：屏名形如「名称  ·  /path」；深色对照稿为「名称  ·  /path  ·  inkwash-dark」，
 // 故按「以 / 开头的片段」取路由，避免把模式后缀当成路由。
@@ -157,9 +149,7 @@ function isCircleShape(n) {
 function isCircle(n) {
   return isCircleShape(n) && n.width >= AVATAR_MIN && n.width <= AVATAR_MAX;
 }
-// UI 描边框判定：只有矩形类节点（RECTANGLE/FRAME/ELLIPSE/COMPONENT/INSTANCE）承载 UI 描边刻度。
-// VECTOR / LINE 是图标矢量描边 —— 随图标缩放（Figma 会把 1.5px 描边按比例缩放成 0.83~2.5px 等），
-// 不属于 UI 描边刻度；若把 VECTOR 计入，会得到 19 个「散值」的假象。
+// UI 描边框只算 RECTANGLE/FRAME/ELLIPSE/COMPONENT/INSTANCE（VECTOR 随图标缩放不算）
 function isUIStrokeShape(n) {
   return n.type === 'RECTANGLE' || n.type === 'FRAME' || n.type === 'ELLIPSE' ||
          n.type === 'COMPONENT' || n.type === 'INSTANCE';
@@ -186,10 +176,7 @@ function isIconGlyphFrame(n) {
   hasOnlyGlyphVectors(n, st);
   return st.vector && !st.other;
 }
-// C19 带实底的纯矢量图标框：同 C18 口径（正方形 8..64、圆角<=4、子树仅矢量），但允许/要求有 SOLID 填充、无描边。
-// 典型缺陷：SVG 图标导入残留的 0xffffff 方底（createNodeFromSvg 默认 fill；可能 visible=false 仍是残留），
-// 或 MediaCard 无图水印的 40×40 白底 Photo 图标 —— 正常图标应为透明底 + 仅描边/路径。
-// 填充不计可见性（隐藏的残留底也要清掉，免得后续误开）。非方形图标（地图图钉 36×48，白底是设计本体）不在此列。
+// C19 带实底图标框：同 C18 口径但带 SOLID 填充（SVG 残留白底/水印白块，不计 visible）；非方形图钉豁免。
 function isFilledIconGlyphFrame(n) {
   if (n.type !== 'FRAME' && n.type !== 'INSTANCE' && n.type !== 'COMPONENT') return false;
   var w = n.width || 0, h = n.height || 0;
@@ -206,9 +193,7 @@ function isFilledIconGlyphFrame(n) {
   hasOnlyGlyphVectors(n, st);
   return st.vector && !st.other;
 }
-// 真头像 = 圆内含首字占位文本节点。
-// 画布直遍历实测：全稿 985 个圆形节点里只有 260 个圆内含首字（真头像），
-// 8 个含图片/大图位，其余 717 个是状态点/装饰环/纯底色圆 —— 把它们当头像计会污染直径档位判断。
+// 真头像 = 圆内含首字占位文本（状态点/装饰环不计，避免污染直径档位）
 function isAvatarCircle(n) {
   if (!isCircle(n)) return false;
   var kids = n.children;
@@ -331,7 +316,7 @@ for (var pi = 0; pi < pages.length; pi++) {
                   if (oM > 2) violations.push({ rule: 'text-overflows-backplate', page: page.name, screen: screenName, nodeId: k.id,
                     text: s.slice(0, 14), overflowPx: Math.round(oM * 10) / 10, side: oM === oR ? 'right' : oM === oL ? 'left' : oM === oB ? 'bottom' : 'top',
                     ink: [Math.round(tx0), Math.round(ty0), Math.round(tx1), Math.round(ty1)], backplateId: osh.id, backplate: [Math.round(osh.x), Math.round(osh.y), Math.round(osh.x + osh.w), Math.round(osh.y + osh.h)],
-                    hint: '文字「' + s.slice(0, 10) + '」字形超出承托形状 ' + (Math.round(oM * 10) / 10) + 'px（应约束文本框宽度并截断或收窄文案）' });
+                    hint: '字形超出承托 ' + Math.round(oM * 10) / 10 + 'px；应约束宽度并截断' });
                   break;
                 }
               }
@@ -362,7 +347,7 @@ for (var pi = 0; pi < pages.length; pi++) {
                     violations.push({ rule: 'text-contrast-low', page: page.name, screen: screenName, nodeId: k.id,
                       fontSize: fs, text: s.slice(0, 14), contrast: Math.round(crv * 100) / 100, required: needCr,
                       fg: '#' + hex2(fgRgb), bg: '#' + hex2(bgRgb), bgShapeId: sh.id,
-                      hint: '文字「' + s.slice(0, 10) + '」压实底对比度 ' + Math.round(crv * 100) / 100 + ':1 < ' + needCr + ':1；实底反白字应绑 text-on-accent / text-on-status（禁用 content-inverse）' });
+                      hint: '实底对比度 ' + Math.round(crv * 100) / 100 + ':1 < ' + needCr + '；反白字应绑 text-on-accent / text-on-status' });
                   }
                   break;
                 }
@@ -445,24 +430,15 @@ for (var pi = 0; pi < pages.length; pi++) {
                 });
               }
             }
-            // 页头标题：绝对 y < 160、字号 ≥15、文案与屏名首段相关
-            // 相关判定：① 直接包含 / 被包含；② 屏名按「- / · 空格」分词后，
-            // 任一 ≥2 字的词出现在标题里（如「管理后台-公告」↔「系统公告」）——
-            // 只按整串匹配会漏掉后台这批标题，标题统一类改动就守不住。
+            // 页头标题：y<160 字号>=15 且文案与屏名首段相关（含分词任一词命中）
             if (ay < 160 && fs && fs >= 15 && seg && isTitleLike(s, seg)) {
               pageTitles.push({ fs: fs, text: s.slice(0, 10), nodeId: k.id, screen: screenName, ay: round1(ay) });
             }
           }
         }
-        // C10/C11 UI 描边刻度（独立分支，不参与下方 else-if 链：
-        // 带描边的圆（头像外圈等）必须继续走 isCircle 分支，否则会漏掉档位统计与首字检查）
+        // C10/C11 UI 描边刻度（独立分支：带描边圆仍走 isCircle 分支）
         if (isUIStrokeShape(k)) {
-          // C12 投影刻度：真实模糊投影须落在实现侧 elevation 刻度上。
-          // 两类**豁免**（不是缺陷，勿误判）：
-          //   ① 空投影槽：radius=0 / offset=0 / alpha=0 —— 三端共通的「扁平化归零占位」
-          //      （鸿蒙 DesignConstants.SHADOW.* 全为 radius:0 + #00000000，语义一致）；
-          //   ② 零模糊扩距（radius=0 且 spread>0）：设计稿用「零模糊 + 扩距」模拟描边/外扩，
-          //      CSS box-shadow 无 spread 概念，稿↔端本就无一一对应。
+          // C12 投影刻度：豁免空投影槽（全 0）与零模糊扩距（radius=0 & spread>0，模拟描边）
           var fx = k.effects || [];
           for (var shi = 0; shi < fx.length; shi++) {
             var se = fx[shi];
@@ -527,8 +503,7 @@ for (var pi = 0; pi < pages.length; pi++) {
           stats.circles++;
           // 只有「圆内含首字」的真头像计入直径档位（装饰圆/状态点不参与）
           if (isAvatarCircle(k)) {
-            // 可见外径：内容框外若存在同心 +2 的描边环，则外径 = 内容框 + 2
-            // （34 内容框 + 36 描边环 = 36px 头像的 box-sizing 内区，见文件头口径说明）
+            // 可见外径：存在同心 +2 描边环时 = 内容框 + 2
             var tier = d;
             var cx = ax + k.width / 2, cy = ay + k.height / 2;
             for (var ri = 0; ri < screenCircles.length; ri++) {
@@ -650,9 +625,37 @@ for (var pi = 0; pi < pages.length; pi++) {
       }
     })(fr, 0, 0, null);
 
-    // C17 描边方盒内文字贴边：四边都有边框的方角盒（r<=4）内，左/右对齐文字距盒边 <=2px → 违规。
-    // 根因类：Web 的 border-t（仅上边框）被设计包管线画成整圈四边描边，容器里的左对齐文字
-    // 与右对齐按钮看起来「顶在边框上」（如管理后台-举报页脚）。胶囊/圆角盒（r>4）不属此类。
+    // C17 描边方盒内容贴边：四边描边方角盒（r<=4）内文字距盒边 <=2px → 违规（圆角胶囊不属此类）
+    // C27 可见空卡片：屏内完全可见的圆角 SOLID 卡片（r>=12、宽140..500、高120..420、比0.45..2.2、不透明>=0.5）无文字/图片内容
+    (function checkEmptyCard() {
+      var cs = [], ts = [], is = [];
+      (function wE(n, ox, oy) {
+        var ks = n.children; if (!ks) return;
+        for (var i = 0; i < ks.length; i++) {
+          var k = ks[i], ax = ox + (k.x || 0), ay = oy + (k.y || 0), w = k.width || 0, h = k.height || 0;
+          if (k.visible !== false) {
+            if (k.type === 'TEXT' && String(k.characters || '').trim()) ts.push([ax, ay, w, h]);
+            else if (k.fills && k.fills.length && k.fills[0].visible !== false) {
+              var f = k.fills[0];
+              if (f.type === 'IMAGE' || f.type.indexOf('GRADIENT') === 0) { if (!(w >= (fr.width || 0) - 4 && h >= (fr.height || 0) - 4)) is.push([ax, ay, w, h]); }
+              else if (f.type === 'SOLID' && f.color) {
+                var rr = typeof k.cornerRadius === 'number' ? k.cornerRadius : 0, op = (f.opacity === undefined ? 1 : f.opacity) * (typeof k.opacity === 'number' ? k.opacity : 1);
+                if (rr >= 12 && w >= 140 && w <= 500 && h >= 120 && h <= 420 && op >= 0.5 && ax >= -1 && ay >= -1 && ax + w <= (fr.width || 0) + 1 && ay + h <= (fr.height || 0) + 1) cs.push([k.id, ax, ay, w, h]);
+              }
+            }
+          }
+          if (k.children) wE(k, ax, ay);
+        }
+      })(fr, 0, 0);
+      for (var ci = 0; ci < cs.length; ci++) {
+        var c = cs[ci], ratio = c[3] / c[4]; if (ratio > 2.2 || ratio < 0.45) continue;
+        var has = false;
+        for (var ti = 0; ti < ts.length && !has; ti++) { var t = ts[ti]; if (t[0] + t[2] / 2 >= c[1] && t[0] + t[2] / 2 <= c[1] + c[3] && t[1] + t[3] / 2 >= c[2] && t[1] + t[3] / 2 <= c[2] + c[4]) has = true; }
+        for (var ii = 0; ii < is.length && !has; ii++) { var im = is[ii]; var ix = Math.max(0, Math.min(c[1] + c[3], im[0] + im[2]) - Math.max(c[1], im[0])); var iy = Math.max(0, Math.min(c[2] + c[4], im[1] + im[3]) - Math.max(c[2], im[1])); if (ix * iy > 0.25 * c[3] * c[4]) has = true; }
+        if (!has) violations.push({ rule: 'empty-card-visible', page: page.name, screen: screenName, nodeId: c[0], rect: [Math.round(c[1]), Math.round(c[2]), Math.round(c[3]), Math.round(c[4])], hint: '可见圆角卡片无文字/图片；应补内容或删除并同步计数' });
+      }
+    })();
+
     (function checkBoxContentTouching() {
       var texts = [];
       (function collectTexts(node, ox, oy) {
@@ -697,14 +700,8 @@ for (var pi = 0; pi < pages.length; pi++) {
       })(fr, 0, 0);
     })();
 
-    // C20 容器底盖内容：后序圆角实底矩形压住其内前序文字 → 违规。
-    // 根因类：extract-dom 的 z-index 未沿子树继承 + build-design-spec 按 z 升序重排，
-    // 使 z-50 灵动岛外壳、z-10/z-20 按钮的「背景节点」被排到自己的子内容（z=0）之后并盖住内容
-    // （实测：桌面端 36 屏灵动岛标题/控件被白胶囊盖住；关系页「发消息」按钮变空白灰胶囊）。
-    // 判定对象只取两类容器底，避免误伤滚动吸底/头像等其它叠加：
-    //   ① 顶栏胶囊：宽 250..460、高 30..44、圆角>=16、绝对 y<=30（桌面 PageIsland）
-    //   ② 小胶囊/按钮：宽 40..200、高 14..44、圆角>=8、宽高比>=1.5（Button / 已关注 chip 等）
-    // 被盖文字要求 len>=2、中心点落在矩形内、且在同父节点 children 中位于矩形之前。
+    // C20 容器底盖内容：后序圆角实底矩形（顶栏胶囊 250..460×30..44 r>=16 y<=30 / 小胶囊 40..200×14..44 r>=8 比>=1.5）
+    // 盖住同父前序文字（len>=2 中心落入）→ 违规（z-index 未沿子树继承）。
     (function checkBgCoversText() {
       function isCandRect(k, ay) {
         if (k.type !== 'RECTANGLE' || (k.fills || []).length !== 1 || k.fills[0].type !== 'SOLID') return false;
@@ -755,10 +752,7 @@ for (var pi = 0; pi < pages.length; pi++) {
       })(fr, 0, 0);
     })();
 
-    // C22 页头标题被形状遮挡：屏幕顶部（绝对中心 y<=130）字号>=18 的标题文字，被后序圆角实底形状
-    // （RECTANGLE、单个 SOLID 填充、有效不透明度>=0.5、圆角>=8、非全屏背景）覆盖 >20% 面积 → 违规。
-    // 实测：群聊会话移动端顶部被一条部分滚出视口的发出消息气泡（蓝色 206×50）盖住群名「回龙窝胶片会」。
-    // 这是「滚动容器裁切丢失」的可见症状之一；本规则先兜住顶部标题可读性。
+    // C22 页头标题被遮挡：顶部 y<=130、字号>=18 标题被后序圆角实底形状（不透明>=0.5 r>=8 非全屏）覆盖 >20%。
     (function checkHeaderOccluded() {
       (function walkSiblings(node, ox, oy) {
         var kids = node.children || [];
@@ -804,9 +798,7 @@ for (var pi = 0; pi < pages.length; pi++) {
       })(fr, 0, 0);
     })();
 
-    // C23 同坐标重复头像帧：同一父节点下出现 ≥2 个位置重合（|dx|<=1 且 |dy|<=1）、边长 16..60 的
-    // FRAME/INSTANCE，且都含 IMAGE 填充子节点（头像图像层）→ 违规（每个重复组报后续节点）。
-    // 实测：瞬间详情桌面端吸底评论条处，滚动内容里的评论头像帧被重复生成并排在白条之后，戳出白条 8px。
+    // C23 同坐标重复头像帧：同父同坐标(±1)、边长 16..60、均含 IMAGE 的 FRAME 对 → 违规（报后序节点）
     (function checkDuplicateAvatars() {
       function hasImageChild(n) {
         var ks = n.children || [];
@@ -910,11 +902,7 @@ for (var pi = 0; pi < pages.length; pi++) {
     }
   }
 
-  // 页头标题基线（两种形态，别混为一谈）：
-  //   · integrated 内容内页头（hub/列表页）：移动端紧凑档 18、平板及以上 20 ——
-  //     PageHeader 的 variant="integrated" 标题**不随 titleSize 变**（见 PageHeader.test.ts），
-  //     页面清单与 frontend 里 variant="integrated" 的用法逐条对齐；
-  //   · 其余页面（default / floating 变体）：20px（三端统一基线）。
+  // 页头标题基线：integrated 内容内页头移动 18/平板+ 20（不随 titleSize 变）；其余 20px。
   for (var pt = 0; pt < pageTitles.length; pt++) {
     var route = routeOf(pageTitles[pt].screen);
     var integrated = isIntegratedRoute(route);
@@ -930,8 +918,7 @@ for (var pi = 0; pi < pages.length; pi++) {
     }
   }
 
-  // 同变体内比较众数：integrated（内容内页头）与 default（大标题页）是两种形态，
-  // 混在一起比会得到「混档」假象（移动端 integrated=18 与 default=20 本就不同）。
+  // 同变体内比较众数（integrated=18 与 default=20 本就是两种形态）
   var groups = {};
   for (var gi = 0; gi < pageTitles.length; gi++) {
     var gkey = isIntegratedRoute(routeOf(pageTitles[gi].screen)) ? 'integrated' : 'default';
