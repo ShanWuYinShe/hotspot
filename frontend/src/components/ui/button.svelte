@@ -47,7 +47,7 @@
 		danger: 'bg-status-danger text-text-on-accent shadow-raised-sm hover:shadow-raised-md',
 	// surface-accent Tonal：accent 淡底 + accent 字；hover 走描边加深（同 secondary/
 	// outline 档），无边投影（列表内嵌次级动作，quiet 语义）
-		'surface-accent': 'bg-accent-bg text-accent-default border border-transparent hover:border-accent-border',
+		'surface-accent': 'bg-accent-bg text-text-accent-on-soft border border-transparent hover:border-accent-border',
 	// danger-soft：危险动作的安静档（style skill §19.4「危险 = 软填 danger 底 + danger 字」）——
 	// danger 软填底 + on-soft 危险字，无描边、hover 描边加深；给「注销账号 / 退出群聊」这类
 	// 破坏性但不做主 CTA 的动作，与 surface-accent（accent 软填）同形态（此前页面用

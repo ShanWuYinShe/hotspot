@@ -83,7 +83,7 @@
 							<button
 								type="button"
 								onclick={() => onDelete(item.id)}
-								class="hit-slop hover-btn scale-btn flex size-8 items-center justify-center rounded-full text-status-danger focus-ring hover:bg-danger-bg"
+								class="hit-slop hover-btn scale-btn flex size-8 items-center justify-center rounded-full text-status-danger focus-ring hover:bg-danger-bg hover:text-text-status-danger-on-soft"
 								aria-label="删除公告"
 							>
 								<Trash2 size={14} strokeWidth={1.75} />

@@ -14,7 +14,7 @@
 	onclick={() => void goto(ROUTES.map)}
 >
 	<div class="flex items-center justify-center rounded-full shrink-0 size-8 bg-accent-soft"  >
-		<MapPin class="size-3.5 text-accent-default"   strokeWidth={1.75} />
+		<MapPin class="size-3.5 text-text-accent-on-soft"   strokeWidth={1.75} />
 	</div>
 	<div class="flex-1 min-w-0">
 		<p   class="truncate text-xs text-text-primary">{name}</p>

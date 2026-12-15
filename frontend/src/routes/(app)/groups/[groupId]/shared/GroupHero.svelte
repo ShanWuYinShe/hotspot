@@ -47,7 +47,7 @@
 			{:else}
 				<Badge tone="neutral" size="md">群组主页</Badge>
 			{/if}
-			<div class="flex size-11 items-center justify-center rounded-xl bg-accent-soft text-accent-default shadow-raised-sm">
+			<div class="flex size-11 items-center justify-center rounded-xl bg-accent-soft text-text-accent-on-soft shadow-raised-sm">
 				<Users size={22} strokeWidth={1.75} />
 			</div>
 		</div>

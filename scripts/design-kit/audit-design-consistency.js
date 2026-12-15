@@ -23,6 +23,7 @@
 //   C21 透明度刻度 opacity-off-scale  节点 opacity 不在实现侧透明度档（含动画中间帧残影）→ 违规
 //   C22 页头标题被形状遮挡 header-title-occluded  顶部字号>=18 标题被后序圆角实底形状覆盖 >20% → 违规
 //   C23 同坐标重复头像帧 duplicate-avatar-frame  同父下同坐标出现 ≥2 个含 IMAGE 的头像 FRAME → 违规
+//   C24 实底文字对比度 text-contrast-low  不透明文字压不透明 SOLID 实底对比度 < AA（大号 3 其余 4.5）→ 违规
 //
 // 头像直径口径（2026-12-15 修正）：一律用**可见外径**，不用内容框宽度。
 //   实测：带 1px 描边的头像由「36 外圈 + 34 实心内底 + 34 内容框」三层构成 ——
@@ -35,6 +36,9 @@
 // 返回值：{ summary, violations, warnings }
 // ============================================================================
 var FONT_SCALE = [10, 11, 12, 14, 15, 16, 18, 20, 24, 30, 32, 36];
+// C24 对比度阈值：WCAG AA —— 普通文本 4.5:1；大号文本（>=24px 或 >=18px 粗体）3:1
+var CONTRAST_NORMAL = 4.5;
+var CONTRAST_LARGE = 3.0;
 var RADIUS_SCALE = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 28];
 // 头像直径统计带：20~96（16~18 为状态点/图标，不算头像；此前 28~64 会漏掉 xs/sm 档）
 var AVATAR_MIN = 20, AVATAR_MAX = 96;
@@ -147,6 +151,13 @@ var SHADOW_GEOMETRY_KNOWN = [
 ];
 
 function round1(v) { return Math.round(v * 10) / 10; }
+function srgbLin(v) { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+function contrastRatio(a, b) {
+  var x = 0.2126 * srgbLin(a[0]) + 0.7152 * srgbLin(a[1]) + 0.0722 * srgbLin(a[2]);
+  var y = 0.2126 * srgbLin(b[0]) + 0.7152 * srgbLin(b[1]) + 0.0722 * srgbLin(b[2]);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+function hex2(a) { var h = function (v) { var s = Math.round(v).toString(16); return s.length < 2 ? '0' + s : s; }; return h(a[0]) + h(a[1]) + h(a[2]); }
 function inScale(v, arr) {
   for (var i = 0; i < arr.length; i++) if (Math.abs(v - arr[i]) < 0.01) return true;
   return false;
@@ -264,7 +275,7 @@ function isAvatarCircle(n) {
 
 var pages = figma.root.children.filter(function (p) { return p.type === 'PAGE' && p.name.indexOf('01 ') !== 0; });
 var violations = [], warnings = [];
-var stats = { pages: 0, screens: 0, texts: 0, circles: 0, rects: 0, icons: 0 };
+var stats = { pages: 0, screens: 0, texts: 0, circles: 0, rects: 0, icons: 0, contrastChecked: 0 };
 
 for (var pi = 0; pi < pages.length; pi++) {
   var page = pages[pi];
@@ -307,17 +318,74 @@ for (var pi = 0; pi < pages.length; pi++) {
       }
     })(fr, 0, 0);
 
-    (function scan(node, ox, oy) {
+    // C24：按绘制顺序累积本屏实底形状（先放屏幕底），文字对比度只看它之前绘制的形状
+    var contrastShapes = [];
+    var fs0 = fr.fills || [];
+    if (fs0.length && fs0[0].visible !== false && fs0[0].type === 'SOLID' && fs0[0].color) {
+      var fa0 = (fs0[0].opacity === undefined ? 1 : fs0[0].opacity) * (typeof fr.opacity === 'number' ? fr.opacity : 1);
+      contrastShapes.push({ id: fr.id, x: 0, y: 0, w: fr.width || 0, h: fr.height || 0, rgb: [fs0[0].color.r, fs0[0].color.g, fs0[0].color.b], a: fa0, opaque: fa0 >= 0.99 });
+    }
+
+    (function scan(node, ox, oy, clip) {
       var kids = node.children;
       if (!kids) return;
       for (var i = 0; i < kids.length; i++) {
         var k = kids[i];
         var ax = ox + (k.x || 0), ay = oy + (k.y || 0);
+        var kwv = k.width || 0, khv = k.height || 0;
+        // C24：记录之前绘制的形状填充（须与祖先裁切框求交，防溢出裁切容器的子形状假性遮挡）
+        if (k.visible !== false && k.type !== 'TEXT' && k.type !== 'VECTOR' && k.type !== 'LINE' && k.type !== 'GROUP' && k.type !== 'BOOLEAN_OPERATION') {
+          var kfs = k.fills || [];
+          if (kfs.length && kfs[0].visible !== false) {
+            var kf0 = kfs[0];
+            var vx0 = clip ? Math.max(ax, clip.x0) : ax, vy0 = clip ? Math.max(ay, clip.y0) : ay;
+            var vx1 = clip ? Math.min(ax + kwv, clip.x1) : ax + kwv, vy1 = clip ? Math.min(ay + khv, clip.y1) : ay + khv;
+            if (vx1 > vx0 && vy1 > vy0) {
+              if (kf0.type === 'SOLID' && kf0.color) {
+                var ka = (kf0.opacity === undefined ? 1 : kf0.opacity) * (typeof k.opacity === 'number' ? k.opacity : 1);
+                if (ka > 0.01) contrastShapes.push({ id: k.id, x: vx0, y: vy0, w: vx1 - vx0, h: vy1 - vy0, rgb: [kf0.color.r, kf0.color.g, kf0.color.b], a: ka, opaque: ka >= 0.99 });
+              } else if (kf0.type === 'IMAGE' || kf0.type.indexOf('GRADIENT') === 0) contrastShapes.push({ id: k.id, x: vx0, y: vy0, w: vx1 - vx0, h: vy1 - vy0, unknown: true });
+            }
+          }
+        }
         if (k.type === 'TEXT') {
           var s = String(k.characters || '');
           if (s.trim()) {
             stats.texts++;
             var fs = typeof k.fontSize === 'number' ? k.fontSize : null;
+            // C24 实底文字对比度：仅当文字不透明 SOLID 且紧邻承托为单个不透明 SOLID 实底时量（tint/图/渐变跳过）
+            if (k.visible !== false) {
+              var tfills = k.fills || [];
+              var tf0 = tfills.length ? tfills[0] : null;
+              var tAl = tf0 && tf0.type === 'SOLID' && tf0.visible !== false && tf0.color ? (tf0.opacity === undefined ? 1 : tf0.opacity) * (typeof k.opacity === 'number' ? k.opacity : 1) : 0;
+              if (tAl >= 0.99) {
+                var tvx0 = clip ? Math.max(ax, clip.x0) : ax, tvy0 = clip ? Math.max(ay, clip.y0) : ay;
+                var tvx1 = clip ? Math.min(ax + kwv, clip.x1) : ax + kwv, tvy1 = clip ? Math.min(ay + khv, clip.y1) : ay + khv;
+                var tw0 = tvx1 - tvx0, th0 = tvy1 - tvy0, tcx = tvx0 + tw0 / 2, tcy = tvy0 + th0 / 2;
+                for (var csi = contrastShapes.length - 1; csi >= 0 && tw0 > 0 && th0 > 0; csi--) {
+                  var sh = contrastShapes[csi];
+                  if (sh.unknown) break;
+                  var inC = tcx >= sh.x && tcx <= sh.x + sh.w && tcy >= sh.y && tcy <= sh.y + sh.h;
+                  var ovW = Math.max(0, Math.min(tvx1, sh.x + sh.w) - Math.max(tvx0, sh.x));
+                  var ovH = Math.max(0, Math.min(tvy1, sh.y + sh.h) - Math.max(tvy0, sh.y));
+                  if (!inC && (tw0 * th0 <= 0 || (ovW * ovH) / (tw0 * th0) < 0.6)) continue;
+                  if (!sh.opaque) break;
+                  var fgRgb = [tf0.color.r * 255, tf0.color.g * 255, tf0.color.b * 255];
+                  var bgRgb = [sh.rgb[0] * 255, sh.rgb[1] * 255, sh.rgb[2] * 255];
+                  var crv = contrastRatio(fgRgb, bgRgb);
+                  var fst0 = k.fontName && k.fontName.style ? String(k.fontName.style) : '';
+                  var needCr = fs !== null && (fs >= 24 || (fs >= 18 && /Bold|Semi|Demi/.test(fst0))) ? CONTRAST_LARGE : CONTRAST_NORMAL;
+                  stats.contrastChecked++;
+                  if (crv < needCr) {
+                    violations.push({ rule: 'text-contrast-low', page: page.name, screen: screenName, nodeId: k.id,
+                      fontSize: fs, text: s.slice(0, 14), contrast: Math.round(crv * 100) / 100, required: needCr,
+                      fg: '#' + hex2(fgRgb), bg: '#' + hex2(bgRgb), bgShapeId: sh.id,
+                      hint: '文字「' + s.slice(0, 10) + '」压实底对比度 ' + Math.round(crv * 100) / 100 + ':1 < ' + needCr + ':1；实底反白字应绑 text-on-accent / text-on-status（禁用 content-inverse）' });
+                  }
+                  break;
+                }
+              }
+            }
             // C5 最小字号：低于全站最小字号（10px）不可读
             if (fs !== null && fs < MIN_FONT_PX - 0.01) {
               violations.push({
@@ -589,10 +657,16 @@ for (var pi = 0; pi < pages.length; pi++) {
           });
         }
         if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') {
-          scan(k, ax, ay);
+          var kClip = clip;
+          if (k.clipsContent === true) {
+            var cx0 = clip ? Math.max(clip.x0, ax) : ax, cy0 = clip ? Math.max(clip.y0, ay) : ay;
+            var cx1 = clip ? Math.min(clip.x1, ax + kwv) : ax + kwv, cy1 = clip ? Math.min(clip.y1, ay + khv) : ay + khv;
+            kClip = { x0: cx0, y0: cy0, x1: cx1, y1: cy1 };
+          }
+          scan(k, ax, ay, kClip);
         }
       }
-    })(fr, 0, 0);
+    })(fr, 0, 0, null);
 
     // C17 描边方盒内文字贴边：四边都有边框的方角盒（r<=4）内，左/右对齐文字距盒边 <=2px → 违规。
     // 根因类：Web 的 border-t（仅上边框）被设计包管线画成整圈四边描边，容器里的左对齐文字
@@ -918,7 +992,7 @@ function sampleByRule(list, perRule) {
 }
 
 return {
-  summary: { pages: stats.pages, screens: stats.screens, texts: stats.texts, circles: stats.circles, rects: stats.rects, icons: stats.icons,
+  summary: { pages: stats.pages, screens: stats.screens, texts: stats.texts, circles: stats.circles, rects: stats.rects, icons: stats.icons, contrastChecked: stats.contrastChecked,
              violations: violations.length, warnings: warnings.length,
              pass: violations.length === 0, byRule: byRule },
   violations: sampleByRule(violations, 10),

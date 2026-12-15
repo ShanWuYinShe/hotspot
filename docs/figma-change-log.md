@@ -3435,6 +3435,16 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   2. **门禁**：新增 **C23 `duplicate-avatar-frame`** —— 同父下同坐标（±1）、16..60 见方、均含 IMAGE 子节点的 FRAME/INSTANCE 重复对 → 违规；修复前命中 2 条 → 修复后 0。
 - **验证**：一致性门禁 `icons:1818 / violations:0 / warnings:0`；渲染对照：改前双层头像戳出白条，改后输入条仅保留自身头像圆 + 输入胶囊 + 发送钮。
 
+## 修复深色主题实底文字误绑 + 淡底 on-soft 口径 + 新增 C24 实底对比度门禁 · 2026-12-16 01:40
+
+- **问题（审计）**：117 屏只按「形状承托 + 祖先裁切求交」量对比度 → 9 屏 inkwash-dark 18 处白字压 accent 实底 `#DF7F6A` 2.84:1；通知中心桌面深色「回关」`accent-default` 压 accent-soft 叠 surface-island 3.92:1；附近群组/附近瞬间/附近的人（移动+平板）6 处选中 tab BadgeBg 是 12.9% 透明（白字压极淡蓝 ≈1.1:1，渲染复核确认为不可读白字）。
+- **根因**：生成器同色 token 取 ROLE_ORDER 首项 `content-inverse`（恒白）而非 `text-on-accent`（深色应翻深字）；Web `AppearanceSection` 两处确认勾同样误用 `text-content-inverse`（深色 2.47–2.84:1）；Web 11 处 tint 淡底 + `text-accent-default` 未按 on-soft 口径、3 处 hover 淡底缺 hover on-soft 文字；选中 tab 的 BadgeBg 透明度沿用了徽章软底规则。
+- **修复**：
+  1. 画布：文字重绑 232（content-inverse→text-on-accent 175 / 选中 tab 6 / accent-default→text-accent-on-soft 51）；6 个 BadgeBg 不透明度 0.129→1；图标矢量重绑 454（115 on-accent / 339 on-soft），审计纠偏 13 处误分类（9 回 accent-default、4 回 content-inverse）。
+  2. Web：新增 `frontend/scripts/check-soft-text-contrast.mjs`（已挂 `bun run check`），修复 16 处 class 用法并更新 JoinButton 测试。
+  3. 门禁：一致性脚本新增 **C24 `text-contrast-low`**（实底 AA，tint/图/渐变跳过）。
+- **验证**：一致性门禁 `contrastChecked:1297, violations:0, warnings:0`；`bun run check` 通过（新 lint 0 违规）；`check_status_parity.py` PASS；改前/改后截图为 `.workwork/evidence/theme-contrast/` 与 PR 附件。
+
 
 
 
