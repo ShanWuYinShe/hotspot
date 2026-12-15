@@ -545,7 +545,8 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   **C21 `opacity-off-scale`** 校验节点 opacity 落在 `--cst-opacity-*` / watermark 透明度刻度上，
   **C22 `header-title-occluded`** 校验顶部页头标题不被后序实底形状盖住，
   **C23 `duplicate-avatar-frame`** 校验同一坐标不得残留重复的头像帧，
-  **C24 `text-contrast-low`** 校验不透明文字压不透明 SOLID 实底的 WCAG AA 对比度（≥24px 或 ≥18px 粗体 3:1，其余 4.5:1；tint 软底/图片/渐变承托跳过）；
+  **C24 `text-contrast-low`** 校验不透明文字压不透明 SOLID 实底的 WCAG AA 对比度（≥24px 或 ≥18px 粗体 3:1，其余 4.5:1；tint 软底/图片/渐变承托跳过），
+  **C25 `cjk-font-missing`** 校验含中文文本字族必须为 Noto Sans SC（Inter 缺中文字形）；
   前端 `check-soft-text-contrast.mjs`（`bun run check` → `check:ui-consistency`）静态拦截：tint 淡底同色字必须 on-soft、悬停淡底须配 hover on-soft、实底反白字必须 `text-text-on-accent` / `text-text-on-status`（禁 `content-inverse`）；
   **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
   输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；
@@ -652,7 +653,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 
 ---
 
-**状态色 on-soft 校验**：`python3 harmonyapp/scripts/check_status_parity.py` 断言 web `--cst-text-*-on-soft`（80% 语义色 + 20% text-primary）与鸿蒙 `ColorConfig.*OnSoft` 双端一致，且 3 主题×明暗×4 语义色对最差软底（含 danger /50）≥4.5；改状态色/新增语义色时与 `check:theme` 一起跑。
+**状态色 on-soft 校验**：`python3 harmonyapp/scripts/check_status_parity.py` 断言 web `--cst-text-*-on-soft`（80% 语义色 + 20% text-primary）与鸿蒙 `ColorConfig.*OnSoft` 双端一致，且 3 主题×明暗×4 语义色对最差软底（含 danger /50）≥4.5；同时断言鸿蒙 `accentText` == web `--cst-palette-on-accent` 且 `accentText` 压实底 `accentBackground` ≥4.5；改状态色/新增语义色时与 `check:theme` 一起跑。
 
 ## 15. 已登记例外与平台适配
 

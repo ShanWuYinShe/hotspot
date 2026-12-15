@@ -647,6 +647,15 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **验证**：一致性门禁 `texts:5676 circles:1045 rects:2954 icons:1818 contrastChecked:1297 violations:0 warnings:0 pass:true`；`bun run check` 通过（含新 lint 0 违规与主题/UI 一致性）；`python3 harmonyapp/scripts/check_status_parity.py` PASS；改前/改后渲染对照：附近群组选中 tab 白字从不可读恢复为实底反白字；inkwash-dark 实底按钮/徽章白字→深字、回关→on-soft。
 - **已知残留**：inkwash-dark 头像占位首字（on-soft `#E19480` 压 accent-soft@0.12 叠 surface-subtle `#463D3B`）实测 **4.41:1**，略低于 4.5；属既有 on-soft 配比在暗色卡片面上的边界，本轮不动三端 80/20 token 公式（`check_status_parity.py` 已固化），另案处理。
 
+### 4.19 中文文案字族缺失（C25）+ 跨端 on-accent 断言 · 2026-12-16
+
+- **问题（旧主巡检复跑）**：`audit-figma-design.js` 报 3 条 `cjk-font-missing` —— 群详情三端各 1 个单字头像首字（移动 `1298:54` 「舟」/ 平板 `1301:5587` 「小」/ 桌面 `1303:12459` 「发」）字族为 `Inter/Regular`，而同屏其它 36px 头像首字均为 `Noto Sans SC/Medium`。Inter 缺中文字形，插件沙盒会出现缺字/字距错乱；这 3 个节点被头像 IMAGE 覆盖，界面暂未暴露，但属字体族错误。
+- **修复**：
+  1. **画布**：3 节点 `fontName` 由 `Inter/Regular` 改为 `Noto Sans SC/Medium`（读回 `before/after` 验证）。
+  2. **门禁**：一致性脚本新增 **C25 `cjk-font-missing`** —— 含 CJK 字符（U+4E00–9FFF）的可见 TEXT 字族必须为 `Noto Sans SC`；修复前精确命中 3 条 → 修复后 0。
+  3. **跨端**：`harmonyapp/scripts/check_status_parity.py` 补断言 —— 鸿蒙 `accentText` == web `--cst-palette-on-accent`（6 配置逐一比对），且 `accentText` 压 `accentBackground` 实底对比度 ≥4.5（6 配置实测 6.29–7.30:1）；与 C24 配套：画布判实底文字对比度，parity 判鸿蒙 token 配对。
+- **验证**：一致性门禁 `texts:5676 circles:1045 rects:2954 icons:1818 contrastChecked:1297 violations:0 warnings:0 pass:true`（C1–C25）；`python3 harmonyapp/scripts/check_status_parity.py` PASS（24 项 on-soft + 6 项 accentText/on-accent 断言）；旧主巡检复跑仅剩 1 条 `tab-row-baseline` 误报 —— 管理后台-举报桌面左列卡片「裁决」按钮 `1303:11357`（x772–820）被规则与右列卡片 `1303:11373/11374`（x864/953）并入同一行，实为两列布局的跨卡片分组（该旧规则无列/卡归属判断），不计入本套件。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -752,7 +761,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/run-design-audit-suite.sh` | 一键跑五条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
-| `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C24（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度） |
+| `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C25（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
@@ -760,7 +769,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-16 01:40 按当前画布直遍历刷新 · 117 屏 / 5 条门禁）
+## 八、回归基线（2026-12-16 01:55 按当前画布直遍历刷新 · 117 屏 / 5 条门禁）
 
 五条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
@@ -768,11 +777,11 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 |---|---|---|---|---|
 | `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8792 短标签 | **0** | — | ✅ |
 | `audit-chip-over-text.js` | 117 屏 / 458 胶囊 / 5502 正文 | **0** | — | ✅ |
-| `audit-design-consistency.js` | 117 屏 / 5676 文本 / 1045 圆 / 2954 矩形 / 1818 图标 / 1297 实底文字（C1–C24） | **0** | **0** | ✅ |
+| `audit-design-consistency.js` | 117 屏 / 5676 文本 / 1045 圆 / 2954 矩形 / 1818 图标 / 1297 实底文字（C1–C25） | **0** | **0** | ✅ |
 | `audit-layers-icons.js` | 117 屏 / 4670 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
 | `audit-scrim-fit.js` | 117 屏 / 152 图片卡 / 119 实底 | **0** | — | ✅（封面类除外） |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 

@@ -5,7 +5,8 @@
 = 语义色 80% + text-primary 20%，仅用于 tint 软底上的文字。
 
 断言：鸿蒙 *OnSoft == web 同主题同明暗 80/20 混色（逐通道 ±1）；3 主题×明暗×4 类
-on-soft vs 最差软底对比度 ≥4.5（含 danger /50）；语义色/palette/textPrimary 两端一致。
+on-soft vs 最差软底对比度 ≥4.5（含 danger /50）；语义色/palette/textPrimary 两端一致；
+鸿蒙 accentText == web --cst-palette-on-accent，且 accentText 压实底 accentBackground ≥4.5。
 """
 from __future__ import annotations
 
@@ -79,7 +80,7 @@ def parse_web(theme, mode):
         if idx >= 0:
             text = text[idx:]
     out = {}
-    for key in ("accent-primary", "online", "warning", "hot", "text"):
+    for key in ("accent-primary", "on-accent", "online", "warning", "hot", "text"):
         m = re.search(r"--cst-palette-" + key + r":\s*(#[0-9A-Fa-f]{6})", text)
         if m:
             out[key] = m.group(1)
@@ -117,11 +118,17 @@ def main():
             ("accent", web.get("accent-primary"), cfg.get("accentBackground")),
             ("textPrimary", web.get("text"), cfg.get("textPrimary")),
             ("pageBackground", web.get("page"), cfg.get("pageBackground")),
+            ("onAccent", web.get("on-accent"), cfg.get("accentText")),
         ):
             if not w or not h:
                 failures.append(cfg_name + "." + key + " 缺失")
             elif rgb(w) != rgb(h):
                 failures.append(cfg_name + "." + key + " 与 web 不一致：web " + w + " / harmony " + h)
+        # 实底反白/反色字：accentText 压 accentBackground 必须 >=4.5（深色主题实底提亮后白字会失读）
+        if cfg.get("accentBackground") and cfg.get("accentText"):
+            r_acc = ratio(rgb(cfg["accentText"]), rgb(cfg["accentBackground"]))
+            if r_acc < 4.5:
+                failures.append(cfg_name + " accentText 压 accentBackground 对比度 %.2f < 4.5" % r_acc)
         for cat, field in (
             ("accent", "accentOnSoft"),
             ("online", "onlineOnSoft"),
@@ -160,7 +167,7 @@ def main():
             print("  - " + f)
         return 1
     print("")
-    print("结果: PASS（6 配置 x 4 语义色 = 24 项 on-soft 与对比度断言全部通过）")
+    print("结果: PASS（6 配置 x 4 语义色 = 24 项 on-soft 与对比度断言 + 6 项 accentText/on-accent 断言全部通过）")
     return 0
 
 

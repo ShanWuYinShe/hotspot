@@ -23,20 +23,14 @@
 //   C21 透明度刻度 opacity-off-scale  节点 opacity 不在实现侧透明度档（含动画中间帧残影）→ 违规
 //   C22 页头标题被形状遮挡 header-title-occluded  顶部字号>=18 标题被后序圆角实底形状覆盖 >20% → 违规
 //   C23 同坐标重复头像帧 duplicate-avatar-frame  同父下同坐标出现 ≥2 个含 IMAGE 的头像 FRAME → 违规
-//   C24 实底文字对比度 text-contrast-low  不透明文字压不透明 SOLID 实底对比度 < AA（大号 3 其余 4.5）→ 违规
+//   C24 实底文字对比度 text-contrast-low  不透明文字压不透明 SOLID 实底 < AA（大号 3 其余 4.5）→ 违规
+//   C25 中文字族缺失 cjk-font-missing  含 CJK 字符的文本字族非 Noto Sans SC → 违规
 //
-// 头像直径口径（2026-12-15 修正）：一律用**可见外径**，不用内容框宽度。
-//   实测：带 1px 描边的头像由「36 外圈 + 34 实心内底 + 34 内容框」三层构成 ——
-//   34 是 box-sizing 内区（对齐 Web Avatar md=36 + border），**不是独立档位**。
-//   按内容框统计会把 34 误判成新档位，进而诱发「34→36」的错误画布改动
-//   （内容框比内底大 2px、竖直圆心偏 1px）。故：内容框外若存在同心 +2 的描边环，
-//   可见外径 = 内容框 + 2。
-
-// 阈值取自 docs/figma-design-audit.md 与 docs/design-system.md 的实测口径。
-// 返回值：{ summary, violations, warnings }
+// 头像直径口径：一律用**可见外径**（36 外圈 + 34 内底 + 34 内容框= box-sizing 内区，非独立档位；
+//   内容框外若有同心 +2 描边环，可见外径 = 内容框 + 2）。阈值取自 audit/design-system 实测口径。
 // ============================================================================
 var FONT_SCALE = [10, 11, 12, 14, 15, 16, 18, 20, 24, 30, 32, 36];
-// C24 对比度阈值：WCAG AA —— 普通文本 4.5:1；大号文本（>=24px 或 >=18px 粗体）3:1
+// C24 WCAG AA：普通 4.5；大号（>=24px 或 >=18px 粗体）3
 var CONTRAST_NORMAL = 4.5;
 var CONTRAST_LARGE = 3.0;
 var RADIUS_SCALE = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 28];
@@ -353,6 +347,11 @@ for (var pi = 0; pi < pages.length; pi++) {
           if (s.trim()) {
             stats.texts++;
             var fs = typeof k.fontSize === 'number' ? k.fontSize : null;
+            // C25 中文字族：含 CJK 字符的文本必须用 Noto Sans SC（Inter 等拉丁字族缺中文字形）
+            if (/[\u4e00-\u9fff]/.test(s)) {
+              var fam0 = k.fontName && k.fontName.family ? String(k.fontName.family) : '';
+              if (fam0 !== 'Noto Sans SC') violations.push({ rule: 'cjk-font-missing', page: page.name, screen: screenName, nodeId: k.id, fontFamily: fam0, text: s.slice(0, 14), hint: '中文须用 Noto Sans SC（当前 ' + (fam0 || '?') + '）' });
+            }
             // C24 实底文字对比度：仅当文字不透明 SOLID 且紧邻承托为单个不透明 SOLID 实底时量（tint/图/渐变跳过）
             if (k.visible !== false) {
               var tfills = k.fills || [];
