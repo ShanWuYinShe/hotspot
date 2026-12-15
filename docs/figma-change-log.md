@@ -3445,6 +3445,15 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   3. 门禁：一致性脚本新增 **C24 `text-contrast-low`**（实底 AA，tint/图/渐变跳过）。
 - **验证**：一致性门禁 `contrastChecked:1297, violations:0, warnings:0`；`bun run check` 通过（新 lint 0 违规）；`check_status_parity.py` PASS；改前/改后截图为 `.workwork/evidence/theme-contrast/` 与 PR 附件。
 
+## 修复中文文案字族缺失 + 新增 C25 中文字族门禁 + 跨端 on-accent 断言 · 2026-12-16 01:55
+
+- **问题（旧主巡检复跑）**：群详情三端各 1 个单字头像首字（`1298:54` 「舟」/ `1301:5587` 「小」/ `1303:12459` 「发」）为 `Inter/Regular`，同屏其它头像首字为 `Noto Sans SC/Medium`；Inter 缺中文字形。
+- **修复**：
+  1. 画布 3 节点 `fontName` 改为 `Noto Sans SC/Medium`（读回一致）。
+  2. 一致性门禁新增 **C25 `cjk-font-missing`**（含 CJK 字符的可见文本字族必须 Noto Sans SC；前 3 条 → 后 0）。
+  3. `harmonyapp/scripts/check_status_parity.py` 补 `accentText == --cst-palette-on-accent` 6 配置比对与 `accentText on accentBackground ≥4.5` 断言。
+- **验证**：一致性门禁 `contrastChecked:1297, violations:0, warnings:0`（C1–C25）；parity PASS（24 项 on-soft + 6 项 on-accent）；旧主巡检仅余 1 条 `tab-row-baseline` 两列卡片跨列分组误报（`1303:11357` vs 右列 `1303:11373/11374`）。
+
 
 
 
