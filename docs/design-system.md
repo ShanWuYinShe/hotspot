@@ -551,7 +551,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   **C27 `empty-card-visible`** 校验屏内完全可见的圆角 SOLID 卡片（r≥12、140..500×120..420）不得无文字/图片内容（空卡片应补内容或删除并同步计数），
   **C28 `section-heading-occluded`** 校验字号 14..20 分节标题不得被后序圆角卡片从行内覆盖 >20%（纵向排布错位），
   **C29 `text-flush-screen-edge`** 校验长正文（len≥12、≥12px、宽≥200）不得 x≤1 贴画板左缘（移动端正文应有 16px 内距），
-  **C30 `qa-copy-leak`**（`audit-copy-leak.js`）校验设计稿不得残留测试账号/测试群名/夜巡草稿/重复字符等 QA 文案，
+  **C30 `qa-copy-leak`**（`audit-copy-leak.js`）校验设计稿不得残留测试账号/测试群名/复测/夜巡草稿/重复字符等 QA 文案，
   **C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`）校验列表行不得残留只有头像首字、右侧无行文字的孤立头像（删行须同步重排，避免空白行），
   **C32 `clipped-text-sliver`**（`audit-clip-sliver.js`）校验文本不得被裁剪祖先裁到只剩 ≤8px 细缝（可见面积 <20%）形成屏边残片（溢出节点应删除或完整展示），
   **C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`）校验输入栏左侧头像不得为空白中性灰占位圆（应有用户头像图片或首字覆盖）；

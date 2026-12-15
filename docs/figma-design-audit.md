@@ -746,6 +746,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **验证**：blank-input-avatar 门禁 `pages:3 screens:117 neutralCircles:368 violations:0 pass:true`；copy `texts:5670 violations:0 pass:true`；一致性 `texts:5670 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0 pass:true`（C1–C29）；badge 458/8795 0、chip 458/5473 0、layers 4659 自动命名节点 0（1 条既有 warning）、scrim 152/119 0、orphan 204 头像 0、sliver 5670 文本 0；改前/改后桌面浅/深色底部截图对照（灰圆→头像照片）。
 - **说明**：C33 只框紧邻输入框的空白中性灰占位圆（头像位），不误伤发送钮/返回钮（中心有图标覆盖）、带首字/图片的圆与装饰圆；全量 117 屏无其他命中。
 
+### 4.28 管理后台群组表残留「切换复测2」清理 + C30 复测模式扩展 · 2026-12-16 05:10
+
+- **问题（可疑文案探针发现）**：全量 117 屏扫描 QA/占位/异常文案（测试/走查/验收/复测/demo/undefined 等 18 组模式），命中 2 处未清理的测试群名「切换复测2」：平板端管理后台-群组 `1300:4626`（`1300:4520` 屏幕，局部 40,824）与桌面端管理后台-群组 `1303:10919`（`1303:10755` 屏幕，局部 300,858）；两节点同属群 `group_film_walk` 的群名列，C30 原模式 `/复测群/` 要求「复测」后紧跟「群」，未覆盖该变体。
+- **修复（画布）**：将 `1300:4626`、`1303:10919` 字符替换为「胶片小组」（语义贴合 `group_film_walk`，宽度 55→48px 与右侧群 ID 留白更充裕；字体保持 `Noto Sans SC/Regular` 12px；全库无重名冲突）。
+- **门禁**：`scripts/design-kit/audit-copy-leak.js` 的 C30 模式 `/复测群/` 泛化为 `/复测/`（覆盖「切换复测2」「复测群」等变体）；修复前扩展后门禁精确命中 2 条（`1300:4626` / `1303:10919`）→ 修复后 0（117 屏 / 5670 文本）。
+- **验证**：九条门禁全绿 —— copy `pages:3 screens:117 texts:5670 violations:0 pass:true`；consistency `texts:5670 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0 pass:true`（C1–C29）；badge 458/8795 0、chip 458/5473 0、layers 4659 自动命名节点 0（1 条既有 warning）、scrim 152/119 0、orphan 204 头像 0、sliver 5670 文本 0、blankavatar 368 中性圆 0；改后截图：平板/桌面管理后台-群组 `group_film_walk` 行群名显示「胶片小组」，与右侧 ID 间距正常。
+- **说明**：泛化 `/复测/` 全量扫描仅命中这 2 处，无误伤（后台审计/配置等其余页面无「复测」可见文案）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -855,7 +863,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
-| `scripts/design-kit/audit-copy-leak.js` | 只读巡检：QA/测试残留文案（C30 `qa-copy-leak`；117 屏 / 5670 文本，0 违规） |
+| `scripts/design-kit/audit-copy-leak.js` | 只读巡检：QA/测试残留文案（C30 `qa-copy-leak`，含 `/复测/` 泛化；117 屏 / 5670 文本，0 违规） |
 | `scripts/design-kit/audit-orphan-avatar.js` | 只读巡检：列表孤立头像行（C31 `orphan-avatar-row`；117 屏 / 204 头像，0 违规） |
 | `scripts/design-kit/audit-clip-sliver.js` | 只读巡检：裁切文本残片（C32 `clipped-text-sliver`；117 屏 / 5670 文本，0 违规） |
 | `scripts/design-kit/audit-blank-input-avatar.js` | 只读巡检：输入栏空白头像（C33 `blank-input-avatar`；117 屏 / 368 中性圆，0 违规） |
@@ -863,7 +871,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-16 04:40 按当前画布直遍历刷新 · 117 屏 / 9 条门禁）
+## 八、回归基线（2026-12-16 05:10 按当前画布直遍历刷新 · 117 屏 / 9 条门禁）
 
 九条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 

@@ -3515,3 +3515,10 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复**：2 个头像圆补 IMAGE 填充 `2ad99629c4da8210d7e97632fd71e5de71d529e8` FILL（与移动/平板评论栏、桌面头部/作者行同源）；删除残帧 `1303:16677`（含 `1303:16678`/`1303:16679`/`1303:16680`）与 `1555:1460`（含 `1555:1461`/`1555:1463` 等子节点），读回均不存在。
 - **门禁**：新增独立只读脚本 `scripts/design-kit/audit-blank-input-avatar.js`（C33 `blank-input-avatar`），挂入 `run-design-audit-suite.sh` 成为第 9 条门禁；修复前命中 2 条（`1303:16684`/`1555:1465`）→ 修复后 0（117 屏 / 368 中性圆）。
 - **验证**：blank-input-avatar 0 违规；copy 5670 文本 0 违规；一致性 `texts:5670 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0`（C1–C29）；badge 458/8795 0、chip 458/5473 0、layers 4659 0（1 条既有 warning）、scrim 152/119 0、orphan 204 头像 0、sliver 5670 文本 0；改前/改后桌面浅/深色底部截图对照。
+
+## 清理管理后台群组表残留「切换复测2」+ C30 复测模式泛化 · 2026-12-16 05:10
+
+- **问题**：全量可疑文案探针命中平板/桌面管理后台-群组 2 处未清理测试群名「切换复测2」（`1300:4626` / `1303:10919`，同属 `group_film_walk` 行）；C30 原 `/复测群/` 模式漏掉「切换复测2」变体。
+- **修复**：2 节点替换为「胶片小组」（宽度 55→48px，字体保持 Noto Sans SC/Regular 12px，无重名）；`scripts/design-kit/audit-copy-leak.js` 将 `/复测群/` 泛化为 `/复测/`。
+- **门禁**：扩展后修复前精确命中 2 条 → 修复后 0（117 屏 / 5670 文本）。
+- **验证**：九条门禁全绿（copy 5670 文本 0；consistency `texts:5670 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0`；badge 458/8795 0、chip 458/5473 0、layers 4659 0、scrim 152/119 0、orphan 204 头像 0、sliver 5670 文本 0、blankavatar 368 中性圆 0）；改后截图平板/桌面群组表 `group_film_walk` 行显示「胶片小组」。
