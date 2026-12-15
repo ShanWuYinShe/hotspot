@@ -64,7 +64,16 @@
     if (bg && bg.a>0.01) { node.bg=hex(st.backgroundColor); if (bg.a<0.999) node.bgA=+bg.a.toFixed(3); }
     if (st.backgroundImage && st.backgroundImage!=='none') node.bgImg = normalizeColors(st.backgroundImage).slice(0,900);
     const bw = parseFloat(st.borderTopWidth)||0;
-    if (bw>0) { const bc=toRgba(st.borderTopColor); if (bc&&bc.a>0.01) node.border={w:+bw.toFixed(1),c:hex(st.borderTopColor),a:+bc.a.toFixed(3)}; }
+    if (bw>0) {
+      const bc=toRgba(st.borderTopColor);
+      if (bc&&bc.a>0.01) {
+        node.border={w:+bw.toFixed(1),c:hex(st.borderTopColor),a:+bc.a.toFixed(3)};
+        // 记录实际有边框的边（Tailwind border-t 只设 top，其余三边宽度为 0）。
+        // 四边都有边框时不写 borderSides，保持既有「整圈描边」语义。
+        const sides=(bw>0?'t':'')+((parseFloat(st.borderRightWidth)||0)>0?'r':'')+((parseFloat(st.borderBottomWidth)||0)>0?'b':'')+((parseFloat(st.borderLeftWidth)||0)>0?'l':'');
+        if (sides.length<4) node.borderSides=sides;
+      }
+    }
     const ownRadii = radiiOf(st, r.width, r.height);
     if (ownRadii) { node.r = ownRadii; node.radius = st.borderRadius; }
     if (st.boxShadow && st.boxShadow!=='none') node.shadow = st.boxShadow.slice(0,400);

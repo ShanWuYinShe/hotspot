@@ -219,6 +219,17 @@ function applyCommon(node, n) {
     node.strokes = [solidPaint(n.bd[1], n.bd[2])];
     node.strokeWeight = n.bd[0];
     try { node.strokeAlign = 'INSIDE'; } catch (e) {}
+    // 单边边框（如 Web border-t）：把未出现的边 stroke 权重置 0，避免整圈画成四边描边
+    // —— 否则 border-t 的容器会变成闭合盒，贴边内容看起来「顶着边框」（如管理后台-举报页脚）。
+    if (n.bs && String(n.bs).length < 4) {
+      try {
+        var bs = String(n.bs);
+        node.strokeTopWeight = bs.indexOf('t') >= 0 ? n.bd[0] : 0;
+        node.strokeRightWeight = bs.indexOf('r') >= 0 ? n.bd[0] : 0;
+        node.strokeBottomWeight = bs.indexOf('b') >= 0 ? n.bd[0] : 0;
+        node.strokeLeftWeight = bs.indexOf('l') >= 0 ? n.bd[0] : 0;
+      } catch (e) {}
+    }
   }
   if (n.sh !== undefined) node.effects = effectsFor(n.sh);
   if (n.o !== undefined) node.opacity = n.o;
