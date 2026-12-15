@@ -2,11 +2,9 @@
 // audit-design-consistency.js —— 设计一致性门禁（只读）
 //
 // 覆盖四类「不成体系」的问题（形状类缺陷由 audit-figma-design / audit-*-over-text 管）：
-//   C1 字号 / C2 头像离群(警告) / C3 圆角离群(警告) / C4 页头标题混档(警告) / C5 最小字号(<10) / C6 头像首字(<14)
-//   C7 首字混档(警告) / C8 头像内底错径 / C9 首字比例 / C10-C11 描边宽/透明度 / C12-C13 投影几何/透明度
-//   C14 行高 / C15 字重 / C16 字距 / C17 描边盒内容贴边 / C18 图标尺寸 / C19 图标框带实底 / C20 容器底盖内容
-//   C21 透明度 / C22 标题被遮挡 / C23 重复头像帧 / C24 实底文字对比度 / C25 中文字族 / C26 文本溢出承托盒
-//   C27 可见空卡片 / C28 分节标题被卡片遮挡
+//   C1 字号/C2 头像离群(警)/C3 圆角离群(警)/C4 页头标题混档(警)/C5 最小字号/C6 头像首字/C7 首字混档(警)/C8 内底错径/C9 首字比例
+//   C10-11 描边宽/透明度/C12-13 投影几何/透明度/C14 行高/C15 字重/C16 字距/C17 描边盒贴边/C18 图标尺寸/C19 图标实底/C20 容器底盖内容
+//   C21 透明度/C22 标题被遮挡/C23 重复头像帧/C24 实底文字对比度/C25 中文字族/C26 文本溢出/C27 可见空卡片/C28 分节标题被遮挡/C29 正文左贴边
 //
 // 头像直径口径：一律用**可见外径**（36 外圈 + 34 内底 + 34 内容框= box-sizing 内区，非独立档位；
 //   内容框外若有同心 +2 描边环，可见外径 = 内容框 + 2）。阈值取自 audit/design-system 实测口径。
@@ -286,6 +284,8 @@ for (var pi = 0; pi < pages.length; pi++) {
               var fam0 = k.fontName && k.fontName.family ? String(k.fontName.family) : '';
               if (fam0 !== 'Noto Sans SC') violations.push({ rule: 'cjk-font-missing', page: page.name, screen: screenName, nodeId: k.id, fontFamily: fam0, text: s.slice(0, 14), hint: '中文须用 Noto Sans SC（当前 ' + (fam0 || '?') + '）' });
             }
+            // C29 正文左贴板边：长正文（len>=12、fs>=12、宽>=200）x<=1
+            if (k.visible !== false && ax <= 1 && kwv >= 200 && fs !== null && fs >= 12 && s.length >= 12) violations.push({ rule: 'text-flush-screen-edge', page: page.name, screen: screenName, nodeId: k.id, text: s.slice(0, 14), hint: '长正文左贴画板边' });
             // C26 文本溢出：字形墨迹不得超出紧邻下方圆角承托形状边界 >2px
             if (k.visible !== false && frAbs) {
               var rb = null;
@@ -315,7 +315,7 @@ for (var pi = 0; pi < pages.length; pi++) {
                 }
               }
             }
-            // C24 实底文字对比度：仅量不透明文字 × 单个不透明 SOLID 实底（tint/图/渐变跳过）
+            // C24 实底文字对比度：仅量不透明文字 × 不透明 SOLID 实底
             if (k.visible !== false) {
               var tfills = k.fills || [];
               var tf0 = tfills.length ? tfills[0] : null;
@@ -359,7 +359,7 @@ for (var pi = 0; pi < pages.length; pi++) {
               violations.push({
                 rule: 'font-off-scale', page: page.name, screen: screenName, nodeId: k.id,
                 fontSize: round1(fs), text: s.slice(0, 14),
-                hint: '字号不在设计刻度（10/11/12/14/15/16/18/20/24/30/32/36）上，多为缩放残留'
+                hint: '字号不在刻度（10..36）'
               });
             }
             // C15 字重档位：字重必须在刻度内（对齐鸿蒙 FONT.WEIGHT / 前端 --cst-font-weight-*）
@@ -368,7 +368,7 @@ for (var pi = 0; pi < pages.length; pi++) {
               violations.push({
                 rule: 'font-weight-off-scale', page: page.name, screen: screenName, nodeId: k.id,
                 fontStyle: fstyle, fontSize: fs, text: s.slice(0, 14),
-                hint: '字重档位不在刻度（Regular 400 / Medium 500 / Semi Bold 600 / Bold 700）上'
+                hint: '字重不在刻度（400/500/600/700）'
               });
             }
             // C16 字距档位：像素字距 ÷ 字号 换算 em 后须落在已知档位内
@@ -521,7 +521,7 @@ for (var pi = 0; pi < pages.length; pi++) {
               violations.push({
                 rule: 'avatar-inner-base-mismatch', page: page.name, screen: screenName, nodeId: k.id,
                 contentDiameter: d, baseDiameter: bc.d, baseNodeId: bc.node.id,
-                hint: '头像内底(' + bc.d + ') ≠ 内容框(' + d + ')'
+                hint: '头像内底≠内容框'
               });
             }
             // C6/C7/C9 头像首字：可读下限、同外径一致性、与外径比例
@@ -537,7 +537,7 @@ for (var pi = 0; pi < pages.length; pi++) {
                   violations.push({
                     rule: 'avatar-initial-too-small', page: page.name, screen: screenName, nodeId: ct.id,
                     diameter: tier, fontSize: round1(cfs), text: cstr.slice(0, 8),
-                    hint: '头像首字 < 14px 可读下限'
+                    hint: '头像首字 < 14px'
                   });
                 }
                 // C9 首字必须 = max(下限, floor(0.42 x 可见外径))
@@ -593,7 +593,7 @@ for (var pi = 0; pi < pages.length; pi++) {
             violations.push({
               rule: 'opacity-off-scale', page: page.name, screen: screenName, nodeId: k.id,
               opacity: oq, type: k.type, name: String(k.name || '').slice(0, 18),
-              hint: 'opacity ' + oq + ' 不在透明度刻度（' + OPACITY_SCALE.join('/') + '）上'
+              hint: 'opacity ' + oq + ' 不在刻度（' + OPACITY_SCALE.join('/') + '）'
             });
           }
         }
@@ -619,7 +619,7 @@ for (var pi = 0; pi < pages.length; pi++) {
     })(fr, 0, 0, null);
 
     // C17 描边方盒内容贴边：四边描边方角盒（r<=4）内文字距盒边 <=2px
-    // C27 可见空卡片：屏内圆角 SOLID 卡片（r>=12、140..500×120..420、op>=0.5）无文字/图片
+    // C27 可见空卡片：屏内圆角 SOLID 卡片无文字/图片
     (function checkEmptyCard() {
       var cs = [], ts = [], is = [];
       (function wE(n, ox, oy) {
@@ -645,7 +645,7 @@ for (var pi = 0; pi < pages.length; pi++) {
         var has = false;
         for (var ti = 0; ti < ts.length && !has; ti++) { var t = ts[ti]; if (t[0] + t[2] / 2 >= c[1] && t[0] + t[2] / 2 <= c[1] + c[3] && t[1] + t[3] / 2 >= c[2] && t[1] + t[3] / 2 <= c[2] + c[4]) has = true; }
         for (var ii = 0; ii < is.length && !has; ii++) { var im = is[ii]; var ix = Math.max(0, Math.min(c[1] + c[3], im[0] + im[2]) - Math.max(c[1], im[0])); var iy = Math.max(0, Math.min(c[2] + c[4], im[1] + im[3]) - Math.max(c[2], im[1])); if (ix * iy > 0.25 * c[3] * c[4]) has = true; }
-        if (!has) violations.push({ rule: 'empty-card-visible', page: page.name, screen: screenName, nodeId: c[0], hint: '可见圆角卡片无文字/图片；应补内容或删除并同步计数' });
+        if (!has) violations.push({ rule: 'empty-card-visible', page: page.name, screen: screenName, nodeId: c[0], hint: '可见圆角卡片无内容' });
       }
     })();
 
@@ -674,7 +674,7 @@ for (var pi = 0; pi < pages.length; pi++) {
           var s = hs[si]; if (s.seq <= t.seq || !(s.y > t.y + 2 && s.y < t.y + t.h - 2)) continue;
           var ix = Math.max(0, Math.min(t.x + t.w, s.x + s.w) - Math.max(t.x, s.x)), iy = Math.min(t.y + t.h, s.y + s.h) - s.y;
           if (ix * iy > 0.2 * ta) {
-            violations.push({ rule: 'section-heading-occluded', page: page.name, screen: screenName, nodeId: t.id, text: t.ch, cardId: s.id, hint: '分节标题被卡片遮挡；修正纵向排布' });
+            violations.push({ rule: 'section-heading-occluded', page: page.name, screen: screenName, nodeId: t.id, text: t.ch, cardId: s.id, hint: '分节标题被卡片遮挡' });
             break;
           }
         }
@@ -714,7 +714,7 @@ for (var pi = 0; pi < pages.length; pi++) {
                   rule: 'box-content-touching-border', page: page.name, screen: screenName, nodeId: k.id,
                   boxW: Math.round(k.width), boxH: Math.round(k.height), text: tx.t,
                   gapL: round1(gapL), gapR: round1(gapR),
-                  hint: '四边描边方盒内的文字距盒边 ≤2px（内容顶着边框）；应改为仅上边框（Web border-t）或给盒加内距'
+                  hint: '描边盒内文字贴边 ≤2px'
                 });
                 break;
               }
@@ -885,7 +885,7 @@ for (var pi = 0; pi < pages.length; pi++) {
           rule: 'avatar-initial-size-mixed', page: page.name, screen: list[li].screen,
           nodeId: list[li].nodeId, diameter: parseInt(dkey, 10), fontSize: list[li].fs,
           modeFontSize: modeFs, text: list[li].text,
-          hint: dkey + 'px 头像首字混档（众数 ' + modeFs + '）；统一到 max(14, 外径×0.42)'
+          hint: dkey + 'px 首字混档（众数 ' + modeFs + '）'
         });
       }
     }
