@@ -116,7 +116,7 @@
 				<p class="text-md font-semibold text-text-primary">邀请成员入群</p>
 				<p class="mt-0.5 text-xs text-text-secondary">搜索昵称后可多选邀请</p>
 			</div>
-			<button type="button" onclick={onClose} class="hit-slop flex size-8 shrink-0 items-center justify-center rounded-full text-text-secondary focus-ring hover:bg-interactive-hover" aria-label="关闭"><X size={15} strokeWidth={1.75} /></button>
+			<button type="button" onclick={onClose} class="hit-slop flex size-8 shrink-0 items-center justify-center rounded-full text-text-secondary focus-ring hover:bg-interactive-hover" aria-label="关闭"><X size={16} strokeWidth={1.75} /></button>
 		</div>
 
 		<SearchInput
@@ -166,7 +166,7 @@
 							class="flex size-4.5 shrink-0 items-center justify-center rounded-full transition-colors duration-rapid ease-standard
 								{isSelected ? 'bg-accent-default text-text-on-accent' : 'border border-border-strong text-transparent'}"
 						>
-							<Check size={11} strokeWidth={3} />
+							<Check size={12} strokeWidth={3} />
 						</span>
 					</button>
 				{/each}
@@ -182,7 +182,7 @@
 			loading={inviting}
 			onclick={() => void handleInvite()}
 		>
-			<UserPlus size={15} strokeWidth={1.75} />
+			<UserPlus size={16} strokeWidth={1.75} />
 			{selected.size > 0 ? `邀请 ${selected.size} 人` : '邀请'}
 		</Button>
 	</Dialog.Content>

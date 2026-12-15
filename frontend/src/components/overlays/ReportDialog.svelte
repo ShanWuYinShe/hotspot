@@ -114,7 +114,7 @@
 							: 'border-border-strong'}"
 						aria-hidden="true"
 					>
-						{#if selected}<Check class="size-2.5" strokeWidth={3} />{/if}
+						{#if selected}<Check class="size-3" strokeWidth={3} />{/if}
 					</span>
 					<span class="min-w-0 flex-1">
 						<span class="block text-sm font-medium {selected ? 'text-text-primary' : 'text-text-primary'}">{r.label}</span>

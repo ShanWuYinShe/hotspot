@@ -80,12 +80,12 @@
 					</div>
 				{/if}
 				<span class="flex items-center gap-1 truncate">
-					<Users size={11} />
+					<Users size={14} />
 					{group.members} 人
 				</span>
 			</div>
 			<span class="flex items-center gap-1 shrink-0 {onCover ? 'text-content-inverse' : 'text-accent-default'}">
-				<MapPin size={11} />
+				<MapPin size={14} />
 				{group.distance}
 			</span>
 		</div>
@@ -124,7 +124,7 @@
 
 	{#if isHero}
 		<div class="pointer-events-none media-badge absolute top-3 left-3 z-[2] gap-1.5">
-			<Sparkles size={11} class="text-content-inverse" />
+			<Sparkles size={12} class="text-content-inverse" />
 			<span class="text-content-inverse text-xxs font-medium">本周精选</span>
 		</div>
 	{:else}
@@ -136,9 +136,9 @@
 		>
 			<span class="sr-only">{group.privacy === 'private' ? '私密群组' : group.requiresApproval ? '加入需管理员审核' : '公开群组'}</span>
 			{#if group.privacy === 'private'}
-				<Lock size={10} color="var(--cst-content-inverse)" aria-hidden="true" />
+				<Lock size={12} color="var(--cst-content-inverse)" aria-hidden="true" />
 			{:else}
-				<Globe size={10} color="var(--cst-content-inverse)" aria-hidden="true" />
+				<Globe size={12} color="var(--cst-content-inverse)" aria-hidden="true" />
 			{/if}
 		</span>
 	{/if}

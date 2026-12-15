@@ -235,7 +235,7 @@
 								{/if}
 								{#if pin.likes}
 									<span class="flex shrink-0 items-center gap-0.5 {isSelected ? 'text-text-on-accent opacity-emphasis' : 'text-text-secondary'}">
-										<Heart class="size-2.5" strokeWidth={1.5} />
+										<Heart class="size-3.5" strokeWidth={1.5} />
 										<span class="tabular-nums">{pin.likes}</span>
 									</span>
 								{/if}

@@ -37,7 +37,7 @@
 				class="mb-1 shrink-0"
 				onclick={onCreate}
 			>
-				<Megaphone size={13} strokeWidth={1.75} />
+				<Megaphone size={14} strokeWidth={1.75} />
 				发公告
 			</Button>
 		{/if}
@@ -62,7 +62,7 @@
 					<div class="flex min-w-0 items-center gap-2 pr-16">
 						{#if item.isPinned}
 							<Badge tone="accent" class="shrink-0 gap-1">
-								<Pin size={10} strokeWidth={2} />
+								<Pin size={12} strokeWidth={2} />
 								置顶
 							</Badge>
 						{/if}
@@ -78,7 +78,7 @@
 								class="hit-slop hover-btn scale-btn flex size-8 items-center justify-center rounded-full text-text-secondary focus-ring hover:bg-interactive-hover"
 								aria-label="编辑公告"
 							>
-								<PencilLine size={13} strokeWidth={1.75} />
+								<PencilLine size={14} strokeWidth={1.75} />
 							</button>
 							<button
 								type="button"
@@ -86,7 +86,7 @@
 								class="hit-slop hover-btn scale-btn flex size-8 items-center justify-center rounded-full text-status-danger focus-ring hover:bg-danger-bg"
 								aria-label="删除公告"
 							>
-								<Trash2 size={13} strokeWidth={1.75} />
+								<Trash2 size={14} strokeWidth={1.75} />
 							</button>
 						</div>
 					{/if}

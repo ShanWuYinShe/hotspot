@@ -17,6 +17,7 @@
 //   C15 字重档位 font-weight-off-scale  字重不在实现侧刻度 → 违规
 //   C16 字距档位 letter-spacing-off-scale  字距 em 不在刻度 → 违规
 //   C17 描边方盒内容贴边 box-content-touching-border  四边描边方盒（r<=4）内文字距盒边 ≤2px → 违规
+//   C18 图标尺寸刻度 icon-size-off-scale  纯矢量图标框边长不在三端图标刻度 → 违规
 //
 // 头像直径口径（2026-12-15 修正）：一律用**可见外径**，不用内容框宽度。
 //   实测：带 1px 描边的头像由「36 外圈 + 34 实心内底 + 34 内容框」三层构成 ——
@@ -111,6 +112,17 @@ var FONT_WEIGHT_SCALE = {
 var TRACKING_SCALE_EM = [
   -0.025, -0.02, -0.01, 0, 0.025, 0.05, 0.08, 0.12, 0.14
 ];
+// 图标尺寸刻度：对齐三端图标档（鸿蒙 ICON_SIZE_2XS 14 / XS 16 / MEDIA_ACTION 18 / SM 20 / SM_PLUS 22 /
+// MD 24 / LG 32 / EMPTY 48；安卓 icon2xs 14 / iconXs 16 / iconSm 20 / iconMd 24 / iconLg 32 / iconEmpty 48）。
+// 已知档位/例外（冻结现状，**不宣称全部合规**）：
+//   · 12 微档：设计稿既有 126 处（角标/选中勾/内联 chevron 等，来自 Web size-3）。
+//     文档 §12.2 的严格口径是「只有压图/状态角标与分段选中勾允许 12」——这批既有 12 未逐一按语境收窄，
+//     本轮只登记为已知档位；后续如需收紧，另立「12 仅限角标/勾」的上下文规则；
+//   · 25 Dock 图标：Web NavTab 的显式口径（iconSize=25，「移动/平板统一基准 25px」）；
+//   · 28 状态图标（STATUS_ICON_SIZE）、38 品牌图标（BRAND_ICON_SIZE）。
+// 只判「纯矢量图标框」：正方形、无填充/描边、圆角<=4，且子树仅 VECTOR/LINE/BOOLEAN 与嵌套 FRAME/GROUP ——
+// 按钮/头像/徽标容器、图文合成框与非方形图标（如地图图钉 36×48）不在此列。
+var ICON_SIZE_SCALE = [12, 14, 16, 18, 20, 22, 24, 25, 28, 32, 38, 48];
 // 场景专属投影（实现侧有对应 token，只是**不属于 raised/glow 通用刻度**）——登记为已知例外，不算缺陷：
 //   4|0,1 a0.26 + 1|0,0.5 a0.14  22x22 圆形光晕（配置/设置页状态点）
 //   2|0,1 a0.12 / a0.08           50x28 徽标胶囊轻投影（配置/设置页）
@@ -183,6 +195,28 @@ function isUIStrokeShape(n) {
   return n.type === 'RECTANGLE' || n.type === 'FRAME' || n.type === 'ELLIPSE' ||
          n.type === 'COMPONENT' || n.type === 'INSTANCE';
 }
+// C18 纯矢量图标框判定：正方形小框、无填充/描边、圆角<=4，子树只含矢量图元。
+function hasOnlyGlyphVectors(node, st) {
+  var kids = node.children || [];
+  for (var i = 0; i < kids.length; i++) {
+    var k = kids[i];
+    if (k.type === 'VECTOR' || k.type === 'BOOLEAN_OPERATION' || k.type === 'LINE') { st.vector = true; continue; }
+    if (k.type === 'FRAME' || k.type === 'GROUP') { hasOnlyGlyphVectors(k, st); continue; }
+    st.other = true;
+  }
+}
+function isIconGlyphFrame(n) {
+  if (n.type !== 'FRAME' && n.type !== 'INSTANCE' && n.type !== 'COMPONENT') return false;
+  var w = n.width || 0, h = n.height || 0;
+  if (w < 8 || h < 8 || Math.max(w, h) > 64) return false;
+  if (Math.abs(w - h) > 0.75) return false;
+  if ((n.fills || []).length > 0 || (n.strokes || []).length > 0) return false;
+  var rad = typeof n.cornerRadius === 'number' ? n.cornerRadius : 0;
+  if (rad > 4) return false;
+  var st = { vector: false, other: false };
+  hasOnlyGlyphVectors(n, st);
+  return st.vector && !st.other;
+}
 // 真头像 = 圆内含首字占位文本节点。
 // 画布直遍历实测：全稿 985 个圆形节点里只有 260 个圆内含首字（真头像），
 // 8 个含图片/大图位，其余 717 个是状态点/装饰环/纯底色圆 —— 把它们当头像计会污染直径档位判断。
@@ -199,7 +233,7 @@ function isAvatarCircle(n) {
 
 var pages = figma.root.children.filter(function (p) { return p.type === 'PAGE' && p.name.indexOf('01 ') !== 0; });
 var violations = [], warnings = [];
-var stats = { pages: 0, screens: 0, texts: 0, circles: 0, rects: 0 };
+var stats = { pages: 0, screens: 0, texts: 0, circles: 0, rects: 0, icons: 0 };
 
 for (var pi = 0; pi < pages.length; pi++) {
   var page = pages[pi];
@@ -488,6 +522,19 @@ for (var pi = 0; pi < pages.length; pi++) {
             });
           }
         }
+        // C18 图标尺寸刻度：纯矢量图标框的边长须落在三端图标刻度上（见 ICON_SIZE_SCALE 注释）。
+        if (isIconGlyphFrame(k)) {
+          stats.icons++;
+          var iconSize = round1(k.width);
+          if (!inScale(iconSize, ICON_SIZE_SCALE) || !inScale(round1(k.height), ICON_SIZE_SCALE)) {
+            violations.push({
+              rule: 'icon-size-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+              width: iconSize, height: round1(k.height),
+              hint: '图标边长 ' + iconSize + 'px 不在图标刻度（' + ICON_SIZE_SCALE.join('/') + '）上；' +
+                    '元信息图标应 >=14、角标/勾用 12（见 design-system §12.2 最小可见档 14）'
+            });
+          }
+        }
         if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') {
           scan(k, ax, ay);
         }
@@ -663,7 +710,7 @@ function sampleByRule(list, perRule) {
 }
 
 return {
-  summary: { pages: stats.pages, screens: stats.screens, texts: stats.texts, circles: stats.circles, rects: stats.rects,
+  summary: { pages: stats.pages, screens: stats.screens, texts: stats.texts, circles: stats.circles, rects: stats.rects, icons: stats.icons,
              violations: violations.length, warnings: warnings.length,
              pass: violations.length === 0, byRule: byRule },
   violations: sampleByRule(violations, 10),

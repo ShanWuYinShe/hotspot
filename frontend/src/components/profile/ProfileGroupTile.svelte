@@ -67,7 +67,7 @@
 			class="media-badge absolute left-2.5 top-2.5 z-[2] gap-1"
 		>
 			{#if group.role === '管理员'}
-				<Shield class="mr-0.5 inline size-2.5 text-accent-default" strokeWidth={2} />
+				<Shield class="mr-0.5 inline size-3 text-accent-default" strokeWidth={2} />
 			{/if}
 			{group.role}
 		</div>
