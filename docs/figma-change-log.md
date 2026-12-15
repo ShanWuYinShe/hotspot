@@ -3370,6 +3370,28 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
   `bun run check` 通过；Figma 渲染改后局部复核（附近群组卡片元信息 / 桌面探索入口 / 群详情打开群聊）无重叠溢位；
   改前/改后图标 4x 对照（Search 13→14、MapPin/Users 11→14、Pin/Globe/角标 10→12、MessageCircle 15→16）见 PR 附件。
 
+## 修复 SVG 图标透明度丢失 + 无图水印白底压标题（C19）· 2026-12-15 20:05
+
+- **问题**：附近群组三端无图卡片（4 卡 × 3 屏）的群名上方压着一枚**实心蓝** 40×40 图片图标（`1299:2871` 等 12 个），
+  与群名「旧城漫步小组」重叠。Web 上它是 `MediaCard` 无图水印 `<ImageIcon class="size-10 … opacity-watermark">`（8% 极淡）。
+- **根因（生成器两处）**：
+  1. `figma-runtime.js` `t==='v'`（SVG 图标）分支漏应用 `n.o`（text/image/rect 都应用了）⇒ 所有带 CSS opacity 的图标在画布上满不透明；
+  2. R7 大图标白底规则（>32 且 ≤64 绑定 `surface-primary`，为 36×48 地图图钉保留白底）误伤 MediaCard 40×40 水印框，
+     残留 `createNodeFromSvg` 的 0xffffff 方底（`visible=false` 隐藏残留）。
+- **影响面（画布直遍历）**：12 个 MediaCard 水印（40×40）→ opacity 0.08 + 清空 fills；
+  5 个聊天气泡 CheckCheck（14×14，群聊会话 ×3 + 私聊会话 ×2，Web `opacity-emphasis` 0.8）→ opacity 0.8；
+  通知中心 4 个 CheckCheck 与我的群组 3 个 Chevron 在 Web 无透明度类（保持 1）。
+- **修复**：
+  1. **生成器**：`t==='v'` 分支补 `if (n.o !== undefined) vector.opacity = n.o;`；R7 大图标白底分支对 `node.opacity < 1` 的图标改为清空 fills；
+     重建 `docs/design-kit/figma-plugin/code.js`（+15 行，2117469 bytes / 108 screens / 132 variables）。
+  2. **画布**：12 水印 opacity 0.08 + fills=[]；5 个 CheckCheck opacity 0.8（读回确认，0 失败）。
+  3. **门禁**：新增 **C19 `icon-frame-solid-fill`**（纯矢量图标框带任何 SOLID 填充，不计 visible → 违规；非方形图钉 36×48 豁免）；
+     C18 刻度补登 **40**（`size-10` 水印/装饰大图标，仅两处水印使用）。
+- **验证**：修复前一致性门禁 `violations=12`（C19 精确命中 12 个水印）→ 修复后 `icons:1819 / violations:0 / warnings:0`
+  （1807 + 清空填充后新识别出的 12 个水印帧）；全量套件其余门禁通过；渲染对照：改前实心蓝图标压群名 → 改后 8% 淡水印、群名清晰。
+- **三端代码**：Web 已是 `opacity-watermark` / `opacity-emphasis`，无需改码；缺陷在设计包生成器 + 画布。
+
+
 
 
 

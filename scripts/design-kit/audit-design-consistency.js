@@ -18,6 +18,7 @@
 //   C16 字距档位 letter-spacing-off-scale  字距 em 不在刻度 → 违规
 //   C17 描边方盒内容贴边 box-content-touching-border  四边描边方盒（r<=4）内文字距盒边 ≤2px → 违规
 //   C18 图标尺寸刻度 icon-size-off-scale  纯矢量图标框边长不在三端图标刻度 → 违规
+//   C19 图标框带实底 icon-frame-solid-fill  纯矢量图标框带 SOLID 底填充（SVG 导入残留白底/水印白块）→ 违规
 //
 // 头像直径口径（2026-12-15 修正）：一律用**可见外径**，不用内容框宽度。
 //   实测：带 1px 描边的头像由「36 外圈 + 34 实心内底 + 34 内容框」三层构成 ——
@@ -119,10 +120,11 @@ var TRACKING_SCALE_EM = [
 //     文档 §12.2 的严格口径是「只有压图/状态角标与分段选中勾允许 12」——这批既有 12 未逐一按语境收窄，
 //     本轮只登记为已知档位；后续如需收紧，另立「12 仅限角标/勾」的上下文规则；
 //   · 25 Dock 图标：Web NavTab 的显式口径（iconSize=25，「移动/平板统一基准 25px」）；
-//   · 28 状态图标（STATUS_ICON_SIZE）、38 品牌图标（BRAND_ICON_SIZE）。
+//   · 28 状态图标（STATUS_ICON_SIZE）、38 品牌图标（BRAND_ICON_SIZE）；
+//   · 40 水印/装饰大图标（Web `size-10`：MediaCard / MomentPostBody 无图 Photo 水印，配 opacity-watermark 0.08）。
 // 只判「纯矢量图标框」：正方形、无填充/描边、圆角<=4，且子树仅 VECTOR/LINE/BOOLEAN 与嵌套 FRAME/GROUP ——
 // 按钮/头像/徽标容器、图文合成框与非方形图标（如地图图钉 36×48）不在此列。
-var ICON_SIZE_SCALE = [12, 14, 16, 18, 20, 22, 24, 25, 28, 32, 38, 48];
+var ICON_SIZE_SCALE = [12, 14, 16, 18, 20, 22, 24, 25, 28, 32, 38, 40, 48];
 // 场景专属投影（实现侧有对应 token，只是**不属于 raised/glow 通用刻度**）——登记为已知例外，不算缺陷：
 //   4|0,1 a0.26 + 1|0,0.5 a0.14  22x22 圆形光晕（配置/设置页状态点）
 //   2|0,1 a0.12 / a0.08           50x28 徽标胶囊轻投影（配置/设置页）
@@ -213,6 +215,26 @@ function isIconGlyphFrame(n) {
   if ((n.fills || []).length > 0 || (n.strokes || []).length > 0) return false;
   var rad = typeof n.cornerRadius === 'number' ? n.cornerRadius : 0;
   if (rad > 4) return false;
+  var st = { vector: false, other: false };
+  hasOnlyGlyphVectors(n, st);
+  return st.vector && !st.other;
+}
+// C19 带实底的纯矢量图标框：同 C18 口径（正方形 8..64、圆角<=4、子树仅矢量），但允许/要求有 SOLID 填充、无描边。
+// 典型缺陷：SVG 图标导入残留的 0xffffff 方底（createNodeFromSvg 默认 fill；可能 visible=false 仍是残留），
+// 或 MediaCard 无图水印的 40×40 白底 Photo 图标 —— 正常图标应为透明底 + 仅描边/路径。
+// 填充不计可见性（隐藏的残留底也要清掉，免得后续误开）。非方形图标（地图图钉 36×48，白底是设计本体）不在此列。
+function isFilledIconGlyphFrame(n) {
+  if (n.type !== 'FRAME' && n.type !== 'INSTANCE' && n.type !== 'COMPONENT') return false;
+  var w = n.width || 0, h = n.height || 0;
+  if (w < 8 || h < 8 || Math.max(w, h) > 64) return false;
+  if (Math.abs(w - h) > 0.75) return false;
+  if ((n.strokes || []).length > 0) return false;
+  var rad = typeof n.cornerRadius === 'number' ? n.cornerRadius : 0;
+  if (rad > 4) return false;
+  var solid = false;
+  var fs = n.fills || [];
+  for (var i = 0; i < fs.length; i++) { if (fs[i].type === 'SOLID') { solid = true; break; } }
+  if (!solid) return false;
   var st = { vector: false, other: false };
   hasOnlyGlyphVectors(n, st);
   return st.vector && !st.other;
@@ -534,6 +556,15 @@ for (var pi = 0; pi < pages.length; pi++) {
                     '元信息图标应 >=14、角标/勾用 12（见 design-system §12.2 最小可见档 14）'
             });
           }
+        }
+        // C19 图标框带实底：纯矢量图标框带 SOLID 填充（SVG 导入残留白底 / 水印白块）→ 违规。
+        if (isFilledIconGlyphFrame(k)) {
+          violations.push({
+            rule: 'icon-frame-solid-fill', page: page.name, screen: screenName, nodeId: k.id,
+            width: round1(k.width), height: round1(k.height), opacity: round1(k.opacity),
+            hint: '纯矢量图标框带 SOLID 底填充（多为 SVG 导入残留白底；水印/透明图标应清空填充并用节点 opacity，' +
+                  '不要留白块压正文）'
+          });
         }
         if (k.type === 'FRAME' || k.type === 'GROUP' || k.type === 'COMPONENT' || k.type === 'INSTANCE') {
           scan(k, ax, ay);

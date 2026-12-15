@@ -529,7 +529,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 ### 4.12 图标尺寸刻度门禁（C18）· 2026-12-15
 
 - **新增规则 C18 `icon-size-off-scale`**：判定「纯矢量图标框」——FRAME/INSTANCE/COMPONENT，8≤边长≤64、正方形误差≤0.75、无填充/无描边、圆角≤4，且子树仅 VECTOR/LINE/BOOLEAN 与嵌套 FRAME/GROUP（按钮/头像容器、图文合成框、非方形图钉 36×48 不在此列）。
-  边长 ∉ `ICON_SIZE_SCALE = [12,14,16,18,20,22,24,25,28,32,38,48]` → 违规。
+  边长 ∉ `ICON_SIZE_SCALE = [12,14,16,18,20,22,24,25,28,32,38,40,48]` → 违规（40 为 C19 轮补登的水印/装饰大图标档，Web `size-10`）。
 - **已知档位/例外（冻结现状，不宣称全部合规）**：
   - **12 微档**：设计稿既有 126 处（角标/选中勾/内联 chevron 等，来自 Web `size-3`）。文档 §12.2 的严格口径是「只有压图/状态角标与分段选中勾允许 12」，这批既有 12 未逐一按语境收窄，本轮只登记为已知档位；
   - **25 Dock**：Web `NavTab` 显式 `iconSize=25`（「移动/平板统一基准 25px」）；**28 状态图标**（`STATUS_ICON_SIZE`）、**38 品牌图标**（`BRAND_ICON_SIZE`）。
@@ -549,6 +549,35 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
   2. **Web 代码**（14 文件 33 处）：`GroupCard` Users/MapPin 11→14、Lock/Globe 10→12、Sparkles 11→12；`DesktopLayout` Search 13→14；`GroupActionCard` MessageCircle/Settings/X 15→16、Bell 13→14；`AnnouncementsList` Megaphone/PencilLine/Trash2 13→14、Pin 10→12；`GroupOverviewTab` Pin 10→12；`MembersList` UserPlus 13→14；`InviteMembersSheet` X/UserPlus 15→16、Check 11→12；`MemberActionSheet` 7 处 15→16、Clock 13→14；`GroupChatBadge` `size-2.5`→`size-3`；`ReportDialog` / `ProfileGroupTile` `size-2.5`→`size-3`；地图 `Heart` `size-2.5`→`size-3.5`（14）、`MapAnchorMarker` `Navigation` `size-2.5`→`size-3`。
   3. **门禁**：见上；**负测**：把 `1303:15806` 临时缩到 13px → C18 精确命中 `icon-size-off-scale`（`width:13`）→ 恢复 14 后全绿。
 - **验证**：全量套件 117 屏 consistency `icons:1807, violations:0, warnings:0`（其余四条门禁全通过）；`bun run check` 通过（svelte-check 0 error、lint/主题/UI 一致性）；改前/改后图标 4x 对照见 PR 附件。
+
+### 4.13 SVG 图标透明度丢失 + 无图水印白底（C19）· 2026-12-15
+
+- **问题（渲染复核发现）**：附近群组三端卡片（无图降级态）群名上方压着一枚**实心蓝**的 40×40 图片图标
+  （`1299:2871` 等 12 个 = 4 卡 × 3 屏），与群名「旧城漫步小组」重叠；Web 上它其实是 `MediaCard` 的
+  无图水印 `<ImageIcon class="size-10 text-accent-default opacity-watermark">`（`opacity-watermark` = 0.08），应当极淡。
+- **根因（生成器两处）**：
+  1. `scripts/design-kit/figma-runtime.js` 的 `t==='v'`（SVG 图标）分支**漏应用 `n.o`** —— text / image / rect 都应用了
+     节点透明度，唯独 svg 分支没有 ⇒ 所有带 CSS opacity 的图标（水印 0.08、已读双勾 `opacity-emphasis` 0.8 等）
+     在画布上以 100% 不透明度渲染；
+  2. R7 图标白底治理对大图标（>32 且 ≤64）一律绑定 `surface-primary` 而不清空（为地图图钉保留白底）——
+     MediaCard 40×40 水印框也被误归入此类，残留了 `createNodeFromSvg` 的 0xffffff 方底（该 fill 为 `visible=false` 隐藏残留）。
+- **影响范围（画布直遍历逐屏核对）**：
+  - **12 个 MediaCard 无图水印**（40×40 `size-10`，附近群组 移动/平板/桌面 各 4 卡）→ opacity 1→**0.08**，并清空残留填充；
+  - **5 个聊天气泡已读双勾 CheckCheck**（14×14，群聊会话 3 屏 + 私聊会话 2 屏；Web `opacity-emphasis` 0.8）→ opacity 1→**0.8**；
+  - 通知中心 4 个同形 CheckCheck 在 Web 无透明度类（保持 1）；我的群组 3 个 Chevron 描边为次级色（非 onCover，保持 1）。
+  - 其余 `opacity-*` 图标（空态 Sparkles `opacity-subtle`、资料完整度 Circle、空态 MapPin `opacity-faint`）在当前 117 屏状态未出现；生成器修复后未来重建会自动带上透明度。
+- **修复**：
+  1. **生成器**：`figma-runtime.js` `t==='v'` 分支补 `if (n.o !== undefined) vector.opacity = n.o;`；
+     R7 大图标白底分支加「`node.opacity < 1` 的水印/半透明图标清空 fills（不绑 surface-primary）」；重建 `code.js`（+15 行）。
+  2. **画布**：12 水印 opacity 0.08 + `fills=[]`；5 个 CheckCheck opacity 0.8（全部读回确认）。
+  3. **门禁**：新增 **C19 `icon-frame-solid-fill`** —— 纯矢量图标框（正方形 8..64、圆角≤4、无描边、子树仅矢量）
+     带任何 SOLID 填充（不计 visible）→ 违规；排除非方形图钉 36×48（白底是设计本体）。
+     同时把 **40** 登记进 C18 `ICON_SIZE_SCALE`（水印/装饰大图标 `size-10`，仅两处水印使用）。
+     修复前 C19 精确命中 12 条（`1299:2871` 等）；修复后 C18/C19 均 0。
+- **三端代码核对**：Web `MediaCard.svelte:154` 已是 `size-10 … opacity-watermark`、`MessageBubble.svelte` CheckCheck 已用 `opacity-emphasis`，**三端实现无需改码**（缺陷只在设计包生成器 + 画布）。
+- **验证**：修复前一致性门禁 `violations=12`（`icon-frame-solid-fill`）→ 修复后
+  `icons=1819, violations=0, warnings=0`（原 1807 + 12 水印帧在清空填充后被 C18 识别）；全量套件其余门禁通过；
+  渲染对照（`附近群组` 移动端首卡）：改前实心蓝图标压群名，改后 8% 淡水印、群名清晰，与 Web 一致。
 
 ## 五、P2：审美改进建议
 
