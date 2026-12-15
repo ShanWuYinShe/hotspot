@@ -34,7 +34,7 @@
     const tl = one(st.borderTopLeftRadius), tr = one(st.borderTopRightRadius), br = one(st.borderBottomRightRadius), bl = one(st.borderBottomLeftRadius);
     return (tl||tr||br||bl) ? [ +tl.toFixed(1), +tr.toFixed(1), +br.toFixed(1), +bl.toFixed(1) ] : null;
   };
-  const walk = (el, depth, clip) => {
+  const walk = (el, depth, clip, inheritZ) => {
     if (el.nodeType !== 1) return;
     const tag = el.tagName.toLowerCase();
     if (tag==='script'||tag==='style'||tag==='noscript'||tag==='template') return;
@@ -44,7 +44,7 @@
     if (st.clip && st.clip !== 'auto') return;
     if (st.clipPath && st.clipPath !== 'none') return;
     const r = el.getBoundingClientRect();
-    if (r.width < 0.5 || r.height < 0.5) { for (const c of el.children) walk(c, depth+1, clip); return; }
+    if (r.width < 0.5 || r.height < 0.5) { for (const c of el.children) walk(c, depth+1, clip, inheritZ); return; }
     const myClip = intersect(clip, {x:r.x,y:r.y,w:r.width,h:r.height});
     if (myClip.w <= 0.5 || myClip.h <= 0.5) return;
     let childClip = clip;
@@ -57,8 +57,15 @@
     const node = { tag, x:+r.x.toFixed(1), y:+r.y.toFixed(1), w:+r.width.toFixed(1), h:+r.height.toFixed(1) };
     const zi = st.zIndex === 'auto' ? 0 : parseInt(st.zIndex, 10) || 0;
     const pos = st.position;
-    const effectiveZ = (pos === 'fixed' || pos === 'sticky') ? Math.max(zi, 25) : zi;
-    if (effectiveZ > 0) node.z = effectiveZ;
+    const ownZ = (pos === 'fixed' || pos === 'sticky') ? Math.max(zi, 25) : zi;
+    // z-index 必须沿子树继承后参与排序：build-design-spec 把扁平节点按 z 升序排序，
+    // 而 CSS 的 z-index 只挂在定位元素本身（如 z-50 的灵动岛外壳、z-10/z-20 的按钮），
+    // 其子节点（标题文字、图标、按钮标签）computed z-index 是 auto=0。若不给子节点继承，
+    // 排序会把父级底背景节点甩到子内容之后，背景盖住自己的内容（实测：桌面灵动岛标题/按钮
+    // 全被胶囊底盖住、关系页「发消息」按钮变空白灰胶囊）。继承后整棵子树保持 DOM 顺序、
+    // 整体仍按父级 z 抬升，与 CSS 叠放语义一致。
+    const effZ = Math.max(ownZ, inheritZ || 0);
+    if (effZ > 0) node.z = effZ;
     if (clip.radii) node.clip = { x:+clip.x.toFixed(1), y:+clip.y.toFixed(1), w:+clip.w.toFixed(1), h:+clip.h.toFixed(1), r:clip.radii };
     const bg = toRgba(st.backgroundColor);
     if (bg && bg.a>0.01) { node.bg=hex(st.backgroundColor); if (bg.a<0.999) node.bgA=+bg.a.toFixed(3); }
@@ -111,8 +118,8 @@
     else if (tag==='video') node.video = true;
     const hasPaint = node.bg||node.bgImg||node.border||node.text||node.img||node.svg||node.canvas||node.video;
     if (hasPaint) out.push(node);
-    for (const c of el.children) walk(c, depth+1, childClip);
+    for (const c of el.children) walk(c, depth+1, childClip, effZ);
   };
-  for (const el of document.body.children) walk(el, 0, {x:0,y:0,w:VW,h:VH,radii:null});
+  for (const el of document.body.children) walk(el, 0, {x:0,y:0,w:VW,h:VH,radii:null}, 0);
   return { vw:VW, vh:VH, theme:document.documentElement.className, count:out.length, nodes:out };
 })()
