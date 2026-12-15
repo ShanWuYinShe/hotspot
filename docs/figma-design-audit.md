@@ -754,6 +754,18 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **验证**：九条门禁全绿 —— copy `pages:3 screens:117 texts:5670 violations:0 pass:true`；consistency `texts:5670 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0 pass:true`（C1–C29）；badge 458/8795 0、chip 458/5473 0、layers 4659 自动命名节点 0（1 条既有 warning）、scrim 152/119 0、orphan 204 头像 0、sliver 5670 文本 0、blankavatar 368 中性圆 0；改后截图：平板/桌面管理后台-群组 `group_film_walk` 行群名显示「胶片小组」，与右侧 ID 间距正常。
 - **说明**：泛化 `/复测/` 全量扫描仅命中这 2 处，无误伤（后台审计/配置等其余页面无「复测」可见文案）。
 
+### 4.29 文本墨迹重叠（周末徒步群压群 ID + 举报页重复点）+ 新增 C34 门禁（audit-text-overlap.js）· 2026-12-16 05:28
+
+- **问题（墨迹级文本重叠探针发现）**：117 屏两两比对可见文本的 `absoluteRenderBounds` 墨迹盒（交集 ≥较小盒 15%、去空白文本不同）命中 7 条：
+  1. 管理后台-群组「周末徒步群」压右侧群 ID（平板 `1300:4606`×`1300:4607`、桌面 `1303:10886`×`1303:10887`，墨迹重叠约 16px / 23%）：§4.24 将原 3 字「复测群」替换为 5 字「周末徒步群」后文本宽度 36→60px，而该行群 ID 列起点仍按 3 字原名留在局部 x60（其余 5 字群名行的 ID 列在 x84），导致「群」与 `group_a843…` 叠字；
+  2. 管理后台-举报三端 5 个重复「·」文本节点（`1297:104651`、`1300:4864`、`1300:4881`、`1303:11295`、`1303:11312`）叠在合并文本「举报人 巡检员 处理人 巡检员」内部（可见分隔点由同排独立的「· 有备注」节点承担，这 5 个为 DOM 拆分捕获残留）。
+- **修复（画布）**：
+  1. 两屏群 ID 文本 `1300:4607` / `1303:10887` x 60→84（对齐其余 5 字群名行的 ID 列起点：屏幕局部 84→108 / 344→368，右侧群主/成员/日期/操作列位置不变，无新碰撞）；
+  2. 删除 5 个重复「·」节点（读回 5 个 id 均 gone）；改后举报页「举报人 … 处理人 … · 有备注」渲染与改前一致。
+- **门禁**：新增独立只读门禁 **C34 `text-ink-overlap`**（`scripts/design-kit/audit-text-overlap.js`，已挂入 `run-design-audit-suite.sh` 成为第 10 条门禁）—— 可见 TEXT 墨迹盒（`absoluteRenderBounds`）两两相交面积 ≥较小墨迹盒 15% 且去空白文本不同 → 违规；修复前精确命中 7 条 → 修复后 0（117 屏 / 5660 墨迹文本）。
+- **验证**：text-overlap 门禁 `pages:3 screens:117 texts:5660 violations:0 pass:true`；copy `texts:5665 violations:0 pass:true`；consistency `texts:5665 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0 pass:true`（C1–C29）；badge 458/8789 0、chip 458/5473 0、layers 4659 自动命名节点 0（1 条既有 warning）、scrim 152/119 0、orphan 204 头像 0、sliver 5665 文本 0、blankavatar 368 中性圆 0；改前/改后截图对照（群组表「周末徒步群」与群 ID 间距恢复，平板/桌面；举报页分隔点渲染不变）。
+- **说明**：C34 以字形墨迹（非文本框）为准，避免文本框留白误报；全量复扫 0 命中，未误伤图标/角标/同文案重复节点。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -856,42 +868,44 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑九条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
-| `scripts/design-kit/audit-copy-leak.js` | 只读巡检：QA/测试残留文案（C30 `qa-copy-leak`，含 `/复测/` 泛化；117 屏 / 5670 文本，0 违规） |
+| `scripts/design-kit/audit-copy-leak.js` | 只读巡检：QA/测试残留文案（C30 `qa-copy-leak`，含 `/复测/` 泛化；117 屏 / 5665 文本，0 违规） |
 | `scripts/design-kit/audit-orphan-avatar.js` | 只读巡检：列表孤立头像行（C31 `orphan-avatar-row`；117 屏 / 204 头像，0 违规） |
-| `scripts/design-kit/audit-clip-sliver.js` | 只读巡检：裁切文本残片（C32 `clipped-text-sliver`；117 屏 / 5670 文本，0 违规） |
+| `scripts/design-kit/audit-clip-sliver.js` | 只读巡检：裁切文本残片（C32 `clipped-text-sliver`；117 屏 / 5665 文本，0 违规） |
 | `scripts/design-kit/audit-blank-input-avatar.js` | 只读巡检：输入栏空白头像（C33 `blank-input-avatar`；117 屏 / 368 中性圆，0 违规） |
+| `scripts/design-kit/audit-text-overlap.js` | 只读巡检：文本墨迹重叠（C34 `text-ink-overlap`；117 屏 / 5660 墨迹文本，0 违规） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-16 05:10 按当前画布直遍历刷新 · 117 屏 / 9 条门禁）
+## 八、回归基线（2026-12-16 05:28 按当前画布直遍历刷新 · 117 屏 / 10 条门禁）
 
-九条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+十条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
-| `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8795 短标签 | **0** | — | ✅ |
+| `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8789 短标签 | **0** | — | ✅ |
 | `audit-chip-over-text.js` | 117 屏 / 458 胶囊 / 5473 正文 | **0** | — | ✅ |
-| `audit-design-consistency.js` | 117 屏 / 5670 文本 / 1043 圆 / 2950 矩形 / 1816 图标 / 1553 实底文字（C1–C29） | **0** | **0** | ✅ |
+| `audit-design-consistency.js` | 117 屏 / 5665 文本 / 1043 圆 / 2950 矩形 / 1816 图标 / 1553 实底文字（C1–C29） | **0** | **0** | ✅ |
 | `audit-layers-icons.js` | 117 屏 / 4659 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
 | `audit-scrim-fit.js` | 117 屏 / 152 图片卡 / 119 实底 | **0** | — | ✅（封面类除外） |
-| `audit-copy-leak.js` | 117 屏 / 5670 文本（C30 `qa-copy-leak`） | **0** | — | ✅ |
+| `audit-copy-leak.js` | 117 屏 / 5665 文本（C30 `qa-copy-leak`） | **0** | — | ✅ |
 | `audit-orphan-avatar.js` | 117 屏 / 204 头像（C31 `orphan-avatar-row`） | **0** | — | ✅ |
-| `audit-clip-sliver.js` | 117 屏 / 5670 文本（C32 `clipped-text-sliver`） | **0** | — | ✅ |
+| `audit-clip-sliver.js` | 117 屏 / 5665 文本（C32 `clipped-text-sliver`） | **0** | — | ✅ |
 | `audit-blank-input-avatar.js` | 117 屏 / 368 中性圆（C33 `blank-input-avatar`） | **0** | — | ✅ |
+| `audit-text-overlap.js` | 117 屏 / 5660 墨迹文本（C34 `text-ink-overlap`） | **0** | — | ✅ |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑九条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"
