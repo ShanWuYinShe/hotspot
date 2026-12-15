@@ -96,7 +96,7 @@
 									<span class="size-1.5 sm:size-2 rounded-full shrink-0 opacity-50" style="background-color: var(--cst-palette-page-bg);" aria-hidden="true"></span>
 								</div>
 								{#if isSelected}
-									<span class="flex size-4 sm:size-4.5 items-center justify-center rounded-full bg-accent-default text-content-inverse shadow-2xs shrink-0" aria-hidden="true">
+									<span class="flex size-4 sm:size-4.5 items-center justify-center rounded-full bg-accent-default text-text-on-accent shadow-2xs shrink-0" aria-hidden="true">
 										<Check class="size-3" strokeWidth={2.5} />
 									</span>
 								{:else}
@@ -146,11 +146,11 @@
 							)}
 						>
 							<div class="flex items-center justify-between gap-1.5 sm:gap-2">
-								<div class="flex size-6 sm:size-7 items-center justify-center rounded-lg bg-surface-primary/90 ring-1 ring-border-default/40 transition-colors duration-rapid {isSelected ? 'text-accent-default bg-accent-soft/30' : 'text-text-secondary group-hover:text-accent-default'} shrink-0">
+								<div class="flex size-6 sm:size-7 items-center justify-center rounded-lg bg-surface-primary/90 ring-1 ring-border-default/40 transition-colors duration-rapid {isSelected ? 'text-text-accent-on-soft bg-accent-soft/30' : 'text-text-secondary group-hover:text-accent-default'} shrink-0">
 									<Icon class="size-3.5 sm:size-4" strokeWidth={1.75} />
 								</div>
 								{#if isSelected}
-									<span class="flex size-4 sm:size-4.5 items-center justify-center rounded-full bg-accent-default text-content-inverse shadow-2xs shrink-0" aria-hidden="true">
+									<span class="flex size-4 sm:size-4.5 items-center justify-center rounded-full bg-accent-default text-text-on-accent shadow-2xs shrink-0" aria-hidden="true">
 										<Check class="size-3" strokeWidth={2.5} />
 									</span>
 								{:else}

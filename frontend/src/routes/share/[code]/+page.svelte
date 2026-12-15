@@ -88,7 +88,7 @@
 			{#if phase === 'loading'}
 				<InlineLoading compact label="正在解析分享…" />
 			{:else if phase === 'error'}
-				<span class="flex size-14 items-center justify-center rounded-full bg-accent-soft text-accent-default">
+				<span class="flex size-14 items-center justify-center rounded-full bg-accent-soft text-text-accent-on-soft">
 					<Link2Off class="size-6" strokeWidth={1.5} aria-hidden="true" />
 				</span>
 				<p class="mt-4 text-xxs font-medium uppercase tracking-eyebrow text-accent-default">分享链接</p>
@@ -112,7 +112,7 @@
 			{:else if detail}
 				{@const p = detail.payload}
 				{#if 'shared_location' in p}
-					<span class="flex size-14 items-center justify-center rounded-full bg-accent-soft text-accent-default">
+					<span class="flex size-14 items-center justify-center rounded-full bg-accent-soft text-text-accent-on-soft">
 						<MapPin class="size-6" strokeWidth={1.5} aria-hidden="true" />
 					</span>
 					<p class="mt-4 text-xxs font-medium uppercase tracking-eyebrow text-accent-default">位置锚点</p>

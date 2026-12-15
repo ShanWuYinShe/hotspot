@@ -65,7 +65,7 @@
 				: 'border border-content-inverse/40 bg-surface-media-scrim-strong text-content-inverse hover:bg-surface-media-scrim-strong/80'
 			: active
 				? 'bg-surface-subtle text-text-secondary hover:bg-interactive-active'
-				: 'bg-accent-bg text-accent-default border border-transparent hover:border-accent-border'}"
+				: 'bg-accent-bg text-text-accent-on-soft border border-transparent hover:border-accent-border'}"
 		onclick={(e) => {
 			e.stopPropagation();
 			handleClick(e);

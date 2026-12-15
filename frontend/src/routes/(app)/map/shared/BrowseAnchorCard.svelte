@@ -32,7 +32,7 @@
 	class="rounded-md border border-border-default/50 bg-surface-primary p-3"
 >
 	<div class="flex items-center gap-2.5">
-		<span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-default">
+		<span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-text-accent-on-soft">
 			<Navigation class="size-4" strokeWidth={2} aria-hidden="true" />
 		</span>
 		<div class="min-w-0 flex-1">

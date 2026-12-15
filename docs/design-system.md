@@ -544,7 +544,9 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   **C20 `bg-covers-earlier-text`** 校验容器底不得排在内容之后盖住文字（z-index 须沿子树继承），
   **C21 `opacity-off-scale`** 校验节点 opacity 落在 `--cst-opacity-*` / watermark 透明度刻度上，
   **C22 `header-title-occluded`** 校验顶部页头标题不被后序实底形状盖住，
-  **C23 `duplicate-avatar-frame`** 校验同一坐标不得残留重复的头像帧；
+  **C23 `duplicate-avatar-frame`** 校验同一坐标不得残留重复的头像帧，
+  **C24 `text-contrast-low`** 校验不透明文字压不透明 SOLID 实底的 WCAG AA 对比度（≥24px 或 ≥18px 粗体 3:1，其余 4.5:1；tint 软底/图片/渐变承托跳过）；
+  前端 `check-soft-text-contrast.mjs`（`bun run check` → `check:ui-consistency`）静态拦截：tint 淡底同色字必须 on-soft、悬停淡底须配 hover on-soft、实底反白字必须 `text-text-on-accent` / `text-text-on-status`（禁 `content-inverse`）；
   **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
   输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；
   **页头**：返回 20 字形（42 视觉圆 + 44 热区）、图标动作 24 字形（36 视觉圆 + 44 热区），

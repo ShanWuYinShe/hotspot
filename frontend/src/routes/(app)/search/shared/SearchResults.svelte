@@ -219,7 +219,7 @@
 									</span>
 								{:else}
 									<div class="flex size-10 items-center justify-center rounded-sm bg-accent-soft">
-										<FileText class="size-4 text-accent-default" strokeWidth={1.5} />
+										<FileText class="size-4 text-text-accent-on-soft" strokeWidth={1.5} />
 									</div>
 								{/if}
 								<span class="min-w-0 flex-1">

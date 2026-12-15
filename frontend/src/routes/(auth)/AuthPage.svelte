@@ -65,7 +65,7 @@
 				<ul class="mt-10 flex max-w-md flex-col gap-5">
 					{#each VALUE_POINTS as point (point.title)}
 						<li class="flex items-start gap-3.5">
-							<span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-default">
+							<span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-text-accent-on-soft">
 								<point.icon class="size-4.5" strokeWidth={1.75} aria-hidden="true" />
 							</span>
 							<span class="min-w-0">

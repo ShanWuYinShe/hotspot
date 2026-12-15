@@ -12,7 +12,7 @@ describe('JoinButton', () => {
 		expect(screen.getByRole('button', { name: '加入' })).toBeTruthy();
 		const cls = (container.querySelector('button') as HTMLElement).className;
 		expect(cls).toContain('bg-accent-bg');
-		expect(cls).toContain('text-accent-default');
+		expect(cls).toContain('text-text-accent-on-soft');
 		expect(cls).not.toContain('bg-accent-default');
 		expect((container.querySelector('button') as HTMLElement).getAttribute('aria-pressed')).toBe('false');
 	});

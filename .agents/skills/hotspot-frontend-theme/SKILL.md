@@ -50,6 +50,7 @@ description: hotspot 前端主题与 CSS Token 架构：三层 token（shared �
 
 - 「tint 淡底 + 同色语义文字」必须用 on-soft 文字档：`text-text-accent-on-soft` / `text-text-status-{online,warning,danger}-on-soft`（= 语义色 80% + text-primary 20%，`semantic.css` 派生）；**仅限 tint 软底**（徽章/胶囊/软底容器/危险菜单 hover），实底/画布正文继续用 `text-status-*` / `text-accent-default`。
 - 悬停才出现 tint 的场景写成 `text-status-* hover:text-text-status-*-on-soft` + `hover:bg-*`；背景 mix 比例不动。
+- 以上契约已由 `frontend/scripts/check-soft-text-contrast.mjs` 静态拦截（挂 `bun run check` → `check:ui-consistency`）：tint 淡底同色字必须 on-soft、悬停淡底须配 hover on-soft、实底反白字必须 `text-text-on-accent` / `text-text-on-status`（禁 `text-content-inverse`）。
 - 状态色/徽章的对比度**验收**（三主题×明暗 ≥4.5、矩阵与 `check_status_parity.py` 命令）单点权威在 skill `hotspot-frontend-style`「质量门与性能红线」；本文件只定义 token 与用法，不重复验收口径。
 
 ## 导航三态 token
