@@ -399,6 +399,40 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 （11→14.67、12→17.14、14→21、16→24.89、20→28、24→32、30→36，鸿蒙 textLineHeight 注释已逐档列出实测值），
 实现侧另有 --leading-card 1.7 / --leading-chat 1.43 / --leading-copy 1.75 供长文/气泡场景取用。
 
+**⑪ 字重与字距刻度（2026-12-15 新增维度）**：全稿 5679 个文本节点。
+
+**字重（fontStyle）**：仅 **3 档** —— Medium × 2881、Regular × 2751、Bold × 47。字体族 6 种（Noto Sans SC 与 Inter 各 3 个 style）：
+
+| 字重 | 节点数 | 三端是否都有 |
+|---|---|---|
+| Regular（400） | 2751 | ✅ 鸿蒙 FONT.WEIGHT.REGULAR / 前端 --cst-font-weight-normal |
+| Medium（500） | 2881 | ✅ 鸿蒙 FONT.WEIGHT.MEDIUM / 前端 --cst-font-weight-medium |
+| Bold（700） | 47 | ✅ 鸿蒙 FONT.WEIGHT.BOLD |
+
+→ **字重维度完全合规，零刻度外值。**
+
+**字距（letterSpacing）**：473 个节点设了非零字距，画布用 **PIXELS** 记录，需按「像素 ÷ 字号」换算 em 后比对：
+
+| em | 像素@字号 | 节点数 | 对应实现侧 |
+|---|---|---|---|
+| 0.14 | 1.4px @10px | 52 | 前端 --tracking-eyebrow 0.14em ✅ |
+| 0.12 | 1.2px @10px | 72 | 前端 --tracking-label 0.12em ✅ |
+| 0.08 | 0.88px @11px | 64 | 前端 --tracking-field 0.08em ✅ |
+| 0.05 | 0.55px @11px | 36 | Tailwind 默认 tracking-wider 0.05em ✅ |
+| 0.0255 | 0.28px @11px | 72 | Tailwind 默认 tracking-wide 0.025em ✅ |
+| -0.01 | -0.18~-0.36px @18/20/24/36px | 26 | 前端 --tracking-title -0.01em ✅ |
+| -0.02 | -0.48px @24px / -0.6px @30px | 3 | 前端 --tracking-display -0.02em ✅ |
+| -0.025 | -0.28~-0.6px @11/14/18/20/24px | 73 | Tailwind 默认 tracking-tight -0.025em ✅ |
+| -0.0255 | -0.28px @11px | 75 | Tailwind 默认 tracking-tight -0.025em ✅ |
+
+> ⚠️ **判据来源要查全**：实现侧除了 5 个自定义 --tracking-* token，还直接用 Tailwind 默认档
+> （tracking-tight -0.025em / tracking-wide 0.025em / tracking-wider 0.05em）。
+> 我最初只 grep 自定义 token，误把 256 个节点判成「刻度外」—— 补查 Tailwind 默认档后确认**全部合规**。
+> 同类风险在字重上同样存在：初版白名单误登记了 Light/Thin/Black（三端都不存在的档位），
+> 会让规则对这类新问题**漏判**，已按实现侧真实档位重建。
+
+→ **字距维度与实现侧一致，零刻度外值。**
+
 ### 4.7 UI 描边刻度门禁 + 已知例外（2026-12-15）
 
 - **新增两条门禁规则**（`scripts/design-kit/audit-design-consistency.js`）：
@@ -444,6 +478,22 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
   程序化逐组比对结果：**missing 0 / extra 0 / 未用组 0** ——
   期望集与实际取值**逐组完全一致**，共覆盖全部 5679 个文本节点。
 - **本轮不动画布**：行高维度与实现侧一致；门禁只拦新增的刻度外行高。
+### 4.10 字重 / 字距门禁（2026-12-15）
+
+- **新增两条门禁规则**（scripts/design-kit/audit-design-consistency.js）：
+  - **C15 font-weight-off-scale**：字重（fontStyle）∉ 实现侧刻度 → 违规；
+  - **C16 letter-spacing-off-scale**：字距（像素 ÷ 字号 = em）∉ 已知 em 档 → 违规。
+- **字重刻度只登记三端确实存在的档位**：Regular 400 / Medium 500 / Semi Bold 600 / Bold 700
+  （鸿蒙 FONT.WEIGHT + 前端 --cst-font-weight-*）。
+  初版白名单误登记了 Light/Thin/Black（**三端都不存在**）→ 规则对这类新问题漏判，
+  已按实现侧真实档位重建，并用「注入 Light → C15 命中」验证。
+- **字距刻度 = 前端 5 个自定义 token + Tailwind v4 默认 3 档**：
+  eyebrow 0.14 / label 0.12 / field 0.08 / title -0.01 / display -0.02，
+  以及 tight -0.025 / wide 0.025 / wider 0.05（项目未覆写 Tailwind 默认值）。
+  比对前须把画布的 PIXELS 字距按字号换算成 em。
+- **闭合核验**：字重 3 档、字距 9 个 em 档，与画布实际取值**逐组完全一致**
+  （刻度外节点数 0 / 0）。
+- **本轮不动画布**：两个维度均与实现侧一致；门禁只拦新增的刻度外取值。
 
 
 
