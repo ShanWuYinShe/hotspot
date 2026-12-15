@@ -40,7 +40,10 @@
     if (tag==='script'||tag==='style'||tag==='noscript'||tag==='template') return;
     const st = getComputedStyle(el);
     if (st.display==='none'||st.visibility==='hidden') return;
-    if (st.opacity === '0') return;
+    // opacity 近似 0（< 0.02）视为不可见：涵盖 opacity:0 与动画尾帧残影（如 .radar-ping 抓到 0.01）；
+    // 实现侧最小可见透明度档是 watermark 0.08，低于 0.02 的元素不应进入静态设计稿。
+    const opVal = parseFloat(st.opacity);
+    if (!isNaN(opVal) && opVal < 0.02) return;
     if (st.clip && st.clip !== 'auto') return;
     if (st.clipPath && st.clipPath !== 'none') return;
     const r = el.getBoundingClientRect();

@@ -20,6 +20,7 @@
 //   C18 图标尺寸刻度 icon-size-off-scale  纯矢量图标框边长不在三端图标刻度 → 违规
 //   C19 图标框带实底 icon-frame-solid-fill  纯矢量图标框带 SOLID 底填充（SVG 导入残留白底/水印白块）→ 违规
 //   C20 容器底盖内容 bg-covers-earlier-text  后序圆角实底矩形压住其内前序文字（z 序错位）→ 违规
+//   C21 透明度刻度 opacity-off-scale  节点 opacity 不在实现侧透明度档（含动画中间帧残影）→ 违规
 //
 // 头像直径口径（2026-12-15 修正）：一律用**可见外径**，不用内容框宽度。
 //   实测：带 1px 描边的头像由「36 外圈 + 34 实心内底 + 34 内容框」三层构成 ——
@@ -126,6 +127,11 @@ var TRACKING_SCALE_EM = [
 // 只判「纯矢量图标框」：正方形、无填充/描边、圆角<=4，且子树仅 VECTOR/LINE/BOOLEAN 与嵌套 FRAME/GROUP ——
 // 按钮/头像/徽标容器、图文合成框与非方形图标（如地图图钉 36×48）不在此列。
 var ICON_SIZE_SCALE = [12, 14, 16, 18, 20, 22, 24, 25, 28, 32, 38, 40, 48];
+// 节点透明度刻度：实现侧透明度档（前端 --cst-opacity-* → themes palette-opacity-*：
+// none 0 / faint .30 / subtle .40 / muted .50 / dim .60 / soft .70 / emphasis .80 / tap .84 /
+// hover .90 / full 1 / active .13 / glow .95，另加 --cst-opacity-watermark .08）。
+// 允许容差 ±0.006（Figma 存 0.079999998 这类浮点）；刻度外值多为动画中间帧被抓到的残影（如 .radar-ping 尾帧 0.01）。
+var OPACITY_SCALE = [0, 0.08, 0.13, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.84, 0.9, 0.95, 1];
 // 场景专属投影（实现侧有对应 token，只是**不属于 raised/glow 通用刻度**）——登记为已知例外，不算缺陷：
 //   4|0,1 a0.26 + 1|0,0.5 a0.14  22x22 圆形光晕（配置/设置页状态点）
 //   2|0,1 a0.12 / a0.08           50x28 徽标胶囊轻投影（配置/设置页）
@@ -555,6 +561,19 @@ for (var pi = 0; pi < pages.length; pi++) {
               width: iconSize, height: round1(k.height),
               hint: '图标边长 ' + iconSize + 'px 不在图标刻度（' + ICON_SIZE_SCALE.join('/') + '）上；' +
                     '元信息图标应 >=14、角标/勾用 12（见 design-system §12.2 最小可见档 14）'
+            });
+          }
+        }
+        // C21 节点透明度刻度：opacity 须落在实现侧透明度档（见 OPACITY_SCALE）。
+        if (typeof k.opacity === 'number' && k.opacity < 0.999) {
+          var oq = Math.round(k.opacity * 1000) / 1000;
+          var opOk = false;
+          for (var oi = 0; oi < OPACITY_SCALE.length; oi++) { if (Math.abs(oq - OPACITY_SCALE[oi]) < 0.006) { opOk = true; break; } }
+          if (!opOk) {
+            violations.push({
+              rule: 'opacity-off-scale', page: page.name, screen: screenName, nodeId: k.id,
+              opacity: oq, type: k.type, name: String(k.name || '').slice(0, 18),
+              hint: '节点 opacity ' + oq + ' 不在透明度刻度（' + OPACITY_SCALE.join('/') + '）上；多为动画中间帧残影，应移除或吸附到 token 档位'
             });
           }
         }
