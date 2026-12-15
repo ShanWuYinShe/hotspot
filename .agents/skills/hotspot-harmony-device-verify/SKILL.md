@@ -356,3 +356,14 @@ python3 ~/work/hotspot/.agents/skills/hotspot-harmony-device-verify/scripts/walk
 - **密码框的系统「密码保险箱」**：真机点密码框可能弹出系统密码保险箱/生物识别安全层
   （dump 可见「密码保险箱」「未识别成功」，该窗口受保护、截图全黑），此时 `uitest uiInput text` 写不进去。
   邮箱/账号字段可直接用 `uitest uiInput text` 注入；密码需人工在设备上输入，或先关闭密码保险箱自动填充。
+
+- **真机与宿主同网段但 LAN 直连可能被 AP 隔离挡住**：实测设备 `192.168.3.90`、宿主 `192.168.3.200` ——
+  ping 不通，且**后端日志里没有设备发来的请求**（app 日志只见「HTTP请求」发出）。此时只能走 hdc `rport`（USB 隧道）。
+- **设备侧 8888 被占用时 rport 会失败**（报「8888 端口监听失败」）→ 换设备侧端口：
+  `hdc -t <target> rport tcp:18888 tcp:8888`（返回 `Forwardport result:OK`），
+  并把 `AppConstants` 的 `DEV_SERVER` / `DEV_WEB_SERVER` 临时指向 `http://127.0.0.1:18888` 重建 HAP 安装
+  （**临时改码，勿提交**）。判据：`hilog -x | grep A0FF` 出现 `HTTP请求: POST …/auth/guest` 且后端日志有对应 200。
+- **`uitest dumpLayout` 的 JSON 文本在 `attributes.text`**（不是节点顶层 `text`）；按顶层解析会得到 0 个文本节点，
+  误判成「页面空白 / 系统弹窗挡住」。逐节点取 `attributes.text` 才对。
+- **真机上 `hdc file recv` 可用且快**（实测 34ms / 9.1MB/s）；`hdc shell cat` 拉 JPEG 会**截断**
+  （`image file is truncated (46 bytes not processed)`）→ 真机图片一律 `file recv`（模拟器相反：file recv 会 hang、用 cat）。
