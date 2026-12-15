@@ -3522,3 +3522,10 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复**：2 节点替换为「胶片小组」（宽度 55→48px，字体保持 Noto Sans SC/Regular 12px，无重名）；`scripts/design-kit/audit-copy-leak.js` 将 `/复测群/` 泛化为 `/复测/`。
 - **门禁**：扩展后修复前精确命中 2 条 → 修复后 0（117 屏 / 5670 文本）。
 - **验证**：九条门禁全绿（copy 5670 文本 0；consistency `texts:5670 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0`；badge 458/8795 0、chip 458/5473 0、layers 4659 0、scrim 152/119 0、orphan 204 头像 0、sliver 5670 文本 0、blankavatar 368 中性圆 0）；改后截图平板/桌面群组表 `group_film_walk` 行显示「胶片小组」。
+
+## 修复文本墨迹重叠（周末徒步群压群 ID + 举报页重复点）+ 新增第 10 条门禁 C34 text-ink-overlap · 2026-12-16 05:28
+
+- **问题**：墨迹级文本重叠探针命中 7 条 —— 管理后台-群组平板/桌面「周末徒步群」宽 60px 压住按 3 字原名定位在局部 x60 的群 ID（`1300:4606`×`1300:4607`、`1303:10886`×`1303:10887`，重叠 ~16px）；管理后台-举报三端 5 个重复「·」节点（`1297:104651`、`1300:4864`、`1300:4881`、`1303:11295`、`1303:11312`）叠在合并文本内部（可见分隔点由「· 有备注」承担）。
+- **修复**：群 ID `1300:4607` / `1303:10887` x 60→84（对齐 5 字群名行 ID 列）；删除 5 个重复点节点（读回均 gone），举报页渲染不变。
+- **门禁**：新增独立只读脚本 `scripts/design-kit/audit-text-overlap.js`（C34 `text-ink-overlap`），挂入 `run-design-audit-suite.sh` 成为第 10 条门禁；修复前命中 7 条 → 修复后 0（117 屏 / 5660 墨迹文本）。
+- **验证**：十条门禁全绿（textoverlap 5660 0；copy 5665 0；consistency `texts:5665 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0`；badge 458/8789 0、chip 458/5473 0、layers 4659 0、scrim 152/119 0、orphan 204 头像 0、sliver 5665 0、blankavatar 368 0）；改前/改后截图对照群组表与举报页。
