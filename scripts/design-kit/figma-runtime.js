@@ -580,6 +580,10 @@ async function addNode(parent, n, clipCache, screen) {
     vector.resize(Math.max(1, n.w), Math.max(1, n.h));
     vector.x = tx; vector.y = ty;
     if (n.c) bindVectorColors(vector, n.c, n.ca === undefined ? 1 : n.ca);
+    // 应用 CSS opacity：extract-dom 为任何元素记录了 opacity（如 opacity-watermark 0.08 /
+    // opacity-emphasis 0.8 / opacity-subtle 0.4）；text/image/rect 都应用了 n.o，唯独 svg 图标漏了——
+    // 导致画布上水印图标、已读双勾、淡色空态图标全部以 100% 不透明度渲染。
+    if (n.o !== undefined) vector.opacity = n.o;
     return;
   }
   if (n.t === 'c') {
@@ -1592,7 +1596,10 @@ function normalizeUnboundColors(frame) {
         try { node.strokes = nextStrokes; stats.strokesBound += pendingStrokesBound; } catch (e) {}
       }
 
-      // R7-A：图标 FRAME 白底 —— ≤32 清空（残留底）；>32 且 ≤64 绑定 surface-primary（视觉组成部分，禁清空）
+      // R7-A：图标 FRAME 白底 —— ≤32 清空（残留底）；>32 且 ≤64 绑定 surface-primary（视觉组成部分，禁清空）。
+      // 例外：带 CSS 透明度（node.opacity < 1，如水印 opacity-watermark 0.08）的大图标框，白底是
+      // createNodeFromSvg 的导入残留而非视觉组成部分 —— 必须清空，否则会变成「白块 + 实心图标」压住正文
+      // （实测 MediaCard 无图水印 40×40 Photo 图标叠在群名上）。
       var isWhiteIconFrame = node.type === 'FRAME' && node.clipsContent === true &&
         typeof node.width === 'number' && typeof node.height === 'number' &&
         fills.length === 1 && isUnboundSolid(fills[0]) && paintHex(fills[0].color) === '#ffffff';
@@ -1606,6 +1613,10 @@ function normalizeUnboundColors(frame) {
           continue;
         }
         if (hasVectorChild && node.width > 32 && node.width <= 64 && node.height > 32 && node.height <= 64) {
+          if (typeof node.opacity === 'number' && node.opacity < 1) {
+            try { node.fills = []; stats.cleared++; } catch (e) {}
+            continue;
+          }
           var surfacePrimaryVar = variableFor('surface-primary');
           if (surfacePrimaryVar) {
             try {
