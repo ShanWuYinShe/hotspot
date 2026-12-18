@@ -178,7 +178,7 @@ class AmbientRegistry {
   };
 
   readonly INKWASH_DARK: AmbientColorConfig = {
-    glow1: '#12DF7F6A',
+    glow1: '#12E8967F',
     glow2: '#0AEAE6DA',
     sky: '#08EAE6DA',
     line: '#14EAE6DA',
@@ -187,7 +187,7 @@ class AmbientRegistry {
     ink1: '#09EAE6DA',
     ink2: '#05EAE6DA',
     ink3: '#03EAE6DA',
-    emblem: '#1ADF7F6A',
+    emblem: '#1AE8967F',
     horizon: '#08EAE6DA',
     vignette: '#33000000',
   };
@@ -567,10 +567,10 @@ export class ThemeConstants {
     borderColor: '#29EAE6DA',
     floatingBorderColor: '#14EAE6DA',
     sheetBackground: '#181A1C',
-    accentBackground: '#DF7F6A',
+    accentBackground: '#E8967F',
     accentText: '#1F1512',
     // accentMuted = accent-soft（12% 暖赭）预合成到 #181A1C（跨端校验直比）
-    accentMuted: '#302625',
+    accentMuted: '#312928',
     chatBackground: '#1D2022',
     systemSurfaceBaseColor: '#181A1C',
     // overlayStrong = CSS rgba(0,0,0,0.58)，ArkTS #AARRGGBB alpha 前置
@@ -582,26 +582,26 @@ export class ThemeConstants {
     iconMuted: '#B7B3A8',
     buttonSecondaryBackground: '#26292B',
     buttonSecondaryText: '#EAE6DA',
-    primaryButtonBorderColor: '#DF7F6A',
+    primaryButtonBorderColor: '#E8967F',
     inputBackgroundColor: '#26292B',
     quickActionBackgroundColor: '#141617',
     tabBarBackground: '#181A1C',
     tabBarInactive: '#B7B3A8',
     // tabBarActiveBackground = accent @ 0.13 预合成到 #181A1C（跨端校验直比）
-    tabBarActiveBackground: '#322726',
+    tabBarActiveBackground: '#332A29',
     isDarkTheme: true,
     online: '#82B297',
     warning: '#D6A54E',
     success: '#82B297',
     error: '#DE8496',
-    info: '#DF7F6A',
-    mapUser: '#DF7F6A',
+    info: '#E8967F',
+    mapUser: '#E8967F',
     mapGroup: '#7FA88B',
     mapMoment: '#C89B5A',
     // 淡底对齐前端 inkwash dark danger/warning 14% 预混（#DE8496 / #D6A54E × 14% over #181A1C）
     dangerSoft: '#34292D',
     warningSoft: '#332E23',
-    accentOnSoft: '#E19480',
+    accentOnSoft: '#E8A691',
     onlineOnSoft: '#97BCA4',
     warningOnSoft: '#DAB26A',
     dangerOnSoft: '#E098A4',

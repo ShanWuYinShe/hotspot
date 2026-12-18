@@ -65,12 +65,12 @@
 | `chat-bg` | `#EDF3FC` | `#0E121B` | `#F2F3F2` | `#0E100E` | `#F1EDE3` | `#1D2022` |
 | `text` | `#16233A` | `#F1F5F9` | `#152219` | `#E8F1E9` | `#2B2A26` | `#EAE6DA` |
 | `text-muted` | `#47586F` | `#A3B1C4` | `#354B3D` | `#B7CDBD` | `#5D594F` | `#B7B3A8` |
-| `accent-primary` | `#2B5EB2` | `#5B9CF6` | `#39714F` | `#52B878` | `#A63A2E` | `#DF7F6A` |
+| `accent-primary` | `#2B5EB2` | `#5B9CF6` | `#39714F` | `#52B878` | `#A63A2E` | `#E8967F` |
 | `on-accent` | `#FFFFFF` | `#0B0E14` | `#FFFFFF` | `#0C1911` | `#FFFFFF` | `#1F1512` |
 | `online` | `#0D6A62` | `#34D399` | `#39714F` | `#52B878` | `#3F7256` | `#82B297` |
 | `hot`（危险） | `#C81E4E` | `#F87171` | `#A04B37` | `#D97C5A` | `#9E2140` | `#DE8496` |
 | `warning` | `#9C4708` | `#FBBF24` | `#7E602B` | `#C4A75A` | `#7F6422` | `#D6A54E` |
-| `map-user` | `#2B5EB2` | `#5B9CF6` | `#39714F` | `#52B878` | `#A63A2E` | `#DF7F6A` |
+| `map-user` | `#2B5EB2` | `#5B9CF6` | `#39714F` | `#52B878` | `#A63A2E` | `#E8967F` |
 | `map-group` | `#0B7653` | `#34D399` | `#4A703F` | `#88B85A` | `#4A7048` | `#7FA88B` |
 | `map-moment` | `#C2470B` | `#FB923C` | `#8A6426` | `#C4A75A` | `#8A6426` | `#C89B5A` |
 
@@ -114,7 +114,7 @@
 | `--cst-hover-lift` / `-image-zoom` | `2px` / `1.045` | 卡片悬停抬升 / 图片放大 |
 | `--cst-status-online` / `-danger` / `-warning` | `online` / `hot` / `warning` | 状态色 |
 | `--cst-status-*-bg` / `-border` | 14% / 28% `color-mix(... transparent)` | 状态淡底 / 淡边框 |
-| `--cst-text-accent-on-soft` / `-status-*-on-soft` | 80% 语义色 + 20% text-primary | 淡软底上的同色系文字（对比度 ≥4.5） |
+| `--cst-text-accent-on-soft` / `-status-*-on-soft` | 80% 语义色 + 20% text-primary | 淡软底上的同色系文字（对比度 ≥4.5；accent on-soft 另校验 surface-subtle/panel 合成底） |
 | `--cst-marker-user/group/moment` | `map-*` | 地图标记主色 |
 | `--cst-marker-*-bg` / `-border` / `-glow` | 14% / 30% / 50% `color-mix(... transparent)` | 标记淡底 / 边框 / 光晕 |
 | `--cst-elevation-shadow-light` / `-dark` | `palette-shadow-light` / `-shadow-dark` | 投影原料 |
@@ -559,6 +559,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   **C35 `text-ink-touch`**（`audit-text-touch.js`）校验同行不同文本的字形墨迹不得紧贴（垂直重叠 ≥50% 且 ≥4px、水平间隙 0..3px，如表格相邻列粘连），
   **C36 `badge-covers-text`**（`audit-badge-covers-text.js`）校验小型角标胶囊底（宽 20..110 / 高 10..28）不得覆盖相邻文字墨迹（交集 ≥文字墨迹 8% 且文字中心在胶囊外），
   **C37 `content-under-dock`**（`audit-dock-overflow.js`）校验透明吸底输入栏（仅上边框、无填充、宽 ≥0.55W）上方的滚动内容不得越界穿越栏顶边（文字墨迹不被栏内宽控件完整包含、实心圆角气泡底边越过栏顶边均违规）；
+  **C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`）校验 6 个变量模式的 `text-accent-on-soft` 压 accent 淡底合成底 ≥4.5（头像占位 `accent-soft-bg` over `surface-subtle`、弹层选中项 `accent-soft` over `surface-panel`，最低 4.80）；
   前端 `check-soft-text-contrast.mjs`（`bun run check` → `check:ui-consistency`）静态拦截：tint 淡底同色字必须 on-soft、悬停淡底须配 hover on-soft、实底反白字必须 `text-text-on-accent` / `text-text-on-status`（禁 `content-inverse`）；
   **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
   输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；
@@ -665,7 +666,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 
 ---
 
-**状态色 on-soft 校验**：`python3 harmonyapp/scripts/check_status_parity.py` 断言 web `--cst-text-*-on-soft`（80% 语义色 + 20% text-primary）与鸿蒙 `ColorConfig.*OnSoft` 双端一致，且 3 主题×明暗×4 语义色对最差软底（含 danger /50）≥4.5；同时断言鸿蒙 `accentText` == web `--cst-palette-on-accent` 且 `accentText` 压实底 `accentBackground` ≥4.5；改状态色/新增语义色时与 `check:theme` 一起跑。
+**状态色 on-soft 校验**：`python3 harmonyapp/scripts/check_status_parity.py` 断言 web `--cst-text-*-on-soft`（80% 语义色 + 20% text-primary）与鸿蒙 `ColorConfig.*OnSoft` 双端一致，且 3 主题×明暗×4 语义色对最差软底（含 danger /50）≥4.5；同时断言鸿蒙 `accentText` == web `--cst-palette-on-accent` 且 `accentText` 压实底 `accentBackground` ≥4.5；`check-cross-platform-colors.mjs`（`bun run check:theme`，CI 生效）同时逐主题/明暗复算 accent on-soft 压 accent 淡底 over `surface-subtle`（头像占位）/ `surface-panel`（弹层选中项）≥4.5，`check_status_parity.py` 同步 12 项合成底断言；改状态色/新增语义色时与 `check:theme` 一起跑。
 
 ## 15. 已登记例外与平台适配
 

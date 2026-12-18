@@ -249,23 +249,25 @@
   --cst-palette-card-fallback-mid: #2C292A;
   --cst-palette-text: #EAE6DA;
   --cst-palette-text-muted: #B7B3A8;
-  /* accent 提亮（#D07763→#DF7F6A）：深色下原值压 accent 淡底仅 4.10（<4.5）；
-     提亮后压淡底 4.66，且深字压实底 5.54→6.29（双向都变好）。透明度派生同步改 RGB */
-  --cst-palette-accent-primary: #DF7F6A;
+  /* accent 提亮（#D07763→#DF7F6A→#E8967F）：#DF7F6A 时头像占位首字（on-soft 压
+     accent-soft@0.12 叠 surface-subtle）仅 4.40（<4.5）、弹层选中项（叠 surface-panel）4.19；
+     提亮到 #E8967F 后分别 4.98 / 4.80，且深字压实底 6.29→7.75（双向都变好）。
+     透明度派生同步改 RGB */
+  --cst-palette-accent-primary: #E8967F;
   --cst-palette-glow: rgba(0, 0, 0, 0);
   --cst-palette-shadow-light: rgba(255, 255, 255, 0.0);
   --cst-palette-shadow-dark: rgba(0, 0, 0, 0.60);
   --cst-palette-border: rgba(234, 230, 218, 0.16);
   --cst-palette-border-pressed: rgba(234, 230, 218, 0.28);
-  --cst-palette-accent-soft: rgba(223, 127, 106, 0.12);
-  --cst-palette-accent-soft-border: rgba(223, 127, 106, 0.30);
-  --cst-palette-hover: rgba(223, 127, 106, 0.18);
-  --cst-palette-active-hover: rgba(223, 127, 106, 0.24);
+  --cst-palette-accent-soft: rgba(232, 150, 127, 0.12);
+  --cst-palette-accent-soft-border: rgba(232, 150, 127, 0.30);
+  --cst-palette-hover: rgba(232, 150, 127, 0.18);
+  --cst-palette-active-hover: rgba(232, 150, 127, 0.24);
   --cst-palette-on-accent: #1F1512;
   --cst-palette-online: #82B297;
   --cst-palette-hot: #DE8496;
   --cst-palette-warning: #D6A54E;
-  --cst-palette-map-user: #DF7F6A;
+  --cst-palette-map-user: #E8967F;
   --cst-palette-map-group: #7FA88B;
   --cst-palette-map-moment: #C89B5A;
   --cst-palette-overlay-strong: rgba(0, 0, 0, 0.58);
