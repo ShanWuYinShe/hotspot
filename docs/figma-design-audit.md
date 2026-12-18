@@ -982,6 +982,17 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **验证**：扩展后红基线 **45 条**（11 条 token 漂移 + 34 条接线/残留；另补 Android M3 `surfaceContainer/High → panel` 映射断言）→ 改后 0；`bun run check` 全绿；`bun run check:theme` 42 项 + 控件表面接线 OK；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；Android `testDebugUnitTest` BUILD SUCCESSFUL（含新增 panel 断言）；22 条画布门禁全绿（`sheetsecondary` 0、`tokenparity` 136×6 0、`unboundcolor` 0、其余同 §八）；旧插件快照无变化（Figma 无画布改动）。
 - **Figma 同步结论**：本轮无需改画布/变量（Figma `Sheet/Bottom` 与 `Button/secondary` 已为 canonical，变量 C43 parity 0）；新增 C47 门禁锁住规范页组件绑定，基线 117 屏 / 22 条门禁。
 
+### 4.43 鸿蒙 surfaceIsland 对齐 Web/Figma/Android（vibrant_dark `#181E2B`）+ 语义表面断言扩至 60 项 · 2026-12-19 06:10
+
+- **问题**：鸿蒙 `AppThemePalette.surfaceIsland` 在 `AppThemeManager.buildPalette` 中动态派生（暗色主题统一 `mixOpaque(surfaceBackground, 0.94, textPrimary, 0.06)`）。逐模式复算发现唯一漂移在 **vibrant_dark**：现算 `#1F232F`（RGB 31,35,47），而 Web `vibrant.css:219` 硬编码 `--cst-surface-island: #181E2B`、Figma 变量 `surface-island` vibrant-dark `#181e2b`、Android `buildTokenModel()` semantic `surface-island = #181e2bff` 三端均一致；鸿蒙 64 处软岛背景（首页信息流 / 消息 / 设置 / 我的 / 瞬间 / 群组等）受影响。其余五模式公式结果与 Web 一致（light vibrant/inkwash 为 surface-primary@86% alpha，forest_light 92/8 `#E4E6E2`，forest_dark/inkwash_dark 94/6 `#232723/#2D3031`）。`surfaceIsland` 此前未被跨端语义表面门禁覆盖，`surfaceBackground` 与 `buttonSecondaryText` 亦未纳入。
+- **修复**：
+  - 鸿蒙 `ThemeConstants.ets` 的 `ColorConfig` 新增 `surfaceIsland: string`，六套色值显式化：vibrant_light `#DBFFFFFF`（86% alpha）、vibrant_dark `#181E2B`、forest_light `#E4E6E2`、forest_dark `#232723`、inkwash_light `#DBFBF9F3`（86% alpha）、inkwash_dark `#2D3031`（ArkTS `#AARRGGBB`，透明色与既有 `borderColor` 同格式）；
+  - `AppThemeManager.ets` 的 `surfaceIsland` 改为直接映射 `colors.surfaceIsland`，移除动态公式（避免暗色统一公式误算 vibrant_dark）；
+  - 门禁 `frontend/scripts/check-cross-platform-colors.mjs`：`checkHarmonySemanticSurfaces()` 由 7 字段 × 6 = 42 项扩展为 **10 字段 × 6 = 60 项**（新增 `surfaceIsland` / `surfaceBackground` / `buttonSecondaryText`），`surfaceIsland` 期望值直接取 `buildTokenModel().themes[theme][mode].semantic['surface-island']`（与 Android design-tokens / Tokens.kt 同源，避免硬编码，light vibrant/inkwash 含 86% alpha、vibrant_dark 固定 `#181e2bff`）；`checkCrossPlatformControlSurfaces()` 新增断言 `AppThemeManager` 必须映射 `surfaceIsland: colors.surfaceIsland` 且不得保留 `surfaceIsland: colors.isDarkTheme` 公式。
+- **门禁红基线**：扩展后运行报 **8 条**（6 条 `ColorConfig 缺少字段 surfaceIsland` + 2 条 `AppThemeManager` 映射/旧公式接线）→ 改后 0；`checkHarmonySemanticSurfaces` 60 项 + `checkCrossPlatformControlSurfaces` OK。
+- **Figma / Web / Android**：均已是 canonical，无需改代码/画布——Figma `surface-island` 变量与 C43 parity 锁定，Android `Tokens.Semantic.surfaceIsland` 生成值 `#181E2b`，Web `vibrant.css:219` 为源；旧插件快照无变化，22 条画布门禁基线（117 屏）不变。
+- **验证**：`bun run check` 全绿；`bun run check:theme` 60 项语义表面 + 接线 OK；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL（含 `ColorConfig` 新增字段与 `AppThemeManager` 改动）；对比度复核：vibrant_dark 新岛底 `#181E2B` 较旧 `#1F232F` 更暗，`textPrimary #F1F5F9` / `textSecondary #A3B1C4` 对比度进一步提升（≥7:1）；`hdc list targets` 为 `[Empty]`，端上渲染未验证（PR 附合成色板，非端上截图）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -1088,7 +1099,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
-| `frontend/scripts/check-cross-platform-colors.mjs` | Web ↔ 鸿蒙跨端色彩校验（palette 逐值 + 合成色 + 语义基础表面 `surfaceSubtle/surfaceElevated/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/sheetBackground` + 控件表面接线三端静态断言 + 三端主题预览断言；C45/C47 表面断言 42 项） |
+| `frontend/scripts/check-cross-platform-colors.mjs` | Web ↔ 鸿蒙跨端色彩校验（palette 逐值 + 合成色 + 语义基础表面 `surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground` + 控件表面接线三端静态断言 + 三端主题预览断言；C45/C47/C48 表面断言 60 项） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent / R4 `text-text-secondary` 禁叠半透明 opacity，仅 aria-hidden 装饰点豁免，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |

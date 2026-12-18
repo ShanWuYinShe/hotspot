@@ -664,7 +664,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 | 校验 | 脚本 | 覆盖范围 |
 |---|---|---|
 | 主题变量一致性 | `frontend/scripts/check-theme-parity.mjs` | vibrant / forest / inkwash × light/dark 的 `--cst-*` 变量集合必须一致；`semantic.css` 引用的 `--cst-palette-*` 必须在每个主题中定义 |
-| 跨端色彩 | `frontend/scripts/check-cross-platform-colors.mjs` | `themes/*.css --cst-palette-*` ↔ `ThemeConstants.ets ColorConfig` 逐值一致（3 主题 × 2 明暗 × 映射组）+ 主题 swatch + 语义基础表面 42 项（`surfaceSubtle` 92/8、`surfaceElevated` light primary / dark 86/14、`inputBackgroundColor`=surface-primary、`surfaceToggleOff`/`surfaceToggleThumb`/`sheetBackground`=surface-panel、`buttonSecondaryBackground`=surface-primary，C45/C47）+ 控件表面接线三端静态断言 + 三端主题预览语义断言 |
+| 跨端色彩 | `frontend/scripts/check-cross-platform-colors.mjs` | `themes/*.css --cst-palette-*` ↔ `ThemeConstants.ets ColorConfig` 逐值一致（3 主题 × 2 明暗 × 映射组）+ 主题 swatch + 语义基础表面 60 项（`surfaceSubtle` 92/8、`surfaceElevated` light primary / dark 86/14、`surfaceBackground`=surface-primary、`surfaceIsland`=Web `--cst-surface-island`（vibrant_dark 固定 `#181E2B`、dark forest/inkwash 94/6、light vibrant/inkwash 86% alpha）、`inputBackgroundColor`=surface-primary、`surfaceToggleOff`/`surfaceToggleThumb`/`sheetBackground`=surface-panel、`buttonSecondaryBackground`=surface-primary、`buttonSecondaryText`=text-primary，C45/C47/C48）+ 控件表面接线三端静态断言 + 三端主题预览语义断言 |
 | 跨端刻度 | `frontend/scripts/check-cross-platform-scale.mjs` | 字号 9 档（`--text-*` ↔ `FONT.SIZE`，含 lg+ Tailwind 默认档）+ 圆角 5 档 + 各档行高（`textLineHeight()`）逐值一致；单端加近邻档即拦截。已登记豁免：`FONT.SIZE.LG=16`（HarmonyOS 平台适配档） |
 | 类名有效性 | `frontend/scripts/check-utility-classes.mjs` | 源码消费的 token 类名必须已在 `@theme` 注册（含变体前缀与功能类白名单）；未注册的 utility 会静默失效 |
 | 跨端氛围画布 | `frontend/scripts/check-cross-platform-ambient.mjs` | web `--cst-ambient-*`（6 组合 × 12 字段）按 `color-mix` 公式预合成 ↔ 鸿蒙 `ThemeConstants.AMBIENT` 逐值一致 |
@@ -701,6 +701,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   设置页主题预览三色点（C44 统一口径，三端 + Figma 同值）：容器胶囊底四端统一为当前主题 `surface`@0.9 + `border`@0.4 发丝环（Web `bg-surface-primary/90 ring-border-default/40`；鸿蒙 `surfaceBackground@0.9 + borderColor@0.4`；Android `colors.surface@0.9 + colors.border@0.4`；Figma 用 `surface-primary` 节点 opacity 0.9 + 无填充描边环矩形 `border-default` 节点 opacity 0.4 / 1px INSIDE，C46 门禁校验）；三点固定目标档（vibrant 取 dark 档呈现「深空」，forest/inkwash 取 light 档）——
   首点目标 `palette-accent-primary`（vibrant `#5B9CF6` / forest `#39714F` / inkwash `#A63A2E`）、次点目标 `surface-subtle`@0.8（vibrant-dark `#242833` / forest-light `#E4E6E2` / inkwash-light `#EAE8E3`）、第三点目标 `palette-page-bg`@0.5（`#0B0E14 / #F6F7F3 / #F5F2EA`）。
   实现：Web 读作用域 palette 变量并用 `color-mix(palette-bg 92%, palette-text 8%)` 复算 surface-subtle（嵌套作用域语义变量不重解析）；鸿蒙 `SettingsThemeSegmentCard` 用 `getPaletteById` 固定目标档 + `mixOpaque(..., 0.92, ..., 0.08)`；Android `ThemeOptionCard` 用 `Tokens.Semantic` 目标档 `accentDefault / surfaceSubtle / surfacePage`；Figma 用 `palette-accent-primary / surface-subtle / palette-page-bg` 变量 + 节点级显式变量模式（`vibrant-dark / forest-light / inkwash-light`）。禁止字面 hex，由 `checkPreviewDerivation()`（`bun run check:theme`）与 C44 `unbound-color` 双端拦截。
+- 鸿蒙 `surfaceIsland` 已改为 `ColorConfig` 显式 token（C48）：六模式值 vibrant_light `#DBFFFFFF`（surface-primary@86%）、vibrant_dark `#181E2B`、forest_light `#E4E6E2`、forest_dark `#232723`、inkwash_light `#DBFBF9F3`（surface-primary@86%）、inkwash_dark `#2D3031`，与 Web `--cst-surface-island` / Figma `surface-island` / Android `surfaceIsland` 逐值一致（此前 vibrant_dark 按暗色统一 94/6 公式算成 `#1F232F`）；`AppThemeManager` 直接映射 `colors.surfaceIsland`，由 `checkHarmonySemanticSurfaces()` 60 项断言锁定。
 - 弹层与次级按钮表面已统一（C47 闭环 C45 登记）：`sheetBackground` 六模式 = surface-panel，鸿蒙 17 处 bindSheet 与拆件内层根节点（GroupDetail/GroupPage/GroupMemberListSheet/AnnouncementEditorSheet/GroupApplicationListSheet/ChatActionsSheet/MessageActionsSheet/DesktopLayout）、Android 4 处 `ModalBottomSheet` + M3 `surfaceContainer/surfaceContainerHigh`（`HotSpotColors.panel`，联动 AlertDialog/DropdownMenu/DatePickerDialog）、Web `Dialog.Content/SheetShell`、Figma `Sheet/Bottom` 四端一致；`buttonSecondaryBackground` = surface-primary，鸿蒙 `SystemButton secondary` 补 1px `borderColor` + 静态 `surfaceShadow`，`getSecondaryButtonStyle` 同步 `borderColor` + `surfaceShadow`，Web `button.svelte` / Android `SystemButton` / Figma `Button/secondary/{SM,MD,LG}` 同口径；未消费字段 `quickActionBackgroundColor` 与 `quickAction` 样式已移除。`floatingBorderColor` 等为平台派生字段。
 - `figma_neu` 主题：鸿蒙存量兼容项，非双端对齐目标。
 
@@ -937,7 +938,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 
 - registry：`--color-surface-island: var(--cst-surface-island)` → `bg-surface-island`。
 - 新增主题必须同时补 light/dark 两处，`check-theme-parity` 会校验变量集合。
-- 鸿蒙镜像：palette `surfaceIsland`（同 6 值），`ListGroup`/`SystemCard` 走同形态。
+- 鸿蒙镜像：`ColorConfig.surfaceIsland`（显式 6 值，C48：`#DBFFFFFF / #181E2B / #E4E6E2 / #232723 / #DBFBF9F3 / #2D3031`；`AppThemeManager` 直接映射 `colors.surfaceIsland`），`ListGroup`/`SystemCard` 走同形态。
 
 ### 19.3 页面级硬线
 

@@ -454,7 +454,7 @@ export class AppThemeVisuals {
     };
   }
 
-  /** 两色不透明混合（r3 surfaceIsland dark = color-mix(surface-primary 94%, text-primary 6%)） */
+  /** 两色不透明混合（派生软底文字 / 卡片色等；surfaceIsland 已改 ColorConfig 显式 token，C48） */
   static mixOpaque(hexA: string, ratioA: number, hexB: string, ratioB: number): string {
     const a: number[] = AppThemeVisuals.rgbOf(hexA);
     const b: number[] = AppThemeVisuals.rgbOf(hexB);
