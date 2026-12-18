@@ -896,6 +896,27 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
   - 顺带加固 C41 `translucent-text-contrast`：背景合成不再把 TEXT 字形填充盒当作背景层（本次全量文字探针中发现该潜在误判；当前仍 0 违规）。
 - **验证**：十八条画布门禁全绿（`inlinetext` 0；`translucenttext` 0；`consistency` `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1543 violations:0 warnings:0`；其余同 §八基线）；改前/改后截图对照（管理后台-审计 tabs、统计移动/桌面筛选与表头、附近群组分类胶囊、桌面举报卡 meta 行）确认同排文字基线齐平、无其他布局位移（移动统计表头 6 列收口重排见上）。
 
+### 4.38 Figma 颜色变量 ↔ 代码 token 全量对齐 + 新增 C43 门禁（audit-token-variable-parity.js）· 2026-12-19 03:57
+
+- **问题（全量变量比对）**：导出 `HotSpot Tokens` 集合全部 133 个 COLOR 变量 × 6 模式，与代码设计 token（`docs/design-kit/tokens/themes/*.json` 的 palette/semantic、`semantic.css` 的 field-ring 公式、`themes/*.css` 的 ambient-* 公式与语义映射）逐通道比对，发现：
+  - **51 个现有变量在 210 个模式取值上漂移**（theme-backed 126 + 映射变量 interactive-*/field-ring 20 + ambient-* 64），全部为自有值（无 alias），来自早期 Figma 近似色/透明混合换算残留：
+    - 半透明/描边/淡底类（差值 ≤5/255）：`accent-soft` `#2762b11a` vs token `rgba(43,94,178,0.10)`（`#2b5eb21a`）、`accent-border` / `accent-border-soft` / `accent-soft-bg`、`border` / `border-default` / `border-subtle` / `border-card-menu` / `field-border`（5 模式）、`border-nav-glass`、`status-{online,warning,danger}-{bg,border}`、`marker-*`、`surface-toggle-off`、`surface-cover-placeholder`、`interactive-{hover,active}{,-fill}`、`field-ring`、`palette-*` 镜像、`elevation-shadow-light` 等；
+    - `ambient-*` 12 个氛围变量中 10 个漂移 2–42/255，其中 `ambient-sun` 在 vibrant/inkwash 四模式为不透明白 `#ffffff`，CSS token 为 `transparent`；
+    - 4 个代码 token 在 Figma 中缺变量：`island-flight-bg` / `island-flight-border` / `island-flight-glow` / `shadow-accent-soft`；
+    - `surface-glass-badge`（`#ffffff2e` 白色 18%）为 Figma 专属微徽标玻璃白，无 CSS token 对应，列入 allowlist。
+  - C43 红基线（门禁实测）：`variables:136 checked:792 mismatchedVariables:51 missingVariables:4 violations:214 pass:false`（210 处值漂移 + 4 个缺失变量）。
+- **修复（画布变量）**：
+  - 在 `HotSpot Tokens` 新建 4 个 COLOR 变量（`island-flight-bg` / `island-flight-border` / `island-flight-glow` / `shadow-accent-soft`）并写入 6 模式精确 RGBA；
+  - 对 51 个漂移变量更新 210 处 + 新变量 24 处 = **55 个变量 / 234 个模式取值**（`setValueForMode` 精确 RGBA；读回 0 失败）；无布局/字号/结构改动，内容屏 13817 处变量绑定跟随变量更新，01 设计规范页 12 个 ambient 示例块同步。
+  - 同步更新旧插件快照 `docs/design-kit/figma-plugin/code.js` 的 `SPEC.variables` 至 137 项（131 项值更新 + 新增 `island-flight-*`/`shadow-accent-soft`/`surface-card-fallback` 共 5 项，保留 `surface-glass-badge`），避免未来运行旧插件把变量覆盖回旧值；`verify-figma-plugin.mjs` 通过（0 errors）。
+  - 效果：`accent-soft` 等小幅色差回归 token；`ambient-*` 与 Web/Harmony 同源；C38/C39 合成底对比度仍为 4.80 / 4.70（0 违规）；改前/改后首页亮/深截图像素差 0，后台举报桌面屏仅 4954/655360 像素出现均值 <0.01 的微小色差、无布局变化；01 页 12 个 ambient 色块按旧/新叠 `surface-page` 渲染核对，差异仅透明淡彩，`ambient-sun` 在 vibrant/inkwash 四模式按 token 变透明（forest 浅/深保持 5%/6% 暖色）。
+- **门禁**：新增生成器 `scripts/design-kit/gen-token-parity-gate.mjs`（`--check` 可校验生成物最新）与第 **19** 条画布门禁 **C43 `token-variable-parity`**（生成物 `scripts/design-kit/audit-token-variable-parity.js`，挂入 `run-design-audit-suite.sh`，33 KB / 生成物禁止手改）：
+  - 136 个期望变量 × 6 模式 = 816 项逐通道比对（容差 ≤1/255；双透明忽略 RGB）；
+  - 缺失变量、未纳入期望/allowlist 的 Figma 颜色变量均判违规；`surface-glass-badge` 为唯一 allowlist；
+  - 期望值 = 主题 palette/semantic + 语义映射（background→palette-bg、foreground→palette-text、destructive→status-danger、ring→accent-default、marker-*→palette-map-*、surface-card-fallback→surface-primary、interactive-*→palette-{hover,active-hover}）+ field-ring 22%/field-ring-danger 24% + CSS ambient-* 公式。
+  - 改后 `modes:6 variables:136 checked:816 mismatchedVariables:0 missingVariables:0 allowlisted:1 violations:0 pass:true`。
+- **验证**：19 条画布门禁全绿（`tokenparity` 0；`accenttint` min 4.80；`statustint` min 4.70；`consistency` `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1543 violations:0 warnings:0`；其余同 §八基线）；`node scripts/check-design-kit-tokens.mjs` OK；`gen-token-parity-gate.mjs --check` OK；无三端源码改动。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -998,7 +1019,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十八条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十九条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
@@ -1018,13 +1039,15 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-top-text-touch.js` | 只读巡检：屏顶文字被后绘圆角实底贴靠/覆盖（C40 `top-text-touch`；117 屏 / 1095 屏顶文字 / 388 形状，0 违规） |
 | `scripts/design-kit/audit-translucent-text-contrast.js` | 只读巡检：绑定 `text-secondary` 的半透明信息文字对比度（C41 `translucent-text-contrast`；117 屏 / 非标点半透明文本 0 / 评估 0，0 违规） |
 | `scripts/design-kit/audit-inline-text-baseline.js` | 只读巡检：同排标签/表头、相邻内联文字与单字头像首字垂直中心（C42 `inline-text-baseline`；117 屏 / 5169 可见单行文 / 854 同几何组 / 30 相邻对 / 74 头像首字，0 违规） |
+| `scripts/design-kit/gen-token-parity-gate.mjs` | 生成器：由主题 JSON + CSS 公式生成 C43 校验脚本（`--check` 校验最新） |
+| `scripts/design-kit/audit-token-variable-parity.js` | 只读巡检：Figma 颜色变量 ↔ 代码设计 token 全量一致性（C43 `token-variable-parity`；136 变量 × 6 模式 = 816 项，0 违规，allowlist 1 个） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-19 03:30 按当前画布直遍历刷新 · 117 屏 / 18 条门禁）
+## 八、回归基线（2026-12-19 03:59 按当前画布直遍历刷新 · 117 屏 / 19 条门禁）
 
-十八条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+十九条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
@@ -1046,12 +1069,13 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `audit-top-text-touch.js` | 117 屏 / 1095 屏顶文字 / 388 实心圆角矩形（C40 `top-text-touch`） | **0** | — | ✅ |
 | `audit-translucent-text-contrast.js` | 117 屏 / 绑定 `text-secondary` 半透明信息文本 0（C41 `translucent-text-contrast`） | **0** | — | ✅ |
 | `audit-inline-text-baseline.js` | 117 屏 / 5169 可见单行文 / 854 同几何组 / 30 相邻对 / 74 头像首字（C42 `inline-text-baseline`） | **0** | — | ✅ |
+| `audit-token-variable-parity.js` | HotSpot Tokens 136 变量 × 6 模式 = 816 项（C43 `token-variable-parity`，allowlist 1） | **0** | — | ✅ |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）；**C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`，独立门禁）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px，排除纯标点、多行、被后绘层遮挡与上下叠行文字）。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）；**C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`，独立门禁）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px，排除纯标点、多行、被后绘层遮挡与上下叠行文字）；**C43 `token-variable-parity`**（`audit-token-variable-parity.js`，独立门禁）校验 Figma 颜色变量 ↔ 代码设计 token 全量一致（136 变量 × 6 模式，±1/255 容差，缺失/未映射判违规，allowlist `surface-glass-badge`）。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十八条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十九条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"
