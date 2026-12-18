@@ -3421,20 +3421,21 @@ async function buildComponents(page, startY) {
   await addText(card, { x: 14, y: 232, w: 210, h: 20, text: '云龙湖的落日把水面染成金色', size: 14, weight: 600, color: 'text-primary' });
   await addText(card, { x: 14, y: 260, w: 210, h: 18, text: '#云龙湖 · 云龙湖东岸', size: 11, weight: 400, color: 'text-secondary' });
   y += 330;
-  var dock = await makeComponent(page, 'Navigation/Dock', 360, 64, 0, y);
-  simpleRect(dock, 0, 0, 360, 64, 'surface-island', 28, 'border-default');
+  var dock = await makeComponent(page, 'Navigation/Dock', 360, 60, 0, y);
+  simpleRect(dock, 0, 0, 360, 60, 'surface-island', 20, 'border-default');
   var labels = ['首页', '附近', '发布', '消息', '我的'];
   for (var di = 0; di < labels.length; di++) {
     var dx = 24 + di * 74;
     if (di === 2) {
       var fab = figma.createEllipse(); dock.appendChild(fab);
-      fab.x = dx; fab.y = 8; fab.resize(48, 48);
+      fab.x = dx; fab.y = 6; fab.resize(48, 48);
       fab.fills = [solidPaint('accent-default', 1)];
-      await addText(dock, { x: dx, y: 20, w: 48, h: 24, text: '+', size: 20, weight: 400, align: 'center', color: 'text-on-accent' });
+      await addText(dock, { x: dx, y: 18, w: 48, h: 24, text: '+', size: 20, weight: 400, align: 'center', color: 'text-on-accent' });
     } else {
-      await addText(dock, { x: dx, y: 24, w: 40, h: 16, text: labels[di], size: 10, weight: 500, align: 'center', color: di === 0 ? 'accent-default' : 'text-secondary' });
+      await addText(dock, { x: dx, y: 22, w: 40, h: 16, text: labels[di], size: 10, weight: 500, align: 'center', color: di === 0 ? 'accent-default' : 'text-secondary' });
     }
   }
+  simpleRect(dock, 37, 46, 14, 3, 'accent-default', 999);
   y += 110;
   var sheet = await makeComponent(page, 'Sheet/Bottom', 360, 220, 0, y);
   simpleRect(sheet, 0, 0, 360, 220, 'surface-panel', [28, 28, 0, 0]);

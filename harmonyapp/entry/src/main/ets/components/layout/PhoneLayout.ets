@@ -443,14 +443,14 @@ export struct PhoneLayout {
       .alignItems(VerticalAlign.Center)
       .padding({ left: DesignConstants.SPACING.SM2, right: DesignConstants.SPACING.SM2 })
       .borderRadius(DesignConstants.SHAPE.CARD)
-      .backgroundColor(AppThemeVisuals.withAlpha(this.getPalette().tabBarBackground, 0.95))
+      .backgroundColor(AppThemeVisuals.withAlphaFactor(this.getPalette().surfaceIsland, 0.95))
       // 胶囊内部空白（图标之间）也吞掉触摸，避免透出卡片
       .onClick(() => {})
       .onTouch((event: TouchEvent) => { event.stopPropagation(); })
       .backgroundBlurStyle(BlurStyle.Thick, {
         colorMode: this.getPalette().isDarkTheme ? ThemeColorMode.DARK : ThemeColorMode.LIGHT
       })
-      .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getPalette().floatingBorderColor })
+      .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: AppThemeVisuals.withAlphaFactor(this.getPalette().borderColor, 0.7) })
       .shadow(this.getPalette().elevatedShadow)
     }
     .width('100%')
@@ -538,14 +538,14 @@ export struct PhoneLayout {
       .justifyContent(FlexAlign.SpaceAround)
       .padding({ left: DesignConstants.SPACING.MD, right: DesignConstants.SPACING.MD })
       .borderRadius(DesignConstants.SHAPE.CARD)
-      .backgroundColor(AppThemeVisuals.withAlpha(this.getPalette().tabBarBackground, 0.94))
+      .backgroundColor(AppThemeVisuals.withAlphaFactor(this.getPalette().surfaceIsland, 0.95))
       .onClick(() => {})
       .onTouch((event: TouchEvent) => { event.stopPropagation(); })
       // 平板悬浮 Dock：Medium 档毛玻璃（对齐前端 tablet dock --cst-blur-lg）
       .backgroundBlurStyle(BlurStyle.Thick, {
         colorMode: this.getPalette().isDarkTheme ? ThemeColorMode.DARK : ThemeColorMode.LIGHT
       })
-      .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getPalette().floatingBorderColor })
+      .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: AppThemeVisuals.withAlphaFactor(this.getPalette().borderColor, 0.7) })
       .shadow(this.getPalette().elevatedShadow)
     }
     .width('100%')
@@ -559,7 +559,7 @@ export struct PhoneLayout {
       Stack({ alignContent: Alignment.TopEnd }) {
         LucideIcon({
           icon: TAB_ITEMS[index].icon,
-          iconSize: DesignConstants.COMPONENT.ICON_SIZE_SM,
+          iconSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
           paletteRole: this.currentTabIndex === index ? 'tabActive' : 'tabInactive'
         })
         // 消息 tab 未读角标，与手机端 TabBarBuilder 一致
@@ -575,18 +575,25 @@ export struct PhoneLayout {
             : this.getPalette().tabBarInactive
         )
         .fontWeight(
-          this.currentTabIndex === index ? DesignConstants.FONT.WEIGHT.MEDIUM : DesignConstants.FONT.WEIGHT.REGULAR
+          this.currentTabIndex === index ? DesignConstants.FONT.WEIGHT.SEMIBOLD : DesignConstants.FONT.WEIGHT.MEDIUM
         )
         .margin({ top: DesignConstants.SPACING.HALF })
+
+      // 对齐 Web NavTab：底部 14×3 水平微胶囊指示条（占位常驻，仅淡入/缩放，去除选中态方形底贴片）
+      Column()
+        .width(DesignConstants.SPACING.MD3)
+        .height(DesignConstants.SPACING.THREE)
+        .borderRadius(DesignConstants.RADIUS.FULL)
+        .backgroundColor(this.getPalette().accentBackground)
+        .opacity(this.currentTabIndex === index ? 1 : 0)
+        .scale(this.currentTabIndex === index ? { x: 1, y: 1 } : { x: 0.5, y: 0.5 })
+        .animation({
+          duration: DesignConstants.ANIMATION.DURATION_FAST,
+          curve: DesignConstants.ANIMATION.CURVE_EASE_OUT
+        })
     }
     .width(DesignConstants.LAYOUT.LABEL_WIDTH)
     .padding({ top: DesignConstants.SPACING.XS, bottom: DesignConstants.SPACING.XS })
-    .borderRadius(DesignConstants.RADIUS.LG)
-    .backgroundColor(
-      this.currentTabIndex === index
-        ? this.getPalette().tabBarActiveBackground
-        : DesignConstants.COLOR.TRANSPARENT
-    )
     // 按压差异：选中 tab 按压不缩放（accent 底已表达选中），未选中按压缩放预览
     .scale(
       this.pressedTabIndex === index && this.currentTabIndex !== index

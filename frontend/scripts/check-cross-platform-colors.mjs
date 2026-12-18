@@ -555,6 +555,7 @@ function checkCrossPlatformControlSurfaces() {
 	const harmonyVisuals = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/core/theme/AppThemeVisuals.ets'), 'utf8');
 	for (const [label, text] of [['ThemeConstants.ets', harmonyTheme], ['AppThemeTypes.ets', harmonyTypes], ['AppThemeManager.ets', harmonyManager], ['AppThemeVisuals.ets', harmonyVisuals]]) {
 		mustExclude('鸿蒙 ' + label, text, 'quickActionBackgroundColor');
+		mustExclude('鸿蒙 ' + label, text, 'tabBarBackground');
 	}
 	mustExclude('鸿蒙 AppThemeVisuals.ets', harmonyVisuals, 'quickAction: {');
 	if (!harmonyManager.includes('surfaceIsland: colors.surfaceIsland')) problems.push('鸿蒙 AppThemeManager.ets surfaceIsland 须映射 colors.surfaceIsland（ColorConfig 显式 token）');
@@ -565,6 +566,31 @@ function checkCrossPlatformControlSurfaces() {
 	if (!secondaryStyleBlock || !secondaryStyleBlock.includes('borderColor: palette.borderColor') || !secondaryStyleBlock.includes('shadow: palette.surfaceShadow') || !secondaryStyleBlock.includes('buttonSecondaryBackground')) {
 		problems.push('鸿蒙 AppThemeVisuals.getSecondaryButtonStyle 须使用 borderColor + surfaceShadow + buttonSecondaryBackground');
 	}
+	const tabStyleStart = harmonyVisuals.indexOf('static getTabBarVisualStyle');
+	const tabStyleEnd = tabStyleStart >= 0 ? harmonyVisuals.indexOf('static getThemePreviewStyle', tabStyleStart) : -1;
+	const tabStyleBlock = tabStyleStart >= 0 ? harmonyVisuals.slice(tabStyleStart, tabStyleEnd > tabStyleStart ? tabStyleEnd : undefined) : '';
+	if (!tabStyleBlock || !tabStyleBlock.includes('backgroundColor: palette.surfaceIsland') || !tabStyleBlock.includes('borderColor: AppThemeVisuals.withAlphaFactor(palette.borderColor, 0.7)') || !tabStyleBlock.includes('activeBackgroundColor: palette.accentBackground')) {
+		problems.push('鸿蒙 AppThemeVisuals.getTabBarVisualStyle 须使用 backgroundColor: palette.surfaceIsland / borderColor: withAlphaFactor(palette.borderColor, 0.7) / activeBackgroundColor: palette.accentBackground');
+	}
+	if (!harmonyVisuals.includes('static withAlphaFactor(') || !harmonyVisuals.includes('baseAlpha * factor')) {
+		problems.push('鸿蒙 AppThemeVisuals 须提供 withAlphaFactor(hex, factor) 乘算 alpha（对齐 Web bg-surface-island/95 复合 alpha）');
+	}
+	const phoneLayout = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/layout/PhoneLayout.ets'), 'utf8');
+	if ((phoneLayout.match(/AppThemeVisuals\.withAlphaFactor\(this\.getPalette\(\)\.surfaceIsland, 0\.95\)/g) || []).length < 2) {
+		problems.push('鸿蒙 PhoneLayout.ets 手机/平板 Dock 背景须使用 withAlphaFactor(this.getPalette().surfaceIsland, 0.95)（对齐 Web bg-surface-island/95）');
+	}
+	mustExclude('鸿蒙 PhoneLayout.ets', phoneLayout, 'tabBarBackground');
+	mustExclude('鸿蒙 PhoneLayout.ets', phoneLayout, 'floatingBorderColor');
+	mustExclude('鸿蒙 PhoneLayout.ets', phoneLayout, 'tabBarActiveBackground');
+	if ((phoneLayout.match(/\.border\(\{ width: DesignConstants\.BORDER_WIDTH\.HAIRLINE, color: AppThemeVisuals\.withAlphaFactor\(this\.getPalette\(\)\.borderColor, 0\.7\) \}\)/g) || []).length < 2) {
+		problems.push('鸿蒙 PhoneLayout.ets 手机/平板 Dock 描边须使用 withAlphaFactor(borderColor, 0.7)（对齐 Web/Android border-default/70）');
+	}
+	const floatingTabStart = phoneLayout.indexOf('@Builder FloatingTabItem(');
+	const floatingFabStart = floatingTabStart >= 0 ? phoneLayout.indexOf('@Builder FloatingFab()', floatingTabStart) : -1;
+	const floatingTabBlock = floatingTabStart >= 0 ? phoneLayout.slice(floatingTabStart, floatingFabStart > floatingTabStart ? floatingFabStart : undefined) : '';
+	if (!floatingTabBlock || !floatingTabBlock.includes('ICON_SIZE_MD') || !floatingTabBlock.includes('SEMIBOLD') || !floatingTabBlock.includes('RADIUS.FULL') || !floatingTabBlock.includes('accentBackground')) {
+		problems.push('鸿蒙 PhoneLayout.FloatingTabItem 选中态须对齐 Web NavTab（ICON_SIZE_MD + SEMIBOLD + 14×3 accentBackground 指示条）');
+	}
 	// Android
 	const androidTheme = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/theme/Theme.kt'), 'utf8');
 	if (!androidTheme.includes('val panel: Color') || !androidTheme.includes('panel = s.surfacePanel')) {
@@ -573,6 +599,9 @@ function checkCrossPlatformControlSurfaces() {
 	if (!androidTheme.includes('surfaceContainer = colors.panel') || !androidTheme.includes('surfaceContainerHigh = colors.panel')) {
 		problems.push('Android Theme.kt buildColorScheme 的 surfaceContainer / surfaceContainerHigh 须映射 colors.panel（AlertDialog/DropdownMenu 对齐 Web surface-panel）');
 	}
+	const bottomNav = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/BottomNav.kt'), 'utf8');
+	mustInclude('Android BottomNav.kt', bottomNav, 'colors.island.copy(alpha = colors.island.alpha * 0.95f)');
+	mustInclude('Android BottomNav.kt', bottomNav, 'colors.border.copy(alpha = colors.border.alpha * 0.7f)');
 	const androidSheets = [
 		['AdminAuditScreen.kt', 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminAuditScreen.kt'],
 		['MomentDetailScreen.kt', 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MomentDetailScreen.kt'],

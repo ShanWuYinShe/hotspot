@@ -34,7 +34,6 @@ export interface ColorConfig {
   /** Toggle 关闭轨道 / 滑块（对齐 web --cst-surface-toggle-off / -thumb，C45） */
   surfaceToggleOff: string;
   surfaceToggleThumb: string;
-  tabBarBackground: string;
   tabBarInactive: string;
   tabBarActiveBackground: string;
   isDarkTheme: boolean;
@@ -296,7 +295,6 @@ export class ThemeConstants {
     inputBackgroundColor: '#F6F7F3',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#F6F7F3',
-    tabBarBackground: '#F9F9F5',
     tabBarInactive: '#354B3D',
     tabBarActiveBackground: '#DEE7DF',
     isDarkTheme: false,
@@ -355,7 +353,6 @@ export class ThemeConstants {
     inputBackgroundColor: '#161A16',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#2B302B',
-    tabBarBackground: '#161A16',
     tabBarInactive: '#B7CDBD',
     tabBarActiveBackground: '#1E2E23',
     isDarkTheme: true,
@@ -420,7 +417,6 @@ export class ThemeConstants {
     inputBackgroundColor: '#FFFFFF',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#FFFFFF',
-    tabBarBackground: '#F7FAFF',
     tabBarInactive: '#47586F',
     tabBarActiveBackground: '#D6E0F0',
     isDarkTheme: false,
@@ -480,7 +476,6 @@ export class ThemeConstants {
     inputBackgroundColor: '#121622',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#282C38',
-    tabBarBackground: '#0B0E14',
     tabBarInactive: '#A3B1C4',
     tabBarActiveBackground: '#152031',
     isDarkTheme: true,
@@ -540,7 +535,6 @@ export class ThemeConstants {
     inputBackgroundColor: '#FBF9F3',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#FBF9F3',
-    tabBarBackground: '#FAF8F2',
     tabBarInactive: '#6E6A60',
     // tabBarActiveBackground = accent @ 0.13 预合成到 #F5F2EA（跨端校验直比）
     tabBarActiveBackground: '#EBDAD2',
@@ -601,7 +595,6 @@ export class ThemeConstants {
     inputBackgroundColor: '#212426',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#353738',
-    tabBarBackground: '#181A1C',
     tabBarInactive: '#B7B3A8',
     // tabBarActiveBackground = accent @ 0.13 预合成到 #181A1C（跨端校验直比）
     tabBarActiveBackground: '#332A29',

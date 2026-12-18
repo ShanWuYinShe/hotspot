@@ -125,7 +125,6 @@ function buildPalette(
     buttonSecondaryText: colors.buttonSecondaryText,
     primaryButtonBorderColor: colors.primaryButtonBorderColor,
     inputBackgroundColor: colors.inputBackgroundColor,
-    tabBarBackground: colors.tabBarBackground,
     tabBarInactive: colors.tabBarInactive,
     tabBarActiveBackground: colors.tabBarActiveBackground,
     surfaceShadow: shadows.surface,

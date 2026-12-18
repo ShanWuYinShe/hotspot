@@ -342,9 +342,9 @@ export class AppThemeVisuals {
     }
     const palette = AppThemeVisuals.getPalette(themeId);
     const style: ThemeTabBarVisualStyle = {
-      backgroundColor: palette.tabBarBackground,
-      activeBackgroundColor: palette.tabBarActiveBackground,
-      borderColor: palette.floatingBorderColor,
+      backgroundColor: palette.surfaceIsland,
+      activeBackgroundColor: palette.accentBackground,
+      borderColor: AppThemeVisuals.withAlphaFactor(palette.borderColor, 0.7),
       borderWidth: 1,
       shadow: palette.tabBarShadow,
       height: palette.visuals.metrics.tabBarHeight,
@@ -489,5 +489,14 @@ export class AppThemeVisuals {
     // ArkUI 回退黑色（浅色主题下卡片出现硬黑描边）。8 位时替换原 alpha、保留 RGB。
     const body: string = raw.length === 8 ? raw.slice(2) : raw;
     return '#' + aHex + body;
+  }
+
+  /** 保留 token 自身 alpha 并乘算因子（对齐 Web bg-surface-island/95 的复合 alpha，例如 #DBFFFFFF × 0.95 → #D0FFFFFF） */
+  static withAlphaFactor(hex: string, factor: number): string {
+    const raw: string = hex.startsWith('#') ? hex.slice(1) : hex;
+    const baseAlpha: number = raw.length === 8 ? parseInt(raw.slice(0, 2), 16) : 255;
+    const alpha: number = Math.round(Math.max(0, Math.min(255, baseAlpha * factor)));
+    const body: string = raw.length === 8 ? raw.slice(2) : raw;
+    return '#' + AppThemeVisuals.hex2(alpha) + body;
   }
 }
