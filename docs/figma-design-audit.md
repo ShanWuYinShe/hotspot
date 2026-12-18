@@ -874,6 +874,28 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
   - Web lint `frontend/scripts/check-soft-text-contrast.mjs` 新增 **R4 `secondary-text-not-translucent`**：文本标签上的 `text-text-secondary` 不得与非条件 `opacity-{faint,subtle,muted,dim,soft,emphasis}` 同串（仅 `aria-hidden` 装饰点与图标组件豁免），已挂 `bun run check` 并用临时探针验证拦截与放行。
 - **验证**：`bun run check` 全绿（svelte-check 0 errors / 1 warning、eslint、10 项跨端一致性、UI 一致性 17 条、对比度 token lint）；`python3 harmonyapp/scripts/check_status_parity.py` PASS；`node scripts/check-design-kit-tokens.mjs` OK；`node scripts/design-tokens/gen-android.mjs --check` OK；十七条画布门禁全绿（translucenttext `pages:3 screens:117 translucentTexts:0 evaluated:0 violations:0 pass:true`；consistency `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1543 violations:0 warnings:0`，因 6 个原半透明文本变为不透明进入实底对比度校验全部通过；其余同 §八基线）；不限变量绑定的全库半透明文字探针确认 117 个可见半透明 TEXT 中仅剩 26 个装饰标点（`·`/`/`）与 91 个压图层（IMAGE 底跳过），无其他信息文字半透明；鸿蒙/Android 宽窗口扫描（textSecondary ±20 行）全部候选均为图标、装饰点、加载淡入/选中/禁用态或相邻元素透明度，无同类信息文字需改；改前/改后截图对照（桌面首页侧栏分组、我的举报列表收尾、编辑资料计数、亮/暗首页无图降级卡地点）确认信息文字更深更清晰、排版与其余样式无变化。
 
+### 4.37 同排标签/内联文字垂直基线错位修复 + 新增 C42 门禁（audit-inline-text-baseline.js）· 2026-12-19 03:20
+
+- **问题（渲染墨迹探针）**：全库按 `absoluteRenderBounds`（真实字形渲染范围）检测同一视觉行文字，发现多处同排标签/表头/内联 meta 混用 `textAlignVertical`（TOP/CENTER），字形垂直中心相差 5.5–10.2px，C42 红基线 **27 条违例 / 25 屏**（26 组同几何标签 + 1 对相邻内联文字）：
+  - 管理后台模块 tabs 18 组（移动/平板，如审计/配置/公告行与筛选行）；
+  - 「维度」筛选行 3 组（统计移动/平板/桌面：国家 TOP vs 大区/城市/城区/街区 CENTER，6px）；
+  - 统计表头 1 组（统计移动：# / 合计 TOP vs 网格中心/用户/群组/动态 CENTER，10.2px）；
+  - 附近群组/附近的人分类胶囊 4 组（移动/平板：阅读/健身 TOP vs 全部…美食 CENTER，6px）；
+  - 桌面管理后台-举报卡片底部 meta 行 1 对：「举报人 舟迟」TOP 与「· 有备注」CENTER 相差 9.2px（同卡左列「举报人 木樨」已按 32px 行中线 y794.4 摆放）。
+  旧主巡检 `audit-figma-design.js` 仅剩的 1 条 `tab-row-baseline` 违例正是桌面举报行；其余屏经探针确认已被既有门禁覆盖。
+- **头像首字补查（C42 第 3 子规则）**：可见单字头像首字探针发现 2 处偏离圆心：附近的人移动端 `1299:3326` / `1299:3338`「游」（44px 圆内 fs20 TOP）偏离圆心 −8.7px；其余可见单字首字（共 74 个）偏差均 ≤1.6px（附近群组 64px 圆「可」1.6px 属字形光学中心余量，在 2px 阈值内）。
+- **三端实现依据（均居中，无需改码）**：Web `TabBar.svelte` 各 variant 按钮 `flex items-center justify-center`（后台模块 tabs、统计筛选、附近分类均复用 TabBar），后台举报卡 meta 行 `flex items-center`，表格 `TH_BASE` 配合单元格默认垂直居中；鸿蒙 `TabsPillGroup.ets` 内层 Row `justifyContent(Center) / alignItems(VerticalAlign.Center)` 且胶囊固定高度居中；Android `NearbyFilterChips` 为 28dp Box `contentAlignment = Alignment.Center`、`AdminReportsScreen` 行使用 `Alignment.CenterVertically`。设计稿偏移为抓取/生成后处理只部分居中的残留。
+- **修复（画布）**：26 个同几何标签组共 **206 个文本节点** `textAlignVertical` 统一为 **CENTER**（其中 92 个原为 TOP 产生真实位移，114 个原本已 CENTER 仅统一属性；读回 0 失败）；桌面举报卡片 `1303:11373` y 785.7→**794.4** 并将 `textAlignVertical` 置 CENTER（墨迹中心 793.5→**802.2**，与 `裁决` 802.2 / `· 有备注` 802.7 / 左列 `举报人 木樨` 801.9 齐平）；另把 3 个被照片 IMAGE 层遮挡的回退首字「禾」（`1302:8604` / `1302:8619` / `1303:17141`）一并统一 CENTER（不影响可见渲染）；附近的人移动端 2 个头像首字 `1299:3326` / `1299:3338`「游」TOP→CENTER（墨迹中心 9974.1→9981.9，距圆心 9982.8 由 −8.7px 收至 −0.9px）。
+- **同轮连带修复（移动统计表头列宽/位置）**：垂直居中后 C34 命中 1 条新墨迹重叠——移动端统计表头「合计」文本盒比其单元格左移 17.3px（盒 x340.4 vs 单元格 x357.7）、单元格宽仅 24px 且右缘超出卡片 8px，居中后与「动态」横向重叠（ratio 0.69）。按 6 列总宽 358 落在卡片内重排：网格中心列宽 138.5→100.9、合计列宽 24→54，用户/群组/动态/合计单元格与文本依次左移（相对屏幕 x 194.3/249.7/303.7/357.7 → 156.7/212.0/266.0/320.0）；改后 6 列文字墨迹间距 32–34px、合计字形 x352.4..373.6 完整落在卡片内，无重叠/裁切。
+- **门禁**：新增第 18 条画布门禁 **C42 `inline-text-baseline`**（`scripts/design-kit/audit-inline-text-baseline.js`，挂入 `run-design-audit-suite.sh`）：
+  - 同几何标签组（同 y ±1 / 同高 ±1 / 同字号）→ 组内墨迹垂直中心离差 >2px 判违规；
+  - 相邻内联文字对（同字号、墨迹水平间距 −2..44px、垂直中心距 ≤16px）→ 中心差 >2px 判违规；
+  - 单字头像首字（汉字/字母，74 个可见）：墨迹中心与所属圆形头像圆心 |dy| >2px 判违规；
+  - 排除纯标点分隔符、多行文本（墨迹高 >1.35×行高）、被后绘 SOLID/IMAGE/GRADIENT 层遮挡（尊重祖先 `clipsContent`）的文字、上下叠行文字（盒纵向间隙 ≤4px 且同 x）。
+  - 红基线 27 条 / 25 屏 + 头像首字 2 条 → 改后 `pages:3 screens:117 texts:5169 groups:854 pairs:30 initials:74 violations:0 pass:true`；同几何行组探针 29 → 0 组；旧主巡检违规 0 / 警告 0（原 1 条 `tab-row-baseline` 清零）。
+  - 顺带加固 C41 `translucent-text-contrast`：背景合成不再把 TEXT 字形填充盒当作背景层（本次全量文字探针中发现该潜在误判；当前仍 0 违规）。
+- **验证**：十八条画布门禁全绿（`inlinetext` 0；`translucenttext` 0；`consistency` `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1543 violations:0 warnings:0`；其余同 §八基线）；改前/改后截图对照（管理后台-审计 tabs、统计移动/桌面筛选与表头、附近群组分类胶囊、桌面举报卡 meta 行）确认同排文字基线齐平、无其他布局位移（移动统计表头 6 列收口重排见上）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -976,7 +998,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十七条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十八条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
@@ -995,13 +1017,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-status-tint-contrast.js` | 只读巡检：status 淡底 on-soft 合成底对比度（C39 `status-tint-contrast`；6 模式 × 3 状态色 × 2 表面 × 全量/50 档 = 72 项，0 违规，最低 4.70:1） |
 | `scripts/design-kit/audit-top-text-touch.js` | 只读巡检：屏顶文字被后绘圆角实底贴靠/覆盖（C40 `top-text-touch`；117 屏 / 1095 屏顶文字 / 388 形状，0 违规） |
 | `scripts/design-kit/audit-translucent-text-contrast.js` | 只读巡检：绑定 `text-secondary` 的半透明信息文字对比度（C41 `translucent-text-contrast`；117 屏 / 非标点半透明文本 0 / 评估 0，0 违规） |
+| `scripts/design-kit/audit-inline-text-baseline.js` | 只读巡检：同排标签/表头、相邻内联文字与单字头像首字垂直中心（C42 `inline-text-baseline`；117 屏 / 5169 可见单行文 / 854 同几何组 / 30 相邻对 / 74 头像首字，0 违规） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-19 02:43 按当前画布直遍历刷新 · 117 屏 / 17 条门禁）
+## 八、回归基线（2026-12-19 03:30 按当前画布直遍历刷新 · 117 屏 / 18 条门禁）
 
-十七条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+十八条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
@@ -1022,12 +1045,13 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `audit-status-tint-contrast.js` | HotSpot Tokens 6 模式 × 3 状态色 × 2 表面 × 全量/50 档 = 72 项（C39 `status-tint-contrast`） | **0** | — | ✅（最低 4.70:1） |
 | `audit-top-text-touch.js` | 117 屏 / 1095 屏顶文字 / 388 实心圆角矩形（C40 `top-text-touch`） | **0** | — | ✅ |
 | `audit-translucent-text-contrast.js` | 117 屏 / 绑定 `text-secondary` 半透明信息文本 0（C41 `translucent-text-contrast`） | **0** | — | ✅ |
+| `audit-inline-text-baseline.js` | 117 屏 / 5169 可见单行文 / 854 同几何组 / 30 相邻对 / 74 头像首字（C42 `inline-text-baseline`） | **0** | — | ✅ |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）；**C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`，独立门禁）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px，排除纯标点、多行、被后绘层遮挡与上下叠行文字）。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十七条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十八条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"

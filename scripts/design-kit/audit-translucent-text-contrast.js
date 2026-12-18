@@ -75,7 +75,8 @@ for (const page of pages) {
       if (b) {
         const rx = b.x - s.x, ry = b.y - s.y, w = b.width, h = b.height;
         if (rx + w > 0 && rx < s.width && ry + h > 0 && ry < s.height) {
-          const fills = Array.isArray(n.fills) ? n.fills : [];
+          // TEXT 的字形填充不是矩形背景层，不计入合成底（只取容器/形状填充）
+          const fills = n.type === 'TEXT' ? [] : (Array.isArray(n.fills) ? n.fills : []);
           for (const f of fills) {
             if (!f || f.visible === false) continue;
             if (f.type === 'SOLID') {
