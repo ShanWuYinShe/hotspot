@@ -3545,3 +3545,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：新增独立只读脚本 `scripts/design-kit/audit-badge-covers-text.js`（C36 `badge-covers-text`），挂入 `run-design-audit-suite.sh` 成为第 12 条门禁；修复前基线命中 4 条 → 修复后 0（117 屏 / 5660 墨迹文本 / 568 小胶囊）。
 - **验证**：十二条门禁全绿（badgecover 0；texttouch 5660 0；textoverlap 5660 0；copy 5665 0；consistency `texts:5665 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0`；badge 458/8789 0、chip 458/5473 0、layers 4659 0、scrim 152/119 0、orphan 204 头像 0、sliver 5665 0、blankavatar 368 0）；改前/改后截图对照（浅色两卡 + 深色）。
 - **残留**：胶囊-压字宽口径探针另命中移动私聊 `1299:2568` / 平板群聊 `1302:7985` 时间戳被吸底输入栏部分遮挡（滚动吸底叠加类，另案）；桌面瞬间详情 `1303:16508`/`1555:1291` 为评论栏白底后方隐藏文本，非可见缺陷。
+
+## 清理会话屏消息被吸底输入栏裁切溢出 + 新增第 13 条门禁 C37 content-under-dock · 2026-12-19 00:28
+
+- **问题**：6 张会话屏（移动/平板/桌面 × 私聊/群聊）的消息列表被底部透明输入栏（border-t 无填充）顶边裁切后仍溢出：移动私聊末条气泡越界 10px、时间 08:00 被边框横切并被 + 圆钮压住；移动群聊越界 16px；平板群聊越界 20px（01:00 · 已编辑落在输入栏区）；平板私聊越界 7px；桌面群聊越界 38px（正文被从字形中部横切）；桌面私聊图片时间 05:00 越入栏区。另：桌面群聊顶部蓝色气泡残片 1303:15990（仅 ✓✓ 01:58）、桌面私聊顶部首条空气泡 1303:16226（缺正文且压住页头头像/离线）。
+- **Web/三端依据**：Web ChatMessageList `overflow-y-auto` + `justify-end gap-2 pb-4`；Android `LazyColumn weight(1f)` + `Spacing.md`；鸿蒙 `List layoutWeight(1)` + `SPACING.MD`，均裁切在输入栏上方并留 16px。三端无需改码。
+- **修复**：删除 29 个被裁切/残片节点（各屏末条消息簇含悬空日期 pill 与发送者名 + 桌面两处顶部残片）；桌面私聊图片消息 `1303:16248` y 496→470、时间 `1303:16258` y 820→794（底边 805 = 821 − 16）；改后 6 屏底部留白 16–103px。
+- **门禁**：新增独立只读脚本 `scripts/design-kit/audit-dock-overflow.js`（C37 `content-under-dock`），挂入 `run-design-audit-suite.sh` 成为第 13 条门禁；修复前基线 12 条（5 气泡 + 7 文字）→ 修复后 0（117 屏 / 7 吸底栏 / 5640 墨迹文本）。
+- **验证**：十三条门禁全绿（dockoverflow 0；badgecover 5640/568 0；texttouch 5640 0；textoverlap 5640 0；copy 5645 0；consistency `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1537 violations:0 warnings:0`；badge 458/8743 0、chip 458/5439 0、layers 4653 0、scrim 152/119 0、orphan 204 头像 0、sliver 5645 0、blankavatar 368 0）；6 屏改前/改后截图对照。
