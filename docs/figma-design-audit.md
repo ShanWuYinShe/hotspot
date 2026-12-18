@@ -645,7 +645,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
   2. **Web**：新增 `frontend/scripts/check-soft-text-contrast.mjs`（R1 tint 淡底同色字必须 on-soft、R2 hover 淡底须配 hover on-soft、R3 实底反白字禁 `content-inverse` 必须 `text-text-on-accent`/`on-status`），挂入 `bun run check`（`check:ui-consistency`）；基线 16 处 → 修复后 0（涉及 button.svelte / FollowButton / LocationCard / GroupCard / AppearanceSection / AuthPage / share / 分享页 / AnnouncementsList / AboutSection / SparseContentHint / GroupHero / GroupOverviewTab / BrowseAnchorCard / LocationSheetList / SearchResults / RailLocationMini 等），同步更新 JoinButton 契约测试期望。
   3. **门禁**：新增 **C24 `text-contrast-low`** —— 仅对「不透明文字 × 紧邻承托为单个不透明 SOLID 实底」量 WCAG AA（≥24px 或 ≥18px 粗体 3:1，其余 4.5:1）；承托层按绘制序回溯、与祖先 `clipsContent` 求交（避免溢出裁切容器的子形状假性遮挡）；半透明 tint 软底 / 图片 / 渐变承托跳过（tint 文字由 Web on-soft lint 与 `check_status_parity.py` 守）。
 - **验证**：一致性门禁 `texts:5676 circles:1045 rects:2954 icons:1818 contrastChecked:1297 violations:0 warnings:0 pass:true`；`bun run check` 通过（含新 lint 0 违规与主题/UI 一致性）；`python3 harmonyapp/scripts/check_status_parity.py` PASS；改前/改后渲染对照：附近群组选中 tab 白字从不可读恢复为实底反白字；inkwash-dark 实底按钮/徽章白字→深字、回关→on-soft。
-- **已知残留**：inkwash-dark 头像占位首字（on-soft `#E19480` 压 accent-soft@0.12 叠 surface-subtle `#463D3B`）实测 **4.41:1**，略低于 4.5；属既有 on-soft 配比在暗色卡片面上的边界，本轮不动三端 80/20 token 公式（`check_status_parity.py` 已固化），另案处理。
+- **已知残留**：inkwash-dark 头像占位首字（on-soft `#E19480` 压 accent-soft@0.12 叠 surface-subtle `#463D3B`）实测 **4.41:1**，略低于 4.5；属既有 on-soft 配比在暗色卡片面上的边界，本轮不动三端 80/20 token 公式（`check_status_parity.py` 已固化），另案处理。→ **已于 §4.33 修复**（inkwash-dark accent 提亮至 `#E8967F`，on-soft `#E8A691`，合成底 4.98）。
 
 ### 4.19 中文文案字族缺失（C25）+ 跨端 on-accent 断言 · 2026-12-16
 
@@ -808,6 +808,23 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **验证**：十三条门禁全绿：dockoverflow `pages:3 screens:117 dockBars:7 texts:5640 violations:0 pass:true`；badgecover 5640/568 0；texttouch 5640 0、textoverlap 5640 0；copy 5645 0；consistency `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1537 violations:0 warnings:0`；badge 458/8743 0、chip 458/5439 0、layers 4653 0（1 条既有 warning）、scrim 152/119 0、orphan 204 头像 0、sliver 5645 0、blankavatar 368 0；6 屏改前/改后截图对照（底部不再被切、输入栏干净；桌面私聊页头不再被压）。
 - **说明**：C37 只框透明吸底栏（border-t 无填充）上的越界内容与气泡，不误伤 群详情 `1298:2` 底栏（0 命中）与栏内输入框占位文案（被宽控件完整包含）；不透明吸底面板（如瞬间详情评论栏白底）会直接遮住下方内容，不属本规则。
 
+### 4.33 inkwash-dark 暖赭 accent 提亮修复头像占位/弹层 on-soft 对比度 + 新增 C38 门禁（audit-accent-tint-contrast.js）· 2026-12-19 01:19
+
+- **问题（§4.18 遗留 + 同源扩展）**：画布变量实测 inkwash-dark：`accent-default #DF7F6A`、`accent-soft-bg #de7b6b@0.12`、`surface-subtle #313434`、`text-accent-on-soft #E19480` —— 头像占位首字压合成底 `#463D3B` = **4.40:1**（<4.5）。代码侧同源命中：`ReportDialog` 选中项（`bg-accent-soft` + `text-text-accent-on-soft`，叠在 `Dialog.Content` 的 `surface-panel #353738` 上）合成底 `#49403E` = **4.19:1**；`ConfirmDialog` 图标同组合 4.19（图标 3:1 达标）。根因：on-soft 80/20 公式不变时 `#DF7F6A` 在比 page-bg 更亮的 `surface-subtle` / `surface-panel` 上不达标，而此前 parity 门禁只按 page-bg 复算。
+- **修复（色板提亮，80/20 公式不变）**：inkwash-dark `accent-primary #DF7F6A → #E8967F`（RGB 232,150,127）；派生 on-soft `#E19480 → #E8A691`（80/20）；`accent-soft` / `accent-soft-border` / `hover` / `active-hover` rgba 同步为 `rgba(232,150,127,…)`，`map-user → #E8967F`。复算：on-soft 压 accent-soft@0.12 叠 `surface-subtle` **4.98**、`surface-panel` **4.80**、`surface-island` 5.29、`surface-primary` 6.15、`page` 6.96；深字压实底 6.29→7.75（`on-accent #1F1512` 不变）。仍 <4.5 的仅 `surface-raised` 组合 4.20（raised 仅 `ActionIconButton` 底，无 on-soft 文字）。
+- **三端与设计包同步**：
+  - **Web**：`frontend/src/styles/theme/themes/inkwash.css` 深色色板块 + 注释、`frontend/src/app.html` 启动条 `#e8967f`；`semantic.css` 中 accent 引用随 var 自动跟随。
+  - **鸿蒙**：`harmonyapp/entry/src/main/ets/core/theme/ThemeConstants.ets` INKWASH_DARK：`accentBackground/primaryButtonBorderColor/info/mapUser → #E8967F`、`accentOnSoft → #E8A691`、`accentMuted → #312928`、`tabBarActiveBackground → #332A29`、ambient `glow1 #12E8967F` / `emblem #1AE8967F`。
+  - **Android**：`node scripts/design-tokens/gen-android.mjs` 重新生成 `Tokens.kt` 与 `design-tokens.json`（inkwash dark 派生语义色同步）。
+  - **Design Kit**：`node scripts/design-kit/build-tokens.mjs` + `build-ui-kit.mjs` 重新生成 `docs/design-kit/tokens*` 与 `ui-kit.html`（`check-design-kit-tokens.mjs` 通过；`tokens/runtime.json` 为浏览器抓取快照、不纳入门禁，本轮未重抓）。
+  - **Figma**：mode `5:5`（inkwash-dark）更新 32 个变量并逐项读回一致（原值备份 `.workwork/review/figma_vars_dark_before_20261219.json`）：`ring/accent-default/marker-user/field-border-focus/navigation-content-active/navigation-active-indicator/palette-accent-primary/palette-map-user` → `#E8967F@1`；`text-accent-on-soft` → `#E8A691@1`；`accent-soft/accent-soft-bg/palette-accent-soft/surface-cover-placeholder` → `#E8967F@0.12`；`accent-border/accent-border-soft/palette-accent-soft-border/marker-user-border` → `@0.3`；`interactive-hover(-fill)/palette-hover` → `@0.18`；`interactive-active(-fill)/palette-active-hover` → `@0.24`；`field-ring` → `@0.22`；`marker-user-bg` → `@0.14`；`marker-user-glow` → `@0.5`；`ambient-glow-1` → `@0.07`；`ambient-emblem` → `@0.1`；`border-nav-glass` → `@0.16`；`surface-hover #2F2C2C`、`surface-navigation-active #4E3A36`、`surface-navigation-active-hover #5F443E`。同扫描 inkwash-dark 10 屏未绑定旧 accent 实色填充 0 处（同步消除了原 `#de7b6b@0.122` 等 Figma/CSS 漂移）。
+- **门禁**：
+  - 画布套件新增第 14 条门禁 **C38 `accent-tint-contrast`**（`scripts/design-kit/audit-accent-tint-contrast.js`）：逐模式复算 `text-accent-on-soft` 压 `accent-soft-bg` over `surface-subtle` 与 `accent-soft` over `surface-panel` ≥4.5；改后 6 模式 × 2 合成底全过，最低 **4.80**（inkwash-dark/surface-panel），旧变量基线 4.40 / 4.18。
+  - `frontend/scripts/check-cross-platform-colors.mjs`（`bun run check:theme`，CI 生效）新增逐主题/明暗 accent on-soft 合成底校验；旧色板红基线精确报 `inkwash_dark ... 4.40 < 4.5` / `... 4.18 < 4.5`，改后通过。
+  - `harmonyapp/scripts/check_status_parity.py` 新增 12 项 accent on-soft 压 `surface-subtle`/`surface-panel` 合成底断言；旧色板红基线报 4.40 / 4.19，改后 inkwash-dark 4.98 / 4.80，全部 PASS。
+- **验证**：`bun run check` 全绿（svelte-check 0 error / lint / `check:theme` 含新校验 / `check:ui-consistency`）；`python3 harmonyapp/scripts/check_status_parity.py` PASS（24 项 page 软底 + 12 项合成底 + 6 项 accentText/on-accent）；`node scripts/check-design-kit-tokens.mjs` OK；`node scripts/design-tokens/gen-android.mjs --check` OK；十四条门禁全绿（consistency `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1537 violations:0 warnings:0`；accenttint `modes:6 checked:12 minContrast:4.8 violations:0`；其余与 §八 基线一致）；改前/改后截图对照（桌面瞬间详情「作者M」头像占位首字与侧栏卡片、通知中心深色）确认首字更亮、无布局变化。
+- **另案登记（本轮未改）**：按同一合成底口径复算非 accent 的 status on-soft 发现既有边界：forest-dark danger 叠 `surface-panel` 4.44、inkwash-dark danger 叠 `surface-subtle` 4.44 / `panel` 4.22、inkwash-dark online 叠 `panel` 4.50；对应 `hot`/`online` palette 提亮涉及两主题 × 三端 × Figma，留待后续轮次单独处理；C38 与新增断言当前只守 accent 淡底。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -910,7 +927,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十三条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十四条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
@@ -925,13 +942,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-text-touch.js` | 只读巡检：文本墨迹紧贴（C35 `text-ink-touch`；117 屏 / 5640 墨迹文本，0 违规） |
 | `scripts/design-kit/audit-badge-covers-text.js` | 只读巡检：角标胶囊压字（C36 `badge-covers-text`；117 屏 / 568 小胶囊，0 违规） |
 | `scripts/design-kit/audit-dock-overflow.js` | 只读巡检：吸底输入栏越界内容（C37 `content-under-dock`；117 屏 / 7 吸底栏 / 5640 墨迹文本，0 违规） |
+| `scripts/design-kit/audit-accent-tint-contrast.js` | 只读巡检：accent 淡底 on-soft 合成底对比度（C38 `accent-tint-contrast`；6 模式 × 2 合成底，0 违规，最低 4.80:1） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-19 00:28 按当前画布直遍历刷新 · 117 屏 / 13 条门禁）
+## 八、回归基线（2026-12-19 01:19 按当前画布直遍历刷新 · 117 屏 / 14 条门禁）
 
-十三条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+十四条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
@@ -948,12 +966,13 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `audit-text-touch.js` | 117 屏 / 5640 墨迹文本（C35 `text-ink-touch`） | **0** | — | ✅ |
 | `audit-badge-covers-text.js` | 117 屏 / 5640 墨迹文本 / 568 小胶囊（C36 `badge-covers-text`） | **0** | — | ✅ |
 | `audit-dock-overflow.js` | 117 屏 / 7 吸底栏 / 5640 墨迹文本（C37 `content-under-dock`） | **0** | — | ✅ |
+| `audit-accent-tint-contrast.js` | HotSpot Tokens 6 模式 × 2 合成底（C38 `accent-tint-contrast`） | **0** | — | ✅（最低 4.80:1） |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十三条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十四条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"

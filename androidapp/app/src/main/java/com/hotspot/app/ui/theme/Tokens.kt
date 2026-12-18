@@ -152,10 +152,10 @@ object Tokens {
         }
         /** Inkwash · dark */
         object InkwashDark : PaletteColors {
-            override val accentPrimary: Color = Color(0xFFDF7F6A) // --cst-palette-accent-primary
-            override val accentSoft: Color = Color(0x1FDF7F6A) // --cst-palette-accent-soft
-            override val accentSoftBorder: Color = Color(0x4DDF7F6A) // --cst-palette-accent-soft-border
-            override val activeHover: Color = Color(0x3DDF7F6A) // --cst-palette-active-hover
+            override val accentPrimary: Color = Color(0xFFE8967F) // --cst-palette-accent-primary
+            override val accentSoft: Color = Color(0x1FE8967F) // --cst-palette-accent-soft
+            override val accentSoftBorder: Color = Color(0x4DE8967F) // --cst-palette-accent-soft-border
+            override val activeHover: Color = Color(0x3DE8967F) // --cst-palette-active-hover
             override val bg: Color = Color(0xFF212426) // --cst-palette-bg
             override val border: Color = Color(0x29EAE6DA) // --cst-palette-border
             override val borderPressed: Color = Color(0x47EAE6DA) // --cst-palette-border-pressed
@@ -164,10 +164,10 @@ object Tokens {
             override val chatBg: Color = Color(0xFF1D2022) // --cst-palette-chat-bg
             override val glow: Color = Color(0x00000000) // --cst-palette-glow
             override val hot: Color = Color(0xFFDE8496) // --cst-palette-hot
-            override val hover: Color = Color(0x2EDF7F6A) // --cst-palette-hover
+            override val hover: Color = Color(0x2EE8967F) // --cst-palette-hover
             override val mapGroup: Color = Color(0xFF7FA88B) // --cst-palette-map-group
             override val mapMoment: Color = Color(0xFFC89B5A) // --cst-palette-map-moment
-            override val mapUser: Color = Color(0xFFDF7F6A) // --cst-palette-map-user
+            override val mapUser: Color = Color(0xFFE8967F) // --cst-palette-map-user
             override val onAccent: Color = Color(0xFF1F1512) // --cst-palette-on-accent
             override val online: Color = Color(0xFF82B297) // --cst-palette-online
             override val overlayStrong: Color = Color(0x94000000) // --cst-palette-overlay-strong
@@ -583,11 +583,11 @@ object Tokens {
         }
         /** Inkwash · dark */
         object InkwashDark : SemanticPalette {
-            override val accentBorder: Color = Color(0x4DDF7F6A) // --cst-accent-border
-            override val accentBorderSoft: Color = Color(0x4DDF7F6A) // --cst-accent-border-soft
-            override val accentDefault: Color = Color(0xFFDF7F6A) // --cst-accent-default
-            override val accentSoft: Color = Color(0x1FDF7F6A) // --cst-accent-soft
-            override val accentSoftBg: Color = Color(0x1FDF7F6A) // --cst-accent-soft-bg
+            override val accentBorder: Color = Color(0x4DE8967F) // --cst-accent-border
+            override val accentBorderSoft: Color = Color(0x4DE8967F) // --cst-accent-border-soft
+            override val accentDefault: Color = Color(0xFFE8967F) // --cst-accent-default
+            override val accentSoft: Color = Color(0x1FE8967F) // --cst-accent-soft
+            override val accentSoftBg: Color = Color(0x1FE8967F) // --cst-accent-soft-bg
             override val borderDefault: Color = Color(0x29EAE6DA) // --cst-border-default
             override val borderStrong: Color = Color(0x47EAE6DA) // --cst-border-strong
             override val borderSubtle: Color = Color(0x29EAE6DA) // --cst-border-subtle
@@ -598,16 +598,16 @@ object Tokens {
             override val fieldBg: Color = Color(0xFF212426) // --cst-field-bg
             override val fieldBgDisabled: Color = Color(0xFF313434) // --cst-field-bg-disabled
             override val fieldBorder: Color = Color(0x29EAE6DA) // --cst-field-border
-            override val fieldBorderFocus: Color = Color(0xFFDF7F6A) // --cst-field-border-focus
+            override val fieldBorderFocus: Color = Color(0xFFE8967F) // --cst-field-border-focus
             override val fieldBorderHover: Color = Color(0x47EAE6DA) // --cst-field-border-hover
-            override val fieldRing: Color = Color(0x38DF7F6A) // --cst-field-ring
+            override val fieldRing: Color = Color(0x38E8967F) // --cst-field-ring
             override val fieldRingDanger: Color = Color(0x3DDE8496) // --cst-field-ring-danger
             override val glowAccent: Color = Color(0x00000000) // --cst-glow-accent
             override val glowDanger: Color = Color(0x1F000000) // --cst-glow-danger
-            override val interactiveActive: Color = Color(0x3DDF7F6A) // --cst-interactive-active
-            override val interactiveActiveFill: Color = Color(0x3DDF7F6A) // --cst-interactive-active-fill
-            override val interactiveHover: Color = Color(0x2EDF7F6A) // --cst-interactive-hover
-            override val interactiveHoverFill: Color = Color(0x2EDF7F6A) // --cst-interactive-hover-fill
+            override val interactiveActive: Color = Color(0x3DE8967F) // --cst-interactive-active
+            override val interactiveActiveFill: Color = Color(0x3DE8967F) // --cst-interactive-active-fill
+            override val interactiveHover: Color = Color(0x2EE8967F) // --cst-interactive-hover
+            override val interactiveHoverFill: Color = Color(0x2EE8967F) // --cst-interactive-hover-fill
             override val markerGroup: Color = Color(0xFF7FA88B) // --cst-marker-group
             override val markerGroupBg: Color = Color(0x247FA88B) // --cst-marker-group-bg
             override val markerGroupBorder: Color = Color(0x4D7FA88B) // --cst-marker-group-border
@@ -616,13 +616,13 @@ object Tokens {
             override val markerMomentBg: Color = Color(0x24C89B5A) // --cst-marker-moment-bg
             override val markerMomentBorder: Color = Color(0x4DC89B5A) // --cst-marker-moment-border
             override val markerMomentGlow: Color = Color(0x80C89B5A) // --cst-marker-moment-glow
-            override val markerUser: Color = Color(0xFFDF7F6A) // --cst-marker-user
-            override val markerUserBg: Color = Color(0x24DF7F6A) // --cst-marker-user-bg
-            override val markerUserBorder: Color = Color(0x4DDF7F6A) // --cst-marker-user-border
-            override val markerUserGlow: Color = Color(0x80DF7F6A) // --cst-marker-user-glow
-            override val navigationActiveIndicator: Color = Color(0xFFDF7F6A) // --cst-navigation-active-indicator
+            override val markerUser: Color = Color(0xFFE8967F) // --cst-marker-user
+            override val markerUserBg: Color = Color(0x24E8967F) // --cst-marker-user-bg
+            override val markerUserBorder: Color = Color(0x4DE8967F) // --cst-marker-user-border
+            override val markerUserGlow: Color = Color(0x80E8967F) // --cst-marker-user-glow
+            override val navigationActiveIndicator: Color = Color(0xFFE8967F) // --cst-navigation-active-indicator
             override val navigationContent: Color = Color(0xFFB7B3A8) // --cst-navigation-content
-            override val navigationContentActive: Color = Color(0xFFDF7F6A) // --cst-navigation-content-active
+            override val navigationContentActive: Color = Color(0xFFE8967F) // --cst-navigation-content-active
             override val statusDanger: Color = Color(0xFFDE8496) // --cst-status-danger
             override val statusDangerBg: Color = Color(0x24DE8496) // --cst-status-danger-bg
             override val statusDangerBorder: Color = Color(0x47DE8496) // --cst-status-danger-border
@@ -639,8 +639,8 @@ object Tokens {
             override val surfaceIsland: Color = Color(0xFF2D3031) // --cst-surface-island
             override val surfaceMediaScrimStrong: Color = Color(0x8C000000) // --cst-surface-media-scrim-strong
             override val surfaceNavGlass: Color = Color(0xEB353738) // --cst-surface-nav-glass
-            override val surfaceNavigationActive: Color = Color(0xFF4C3430) // --cst-surface-navigation-active
-            override val surfaceNavigationActiveHover: Color = Color(0xFF5C3C37) // --cst-surface-navigation-active-hover
+            override val surfaceNavigationActive: Color = Color(0xFF4E3A36) // --cst-surface-navigation-active
+            override val surfaceNavigationActiveHover: Color = Color(0xFF5F443E) // --cst-surface-navigation-active-hover
             override val surfaceNavigationHover: Color = Color(0xFF313233) // --cst-surface-navigation-hover
             override val surfaceOverlay: Color = Color(0x6B000000) // --cst-surface-overlay
             override val surfaceOverlayStrong: Color = Color(0x94000000) // --cst-surface-overlay-strong
@@ -652,7 +652,7 @@ object Tokens {
             override val surfaceSubtle: Color = Color(0xFF313434) // --cst-surface-subtle
             override val surfaceToggleOff: Color = Color(0x38787880) // --cst-surface-toggle-off
             override val surfaceToggleThumb: Color = Color(0xFF353738) // --cst-surface-toggle-thumb
-            override val textAccentOnSoft: Color = Color(0xFFE19480) // --cst-text-accent-on-soft
+            override val textAccentOnSoft: Color = Color(0xFFE8A691) // --cst-text-accent-on-soft
             override val textOnAccent: Color = Color(0xFF1F1512) // --cst-text-on-accent
             override val textOnStatus: Color = Color(0xFF1F1512) // --cst-text-on-status
             override val textPrimary: Color = Color(0xFFEAE6DA) // --cst-text-primary
@@ -742,8 +742,8 @@ object Tokens {
         /** Inkwash · dark */
         object InkwashDark : AmbientPalette {
             override val dot: Color = Color(0x1FEAE6DA) // --cst-ambient-dot
-            override val emblem: Color = Color(0x1ADF7F6A) // --cst-ambient-emblem
-            override val glow1: Color = Color(0x12DF7F6A) // --cst-ambient-glow-1
+            override val emblem: Color = Color(0x1AE8967F) // --cst-ambient-emblem
+            override val glow1: Color = Color(0x12E8967F) // --cst-ambient-glow-1
             override val glow2: Color = Color(0x0AEAE6DA) // --cst-ambient-glow-2
             override val horizon: Color = Color(0x08EAE6DA) // --cst-ambient-horizon
             override val ink1: Color = Color(0x09EAE6DA) // --cst-ambient-ink-1

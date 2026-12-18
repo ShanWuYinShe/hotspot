@@ -5,8 +5,9 @@
 = 语义色 80% + text-primary 20%，仅用于 tint 软底上的文字。
 
 断言：鸿蒙 *OnSoft == web 同主题同明暗 80/20 混色（逐通道 ±1）；3 主题×明暗×4 类
-on-soft vs 最差软底对比度 ≥4.5（含 danger /50）；语义色/palette/textPrimary 两端一致；
-鸿蒙 accentText == web --cst-palette-on-accent，且 accentText 压实底 accentBackground ≥4.5。
+on-soft vs page 软底对比度 ≥4.5（含 danger /50）；accent on-soft 压 accent 软底叠
+surface-subtle（头像占位）/ surface-panel（弹层选中项）≥4.5；语义色/palette/textPrimary
+两端一致；鸿蒙 accentText == web --cst-palette-on-accent，且 accentText 压实底 accentBackground ≥4.5。
 """
 from __future__ import annotations
 
@@ -73,20 +74,40 @@ def ratio(a, b):
 
 
 def parse_web(theme, mode):
-    text = (WEB_THEMES / (theme + ".css")).read_text(encoding="utf-8")
+    full = (WEB_THEMES / (theme + ".css")).read_text(encoding="utf-8")
+    text = full
     if mode == "dark":
         marker = "." + theme + ".dark {"
-        idx = text.find(marker)
+        idx = full.find(marker)
         if idx >= 0:
-            text = text[idx:]
+            text = full[idx:]
     out = {}
-    for key in ("accent-primary", "on-accent", "online", "warning", "hot", "text"):
+    for key in ("accent-primary", "on-accent", "online", "warning", "hot", "text", "bg"):
         m = re.search(r"--cst-palette-" + key + r":\s*(#[0-9A-Fa-f]{6})", text)
         if m:
             out[key] = m.group(1)
     m = re.search(r"--cst-palette-page-bg:\s*(#[0-9A-Fa-f]{6})", text)
     if m:
         out["page"] = m.group(1)
+    bg = out.get("bg")
+    tx = out.get("text")
+    sm = re.search(
+        r"--cst-surface-subtle:\s*color-mix\(in srgb,\s*var\(--cst-surface-primary\)\s+([\d.]+)%,\s*var\(--cst-text-primary\)\s+([\d.]+)%\)",
+        full,
+    )
+    if sm and bg and tx:
+        p, q = float(sm.group(1)), float(sm.group(2))
+        out["surface_subtle"] = tohex(mix(rgb(bg), rgb(tx), p / (p + q)))
+    pm = re.search(
+        r"--cst-surface-panel:\s*color-mix\(in srgb,\s*var\(--cst-surface-primary\)\s+([\d.]+)%,\s*var\(--cst-text-primary\)(?:\s+([\d.]+)%)?\)",
+        text,
+    )
+    if pm and bg and tx:
+        p = float(pm.group(1))
+        q = float(pm.group(2)) if pm.group(2) is not None else 100.0 - p
+        out["surface_panel"] = tohex(mix(rgb(bg), rgb(tx), p / (p + q)))
+    elif re.search(r"--cst-surface-panel:\s*var\(--cst-surface-primary\)", text) and bg:
+        out["surface_panel"] = bg
     return out
 
 
@@ -154,6 +175,21 @@ def main():
                 worst[k] = min(worst.get(k, 99.0), r)
                 if r < 4.5:
                     failures.append(cfg_name + " " + cat + " on-soft vs soft-bg(" + ("%.0f%%" % (alpha * 100)) + ") 对比度 %.2f < 4.5" % r)
+            if cat == "accent":
+                for surf_key, surf_label in (("surface_subtle", "surface-subtle"), ("surface_panel", "surface-panel")):
+                    surf = web.get(surf_key)
+                    if not surf:
+                        failures.append(cfg_name + " 无法解析 web --cst-" + surf_label)
+                        continue
+                    alpha = ALPHA["accent"][mode]
+                    bg = blend(rgb(w), alpha, rgb(surf))
+                    r = ratio(rgb(h), bg)
+                    k = (cfg_name, "accent/" + surf_label, "%.3f" % alpha)
+                    worst[k] = min(worst.get(k, 99.0), r)
+                    if r < 4.5:
+                        failures.append(
+                            cfg_name + " accent on-soft vs accent-soft over " + surf_label + " 对比度 %.2f < 4.5" % r
+                        )
     for k, r in sorted(worst.items()):
         rows.append("%-20s %-8s alpha=%s worst=%.2f" % (k[0], k[1], k[2], r))
     print("跨端 on-soft 状态色校验（web palette/text-primary <-> harmony ThemeConstants）")
@@ -167,7 +203,7 @@ def main():
             print("  - " + f)
         return 1
     print("")
-    print("结果: PASS（6 配置 x 4 语义色 = 24 项 on-soft 与对比度断言 + 6 项 accentText/on-accent 断言全部通过）")
+    print("结果: PASS（6 配置 x 4 语义色 = 24 项 on-soft vs page 软底断言 + 12 项 accent on-soft 压 surface-subtle/panel 合成底断言 + 6 项 accentText/on-accent 断言全部通过）")
     return 0
 
 

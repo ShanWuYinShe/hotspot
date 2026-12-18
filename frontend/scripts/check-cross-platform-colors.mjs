@@ -132,6 +132,11 @@ function parseThemeCSS(theme) {
 	const lightBlock = css.slice(lightStart, darkStart);
 	const darkEnd = css.indexOf('\n}', darkStart);
 	const darkBlock = css.slice(darkStart, darkEnd < 0 ? undefined : darkEnd);
+	const rawKeyRe = /--cst-(surface-subtle|surface-panel|accent-soft-bg)\s*:\s*([^;]+);/g;
+	const rawLight = {};
+	for (const m of lightBlock.matchAll(rawKeyRe)) rawLight[`--cst-${m[1]}`] = m[2].trim();
+	const rawDark = { ...rawLight };
+	for (const m of darkBlock.matchAll(rawKeyRe)) rawDark[`--cst-${m[1]}`] = m[2].trim();
 	for (const [mode, block] of [
 		['light', lightBlock],
 		['dark', darkBlock]
@@ -141,6 +146,8 @@ function parseThemeCSS(theme) {
 			if (normalized) result[mode][`--cst-palette-${m[1]}`] = normalized;
 		}
 	}
+	result.light.__raw__ = rawLight;
+	result.dark.__raw__ = rawDark;
 	return result;
 }
 
@@ -191,6 +198,87 @@ function checkSwatches(cssThemes) {
 	return problems;
 }
 
+// ── accent on-soft 合成底对比度：`--cst-text-accent-on-soft`（80/20）压在 accent 淡底上的最差软底 ──
+// 头像占位（Avatar.svelte）= accent-soft-bg 叠在 surface-subtle 内底；弹层选中项（ReportDialog 等）=
+// accent-soft 叠在 surface-panel。两种底色都比 page-bg 亮（暗色主题尤甚），必须逐主题/明暗复算 ≥4.5。
+function hexToRgb(hex) {
+	const h = hex.replace('#', '').slice(0, 6);
+	return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function rgbToHex([r, g, b]) {
+	return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+}
+function mixHex(a, b, m) {
+	const [ar, ag, ab] = hexToRgb(a);
+	const [br, bg, bb] = hexToRgb(b);
+	return rgbToHex([ar * m + br * (1 - m), ag * m + bg * (1 - m), ab * m + bb * (1 - m)]);
+}
+function blendWithAlpha(fg, alpha, bg) {
+	const [fr, fg2, fb] = hexToRgb(fg);
+	const [br, bg2, bb] = hexToRgb(bg);
+	return rgbToHex([fr * alpha + br * (1 - alpha), fg2 * alpha + bg2 * (1 - alpha), fb * alpha + bb * (1 - alpha)]);
+}
+function contrastRatio(a, b) {
+	const lum = (hex) => {
+		const [r, g, bl] = hexToRgb(hex).map((v) => {
+			const s = v / 255;
+			return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+		});
+		return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+	};
+	const la = lum(a);
+	const lb = lum(b);
+	return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+function evalSurface(raw, vars) {
+	if (!raw) return null;
+	const s = raw.trim();
+	const primary = vars['--cst-palette-bg'];
+	const text = vars['--cst-palette-text'];
+	if (!primary || !text) return null;
+	if (/^var\(--cst-surface-primary\)$/.test(s)) return primary.slice(0, 7);
+	const m = s.match(/^color-mix\(in srgb,\s*var\(--cst-surface-primary\)\s+([\d.]+)%,\s*var\(--cst-text-primary\)(?:\s+([\d.]+)%)?\)$/);
+	if (!m) return null;
+	const p = Number(m[1]);
+	const q = m[2] === undefined ? 100 - p : Number(m[2]); // CSS 只写一个百分比时另一侧补足 100%
+	return mixHex(primary.slice(0, 7), text.slice(0, 7), p / (p + q));
+}
+function checkAccentTintContrast(theme, mode) {
+	const problems = [];
+	const vars = cssThemes[theme][mode];
+	const accent = vars['--cst-palette-accent-primary'];
+	const text = vars['--cst-palette-text'];
+	if (!accent || !text) return problems;
+	const onSoft = mixHex(accent.slice(0, 7), text.slice(0, 7), 0.8);
+	const raw = vars.__raw__ || {};
+	const softVar = vars['--cst-palette-accent-soft'];
+	const softAlpha = softVar ? parseInt(softVar.slice(7, 9), 16) / 255 : NaN;
+	const tintExpr = raw['--cst-accent-soft-bg'] || '';
+	const tm = tintExpr.match(/color-mix\(in\s+srgb,\s*var\(--cst-palette-accent-primary\)\s+([\d.]+)%,\s*transparent\)/);
+	const tintAlpha = tm ? Number(tm[1]) / 100 : NaN;
+	for (const [surfaceName, tintName, alpha] of [
+		['surface-subtle', 'accent-soft-bg', tintAlpha],
+		['surface-panel', 'accent-soft', softAlpha]
+	]) {
+		const surfaceRaw = raw['--cst-' + surfaceName];
+		const surface = evalSurface(surfaceRaw, vars);
+		if (surface === null) {
+			problems.push(`${theme}_${mode}: 无法解析 --cst-${surfaceName}（需为 var(--cst-surface-primary) 或 surface-primary/text-primary 百分比 color-mix，实际：${surfaceRaw || '缺失'}）`);
+			continue;
+		}
+		if (!Number.isFinite(alpha)) {
+			problems.push(`${theme}_${mode}: 无法解析 ${tintName} 透明度（实际：${tintName === 'accent-soft-bg' ? tintExpr : softVar}）`);
+			continue;
+		}
+		const bg = blendWithAlpha(accent.slice(0, 7), alpha, surface);
+		const ratio = contrastRatio(onSoft, bg);
+		if (ratio < 4.5) {
+			problems.push(`${theme}_${mode}: text-accent-on-soft(${onSoft}) 压 ${tintName}(${Math.round(alpha * 100)}%) over ${surfaceName}(${surface}→${bg}) 对比度 ${ratio.toFixed(2)} < 4.5`);
+		}
+	}
+	return problems;
+}
+
 const cssThemes = {};
 for (const theme of THEMES) cssThemes[theme] = parseThemeCSS(theme);
 const arkPalettes = parseArkPalettes();
@@ -218,7 +306,10 @@ for (const theme of THEMES) {
 			}
 		}
 	}
-	for (const mode of MODES) problems.push(...checkComposed(theme, mode, arkPalettes[`${theme}_${mode}`]));
+	for (const mode of MODES) {
+		problems.push(...checkComposed(theme, mode, arkPalettes[`${theme}_${mode}`]));
+		problems.push(...checkAccentTintContrast(theme, mode));
+	}
 }
 problems.push(...checkSwatches(cssThemes));
 
@@ -250,5 +341,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组 accent on-soft 合成底对比度已对齐（${THEMES.join('/')} light+dark）。`
 );

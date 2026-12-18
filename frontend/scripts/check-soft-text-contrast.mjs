@@ -14,7 +14,7 @@
  *
  *  R3 solid-bg-content-inverse
  *     实底（bg-accent-default / bg-status-{danger,online,warning}）配 text-content-inverse（恒白）
- *     —— 白字在高亮实底上：亮色主题尚可，深色主题实底提亮（#5b9cf6 / #52b878 / #df7f6a）后仅 2.47~2.84:1。
+ *     —— 白字在高亮实底上：亮色主题尚可，深色主题实底提亮（#5b9cf6 / #52b878 / #e8967f）后仅 2.31~2.79:1。
  *     实底反白字必须用 text-text-on-accent / text-text-on-status（随明暗翻转成深字）。
  *
  * 用法：node scripts/check-soft-text-contrast.mjs（已挂入 bun run check → check:ui-consistency）。
