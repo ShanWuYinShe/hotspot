@@ -514,6 +514,9 @@ function checkCrossPlatformControlSurfaces() {
 	const msgActions = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/chat/components/MessageActionsSheet.ets'), 'utf8');
 	mustInclude('鸿蒙 MessageActionsSheet.ets', msgActions, '.backgroundColor(this.sheetBackground)');
 	mustExclude('鸿蒙 MessageActionsSheet.ets', msgActions, 'surfaceBackground');
+	const dialog = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemDialog.ets'), 'utf8');
+	mustInclude('鸿蒙 SystemDialog.ets', dialog, '.backgroundColor(this.getPalette().sheetBackground)');
+	mustExclude('鸿蒙 SystemDialog.ets', dialog, '.backgroundColor(this.getPalette().surfaceBackground)');
 	const chatPage = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/chat/pages/ChatPage.ets'), 'utf8');
 	if ((chatPage.match(/sheetBackground: this\.getCurrentThemePalette\(\)\.sheetBackground/g) || []).length < 2) {
 		problems.push('鸿蒙 ChatPage.ets 两个操作弹层须传入 sheetBackground');

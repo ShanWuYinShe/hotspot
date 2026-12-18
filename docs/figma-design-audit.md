@@ -993,6 +993,15 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **Figma / Web / Android**：均已是 canonical，无需改代码/画布——Figma `surface-island` 变量与 C43 parity 锁定，Android `Tokens.Semantic.surfaceIsland` 生成值 `#181E2b`，Web `vibrant.css:219` 为源；旧插件快照无变化，22 条画布门禁基线（117 屏）不变。
 - **验证**：`bun run check` 全绿；`bun run check:theme` 60 项语义表面 + 接线 OK；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL（含 `ColorConfig` 新增字段与 `AppThemeManager` 改动）；对比度复核：vibrant_dark 新岛底 `#181E2B` 较旧 `#1F232F` 更暗，`textPrimary #F1F5F9` / `textSecondary #A3B1C4` 对比度进一步提升（≥7:1）；`hdc list targets` 为 `[Empty]`，端上渲染未验证（PR 附合成色板，非端上截图）。
 
+### 4.44 鸿蒙 SystemDialog 确认框表面色对齐 surface-panel（sheetBackground） · 2026-12-19 06:25
+
+- **问题**：鸿蒙 `SystemDialog.ets`（通用确认对话框，注释声明对齐前端 confirm-dialog，19 处调用）卡片背景仍取 `surfaceBackground`（surface-primary）；暗色主题下为 `#121622 / #161A16 / #212426`，而 Web `Dialog.Content` 居中模态为 `bg-surface-panel`、Android `AlertDialog` 在 C47 已通过 M3 `surfaceContainerHigh = colors.panel` 对齐 surface-panel（暗色 `#282C38 / #2B302B / #353738`）、Figma `surface-panel` 变量锁定；鸿蒙确认框暗色表面比 Web/Android 暗一档。
+- **修复**：`SystemDialog.ets:123` 卡片背景 `.backgroundColor(this.getPalette().surfaceBackground)` → `.backgroundColor(this.getPalette().sheetBackground)`（复用 C47 的 surface-panel token；浅色三主题与 surface-primary 同值无变化，仅暗色三主题抬升到 `#282C38 / #2B302B / #353738`；描边 / 投影 / 圆角保持既有）。**范围限定**：仅统一卡片表面色；Web 居中模态为 `rounded-md` + `shadow-modal` 无边框，鸿蒙为 20 圆角 + 1px `floatingBorderColor` + `elevatedShadow`，形状/描边/投影差异不在本轮，不宣称全形态对齐。
+- **门禁**：`check-cross-platform-colors.mjs` 的 `checkCrossPlatformControlSurfaces()` 新增断言 `SystemDialog.ets` 必须使用 `.backgroundColor(this.getPalette().sheetBackground)` 且不得含 `.backgroundColor(this.getPalette().surfaceBackground)`；红基线 **2 条**（缺 sheetBackground + 仍含 surfaceBackground）→ 改后 0；语义表面 60 项与 22 条画布门禁计数不变。
+- **未纳入（范围说明）**：`NotificationBanner` 与 Web `ToastViewport` / `ConnectionBanner` 同用 `surface-primary`（非弹层表面，本轮不动；Figma `Toast` 的 `surface-panel` 与 Web `surface-primary/95` 差异为既有问题登记）；`DesktopLayout` 的 NotificationCenter/Performance 全屏 overlay、`PerformanceIndicator`、`BackToTopButton`、`ChatJumpToBottomButton`、`AnchorEntry` 为浮钮/全屏面板既有表面，不属对话框/弹层表面，本轮不改。
+- **Figma / Web / Android**：均已是 canonical，无代码/画布改动；Figma 01 规范页组件库仅 `Sheet/Bottom` 与 `Toast`（无 Dialog 组件），`surface-panel` 变量由 C43 parity 锁定；22 条画布门禁基线（117 屏）不变。
+- **验证**：`bun run check` 全绿；`bun run check:theme` 60 项 + 控件表面接线 OK；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；暗色面板对比度复核（新表面 `#282C38 / #2B302B / #353738`）：textPrimary 12.71 / 11.66 / 9.59，textSecondary 6.40 / 8.00 / 5.71，danger 图标压 dangerSoft 6.00 / 5.43 / 6.37；`hdc list targets` 为 `[Empty]`，端上渲染未验证（PR 附合成色板，非端上截图）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
