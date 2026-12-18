@@ -660,7 +660,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 | 校验 | 脚本 | 覆盖范围 |
 |---|---|---|
 | 主题变量一致性 | `frontend/scripts/check-theme-parity.mjs` | vibrant / forest / inkwash × light/dark 的 `--cst-*` 变量集合必须一致；`semantic.css` 引用的 `--cst-palette-*` 必须在每个主题中定义 |
-| 跨端色彩 | `frontend/scripts/check-cross-platform-colors.mjs` | `themes/*.css --cst-palette-*` ↔ `ThemeConstants.ets ColorConfig` 逐值一致（3 主题 × 2 明暗 × 映射组）+ 主题 swatch |
+| 跨端色彩 | `frontend/scripts/check-cross-platform-colors.mjs` | `themes/*.css --cst-palette-*` ↔ `ThemeConstants.ets ColorConfig` 逐值一致（3 主题 × 2 明暗 × 映射组）+ 主题 swatch + 语义基础表面 30 项（`surfaceSubtle` 92/8、`surfaceElevated` light primary / dark 86/14、`inputBackgroundColor`=surface-primary、`surfaceToggleOff`/`surfaceToggleThumb`=surface-panel，C45） + 三端主题预览语义断言 |
 | 跨端刻度 | `frontend/scripts/check-cross-platform-scale.mjs` | 字号 9 档（`--text-*` ↔ `FONT.SIZE`，含 lg+ Tailwind 默认档）+ 圆角 5 档 + 各档行高（`textLineHeight()`）逐值一致；单端加近邻档即拦截。已登记豁免：`FONT.SIZE.LG=16`（HarmonyOS 平台适配档） |
 | 类名有效性 | `frontend/scripts/check-utility-classes.mjs` | 源码消费的 token 类名必须已在 `@theme` 注册（含变体前缀与功能类白名单）；未注册的 utility 会静默失效 |
 | 跨端氛围画布 | `frontend/scripts/check-cross-platform-ambient.mjs` | web `--cst-ambient-*`（6 组合 × 12 字段）按 `color-mix` 公式预合成 ↔ 鸿蒙 `ThemeConstants.AMBIENT` 逐值一致 |
@@ -697,6 +697,10 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   设置页主题预览三色点（C44 统一口径，三端 + Figma 同值）：容器胶囊底 Web/鸿蒙/Android 为当前主题 `surface`@0.9 + `border`@0.4（Figma 预览胶囊维持既有 `surface-nav-glass`@0.902 无描边绑定）；三点固定目标档（vibrant 取 dark 档呈现「深空」，forest/inkwash 取 light 档）——
   首点目标 `palette-accent-primary`（vibrant `#5B9CF6` / forest `#39714F` / inkwash `#A63A2E`）、次点目标 `surface-subtle`@0.8（vibrant-dark `#242833` / forest-light `#E4E6E2` / inkwash-light `#EAE8E3`）、第三点目标 `palette-page-bg`@0.5（`#0B0E14 / #F6F7F3 / #F5F2EA`）。
   实现：Web 读作用域 palette 变量并用 `color-mix(palette-bg 92%, palette-text 8%)` 复算 surface-subtle（嵌套作用域语义变量不重解析）；鸿蒙 `SettingsThemeSegmentCard` 用 `getPaletteById` 固定目标档 + `mixOpaque(..., 0.92, ..., 0.08)`；Android `ThemeOptionCard` 用 `Tokens.Semantic` 目标档 `accentDefault / surfaceSubtle / surfacePage`；Figma 用 `palette-accent-primary / surface-subtle / palette-page-bg` 变量 + 节点级显式变量模式（`vibrant-dark / forest-light / inkwash-light`）。禁止字面 hex，由 `checkPreviewDerivation()`（`bun run check:theme`）与 C44 `unbound-color` 双端拦截。
+- 鸿蒙组件级底色字段未纳入语义表面校验（C45 已精确登记）：
+  - `buttonSecondaryBackground`：Web/Android 次级按钮已为 `surface-primary` + 1px 描边，鸿蒙 `SystemButton` secondary 仍为旧 subtle 底且无描边/阴影（3 处调用），属组件样式契约，待专项统一；
+  - `sheetBackground`：Web SheetShell 用 `--cst-surface-panel`、Android ModalBottomSheet 用 `colors.surface`、鸿蒙当前为旧 pageBackground 档，三方弹层表面不一致，待单独轮次；
+  - `quickActionBackgroundColor`：仅定义、未被页面消费；`floatingBorderColor` 等为平台派生字段。
 - `figma_neu` 主题：鸿蒙存量兼容项，非双端对齐目标。
 
 ---

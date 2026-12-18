@@ -55,7 +55,7 @@ export struct SystemToggle {
         .width(SystemToggle.THUMB_SIZE)
         .height(SystemToggle.THUMB_SIZE)
         .borderRadius(DesignConstants.RADIUS.FULL)
-        .backgroundColor(DesignConstants.COLOR.WHITE)
+        .backgroundColor(this.getPalette().surfaceToggleThumb)
         .border({
           width: DesignConstants.BORDER_WIDTH.HAIRLINE,
           color: this.getPalette().borderColor
@@ -77,7 +77,7 @@ export struct SystemToggle {
     .borderRadius(DesignConstants.RADIUS.FULL)
     .backgroundColor(this.isOn ?
     this.getPalette().accentBackground :
-    this.getPalette().inputBackgroundColor)
+    this.getPalette().surfaceToggleOff)
     .border({
       width: DesignConstants.BORDER_WIDTH.HAIRLINE,
       // hover 差异化：off 态边框 accent 化预示可切换；on 态保持轨道自身描边
