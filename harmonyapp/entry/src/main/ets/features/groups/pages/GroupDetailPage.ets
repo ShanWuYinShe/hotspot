@@ -2699,7 +2699,7 @@ export struct GroupDetailPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(this.getCurrentThemePalette().pageBackground)
+    .backgroundColor(this.getCurrentThemePalette().sheetBackground)
   }
 
   // ==================== 群公告编辑面板（创建/编辑共用，对齐前端 GroupAnnouncementDialog） ====================
@@ -3006,7 +3006,7 @@ export struct GroupDetailPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(this.getCurrentThemePalette().pageBackground)
+    .backgroundColor(this.getCurrentThemePalette().sheetBackground)
   }
 
   // ==================== 封禁名单面板（解封，对齐前端 BannedList） ====================
@@ -3092,7 +3092,7 @@ export struct GroupDetailPage {
     .padding({ bottom: SafeAreaUtils.resolveBottomPadding(this.safeAreaBottom, DesignConstants.SPACING.LG, 0) })
     .width('100%')
     .height('100%')
-    .backgroundColor(this.getCurrentThemePalette().pageBackground)
+    .backgroundColor(this.getCurrentThemePalette().sheetBackground)
   }
 
   @Builder

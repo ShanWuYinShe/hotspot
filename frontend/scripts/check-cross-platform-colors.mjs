@@ -88,7 +88,9 @@ function checkHarmonySemanticSurfaces(cssThemes, arkPalettes) {
 				['surfaceElevated', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.86)}ff`, '--cst-surface-raised (light surface-primary / dark 86% + 14%)'],
 				['inputBackgroundColor', `${p6}ff`, '--cst-field-bg (= surface-primary)'],
 				...(toggleOffExpected ? [['surfaceToggleOff', toggleOffExpected, '--cst-surface-toggle-off']] : []),
-				['surfaceToggleThumb', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-toggle-thumb (= surface-panel: light surface-primary / dark 90% + 10%)']
+				['surfaceToggleThumb', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-toggle-thumb (= surface-panel: light surface-primary / dark 90% + 10%)'],
+				['buttonSecondaryBackground', `${p6}ff`, '--cst-surface-primary (次级按钮底 = surface-primary)'],
+				['sheetBackground', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-panel (light surface-primary / dark 90% + 10%)']
 			];
 			for (const [field, exp, desc] of expected) {
 				const actual = ark[field];
@@ -455,7 +457,118 @@ function checkPreviewDerivation() {
 	}
 	return problems;
 }
+// ── 控件表面接线（C47）：sheetBackground / buttonSecondaryBackground 三端 + Figma 同口径静态拦截 ──
+//   Web：Dialog.Content / SheetShell 弹层底 bg-surface-panel；button.svelte secondary = surface-primary + border-default + shadow-raised-sm。
+//   鸿蒙：SystemButton secondary = 1px borderColor + surfaceShadow；所有 bindSheet 弹层容器与内层根节点统一 sheetBackground；
+//        已移除未消费字段 quickActionBackgroundColor / quickAction 视觉样式。
+//   Android：HotSpotColors.panel = semantic.surfacePanel；全部 ModalBottomSheet containerColor = colors.panel。
+function checkCrossPlatformControlSurfaces() {
+	const problems = [];
+	const mustInclude = (label, text, needle) => {
+		if (!text.includes(needle)) problems.push(`${label} 缺少 ${needle}`);
+	};
+	const mustExclude = (label, text, needle) => {
+		if (text.includes(needle)) problems.push(`${label} 仍包含 ${needle}（应改用 canonical 表面）`);
+	};
+	// Web
+	const sheetShell = readFileSync(join(frontendRoot, 'src/components/overlays/SheetShell.svelte'), 'utf8');
+	mustInclude('Web SheetShell.svelte', sheetShell, 'bg-surface-panel');
+	const dialogContent = readFileSync(join(frontendRoot, 'src/components/ui/dialog/content.svelte'), 'utf8');
+	mustInclude('Web dialog/content.svelte', dialogContent, 'bg-surface-panel');
+	const button = readFileSync(join(frontendRoot, 'src/components/ui/button.svelte'), 'utf8');
+	const secondaryMatch = button.match(/secondary:\s*'([^']+)'/);
+	if (!secondaryMatch) {
+		problems.push('Web button.svelte 缺少 secondary 变体定义');
+	} else {
+		mustInclude('Web button.svelte secondary', secondaryMatch[1], 'bg-surface-primary');
+		mustInclude('Web button.svelte secondary', secondaryMatch[1], 'border-border-default');
+		mustInclude('Web button.svelte secondary', secondaryMatch[1], 'shadow-raised-sm');
+	}
+	// 鸿蒙
+	const harmonyButton = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemButton.ets'), 'utf8');
+	const bwStart = harmonyButton.indexOf('private getBorderWidth()');
+	const bcStart = harmonyButton.indexOf('private getBorderColor()');
+	const gwStart = harmonyButton.indexOf('private getShadow()');
+	const bwBlock = bwStart >= 0 ? harmonyButton.slice(bwStart, bcStart > bwStart ? bcStart : undefined) : '';
+	const bcBlock = bcStart >= 0 ? harmonyButton.slice(bcStart, gwStart > bcStart ? gwStart : undefined) : '';
+	const giStart = harmonyButton.indexOf('private isInteractive()');
+	const gwBlock = gwStart >= 0 ? harmonyButton.slice(gwStart, giStart > gwStart ? giStart : undefined) : '';
+	if (!bwBlock || !bcBlock || !gwBlock) {
+		problems.push('鸿蒙 SystemButton.ets 缺少 getBorderWidth/getBorderColor/getShadow 方法块');
+	} else {
+		if (!bwBlock.includes("'secondary'") || !bwBlock.includes('BORDER_WIDTH.REGULAR')) problems.push('鸿蒙 SystemButton secondary 缺少 1px 描边（BORDER_WIDTH.REGULAR）');
+		if (!bcBlock.includes("'secondary'") || !bcBlock.includes('p.borderColor')) problems.push('鸿蒙 SystemButton secondary 描边色应为 borderColor（border-default）');
+		if (!gwBlock.includes("'secondary'") || !gwBlock.includes('p.surfaceShadow')) problems.push('鸿蒙 SystemButton secondary 静态投影应为 surfaceShadow（对齐 Web shadow-raised-sm）');
+	}
+	const chatActions = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/chat/components/ChatActionsSheet.ets'), 'utf8');
+	mustInclude('鸿蒙 ChatActionsSheet.ets', chatActions, '.backgroundColor(this.sheetBackground)');
+	mustExclude('鸿蒙 ChatActionsSheet.ets', chatActions, '.backgroundColor(this.surfaceBackground)');
+	const msgActions = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/chat/components/MessageActionsSheet.ets'), 'utf8');
+	mustInclude('鸿蒙 MessageActionsSheet.ets', msgActions, '.backgroundColor(this.sheetBackground)');
+	mustExclude('鸿蒙 MessageActionsSheet.ets', msgActions, 'surfaceBackground');
+	const chatPage = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/chat/pages/ChatPage.ets'), 'utf8');
+	if ((chatPage.match(/sheetBackground: this\.getCurrentThemePalette\(\)\.sheetBackground/g) || []).length < 2) {
+		problems.push('鸿蒙 ChatPage.ets 两个操作弹层须传入 sheetBackground');
+	}
+	const desktopLayout = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/layout/DesktopLayout.ets'), 'utf8');
+	if ((desktopLayout.match(/backgroundColor: this\.getPalette\(\)\.sheetBackground/g) || []).length < 2) {
+		problems.push('鸿蒙 DesktopLayout.ets 两处 bindSheet 背景须改用 sheetBackground');
+	}
+	const themeSheetStart = desktopLayout.indexOf('ThemeSheetContent() {');
+	const themeSheetEnd = themeSheetStart >= 0 ? desktopLayout.indexOf('@Builder', themeSheetStart + 10) : -1;
+	const themeSheetBlock = themeSheetStart >= 0 ? desktopLayout.slice(themeSheetStart, themeSheetEnd > themeSheetStart ? themeSheetEnd : undefined) : '';
+	if (!themeSheetBlock || !themeSheetBlock.includes('.backgroundColor(this.getPalette().sheetBackground)') || themeSheetBlock.includes('surfaceBackground')) {
+		problems.push('鸿蒙 DesktopLayout.ThemeSheetContent 根背景须为 sheetBackground');
+	}
+	const sheetRootChecks = [
+		['鸿蒙 GroupDetailPage.ets', 'harmonyapp/entry/src/main/ets/features/groups/pages/GroupDetailPage.ets', 12],
+		['鸿蒙 GroupPage.ets', 'harmonyapp/entry/src/main/ets/features/groups/pages/GroupPage.ets', 4],
+		['鸿蒙 GroupMemberListSheet.ets', 'harmonyapp/entry/src/main/ets/features/groups/components/GroupMemberListSheet.ets', 1],
+		['鸿蒙 AnnouncementEditorSheet.ets', 'harmonyapp/entry/src/main/ets/features/groups/components/AnnouncementEditorSheet.ets', 1],
+		['鸿蒙 GroupApplicationListSheet.ets', 'harmonyapp/entry/src/main/ets/features/groups/components/GroupApplicationListSheet.ets', 1]
+	];
+	for (const [label, rel, minSheet] of sheetRootChecks) {
+		const text = readFileSync(join(repoRoot, rel), 'utf8');
+		mustExclude(label, text, 'pageBackground');
+		if ((text.match(/sheetBackground/g) || []).length < minSheet) problems.push(`${label} sheetBackground 引用不足 ${minSheet} 处`);
+	}
+	const harmonyTheme = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/core/theme/ThemeConstants.ets'), 'utf8');
+	const harmonyTypes = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/core/theme/AppThemeTypes.ets'), 'utf8');
+	const harmonyManager = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/core/theme/AppThemeManager.ets'), 'utf8');
+	const harmonyVisuals = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/core/theme/AppThemeVisuals.ets'), 'utf8');
+	for (const [label, text] of [['ThemeConstants.ets', harmonyTheme], ['AppThemeTypes.ets', harmonyTypes], ['AppThemeManager.ets', harmonyManager], ['AppThemeVisuals.ets', harmonyVisuals]]) {
+		mustExclude('鸿蒙 ' + label, text, 'quickActionBackgroundColor');
+	}
+	mustExclude('鸿蒙 AppThemeVisuals.ets', harmonyVisuals, 'quickAction: {');
+	const secondaryStyleStart = harmonyVisuals.indexOf('static getSecondaryButtonStyle');
+	const secondaryStyleEnd = secondaryStyleStart >= 0 ? harmonyVisuals.indexOf('static getPrimaryButtonStyle', secondaryStyleStart) : -1;
+	const secondaryStyleBlock = secondaryStyleStart >= 0 ? harmonyVisuals.slice(secondaryStyleStart, secondaryStyleEnd > secondaryStyleStart ? secondaryStyleEnd : undefined) : '';
+	if (!secondaryStyleBlock || !secondaryStyleBlock.includes('borderColor: palette.borderColor') || !secondaryStyleBlock.includes('shadow: palette.surfaceShadow') || !secondaryStyleBlock.includes('buttonSecondaryBackground')) {
+		problems.push('鸿蒙 AppThemeVisuals.getSecondaryButtonStyle 须使用 borderColor + surfaceShadow + buttonSecondaryBackground');
+	}
+	// Android
+	const androidTheme = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/theme/Theme.kt'), 'utf8');
+	if (!androidTheme.includes('val panel: Color') || !androidTheme.includes('panel = s.surfacePanel')) {
+		problems.push('Android Theme.kt HotSpotColors 须新增 panel = s.surfacePanel');
+	}
+	if (!androidTheme.includes('surfaceContainer = colors.panel') || !androidTheme.includes('surfaceContainerHigh = colors.panel')) {
+		problems.push('Android Theme.kt buildColorScheme 的 surfaceContainer / surfaceContainerHigh 须映射 colors.panel（AlertDialog/DropdownMenu 对齐 Web surface-panel）');
+	}
+	const androidSheets = [
+		['AdminAuditScreen.kt', 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminAuditScreen.kt'],
+		['MomentDetailScreen.kt', 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MomentDetailScreen.kt'],
+		['MessageActionSheet.kt', 'androidapp/app/src/main/java/com/hotspot/app/ui/components/MessageActionSheet.kt'],
+		['MemberActionSheet.kt', 'androidapp/app/src/main/java/com/hotspot/app/ui/components/MemberActionSheet.kt']
+	];
+	for (const [label, rel] of androidSheets) {
+		const text = readFileSync(join(repoRoot, rel), 'utf8');
+		mustInclude('Android ' + label, text, 'containerColor = colors.panel');
+		mustExclude('Android ' + label, text, 'containerColor = colors.surface');
+	}
+	return problems;
+}
 problems.push(...checkPreviewDerivation());
+problems.push(...checkCrossPlatformControlSurfaces());
 
 if (problems.length > 0) {
 	console.error('跨端色彩/主题预览 token 不一致（前端 themes/*.css ↔ harmonyapp ThemeConstants.ets / SettingsSupport.ets ↔ androidapp SettingsScreen.kt）：');
@@ -464,5 +577,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 5} 项（surfaceSubtle/surfaceElevated/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 7} 项（surfaceSubtle/surfaceElevated/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/sheetBackground）+ 控件表面接线（弹层表面/次级按钮三端 + Android/Figma canonical）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

@@ -2,7 +2,7 @@
 # ============================================================================
 # run-design-audit-suite.sh —— 设计稿门禁一键复跑（只读）
 #
-# 依次跑二十一条只读门禁并汇总结果；远程写通道按会话限次，脚本会先建新会话。
+# 依次跑二十二条只读门禁并汇总结果；远程写通道按会话限次，脚本会先建新会话。
 # 用法：bash scripts/design-kit/run-design-audit-suite.sh <fileKey>
 # 对照基线见 docs/figma-design-audit.md 「八、回归基线」。
 # ============================================================================
@@ -10,7 +10,7 @@ set -u
 KEY="${1:-}"
 if [ -z "$KEY" ]; then echo "用法: $0 <fileKey>"; exit 1; fi
 FMC="${FIGMA_MCP_BIN:-$HOME/.agents/bin/figma-mcp}"
-DESC='对 HotSpot 设计稿跑二十一条一致性/几何/文案/对比度/变量门禁做回归复核（徽章压字、胶囊压正文、设计一致性、图层遮挡、压图实底贴合、QA 残留文案、列表孤立头像行、裁切文本残片、输入栏空白头像、文本墨迹重叠、文本墨迹紧贴、角标胶囊压字、吸底输入栏越界内容、accent 淡底 on-soft 合成底对比度、status 淡底 on-soft 合成底对比度、屏顶文字被后绘圆角实底贴靠覆盖、text-secondary 半透明信息文字对比度、同排标签/内联文字垂直基线、Figma 颜色变量与代码 token 全量一致性、纯色画笔未绑定变量、设置页主题预览胶囊口径），只读不改画布。产出面：终端报告。'
+DESC='对 HotSpot 设计稿跑二十二条一致性/几何/文案/对比度/变量门禁做回归复核（徽章压字、胶囊压正文、设计一致性、图层遮挡、压图实底贴合、QA 残留文案、列表孤立头像行、裁切文本残片、输入栏空白头像、文本墨迹重叠、文本墨迹紧贴、角标胶囊压字、吸底输入栏越界内容、accent 淡底 on-soft 合成底对比度、status 淡底 on-soft 合成底对比度、屏顶文字被后绘圆角实底贴靠覆盖、text-secondary 半透明信息文字对比度、同排标签/内联文字垂直基线、Figma 颜色变量与代码 token 全量一致性、纯色画笔未绑定变量、设置页主题预览胶囊口径、弹层/次级按钮表面绑定），只读不改画布。产出面：终端报告。'
 
 python3 -c "
 import json, sys
@@ -66,6 +66,7 @@ run inlinetext  scripts/design-kit/audit-inline-text-baseline.js
 run tokenparity scripts/design-kit/audit-token-variable-parity.js
 run unboundcolor scripts/design-kit/audit-unbound-color.js
 run previewpill scripts/design-kit/audit-preview-pill-style.js
+run sheetsecondary scripts/design-kit/audit-sheet-secondary-bindings.js
 
 echo
 if [ "$FAIL" -eq 0 ]; then echo "全部通过（新增违规应为 0）"; else echo "有 $FAIL 条门禁未通过"; fi

@@ -213,10 +213,6 @@ export struct ChatPage {
     return AppThemeManager.getPaletteById(this.resolvedThemeId);
   }
 
-  private getSurfaceBackground(): string {
-    return this.getCurrentThemePalette().surfaceBackground;
-  }
-
   private getSurfaceSubtle(): string {
     return this.getCurrentThemePalette().surfaceSubtle;
   }
@@ -2434,7 +2430,7 @@ export struct ChatPage {
       isGroupChat: this.chatType === 'group_chat',
       targetId: this.targetId ?? '',
       palette: this.getCurrentThemePalette(),
-      surfaceBackground: this.getSurfaceBackground(),
+      sheetBackground: this.getCurrentThemePalette().sheetBackground,
       surfaceBorder: this.getSurfaceBorder(),
       onOpenProfile: () => {
         this.showConversationActionsSheet = false;
@@ -2467,7 +2463,7 @@ export struct ChatPage {
       canReply: this.actionMessage !== null && this.actionMessage.recalled !== true,
       onReply: () => { this.beginReplyToActionMessage(); },
       palette: this.getCurrentThemePalette(),
-      surfaceBackground: this.getSurfaceBackground(),
+      sheetBackground: this.getCurrentThemePalette().sheetBackground,
       surfaceBorder: this.getSurfaceBorder(),
       onEdit: (content: string) => { this.handleEditMessageSubmit(content); },
       onRecall: () => { this.handleRecallMessage(); },

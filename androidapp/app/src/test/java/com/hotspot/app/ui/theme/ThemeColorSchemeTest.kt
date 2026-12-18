@@ -19,14 +19,20 @@ class ThemeColorSchemeTest {
                 val colors = buildHotSpotColors(theme, isDark)
                 val scheme = buildColorScheme(colors)
                 val label = theme.key + "-" + if (isDark) "dark" else "light"
+                val semantic = when (theme) {
+                    ThemeId.VIBRANT -> if (isDark) Tokens.Semantic.VibrantDark else Tokens.Semantic.VibrantLight
+                    ThemeId.FOREST -> if (isDark) Tokens.Semantic.ForestDark else Tokens.Semantic.ForestLight
+                    ThemeId.INKWASH -> if (isDark) Tokens.Semantic.InkwashDark else Tokens.Semantic.InkwashLight
+                }
 
+                assertEquals(label, semantic.surfacePanel, colors.panel)
                 assertEquals(label, colors.surface, scheme.surface)
                 assertEquals(label, colors.surface, scheme.surfaceBright)
                 assertEquals(label, colors.page, scheme.surfaceDim)
                 assertEquals(label, colors.page, scheme.surfaceContainerLowest)
                 assertEquals(label, colors.island, scheme.surfaceContainerLow)
-                assertEquals(label, colors.surface, scheme.surfaceContainer)
-                assertEquals(label, colors.surface, scheme.surfaceContainerHigh)
+                assertEquals(label, colors.panel, scheme.surfaceContainer)
+                assertEquals(label, colors.panel, scheme.surfaceContainerHigh)
                 assertEquals(label, colors.island, scheme.surfaceContainerHighest)
             }
         }

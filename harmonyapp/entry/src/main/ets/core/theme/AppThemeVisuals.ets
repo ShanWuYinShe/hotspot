@@ -50,12 +50,6 @@ export interface ThemeProfileIdentityStyle {
   avatarShadow: ShadowOptions;
 }
 
-export interface ThemeProfileQuickActionStyle extends ThemeCardVisualStyle {
-  iconSize: number;
-  iconWrapperSize: number;
-  labelFontSize: number;
-}
-
 export interface ThemeProfileIntentStyle extends ThemeCardVisualStyle {
   iconWrapperSize: number;
   titleFontSize: number;
@@ -70,7 +64,6 @@ export interface ThemeProfileVisualStyle {
   secondaryButton: ThemeButtonVisualStyle;
   input: ThemeInputVisualStyle;
   identity: ThemeProfileIdentityStyle;
-  quickAction: ThemeProfileQuickActionStyle;
   intentCard: ThemeProfileIntentStyle;
 }
 
@@ -218,9 +211,9 @@ export class AppThemeVisuals {
     const style: ThemeButtonVisualStyle = {
       backgroundColor: palette.buttonSecondaryBackground,
       textColor: palette.buttonSecondaryText,
-      borderColor: palette.floatingBorderColor,
+      borderColor: palette.borderColor,
       borderWidth: 1,
-      shadow: palette.visuals.effects.previewShadow,
+      shadow: palette.surfaceShadow,
       borderRadius: palette.visuals.shape.button,
       height: palette.visuals.metrics.actionButtonHeight,
       horizontalPadding: palette.visuals.metrics.secondaryButtonHorizontalPadding
@@ -324,18 +317,6 @@ export class AppThemeVisuals {
       secondaryButton: AppThemeVisuals.getSecondaryButtonStyle(themeId),
       input: AppThemeVisuals.getInputStyle(themeId),
       identity: AppThemeVisuals.getProfileIdentityStyle(themeId),
-      quickAction: {
-        backgroundColor: palette.quickActionBackgroundColor,
-        borderColor: palette.floatingBorderColor,
-        borderWidth: 1,
-        // 个人中心快捷操作瓦片：静态白卡档（surfaceShadow），不再按弹层档浮起
-        shadow: palette.surfaceShadow,
-        borderRadius: DesignConstants.SHAPE.COMPACT_CARD,
-        padding: DesignConstants.SPACING.MD,
-        iconSize: DesignConstants.COMPONENT.ICON_SIZE_SM_PLUS,
-        iconWrapperSize: 56,
-        labelFontSize: DesignConstants.FONT.SIZE.SM
-      },
       intentCard: {
         backgroundColor: palette.surfaceElevated,
         borderColor: palette.floatingBorderColor,

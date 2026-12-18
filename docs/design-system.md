@@ -391,6 +391,7 @@
 | 场景 | 静态 | hover/按压 |
 |---|---|---|
 | 主按钮（SystemButton primary/danger） | `surfaceShadow` | `elevatedShadow` |
+| 次级按钮（SystemButton secondary） | `surfaceShadow`（对齐 Web `shadow-raised-sm`） | —（hover 描边加深） |
 | accent 实底图标钮（SurfaceIconButton primary） | `surfaceShadow` | `elevatedShadow` |
 | 未加入群组/未关注/发布等可点 accent 控件 | `surfaceShadow` | `elevatedShadow` |
 | FAB | `elevatedShadow`（对齐前端 `--cst-elevation-fab` 中性投影） | — |
@@ -402,6 +403,7 @@
 | 菜单/浮层（NotificationCenter、sheet 内浮钮） | `controlShadow` | — |
 | 静态内容卡（登录卡/表单区块/提示 banner/空态卡/骨架卡） | `surfaceShadow` | — |
 
+> **次级按钮投影取舍（C47）**：Web `button.svelte` secondary 带 `shadow-raised-sm`，鸿蒙按同一 raised 语言取 `surfaceShadow`（hover 仅描边加深不抬档）；Figma 组件库全部按钮 effects 为空（primary/secondary/danger 均无投影）、Android SystemButton 整族无投影，属两端既有实现差异，C47 不改动。
 > **档位纪律**：`elevatedShadow`（radius 24~44 / offsetY 8~12）**只允许**
 > 出现在 FAB、hover/按压抬档、以及桌面外壳（DesktopLayout 侧栏/主面板）三类场景。
 > 「白卡/hero 卡/列表行/统计卡」的静态投影一律 `surfaceShadow`——取 `elevatedShadow`
@@ -567,6 +569,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   **C43 `token-variable-parity`**（`audit-token-variable-parity.js`，由 `gen-token-parity-gate.mjs` 生成）校验 Figma 颜色变量 ↔ 代码设计 token 全量一致（136 变量 × 6 模式，±1/255 容差；缺失/未映射判违规；仅 allowlist `surface-glass-badge`；0 违规）；
   **C44 `unbound-color`**（`audit-unbound-color.js`）校验 117 屏全部可见 SOLID 填充/描边必须绑定现有 COLOR 变量（设置页主题预览色点改绑 `palette-accent-primary` / `surface-subtle` / `palette-page-bg` + 节点级显式模式，旧 9 色豁免取消；13,028 填充 + 4,995 描边 0 未绑定）；
   **C46 `preview-pill-style`**（`audit-preview-pill-style.js`）校验设置页 3 主屏 9 卡主题预览胶囊口径：胶囊底 `surface-primary`@0.9、无填充发丝环 `border-default`@0.4/1px INSIDE/同几何/绘制顺序位于底与色点之间、27 色点 token+显式模式+opacity（0 违规）；
+  **C47 `sheet-secondary-bindings`**（`audit-sheet-secondary-bindings.js`）校验 Figma 01 规范页 `Sheet/Bottom` 背景绑定 `surface-panel`、`Button/secondary/{SM,MD,LG}` 背景 `surface-primary` + 1px INSIDE `border-default`（0 违规，防回退锁）；
   前端 `check-soft-text-contrast.mjs`（`bun run check` → `check:ui-consistency`）静态拦截：tint 淡底同色字必须 on-soft、悬停淡底须配 hover on-soft、实底反白字必须 `text-text-on-accent` / `text-text-on-status`（禁 `content-inverse`）、`text-text-secondary` 不得叠加无条件 opacity 档（R4 `secondary-text-not-translucent`，仅 aria-hidden 装饰点豁免）；
   **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
   输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；
@@ -661,7 +664,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 | 校验 | 脚本 | 覆盖范围 |
 |---|---|---|
 | 主题变量一致性 | `frontend/scripts/check-theme-parity.mjs` | vibrant / forest / inkwash × light/dark 的 `--cst-*` 变量集合必须一致；`semantic.css` 引用的 `--cst-palette-*` 必须在每个主题中定义 |
-| 跨端色彩 | `frontend/scripts/check-cross-platform-colors.mjs` | `themes/*.css --cst-palette-*` ↔ `ThemeConstants.ets ColorConfig` 逐值一致（3 主题 × 2 明暗 × 映射组）+ 主题 swatch + 语义基础表面 30 项（`surfaceSubtle` 92/8、`surfaceElevated` light primary / dark 86/14、`inputBackgroundColor`=surface-primary、`surfaceToggleOff`/`surfaceToggleThumb`=surface-panel，C45） + 三端主题预览语义断言 |
+| 跨端色彩 | `frontend/scripts/check-cross-platform-colors.mjs` | `themes/*.css --cst-palette-*` ↔ `ThemeConstants.ets ColorConfig` 逐值一致（3 主题 × 2 明暗 × 映射组）+ 主题 swatch + 语义基础表面 42 项（`surfaceSubtle` 92/8、`surfaceElevated` light primary / dark 86/14、`inputBackgroundColor`=surface-primary、`surfaceToggleOff`/`surfaceToggleThumb`/`sheetBackground`=surface-panel、`buttonSecondaryBackground`=surface-primary，C45/C47）+ 控件表面接线三端静态断言 + 三端主题预览语义断言 |
 | 跨端刻度 | `frontend/scripts/check-cross-platform-scale.mjs` | 字号 9 档（`--text-*` ↔ `FONT.SIZE`，含 lg+ Tailwind 默认档）+ 圆角 5 档 + 各档行高（`textLineHeight()`）逐值一致；单端加近邻档即拦截。已登记豁免：`FONT.SIZE.LG=16`（HarmonyOS 平台适配档） |
 | 类名有效性 | `frontend/scripts/check-utility-classes.mjs` | 源码消费的 token 类名必须已在 `@theme` 注册（含变体前缀与功能类白名单）；未注册的 utility 会静默失效 |
 | 跨端氛围画布 | `frontend/scripts/check-cross-platform-ambient.mjs` | web `--cst-ambient-*`（6 组合 × 12 字段）按 `color-mix` 公式预合成 ↔ 鸿蒙 `ThemeConstants.AMBIENT` 逐值一致 |
@@ -698,10 +701,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   设置页主题预览三色点（C44 统一口径，三端 + Figma 同值）：容器胶囊底四端统一为当前主题 `surface`@0.9 + `border`@0.4 发丝环（Web `bg-surface-primary/90 ring-border-default/40`；鸿蒙 `surfaceBackground@0.9 + borderColor@0.4`；Android `colors.surface@0.9 + colors.border@0.4`；Figma 用 `surface-primary` 节点 opacity 0.9 + 无填充描边环矩形 `border-default` 节点 opacity 0.4 / 1px INSIDE，C46 门禁校验）；三点固定目标档（vibrant 取 dark 档呈现「深空」，forest/inkwash 取 light 档）——
   首点目标 `palette-accent-primary`（vibrant `#5B9CF6` / forest `#39714F` / inkwash `#A63A2E`）、次点目标 `surface-subtle`@0.8（vibrant-dark `#242833` / forest-light `#E4E6E2` / inkwash-light `#EAE8E3`）、第三点目标 `palette-page-bg`@0.5（`#0B0E14 / #F6F7F3 / #F5F2EA`）。
   实现：Web 读作用域 palette 变量并用 `color-mix(palette-bg 92%, palette-text 8%)` 复算 surface-subtle（嵌套作用域语义变量不重解析）；鸿蒙 `SettingsThemeSegmentCard` 用 `getPaletteById` 固定目标档 + `mixOpaque(..., 0.92, ..., 0.08)`；Android `ThemeOptionCard` 用 `Tokens.Semantic` 目标档 `accentDefault / surfaceSubtle / surfacePage`；Figma 用 `palette-accent-primary / surface-subtle / palette-page-bg` 变量 + 节点级显式变量模式（`vibrant-dark / forest-light / inkwash-light`）。禁止字面 hex，由 `checkPreviewDerivation()`（`bun run check:theme`）与 C44 `unbound-color` 双端拦截。
-- 鸿蒙组件级底色字段未纳入语义表面校验（C45 已精确登记）：
-  - `buttonSecondaryBackground`：Web/Android 次级按钮已为 `surface-primary` + 1px 描边，鸿蒙 `SystemButton` secondary 仍为旧 subtle 底且无描边/阴影（3 处调用），属组件样式契约，待专项统一；
-  - `sheetBackground`：Web SheetShell 用 `--cst-surface-panel`、Android ModalBottomSheet 用 `colors.surface`、鸿蒙当前为旧 pageBackground 档，三方弹层表面不一致，待单独轮次；
-  - `quickActionBackgroundColor`：仅定义、未被页面消费；`floatingBorderColor` 等为平台派生字段。
+- 弹层与次级按钮表面已统一（C47 闭环 C45 登记）：`sheetBackground` 六模式 = surface-panel，鸿蒙 17 处 bindSheet 与拆件内层根节点（GroupDetail/GroupPage/GroupMemberListSheet/AnnouncementEditorSheet/GroupApplicationListSheet/ChatActionsSheet/MessageActionsSheet/DesktopLayout）、Android 4 处 `ModalBottomSheet` + M3 `surfaceContainer/surfaceContainerHigh`（`HotSpotColors.panel`，联动 AlertDialog/DropdownMenu/DatePickerDialog）、Web `Dialog.Content/SheetShell`、Figma `Sheet/Bottom` 四端一致；`buttonSecondaryBackground` = surface-primary，鸿蒙 `SystemButton secondary` 补 1px `borderColor` + 静态 `surfaceShadow`，`getSecondaryButtonStyle` 同步 `borderColor` + `surfaceShadow`，Web `button.svelte` / Android `SystemButton` / Figma `Button/secondary/{SM,MD,LG}` 同口径；未消费字段 `quickActionBackgroundColor` 与 `quickAction` 样式已移除。`floatingBorderColor` 等为平台派生字段。
 - `figma_neu` 主题：鸿蒙存量兼容项，非双端对齐目标。
 
 ---
