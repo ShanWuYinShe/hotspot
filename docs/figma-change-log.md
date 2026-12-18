@@ -3617,3 +3617,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复**：`ThemeConstants.ets` 六套 ColorConfig 更新 16 值（vibrant_light #ECEDEF/#FFFFFF/#FFFFFF；vibrant_dark #242833/#313540/#121622；forest_light #E4E6E2/#F6F7F3/#F6F7F3；forest_dark #272B27/#333834/#161A16；inkwash_light #EAE8E3/#FBF9F3/#FBF9F3；inkwash_dark #313434/#3D3F3F/#212426）；新增 `surfaceToggleOff`（六模式 `#38787880`）与 `surfaceToggleThumb`（`#FFFFFF/#282C38/#F6F7F3/#2B302B/#FBF9F3/#353738`）并接入 `AppThemeTypes.ets` / `AppThemeManager.ets`，`SystemToggle.ets` 关闭轨道与滑块改用两 token（对齐 Web `Toggle.svelte` / Android `surfaceToggleOff/Thumb`）；未纳入项精确登记（buttonSecondaryBackground 组件样式、sheetBackground 三方弹层表面、quickActionBackgroundColor 未消费）。
 - **门禁**：`check-cross-platform-colors.mjs` 新增 `checkHarmonySemanticSurfaces()`（30 项：5 字段 × 6 模式，容差 ±1/255），红基线 16 + 12 = 28 条 → 改后 0；Figma 无画布改动（变量已 C43 对齐），20 条画布门禁基线不变。
 - **验证**：`bun run check` / `check:theme` 全绿；`check_status_parity.py` PASS；`gen-android.mjs --check` / `check-design-kit-tokens.mjs` OK；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；对比度复核 text-secondary/surfaceSubtle 5.70–8.54、accent-on-soft/新 subtle 4.91–5.52、text-secondary/surfaceElevated 5.06–8.77；`hdc list targets` 为空，无端上截图（PR 附改前/改后色板对照图）。
+
+
+## 设置页主题预览胶囊对齐三端 token + 新增第 21 条门禁 C46 preview-pill-style · 2026-12-19 05:25
+
+- **问题**：Figma 设置页主题预览胶囊仍绑定 `surface-nav-glass`@0.902 无描边，而 Web/Harmony/Android 已统一为当前主题 `surface`@0.9 + `border`@0.4 发丝环；C44 实测绑定画笔 paint.opacity 被变量 alpha 接管，无法直接叠 0.9/0.4。
+- **修复**：Figma 9 胶囊底改绑 `surface-primary` + 节点 opacity 0.9；新增 9 个无填充发丝环矩形 `PreviewPillRing`（id 1933:2..1933:10，stroke SOLID 绑定 `border-default`、opacity 0.4、1px INSIDE、同父同几何同圆角 9999，`insertChild` 置于胶囊底之后色点之前）；读回 9/9 一致；三屏改前/改后截图与像素采样确认发丝环可见、内部不变、无布局变化；旧插件 SPEC 同步 9 胶囊 + 9 发丝环并重建（`verify-figma-plugin.mjs` exit 0，mock 显式模式 33 次保持）。
+- **门禁**：新增第 21 条 C46 `preview-pill-style`（`audit-preview-pill-style.js`，挂入 suite）：3 主屏 × 3 卡校验胶囊底 surface-primary@0.9 + 发丝环 border-default@0.4/1px INSIDE/同几何/层级 + 27 色点 token/显式模式/opacity；红基线 `screens:3 cards:9 dotsOk:27 pillsOk:0 ringsOk:0 violations:9` → 改后 `pillsOk:9 ringsOk:9 violations:0`；`unbound-color` 描边计数 4,986 → 4,995 仍 0 未绑定。
+- **验证**：21 条画布门禁全绿；旧主巡检 0 违规 / 0 警告；三端代码无需改动（已 canonical）；Figma 画布已同步，20→21 条基线（117 屏）更新。

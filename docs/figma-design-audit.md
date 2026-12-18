@@ -954,6 +954,18 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **Figma 同步结论**：本轮**无画布改动**——Figma `surface-subtle` / `surface-raised` / `field-bg` 变量已于 C43 对齐 Web token（`token-variable-parity` 136 变量 × 6 模式 0 漂移），画布 20 条门禁基线不变（117 屏）。
 - **验证**：`bun run check` 全绿（svelte-check 0 errors / 1 既有 warning、eslint、跨端校验含新增 30 项表面/Toggle 断言、UI 一致性 17 条、对比度 lint）；`bun run check:theme` OK；`python3 harmonyapp/scripts/check_status_parity.py` PASS；`node scripts/design-tokens/gen-android.mjs --check` / `node scripts/check-design-kit-tokens.mjs` OK；鸿蒙 `hvigor assembleApp`（debug，含 ArkTS 类型检查/签名打包）BUILD SUCCESSFUL（含 AppThemePalette 新增字段与 SystemToggle 改动编译）；对比度复核：text-secondary 压新 surfaceSubtle 5.70–8.54、accent-on-soft 压 accent-soft@12% over new subtle 4.91–5.52、text-secondary 压新 surfaceElevated 5.06–8.77（均 ≥4.5）；本机完整路径 `hdc list targets` 为空、无连接设备且未启动模拟器，未做端上截图（PR 所附改前/改后色板对照图为合成色板证据，非端上截图）。
 
+### 4.41 设置页主题预览胶囊对齐三端 token（surface-primary@0.9 + border-default 发丝环@0.4）+ 新增 C46 门禁（audit-preview-pill-style.js）· 2026-12-19 05:25
+
+- **问题**：C44/C45 记录 Figma 设置页主题预览胶囊仍绑定 `surface-nav-glass`@0.902 且无描边，而 Web（`bg-surface-primary/90 ring-1 ring-border-default/40`）、鸿蒙（`surfaceBackground`@0.9 + `borderColor`@0.4 发丝环）、Android（`colors.surface`@0.9 + `colors.border`@0.4 描边）已统一为当前主题 `surface`@0.9 + `border`@0.4。C44 实测「绑定画笔 `paint.opacity` 被变量自身 alpha 接管」，故本轮改用**节点级 opacity + 独立无填充发丝环矩形**精确还原。
+- **修复（Figma 画布，9 胶囊）**：
+  - 胶囊底矩形 `1299:3855/3864/3871`、平板 `1302:9749/9759/9767`、桌面 `1303:18574/18584/18592` 填充改绑 `surface-primary`，节点 `opacity = 0.9`（读回 9/9：`pillOp 0.9`、fill bound `VariableID:5:11`）；27 个色点绑定/显式模式/opacity 保持不变。
+  - 每胶囊新增兄弟矩形 `PreviewPillRing`（9 个，id `1933:2..1933:10`）：`fills=[]`、`strokes=[SOLID 绑定 border-default]`、`strokeWeight=1`、`strokeAlign=INSIDE`、节点 `opacity=0.4`、同父同几何同圆角 9999；通过 `parent.insertChild(pillIndex+1)` 插在胶囊底之后、色点之前（读回 9/9：`idx [pill, ring]` 成对相邻且位于色点前）。
+  - 单胶囊先验证后全量：截图边缘像素对照 `(70,404)` `(252,253,254)→(241,245,249)`、`(50,410)` `(250,251,254)→(236,242,247)`、`(89,410)` `(250,252,253)→(237,241,248)`，内部像素 `(87,410)`/`(55,410)` 保持 `(252,253,254)`；三屏改前/改后截图目视确认发丝环细淡、无布局位移。
+  - 旧插件快照 `docs/design-kit/figma-plugin/code.js` 三张设置屏 9 个胶囊节点改 `surface-primary` + `o:0.9`，并插入 9 个无填充描边环节点（`o:0.4`、`bd:[1,'border-default',1]`）；`build-figma-plugin.mjs` 重建，`verify-figma-plugin.mjs` exit 0（errors []），mock 显式模式调用仍为 33 次（目标 3 模式各 10 + 其余 3 面板各 1）。
+- **门禁**：新增第 **21** 条画布门禁 **C46 `preview-pill-style`**（`scripts/design-kit/audit-preview-pill-style.js`，挂入 `run-design-audit-suite.sh`）：定位 3 张设置主屏（含「应用主题」文案）× 3 卡，校验胶囊底 `surface-primary`@0.9、发丝环无填充/绑定 `border-default`/`opacity 0.4`/`1px INSIDE`/同几何且在胶囊底与色点之间的绘制层级、27 色点 token + 显式模式（vibrant-dark / forest-light / inkwash-light）+ opacity 1/0.8/0.5。红基线 `screens:3 cards:9 dotsOk:27 pillsOk:0 ringsOk:0 violations:9 pass:false` → 改后 `screens:3 cards:9 dotsOk:27 pillsOk:9 ringsOk:9 violations:0 pass:true`。
+- **Figma 同步结论**：已同步 Figma 画布（9 胶囊底 + 9 发丝环；无布局/字号变更；色点维持 C44 绑定与显式模式）；Web/鸿蒙/Android 三端代码无需改动（已是 canonical 口径）。
+- **验证**：21 条画布门禁全绿（`previewpill` 0；`unboundcolor` 13,028 填充 + 4,995 描边 0 未绑定；其余同 §八基线）；旧主巡检 `audit-figma-design.js` 复核 0 违规 / 0 警告；旧插件重建与 mock 校验通过；改前/改后移动+平板+桌面截图目视与像素采样确认发丝环生效、内部无色差、无布局变化。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -1056,7 +1068,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑二十条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑二十一条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
@@ -1079,14 +1091,15 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-inline-text-baseline.js` | 只读巡检：同排标签/表头、相邻内联文字与单字头像首字垂直中心（C42 `inline-text-baseline`；117 屏 / 5169 可见单行文 / 854 同几何组 / 30 相邻对 / 74 头像首字，0 违规） |
 | `scripts/design-kit/gen-token-parity-gate.mjs` | 生成器：由主题 JSON + CSS 公式生成 C43 校验脚本（`--check` 校验最新） |
 | `scripts/design-kit/audit-token-variable-parity.js` | 只读巡检：Figma 颜色变量 ↔ 代码设计 token 全量一致性（C43 `token-variable-parity`；136 变量 × 6 模式 = 816 项，0 违规，allowlist 1 个） |
-| `scripts/design-kit/audit-unbound-color.js` | 只读巡检：117 屏全部可见 SOLID 填充/描边必须绑定现有 COLOR 变量（C44 `unbound-color`；13,028 填充 + 4,986 描边，0 违规） |
+| `scripts/design-kit/audit-unbound-color.js` | 只读巡检：117 屏全部可见 SOLID 填充/描边必须绑定现有 COLOR 变量（C44 `unbound-color`；13,028 填充 + 4,995 描边，0 违规） |
+| `scripts/design-kit/audit-preview-pill-style.js` | 只读巡检：设置页 3 屏主题预览胶囊口径（C46 `preview-pill-style`；胶囊底 surface-primary@0.9 + border-default 发丝环@0.4 + 27 色点 token/显式模式/opacity，0 违规） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-19 04:45 按当前画布直遍历刷新 · 117 屏 / 20 条门禁）
+## 八、回归基线（2026-12-19 05:25 按当前画布直遍历刷新 · 117 屏 / 21 条门禁）
 
-二十条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+二十一条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
@@ -1109,13 +1122,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `audit-translucent-text-contrast.js` | 117 屏 / 绑定 `text-secondary` 半透明信息文本 0（C41 `translucent-text-contrast`） | **0** | — | ✅ |
 | `audit-inline-text-baseline.js` | 117 屏 / 5169 可见单行文 / 854 同几何组 / 30 相邻对 / 74 头像首字（C42 `inline-text-baseline`） | **0** | — | ✅ |
 | `audit-token-variable-parity.js` | HotSpot Tokens 136 变量 × 6 模式 = 816 项（C43 `token-variable-parity`，allowlist 1） | **0** | — | ✅ |
-| `audit-unbound-color.js` | 117 屏 / 13,028 SOLID 填充 / 4,986 SOLID 描边（C44 `unbound-color`） | **0** | — | ✅ |
+| `audit-unbound-color.js` | 117 屏 / 13,028 SOLID 填充 / 4,995 SOLID 描边（C44 `unbound-color`） | **0** | — | ✅ |
+| `audit-preview-pill-style.js` | 117 屏 / 3 设置主屏 / 9 卡 / 27 色点 / 9 胶囊底 + 9 发丝环（C46 `preview-pill-style`） | **0** | — | ✅ |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）；**C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`，独立门禁）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px，排除纯标点、多行、被后绘层遮挡与上下叠行文字）；**C43 `token-variable-parity`**（`audit-token-variable-parity.js`，独立门禁）校验 Figma 颜色变量 ↔ 代码设计 token 全量一致（136 变量 × 6 模式，±1/255 容差，缺失/未映射判违规，allowlist `surface-glass-badge`）；**C44 `unbound-color`**（`audit-unbound-color.js`，独立门禁）校验 117 屏全部可见 SOLID 填充/描边必须绑定到现存 COLOR 变量（设置页主题预览色点改用 palette/surface-subtle 变量 + 节点级显式模式，旧 9 色豁免取消；13,028 填充 + 4,986 描边 0 未绑定）。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）；**C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`，独立门禁）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px，排除纯标点、多行、被后绘层遮挡与上下叠行文字）；**C43 `token-variable-parity`**（`audit-token-variable-parity.js`，独立门禁）校验 Figma 颜色变量 ↔ 代码设计 token 全量一致（136 变量 × 6 模式，±1/255 容差，缺失/未映射判违规，allowlist `surface-glass-badge`）；**C44 `unbound-color`**（`audit-unbound-color.js`，独立门禁）校验 117 屏全部可见 SOLID 填充/描边必须绑定到现存 COLOR 变量（设置页主题预览色点改用 palette/surface-subtle 变量 + 节点级显式模式，旧 9 色豁免取消；13,028 填充 + 4,986 描边 0 未绑定）；**C46 `preview-pill-style`**（`audit-preview-pill-style.js`，独立门禁）校验 3 设置主屏 9 卡胶囊底 `surface-primary`@0.9 + 无填充发丝环 `border-default`@0.4/1px INSIDE/同几何/绘制顺序位于底与色点之间 + 27 色点 token/显式模式/opacity（21 条门禁 117 屏基线）。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑二十条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑二十一条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"
