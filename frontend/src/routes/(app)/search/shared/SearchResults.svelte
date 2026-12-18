@@ -181,7 +181,7 @@
 								{#snippet subtitle()}
 									<p class="mt-1 flex items-center gap-1.5 text-xs">
 										<span class="text-text-secondary">@{person.user_id}</span>
-										{#if person.tags?.length}<span class="opacity-muted text-text-secondary">·</span><span class="text-accent-default">{person.tags[0]}</span>{/if}
+										{#if person.tags?.length}<span class="opacity-muted text-text-secondary" aria-hidden="true">·</span><span class="text-accent-default">{person.tags[0]}</span>{/if}
 									</p>
 								{/snippet}
 								{#snippet actions()}

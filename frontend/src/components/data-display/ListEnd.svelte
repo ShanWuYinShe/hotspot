@@ -23,5 +23,5 @@
 {/if}
 
 {#snippet row()}
-	<p class={cn('py-6 text-center text-xs text-text-secondary opacity-dim', className)}>{label}</p>
+	<p class={cn('py-6 text-center text-xs text-text-secondary', className)}>{label}</p>
 {/snippet}

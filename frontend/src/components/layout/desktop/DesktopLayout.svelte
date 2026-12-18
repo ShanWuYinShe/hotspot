@@ -221,7 +221,7 @@
 	<p
 		class="shrink-0 overflow-hidden whitespace-nowrap text-text-secondary text-xxs font-semibold tracking-label uppercase transition-[max-height,opacity,margin] duration-standard ease-standard {isSidebarCollapsed
 			? 'max-h-0 mb-0 opacity-none'
-			: 'max-h-6 px-3 mb-2 opacity-soft'}"
+			: 'max-h-6 px-3 mb-2'}"
 	>
 		{label}
 	</p>
