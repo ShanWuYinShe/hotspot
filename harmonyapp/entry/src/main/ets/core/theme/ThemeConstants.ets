@@ -354,19 +354,19 @@ export class ThemeConstants {
     online: '#52B878',
     warning: '#C4A75A',
     success: '#52B878',
-    // danger 独立于 warning（对齐前端 forest dark hot #D97C5A）：原 error 与 warning 完全同色
-    error: '#D97C5A',
+    // danger 独立于 warning（对齐前端 forest dark hot #DE8C6F）：原 error 与 warning 完全同色
+    error: '#DE8C6F',
     info: '#52B878',
     mapUser: '#52B878',
     mapGroup: '#88B85A',
     mapMoment: '#C4A75A',
-    // 淡底对齐前端 forest dark danger 14% 预混（#D97C5A × 14% over #161A16）
-    dangerSoft: '#31271F',
+    // 淡底对齐前端 forest dark danger 14% 预混（#DE8C6F × 14% over #161A16）
+    dangerSoft: '#322A22',
     warningSoft: '#2E2E20',
     accentOnSoft: '#70C38F',
     onlineOnSoft: '#70C38F',
     warningOnSoft: '#CBB677',
-    dangerOnSoft: '#DC9377',
+    dangerOnSoft: '#E0A087',
     // 整卡图片卡遮罩（镜像 frontend themes：主题色调深色 + 固定 alpha）
     cardScrimTop: '#DB080F0A',
     // 顶部三段中段（40% 处 0.64）
@@ -590,21 +590,21 @@ export class ThemeConstants {
     // tabBarActiveBackground = accent @ 0.13 预合成到 #181A1C（跨端校验直比）
     tabBarActiveBackground: '#332A29',
     isDarkTheme: true,
-    online: '#82B297',
+    online: '#8FBAA2',
     warning: '#D6A54E',
-    success: '#82B297',
-    error: '#DE8496',
+    success: '#8FBAA2',
+    error: '#E6A0AE',
     info: '#E8967F',
     mapUser: '#E8967F',
     mapGroup: '#7FA88B',
     mapMoment: '#C89B5A',
-    // 淡底对齐前端 inkwash dark danger/warning 14% 预混（#DE8496 / #D6A54E × 14% over #181A1C）
-    dangerSoft: '#34292D',
+    // 淡底对齐前端 inkwash dark danger/warning 14% 预混（#E6A0AE / #D6A54E × 14% over #181A1C）
+    dangerSoft: '#352D30',
     warningSoft: '#332E23',
     accentOnSoft: '#E8A691',
-    onlineOnSoft: '#97BCA4',
+    onlineOnSoft: '#A1C3AD',
     warningOnSoft: '#DAB26A',
-    dangerOnSoft: '#E098A4',
+    dangerOnSoft: '#E7AEB7',
     // 整卡图片卡遮罩（镜像 frontend themes：主题色调深色 + 固定 alpha）
     cardScrimTop: '#DB120E0B',
     // 顶部三段中段（40% 处 0.64）

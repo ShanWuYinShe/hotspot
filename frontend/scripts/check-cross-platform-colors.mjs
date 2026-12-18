@@ -132,7 +132,7 @@ function parseThemeCSS(theme) {
 	const lightBlock = css.slice(lightStart, darkStart);
 	const darkEnd = css.indexOf('\n}', darkStart);
 	const darkBlock = css.slice(darkStart, darkEnd < 0 ? undefined : darkEnd);
-	const rawKeyRe = /--cst-(surface-subtle|surface-panel|accent-soft-bg)\s*:\s*([^;]+);/g;
+	const rawKeyRe = /--cst-(surface-subtle|surface-panel|accent-soft-bg|status-online-bg|status-danger-bg|status-warning-bg)\s*:\s*([^;]+);/g;
 	const rawLight = {};
 	for (const m of lightBlock.matchAll(rawKeyRe)) rawLight[`--cst-${m[1]}`] = m[2].trim();
 	const rawDark = { ...rawLight };
@@ -198,9 +198,10 @@ function checkSwatches(cssThemes) {
 	return problems;
 }
 
-// ── accent on-soft 合成底对比度：`--cst-text-accent-on-soft`（80/20）压在 accent 淡底上的最差软底 ──
-// 头像占位（Avatar.svelte）= accent-soft-bg 叠在 surface-subtle 内底；弹层选中项（ReportDialog 等）=
-// accent-soft 叠在 surface-panel。两种底色都比 page-bg 亮（暗色主题尤甚），必须逐主题/明暗复算 ≥4.5。
+// ── on-soft 合成底对比度：`--cst-text-{accent,status-*-on-soft}`（80/20）压在语义淡底上的最差软底 ──
+// 头像占位（Avatar.svelte）= accent-soft-bg 叠 surface-subtle；弹层选中项/危险区（ReportDialog、
+// GroupSettingsSheet 等）= 淡底叠 surface-panel。两者都比 page-bg 亮（暗色主题尤甚）；状态淡底
+// 同时检查全量与 /50 档（Badge / 行内按钮使用 bg-danger-bg/50）。必须逐主题/明暗复算 ≥4.5。
 function hexToRgb(hex) {
 	const h = hex.replace('#', '').slice(0, 6);
 	return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
@@ -243,37 +244,67 @@ function evalSurface(raw, vars) {
 	const q = m[2] === undefined ? 100 - p : Number(m[2]); // CSS 只写一个百分比时另一侧补足 100%
 	return mixHex(primary.slice(0, 7), text.slice(0, 7), p / (p + q));
 }
-function checkAccentTintContrast(theme, mode) {
+function parseTintPercent(raw, paletteVar) {
+	if (!raw) return NaN;
+	const m = raw.match(/color-mix\(in\s+srgb,\s*var\(--cst-palette-([\w-]+)\)\s+([\d.]+)%,\s*transparent\)/);
+	if (!m) return NaN;
+	if (paletteVar && `--cst-palette-${m[1]}` !== paletteVar) return NaN;
+	return Number(m[2]) / 100;
+}
+function checkSoftTintContrast(theme, mode) {
 	const problems = [];
 	const vars = cssThemes[theme][mode];
-	const accent = vars['--cst-palette-accent-primary'];
 	const text = vars['--cst-palette-text'];
-	if (!accent || !text) return problems;
-	const onSoft = mixHex(accent.slice(0, 7), text.slice(0, 7), 0.8);
+	if (!text) return problems;
 	const raw = vars.__raw__ || {};
-	const softVar = vars['--cst-palette-accent-soft'];
-	const softAlpha = softVar ? parseInt(softVar.slice(7, 9), 16) / 255 : NaN;
-	const tintExpr = raw['--cst-accent-soft-bg'] || '';
-	const tm = tintExpr.match(/color-mix\(in\s+srgb,\s*var\(--cst-palette-accent-primary\)\s+([\d.]+)%,\s*transparent\)/);
-	const tintAlpha = tm ? Number(tm[1]) / 100 : NaN;
-	for (const [surfaceName, tintName, alpha] of [
-		['surface-subtle', 'accent-soft-bg', tintAlpha],
-		['surface-panel', 'accent-soft', softAlpha]
-	]) {
+	const surfaces = {};
+	for (const surfaceName of ['surface-subtle', 'surface-panel']) {
 		const surfaceRaw = raw['--cst-' + surfaceName];
 		const surface = evalSurface(surfaceRaw, vars);
 		if (surface === null) {
 			problems.push(`${theme}_${mode}: 无法解析 --cst-${surfaceName}（需为 var(--cst-surface-primary) 或 surface-primary/text-primary 百分比 color-mix，实际：${surfaceRaw || '缺失'}）`);
 			continue;
 		}
+		surfaces[surfaceName] = surface;
+	}
+	const cases = [];
+	const accent = vars['--cst-palette-accent-primary'];
+	if (accent) {
+		cases.push(
+			{ cat: 'accent', fg: accent, tintName: 'accent-soft-bg', surfaceName: 'surface-subtle', surface: surfaces['surface-subtle'], alpha: parseTintPercent(raw['--cst-accent-soft-bg'], '--cst-palette-accent-primary') },
+			{ cat: 'accent', fg: accent, tintName: 'accent-soft', surfaceName: 'surface-panel', surface: surfaces['surface-panel'], alpha: vars['--cst-palette-accent-soft'] ? parseInt(vars['--cst-palette-accent-soft'].slice(7, 9), 16) / 255 : NaN }
+		);
+	}
+	for (const [cat, paletteKey, tintKey] of [
+		['online', 'online', '--cst-status-online-bg'],
+		['warning', 'warning', '--cst-status-warning-bg'],
+		['danger', 'hot', '--cst-status-danger-bg']
+	]) {
+		const fg = vars['--cst-palette-' + paletteKey];
+		if (!fg) continue;
+		const alpha = parseTintPercent(raw[tintKey], '--cst-palette-' + paletteKey);
 		if (!Number.isFinite(alpha)) {
-			problems.push(`${theme}_${mode}: 无法解析 ${tintName} 透明度（实际：${tintName === 'accent-soft-bg' ? tintExpr : softVar}）`);
+			problems.push(`${theme}_${mode}: 无法解析 ${tintKey} 透明度（需为 color-mix(srgb, var(--cst-palette-${paletteKey}) N%, transparent)，实际：${raw[tintKey] || '缺失'}）`);
 			continue;
 		}
-		const bg = blendWithAlpha(accent.slice(0, 7), alpha, surface);
-		const ratio = contrastRatio(onSoft, bg);
-		if (ratio < 4.5) {
-			problems.push(`${theme}_${mode}: text-accent-on-soft(${onSoft}) 压 ${tintName}(${Math.round(alpha * 100)}%) over ${surfaceName}(${surface}→${bg}) 对比度 ${ratio.toFixed(2)} < 4.5`);
+		for (const surfaceName of Object.keys(surfaces)) {
+			cases.push({ cat, fg, tintName: tintKey.replace('--cst-', ''), surfaceName, surface: surfaces[surfaceName], alpha });
+		}
+	}
+	for (const c of cases) {
+		if (!c.surface) continue;
+		if (!Number.isFinite(c.alpha)) {
+			problems.push(`${theme}_${mode}: 无法解析 ${c.tintName} 透明度`);
+			continue;
+		}
+		const onSoft = mixHex(c.fg.slice(0, 7), text.slice(0, 7), 0.8);
+		for (const mul of [1, 0.5]) {
+			const alpha = c.alpha * mul;
+			const bg = blendWithAlpha(c.fg.slice(0, 7), alpha, c.surface);
+			const ratio = contrastRatio(onSoft, bg);
+			if (ratio < 4.5) {
+				problems.push(`${theme}_${mode}: ${c.cat} on-soft(${onSoft}) 压 ${c.tintName}(${Math.round(alpha * 100)}%) over ${c.surfaceName}(${c.surface}→${bg}) 对比度 ${ratio.toFixed(2)} < 4.5`);
+			}
 		}
 	}
 	return problems;
@@ -308,7 +339,7 @@ for (const theme of THEMES) {
 	}
 	for (const mode of MODES) {
 		problems.push(...checkComposed(theme, mode, arkPalettes[`${theme}_${mode}`]));
-		problems.push(...checkAccentTintContrast(theme, mode));
+		problems.push(...checkSoftTintContrast(theme, mode));
 	}
 }
 problems.push(...checkSwatches(cssThemes));
@@ -341,5 +372,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组 accent on-soft 合成底对比度已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）已对齐（${THEMES.join('/')} light+dark）。`
 );

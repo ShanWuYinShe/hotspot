@@ -80,7 +80,7 @@
       },
       "hot": {
         "$type": "color",
-        "$value": "#D97C5A"
+        "$value": "#DE8C6F"
       },
       "warning": {
         "$type": "color",
@@ -246,7 +246,7 @@
       },
       "status-danger": {
         "$type": "color",
-        "$value": "#D97C5A"
+        "$value": "#DE8C6F"
       },
       "status-warning": {
         "$type": "color",
@@ -266,7 +266,7 @@
       },
       "text-status-danger-on-soft": {
         "$type": "color",
-        "$value": "rgba(220, 147, 119, 1.000)"
+        "$value": "rgba(224, 160, 135, 1.000)"
       },
       "surface-card-fallback-start": {
         "$type": "color",
@@ -398,11 +398,11 @@
       },
       "status-danger-bg": {
         "$type": "color",
-        "$value": "rgba(217, 124, 90, 0.140)"
+        "$value": "rgba(222, 140, 111, 0.140)"
       },
       "status-danger-border": {
         "$type": "color",
-        "$value": "rgba(217, 124, 90, 0.280)"
+        "$value": "rgba(222, 140, 111, 0.280)"
       },
       "status-warning-bg": {
         "$type": "color",

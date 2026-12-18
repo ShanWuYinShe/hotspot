@@ -269,8 +269,9 @@
   --cst-palette-on-accent: #0C1911;
   --cst-palette-online: #52B878;
   /* danger 独立于 warning：forest dark 原 error 与 warning 完全同色（#C4A75A），
-     改为暗色低饱和陶土红，错误/删除语义可辨识（深色下浅字对比度 ≥4.5:1） */
-  --cst-palette-hot: #D97C5A;
+     改为暗色低饱和陶土红，错误/删除语义可辨识；#D97C5A 时 on-soft 压 danger-bg@14%
+     叠 surface-panel 仅 4.44（<4.5），提亮至 #DE8C6F 后 4.86 / surface-subtle 5.15 */
+  --cst-palette-hot: #DE8C6F;
   --cst-palette-warning: #C4A75A;
   --cst-palette-map-user: #52B878;
   --cst-palette-map-group: #88B85A;
