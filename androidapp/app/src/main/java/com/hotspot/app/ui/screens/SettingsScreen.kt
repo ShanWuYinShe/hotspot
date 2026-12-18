@@ -1136,7 +1136,7 @@ private fun SettingsSectionTitle(title: String, subtitle: String) {
     }
 }
 
-/** 主题预览卡：三色点（主色/画布/在线绿）+ 名称，选中 accent 描边（设计稿 87:4864 应用主题）。 */
+/** 主题预览卡：三色点（主色 / 次级面 / 画布）+ 名称，选中 accent 描边（对齐 Web/Figma/鸿蒙预览口径）。 */
 @Composable
 private fun ThemeOptionCard(
     themeId: ThemeId,
@@ -1145,10 +1145,11 @@ private fun ThemeOptionCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = HotSpotTheme.colors
+    // 预览固定目标主题档（对齐 Web AppearanceSection：vibrant 取 dark 呈现「深空」，forest/inkwash 取 light）
     val palette = when (themeId) {
-        ThemeId.VIBRANT -> Tokens.Palette.VibrantLight
-        ThemeId.FOREST -> Tokens.Palette.ForestLight
-        ThemeId.INKWASH -> Tokens.Palette.InkwashLight
+        ThemeId.VIBRANT -> Tokens.Semantic.VibrantDark
+        ThemeId.FOREST -> Tokens.Semantic.ForestLight
+        ThemeId.INKWASH -> Tokens.Semantic.InkwashLight
     }
     Column(
         modifier = modifier
@@ -1163,16 +1164,18 @@ private fun ThemeOptionCard(
             .clickable(onClick = onClick)
             .padding(Spacing.sm2),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(palette.accentPrimary))
-            Box(
-                Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(palette.pageBg)
-                    .border(0.5.dp, palette.border, CircleShape),
-            )
-            Box(Modifier.size(8.dp).clip(CircleShape).background(palette.online))
+        Row(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(colors.surface.copy(alpha = 0.9f))
+                .border(1.dp, colors.border.copy(alpha = 0.4f), CircleShape)
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(palette.accentDefault))
+            Box(Modifier.size(6.dp).clip(CircleShape).background(palette.surfaceSubtle.copy(alpha = 0.8f)))
+            Box(Modifier.size(6.dp).clip(CircleShape).background(palette.surfacePage.copy(alpha = 0.5f)))
         }
         Spacer(Modifier.weight(1f))
         Text(

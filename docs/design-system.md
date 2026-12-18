@@ -565,6 +565,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   **C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity（有效 alpha<1）压 SOLID/渐变（含 stop alpha）合成底跌破 4.5:1（排除 `·`/`/` 等纯装饰标点分隔符；117 屏 0 违规）；
   **C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px；排除纯标点、多行、被后绘层遮挡与上下叠行文字；117 屏 0 违规）；
   **C43 `token-variable-parity`**（`audit-token-variable-parity.js`，由 `gen-token-parity-gate.mjs` 生成）校验 Figma 颜色变量 ↔ 代码设计 token 全量一致（136 变量 × 6 模式，±1/255 容差；缺失/未映射判违规；仅 allowlist `surface-glass-badge`；0 违规）；
+  **C44 `unbound-color`**（`audit-unbound-color.js`）校验 117 屏全部可见 SOLID 填充/描边必须绑定现有 COLOR 变量（设置页主题预览色点改绑 `palette-accent-primary` / `surface-subtle` / `palette-page-bg` + 节点级显式模式，旧 9 色豁免取消；13,028 填充 + 4,986 描边 0 未绑定）；
   前端 `check-soft-text-contrast.mjs`（`bun run check` → `check:ui-consistency`）静态拦截：tint 淡底同色字必须 on-soft、悬停淡底须配 hover on-soft、实底反白字必须 `text-text-on-accent` / `text-text-on-status`（禁 `content-inverse`）、`text-text-secondary` 不得叠加无条件 opacity 档（R4 `secondary-text-not-translucent`，仅 aria-hidden 装饰点豁免）；
   **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
   输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；
@@ -692,9 +693,10 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - 明暗切换：鸿蒙 `DarkModePreference` 三档（auto/light/dark），web 端可手动切换；
   主题族（vibrant/forest/inkwash）两端可选集一致。
 - 布局几何（width/height/gap 的 px）：非主题风格，不受 token 约束。
-- 主题选择器 swatch：静态展示目标主题 accent，引用 token
-  （`ThemeConstants.VIBRANT_LIGHT_COLORS.accentBackground` 等，见 `SettingsPage` 主题卡），
-  不写字面 hex。对应值 vibrant `#2B5EB2` / forest `#39714F`（见 `ThemeConstants`），须与 themes 同步。
+- 主题选择器 swatch：外观菜单色点引用 `THEME_OPTIONS.swatch`（静态展示各主题 light accent：vibrant `#2B5EB2` / forest `#39714F` / inkwash `#A63A2E`，由 `checkSwatches` 锁定与 themes 同步）。
+  设置页主题预览三色点（C44 统一口径，三端 + Figma 同值）：容器胶囊底 Web/鸿蒙/Android 为当前主题 `surface`@0.9 + `border`@0.4（Figma 预览胶囊维持既有 `surface-nav-glass`@0.902 无描边绑定）；三点固定目标档（vibrant 取 dark 档呈现「深空」，forest/inkwash 取 light 档）——
+  首点目标 `palette-accent-primary`（vibrant `#5B9CF6` / forest `#39714F` / inkwash `#A63A2E`）、次点目标 `surface-subtle`@0.8（vibrant-dark `#242833` / forest-light `#E4E6E2` / inkwash-light `#EAE8E3`）、第三点目标 `palette-page-bg`@0.5（`#0B0E14 / #F6F7F3 / #F5F2EA`）。
+  实现：Web 读作用域 palette 变量并用 `color-mix(palette-bg 92%, palette-text 8%)` 复算 surface-subtle（嵌套作用域语义变量不重解析）；鸿蒙 `SettingsThemeSegmentCard` 用 `getPaletteById` 固定目标档 + `mixOpaque(..., 0.92, ..., 0.08)`；Android `ThemeOptionCard` 用 `Tokens.Semantic` 目标档 `accentDefault / surfaceSubtle / surfacePage`；Figma 用 `palette-accent-primary / surface-subtle / palette-page-bg` 变量 + 节点级显式变量模式（`vibrant-dark / forest-light / inkwash-light`）。禁止字面 hex，由 `checkPreviewDerivation()`（`bun run check:theme`）与 C44 `unbound-color` 双端拦截。
 - `figma_neu` 主题：鸿蒙存量兼容项，非双端对齐目标。
 
 ---

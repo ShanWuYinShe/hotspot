@@ -507,6 +507,10 @@ async function addNode(parent, n, clipCache, screen) {
     rect.x = tx; rect.y = ty;
     if (n.r) applyRadius(rect, n.r);
     applyCommon(rect, n);
+    // 节点级显式变量模式（C44 设置页主题预览色点：展示其它主题时固定目标档，不随当前模式漂移）
+    if (n.vm) {
+      try { rect.setExplicitVariableModeForCollection(_collection, _modeIds[n.vm]); } catch (e) {}
+    }
     return;
   }
   if (n.t === 't') {
