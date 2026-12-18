@@ -8,6 +8,8 @@ import { AppThemeShadow } from './AppThemeTypes';
 export interface ColorConfig {
   pageBackground: string;
   surfaceBackground: string;
+  /** 软岛底色（对齐 Web --cst-surface-island / Figma surface-island / Android surfaceIsland，C48） */
+  surfaceIsland: string;
   surfaceSubtle: string;
   surfaceElevated: string;
   borderColor: string;
@@ -268,6 +270,7 @@ export class ThemeConstants {
   static readonly DEFAULT_CLEAN_LIGHT_COLORS: ColorConfig = {
     pageBackground: '#F6F7F3',
     surfaceBackground: '#F6F7F3',
+    surfaceIsland: '#E4E6E2',
     surfaceSubtle: '#E4E6E2',
     surfaceElevated: '#F6F7F3',
     borderColor: '#3D2A4934',
@@ -328,6 +331,7 @@ export class ThemeConstants {
   static readonly DEFAULT_CLEAN_DARK_COLORS: ColorConfig = {
     pageBackground: '#161A16',
     surfaceBackground: '#161A16',
+    surfaceIsland: '#232723',
     surfaceSubtle: '#272B27',
     surfaceElevated: '#333834',
     borderColor: '#2EA9C7B2',
@@ -392,6 +396,7 @@ export class ThemeConstants {
     // 表面分层（对齐前端 vibrant.css）：画布灰蓝底 + 卡片纯白，卡片靠底色差与阴影浮起
     pageBackground: '#EFF3F9',
     surfaceBackground: '#FFFFFF',
+    surfaceIsland: '#DBFFFFFF',
     surfaceSubtle: '#ECEDEF',
     surfaceElevated: '#FFFFFF',
     borderColor: '#2E2B5EB2',
@@ -453,6 +458,7 @@ export class ThemeConstants {
   static readonly VIBRANT_DARK_COLORS: ColorConfig = {
     pageBackground: '#0B0E14',
     surfaceBackground: '#121622',
+    surfaceIsland: '#181E2B',
     surfaceSubtle: '#242833',
     surfaceElevated: '#313540',
     borderColor: '#1CA0B9DC',
@@ -508,6 +514,7 @@ export class ThemeConstants {
     // 表面分层（对齐前端 inkwash.css）：画布宣纸暖底 + 卡片宣纸白，层级靠细墨线描边表达
     pageBackground: '#F5F2EA',
     surfaceBackground: '#FBF9F3',
+    surfaceIsland: '#DBFBF9F3',
     surfaceSubtle: '#EAE8E3',
     surfaceElevated: '#FBF9F3',
     // borderColor = CSS rgba(43,42,38,0.20)，ArkTS #AARRGGBB alpha 前置（跨端校验直比）
@@ -568,6 +575,7 @@ export class ThemeConstants {
   static readonly INKWASH_DARK_COLORS: ColorConfig = {
     pageBackground: '#181A1C',
     surfaceBackground: '#212426',
+    surfaceIsland: '#2D3031',
     surfaceSubtle: '#313434',
     surfaceElevated: '#3D3F3F',
     // borderColor = CSS rgba(234,230,218,0.16)，ArkTS #AARRGGBB alpha 前置（跨端校验直比）

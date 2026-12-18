@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { buildTokenModel } from '../../scripts/design-tokens/gen-android.mjs';
 
 const frontendRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const repoRoot = dirname(frontendRoot);
@@ -72,6 +73,7 @@ function nearColor(a, b) {
 // 容差 ±1/255（与 checkComposed 同口径）；Android gen-android 与 Figma C43 已锁同一 token。
 function checkHarmonySemanticSurfaces(cssThemes, arkPalettes) {
 	const problems = [];
+	const tokenModel = buildTokenModel();
 	for (const theme of THEMES) {
 		for (const mode of MODES) {
 			const ark = arkPalettes[`${theme}_${mode}`];
@@ -83,13 +85,19 @@ function checkHarmonySemanticSurfaces(cssThemes, arkPalettes) {
 			const t6 = text.slice(0, 7);
 			const rawToggleOff = cssThemes[theme][mode].__raw__ && cssThemes[theme][mode].__raw__['--cst-surface-toggle-off'];
 			const toggleOffExpected = rawToggleOff ? normalizeColor(rawToggleOff) : null;
+			// surface-island：直接取 gen-android 的 Web CSS 求值模型（与 Android design-tokens / Tokens.kt 同源），避免硬编码；
+			// light vibrant/inkwash = surface-primary@86%（alpha）、forest light = 92%+8%、dark vibrant = CSS 固定 #181E2B、forest/inkwash dark = 94%+6%
+			const islandExpected = tokenModel.themes[theme][mode].semantic['surface-island'];
 			const expected = [
 				['surfaceSubtle', `${mixHex(p6, t6, 0.92)}ff`, '--cst-surface-subtle (92% surface-primary + 8% text-primary)'],
 				['surfaceElevated', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.86)}ff`, '--cst-surface-raised (light surface-primary / dark 86% + 14%)'],
+				['surfaceBackground', `${p6}ff`, '--cst-surface-primary (= palette-bg)'],
+				['surfaceIsland', islandExpected, '--cst-surface-island (Web/Figma/Android canonical)'],
 				['inputBackgroundColor', `${p6}ff`, '--cst-field-bg (= surface-primary)'],
 				...(toggleOffExpected ? [['surfaceToggleOff', toggleOffExpected, '--cst-surface-toggle-off']] : []),
 				['surfaceToggleThumb', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-toggle-thumb (= surface-panel: light surface-primary / dark 90% + 10%)'],
 				['buttonSecondaryBackground', `${p6}ff`, '--cst-surface-primary (次级按钮底 = surface-primary)'],
+				['buttonSecondaryText', `${t6}ff`, '--cst-palette-text (= text-primary)'],
 				['sheetBackground', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-panel (light surface-primary / dark 90% + 10%)']
 			];
 			for (const [field, exp, desc] of expected) {
@@ -540,6 +548,8 @@ function checkCrossPlatformControlSurfaces() {
 		mustExclude('鸿蒙 ' + label, text, 'quickActionBackgroundColor');
 	}
 	mustExclude('鸿蒙 AppThemeVisuals.ets', harmonyVisuals, 'quickAction: {');
+	if (!harmonyManager.includes('surfaceIsland: colors.surfaceIsland')) problems.push('鸿蒙 AppThemeManager.ets surfaceIsland 须映射 colors.surfaceIsland（ColorConfig 显式 token）');
+	if (harmonyManager.includes('surfaceIsland: colors.isDarkTheme')) problems.push('鸿蒙 AppThemeManager.ets surfaceIsland 仍使用动态公式（vibrant_dark 算成 #1F232F），须改用 colors.surfaceIsland');
 	const secondaryStyleStart = harmonyVisuals.indexOf('static getSecondaryButtonStyle');
 	const secondaryStyleEnd = secondaryStyleStart >= 0 ? harmonyVisuals.indexOf('static getPrimaryButtonStyle', secondaryStyleStart) : -1;
 	const secondaryStyleBlock = secondaryStyleStart >= 0 ? harmonyVisuals.slice(secondaryStyleStart, secondaryStyleEnd > secondaryStyleStart ? secondaryStyleEnd : undefined) : '';
@@ -577,5 +587,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 7} 项（surfaceSubtle/surfaceElevated/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/sheetBackground）+ 控件表面接线（弹层表面/次级按钮三端 + Android/Figma canonical）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 10} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground）+ 控件表面接线（弹层表面/次级按钮三端 + Android/Figma canonical）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

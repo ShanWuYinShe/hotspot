@@ -3633,3 +3633,10 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复**：鸿蒙六模式 `sheetBackground` → surface-panel（#FFFFFF/#282C38/#F6F7F3/#2B302B/#FBF9F3/#353738）、`buttonSecondaryBackground` → surface-primary（#FFFFFF/#121622/#F6F7F3/#161A16/#FBF9F3/#212426），移除 `quickActionBackgroundColor`/`quickAction` 样式；`SystemButton secondary` 补 1px `borderColor` + `surfaceShadow`，`getSecondaryButtonStyle` 改 `borderColor` + `surfaceShadow`；Chat/群组/桌面弹层根背景改 `sheetBackground`（17 处 bindSheet 统一），`MessageActionsSheet` 表情行去掉与 Web 不一致的 `surfaceBackground` 实底（Web 透明 + hover）；Android `HotSpotColors.panel = s.surfacePanel` + 4 处 ModalBottomSheet `colors.panel` + M3 `surfaceContainer/High → panel`（AlertDialog/DropdownMenu 同 Web surface-panel）+ 测试断言。
 - **门禁**：新增第 22 条 C47 `sheet-secondary-bindings`（`audit-sheet-secondary-bindings.js`）：Figma 01 规范页 `Sheet/Bottom` surface-panel、`Button/secondary/{SM,MD,LG}` surface-primary + border-default 1px INSIDE（components:4/sheets:1/secondaryButtons:3 violations:0）；`check-cross-platform-colors.mjs` 语义基础表面 30→42 项 + 控件表面接线静态断言（红基线 45 条 → 0，含 Android M3 `surfaceContainer/High → panel` 映射断言）。
 - **验证**：`bun run check` / `check:theme` 全绿；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；Android `testDebugUnitTest` BUILD SUCCESSFUL；22 条画布门禁全绿；Figma 无画布改动（变量 C43 parity 0，旧插件快照无需更新）。
+
+
+## 鸿蒙 surfaceIsland 显式 token 对齐 Web/Figma/Android（vibrant_dark #181E2B）+ 语义表面断言扩至 60 项 · 2026-12-19 06:10
+
+- **问题**：鸿蒙 `AppThemeManager.buildPalette` 对暗色统一按 94% surface + 6% text 派生 `surfaceIsland`，唯一漂移在 vibrant_dark：算得 `#1F232F`，Web `vibrant.css:219` / Figma 变量 `surface-island` / Android `buildTokenModel()` 均为 `#181E2B`；64 处软岛背景受影响，且 `surfaceIsland` 未被门禁覆盖。
+- **修复**：`ThemeConstants.ets` 的 `ColorConfig` 新增 `surfaceIsland` 六值（`#DBFFFFFF` / `#181E2B` / `#E4E6E2` / `#232723` / `#DBFBF9F3` / `#2D3031`），`AppThemeManager` 改直接映射 `colors.surfaceIsland`；`check-cross-platform-colors.mjs` 语义表面断言 42→60 项（新增 surfaceIsland/surfaceBackground/buttonSecondaryText）+ AppThemeManager 映射接线断言（红基线 8 条 → 0）。
+- **验证**：`bun run check` / `check:theme` 全绿；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；22 条画布门禁不变；Figma/Web/Android 已是 canonical 无改动（C43 parity 锁定 Figma 变量）。
