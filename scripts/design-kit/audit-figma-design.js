@@ -264,16 +264,15 @@ for (var pi2 = 0; pi2 < allPages.length; pi2++) {
     stats.screens++;
 
     // 颜色例外（设计意图明确、且**不应**随当前模式变化）：
-    //   1) BadgeBg 的 #888888：svgColorHex 对未知 token 的兜底色，设计系统暂无「中性徽标底」token；
-    //   2) 设置页「外观模式」预览色板（9 色）：刻意用来展示**其它主题**的颜色，绑定会跟随当前模式而失真。
+    //   BadgeBg 的 #888888：svgColorHex 对未知 token 的兜底色，设计系统暂无「中性徽标底」token。
+    //   注：设置页主题预览九色已改绑 palette-accent-primary / surface-subtle / palette-page-bg 变量，
+    //   并用节点级显式变量模式（explicit mode）固定目标主题档（C44 unbound-color），不再豁免。
     function isKnownColorException(node, paint, role) {
       if (role !== 'fill') return false;
       var hx = colorHex(paint.color);
       var nm = String(node.name || '');
       if (hx === '#888888' && nm === 'BadgeBg') return true;
-      if (nm !== 'Rectangle') return false;
-      if (fr.name.indexOf('设置') !== 0) return false;
-      return ['#4c82f7', '#131924', '#0b0e14', '#39714f', '#eaece4', '#f6f7f3', '#a63a2e', '#eae5d8', '#f5f2ea'].indexOf(hx) >= 0;
+      return false;
     }
 
     // ---------- 规则 9：禁止硬编码纯色（颜色必须绑定变量，才能随 6 个颜色模式/主题自适应） ----------

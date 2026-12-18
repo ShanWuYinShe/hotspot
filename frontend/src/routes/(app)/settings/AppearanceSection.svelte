@@ -89,10 +89,13 @@
 							<div class="flex items-center justify-between gap-1.5 sm:gap-2">
 								<!-- 预览三色不写字面 hex（旧值与现行 palette 漂移）：容器挂目标主题 class
 								     （vibrant 取 dark 档呈现「深空」），三点直接读 palette CSS 变量，
-								     主题改色自动跟随；防漂移断言见 check-cross-platform-colors.mjs。 -->
+								     主题改色自动跟随；防漂移断言见 check-cross-platform-colors.mjs。
+								     注意语义变量（--cst-surface-*）在 :root 已求值，嵌套目标作用域不会重解析：
+								     次级点直接用 palette-bg/palette-text 复算 surface-subtle（92/8），与
+								     Figma surface-subtle 变量、鸿蒙 mixOpaque、Android Semantic.surfaceSubtle 同值。 -->
 								<div class="flex items-center gap-1 rounded-full bg-surface-primary/90 px-1.5 py-0.5 sm:px-2 sm:py-1 ring-1 ring-border-default/40 transition-transform duration-standard group-hover:scale-105 {opt.id === 'vibrant' ? 'vibrant dark' : opt.id}">
 									<span class="size-2 sm:size-2.5 rounded-full shrink-0 shadow-2xs" style="background-color: var(--cst-palette-accent-primary);" aria-hidden="true"></span>
-									<span class="size-1.5 sm:size-2 rounded-full shrink-0 opacity-80" style="background-color: var(--cst-palette-accent-soft);" aria-hidden="true"></span>
+									<span class="size-1.5 sm:size-2 rounded-full shrink-0 opacity-80" style="background-color: color-mix(in srgb, var(--cst-palette-bg) 92%, var(--cst-palette-text) 8%);" aria-hidden="true"></span>
 									<span class="size-1.5 sm:size-2 rounded-full shrink-0 opacity-50" style="background-color: var(--cst-palette-page-bg);" aria-hidden="true"></span>
 								</div>
 								{#if isSelected}

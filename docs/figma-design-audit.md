@@ -917,6 +917,22 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
   - 改后 `modes:6 variables:136 checked:816 mismatchedVariables:0 missingVariables:0 allowlisted:1 violations:0 pass:true`。
 - **验证**：19 条画布门禁全绿（`tokenparity` 0；`accenttint` min 4.80；`statustint` min 4.70；`consistency` `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1543 violations:0 warnings:0`；其余同 §八基线）；`node scripts/check-design-kit-tokens.mjs` OK；`gen-token-parity-gate.mjs --check` OK；无三端源码改动。
 
+### 4.39 设置页主题预览色点未绑定变量修复 + 跨端预览口径统一 + 新增 C44 门禁（audit-unbound-color.js）· 2026-12-19 04:45
+
+- **问题（全量纯色画笔扫描）**：117 张内容屏共 13,028 个可见 SOLID 填充 + 4,986 条 SOLID 描边，其中 **27 个填充未绑定变量**，全部集中在设置页 3 屏（移动 `1299:3818` / 平板 `1302:9713` / 桌面 `1303:18493`）「应用主题」3 卡 × 3 色点 = 9 点 × 3 屏：九色仍是旧 Web `preview[]` 的静态 hex（星际 `#4C82F7/#131924/#0B0E14`、清野 `#39714F/#EAECE4/#F6F7F3`、水墨 `#A63A2E/#EAE5D8/#F5F2EA`，节点 opacity 1/0.8/0.5，移动 8/6/6px、平板桌面 10/8/8px）；其中星际主色 `#4C82F7` 已落后于现行 vibrant-dark accent `#5B9CF6`。旧主审计 `audit-figma-design.js` rule 9 曾以「预览展示其它主题、绑定会随当前模式失真」豁免这 9 色；Figma 现已支持节点级显式变量模式（`setExplicitVariableModeForCollection`），豁免不再必要。C44 红基线：`screens:117 solidFills:13028 solidStrokes:4986 unbound:27 pass:false`。
+- **跨端差异**：Web `AppearanceSection` 已挂目标主题 class（vibrant 取 `vibrant dark`）并读 `--cst-palette-accent-primary` / `--cst-palette-page-bg`，但第二轮点误读 `--cst-palette-accent-soft`（12% × opacity-80；而 CSS 语义变量 `--cst-surface-*` 在 `:root` 已求值、嵌套目标作用域不会重解析，须直接用 palette 变量复算 surface-subtle）；鸿蒙 `SettingsThemeSegmentCard` 用 `getPaletteForMode` 随当前明暗偏好解析（非固定目标档），次点取 `surfaceSubtle`（该字段值与 Web `--cst-surface-subtle` 不同）；Android `ThemeOptionCard` 仍为旧「主色/画布/在线绿」8/8/8dp，且 vibrant 用了浅色档。
+- **修复（画布 + 三端代码；设计意图：首点目标主色 / 次点目标次级面 / 第三点目标画布，固定 vibrant-dark · forest-light · inkwash-light）**：
+  - **Figma**：27 个色点按卡绑定变量（首点 `palette-accent-primary`、次点 `surface-subtle`、第三点 `palette-page-bg`）并设节点级显式变量模式（vibrant-dark `5:1` / forest-light `5:2` / inkwash-light `5:4`）；保留 opacity 1/0.8/0.5 与原几何。逐点读回 27/27 一致（0 失败）；先单点实测 `1299:3856` 像素由旧 `#4C82F7` 变为 `#5B9CF6`，再全量应用；三屏截图采样 v1 `(91,156,246)` / v2 `(79,83,92)` / v3 `(132,133,137)`、f1 `(57,113,79)`、i1 `(166,58,46)` 等与预期合成色一致。9 个预览胶囊维持原 `surface-nav-glass`@0.902 绑定（尝试改绑 `surface-primary`@0.9 + `border-default`@0.4 时确认 Figma 绑定画笔的 `paint.opacity` 会被变量自身 alpha 接管，无法叠加 0.9/0.4，已回退胶囊保持原样）。
+  - **Web**：`AppearanceSection.svelte` 次点改 `color-mix(in srgb, var(--cst-palette-bg) 92%, var(--cst-palette-text) 8%)`（`opacity-80` 保持），浏览器 computed style 实测三目标主题计算值 = `#242833 / #E4E6E2 / #EAE8E3`，与 Web token `surface-subtle` 逐值一致。
+  - **鸿蒙**：`SettingsThemeSegmentCard` 固定目标调色板 `getPaletteById('vibrant_dark' | 'default_clean_light' | 'inkwash_light')`；次点用 `AppThemeVisuals.mixOpaque(surfaceBackground, 0.92, textPrimary, 0.08)` 复算 surface-subtle（不复用与 Web 不同值的 `ColorConfig.surfaceSubtle`；同式数值复核 = `#FF242833 / #FFE4E6E2 / #FFEAE8E3`，与 Web/Figma/Android token 一致）。
+  - **Android**：`ThemeOptionCard` 改取 `Tokens.Semantic.VibrantDark/ForestLight/InkwashLight`，三色为 `accentDefault` / `surfaceSubtle`@0.8 / `surfacePage`@0.5，补胶囊底（当前主题 `colors.surface`@0.9 + `colors.border`@0.4，8/6/6dp、4dp 间距，对齐 Web/鸿蒙/Figma 胶囊）。
+  - **旧插件快照**：`docs/design-kit/figma-plugin/code.js` 的 SPEC 三张设置屏 27 个旧 hex 节点改为变量 token 名（`palette-accent-primary` / `surface-subtle` / `palette-page-bg`），并新增节点字段 `vm`（vibrant-dark / forest-light / inkwash-light）；`scripts/design-kit/figma-runtime.js` 的 `addNode` 支持 `n.vm` → `setExplicitVariableModeForCollection`；经 `build-figma-plugin.mjs` 重建，`verify-figma-plugin.mjs` 通过（errors []），mock 计数确认 33 次显式模式调用（3 个目标模式各 1 模式规范面板 + 9 色点 = 10，其余 3 模式面板各 1），重建不回写未绑定色/不丢目标档。
+- **门禁**：
+  - 新增第 **20** 条画布门禁 **C44 `unbound-color`**（`scripts/design-kit/audit-unbound-color.js`，挂入 `run-design-audit-suite.sh`）：117 屏全部可见 SOLID 填充/描边必须通过 `boundVariables.color` 绑定到现存 COLOR 变量；改后 `screens:117 solidFills:13028 solidStrokes:4986 unbound:0 pass:true`。
+  - 旧主审计 `audit-figma-design.js` rule 9 删除 9 色豁免（仅保留 BadgeBg `#888888` 兜底例外）。
+  - `check-cross-platform-colors.mjs` 的 `checkPreviewDerivation()` 扩展为三端源级防漂移断言：Web 禁字面 hex、须读 `--cst-palette-accent-primary/bg/text/page-bg` + 92/8 `color-mix` + 目标作用域 class；鸿蒙须含 3 个固定目标调色板 id + `mixOpaque` 92/8 + `accentBackground`/`pageBackground`/`EMPHASIZED`/`MUTED` 且不得再用 `getThemePalette().surfaceSubtle`；Android 须含 3 个 `Tokens.Semantic.*` 目标档 + `accentDefault`/`surfaceSubtle`/`surfacePage` + 0.8f/0.5f，禁用 `Tokens.Palette.*`/`palette.online`/字面色值。
+- **验证**：`bun run check` 全绿（svelte-check 0 errors / 1 既有 warning、eslint、跨端 10 项含新三端预览断言、UI 一致性 17 条、对比度 lint）；`bun run check:theme` OK；`python3 harmonyapp/scripts/check_status_parity.py` PASS；`node scripts/design-tokens/gen-android.mjs --check` OK；`node scripts/check-design-kit-tokens.mjs` OK；Android `./gradlew --no-daemon testDebugUnitTest` BUILD SUCCESSFUL（含 compileDebugKotlin）；鸿蒙 `hvigor assembleApp`（debug，含 ArkTS 类型检查与签名打包）BUILD SUCCESSFUL；`verify-figma-plugin.mjs` exit 0（errors []）；20 条画布门禁全绿（unboundcolor 0；其余同 §八基线）；旧主巡检 `audit-figma-design.js` 移除豁免后复核 0 违规 / 0 警告；改前/改后移动+平板+桌面截图目视与像素采样确认色点可辨、无布局变化。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -1019,7 +1035,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十九条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑二十条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
@@ -1041,13 +1057,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-inline-text-baseline.js` | 只读巡检：同排标签/表头、相邻内联文字与单字头像首字垂直中心（C42 `inline-text-baseline`；117 屏 / 5169 可见单行文 / 854 同几何组 / 30 相邻对 / 74 头像首字，0 违规） |
 | `scripts/design-kit/gen-token-parity-gate.mjs` | 生成器：由主题 JSON + CSS 公式生成 C43 校验脚本（`--check` 校验最新） |
 | `scripts/design-kit/audit-token-variable-parity.js` | 只读巡检：Figma 颜色变量 ↔ 代码设计 token 全量一致性（C43 `token-variable-parity`；136 变量 × 6 模式 = 816 项，0 违规，allowlist 1 个） |
+| `scripts/design-kit/audit-unbound-color.js` | 只读巡检：117 屏全部可见 SOLID 填充/描边必须绑定现有 COLOR 变量（C44 `unbound-color`；13,028 填充 + 4,986 描边，0 违规） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-19 03:59 按当前画布直遍历刷新 · 117 屏 / 19 条门禁）
+## 八、回归基线（2026-12-19 04:45 按当前画布直遍历刷新 · 117 屏 / 20 条门禁）
 
-十九条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+二十条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
@@ -1070,12 +1087,13 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `audit-translucent-text-contrast.js` | 117 屏 / 绑定 `text-secondary` 半透明信息文本 0（C41 `translucent-text-contrast`） | **0** | — | ✅ |
 | `audit-inline-text-baseline.js` | 117 屏 / 5169 可见单行文 / 854 同几何组 / 30 相邻对 / 74 头像首字（C42 `inline-text-baseline`） | **0** | — | ✅ |
 | `audit-token-variable-parity.js` | HotSpot Tokens 136 变量 × 6 模式 = 816 项（C43 `token-variable-parity`，allowlist 1） | **0** | — | ✅ |
+| `audit-unbound-color.js` | 117 屏 / 13,028 SOLID 填充 / 4,986 SOLID 描边（C44 `unbound-color`） | **0** | — | ✅ |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）；**C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`，独立门禁）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px，排除纯标点、多行、被后绘层遮挡与上下叠行文字）；**C43 `token-variable-parity`**（`audit-token-variable-parity.js`，独立门禁）校验 Figma 颜色变量 ↔ 代码设计 token 全量一致（136 变量 × 6 模式，±1/255 容差，缺失/未映射判违规，allowlist `surface-glass-badge`）。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）；**C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`，独立门禁）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px，排除纯标点、多行、被后绘层遮挡与上下叠行文字）；**C43 `token-variable-parity`**（`audit-token-variable-parity.js`，独立门禁）校验 Figma 颜色变量 ↔ 代码设计 token 全量一致（136 变量 × 6 模式，±1/255 容差，缺失/未映射判违规，allowlist `surface-glass-badge`）；**C44 `unbound-color`**（`audit-unbound-color.js`，独立门禁）校验 117 屏全部可见 SOLID 填充/描边必须绑定到现存 COLOR 变量（设置页主题预览色点改用 palette/surface-subtle 变量 + 节点级显式模式，旧 9 色豁免取消；13,028 填充 + 4,986 描边 0 未绑定）。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十九条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑二十条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"

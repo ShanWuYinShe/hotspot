@@ -344,29 +344,79 @@ for (const theme of THEMES) {
 }
 problems.push(...checkSwatches(cssThemes));
 
-// ── 设置页主题预览防漂移：AppearanceSection 预览三色必须读作用域 palette 变量，
-//    禁止再写字面 hex（旧 preview[] 九色与现行 palette 漂移且无校验）。
-//    容器挂目标主题 class（vibrant 取 dark 档）后三点 var() 自动解析为目标主题色。
+// ── 设置页主题预览防漂移（C44）：三端色点语义统一为「目标主题主色 / 次级面 / 画布」
+//    固定目标档：vibrant → dark 档（vibrant_dark / vibrant-dark），forest/inkwash → light 档。
+//    - Web：容器挂目标主题 class（vibrant dark / opt.id），三点直接读 palette CSS 变量；
+//      语义变量（--cst-surface-*）在 :root 已求值，嵌套作用域不重解析，次级点须由
+//      palette-bg/palette-text 按 92/8 复算 surface-subtle，禁止写死 hex / accent-soft。
+//    - 鸿蒙：SettingsThemeSegmentCard 取固定目标调色板（getPaletteById）并用 mixOpaque(92/8)
+//      复算次级面（ColorConfig 同名旧字段与 Web token 不同值，不直接复用）。
+//    - Android：ThemeOptionCard 取 Tokens.Semantic 目标档，三色为 accentDefault /
+//      surfaceSubtle / surfacePage（旧版主色/画布/在线绿已废弃）。
 function checkPreviewDerivation() {
-	const file = readFileSync(join(frontendRoot, 'src/routes/(app)/settings/AppearanceSection.svelte'), 'utf8');
 	const problems = [];
-	if (/#[0-9a-fA-F]{6}\b/.test(file)) {
-		problems.push('AppearanceSection.svelte 出现字面 hex 预览色：预览三色须改读 var(--cst-palette-*)（作用域主题 class），禁止写死色值');
+	const web = readFileSync(join(frontendRoot, 'src/routes/(app)/settings/AppearanceSection.svelte'), 'utf8');
+	if (/#[0-9a-fA-F]{6}\b/.test(web)) {
+		problems.push('AppearanceSection.svelte 出现字面 hex 预览色：预览三色须改读 palette CSS 变量，禁止写死色值');
 	}
-	for (const varName of ['--cst-palette-accent-primary', '--cst-palette-accent-soft', '--cst-palette-page-bg']) {
-		if (!file.includes('var(' + varName + ')')) {
+	for (const varName of ['--cst-palette-accent-primary', '--cst-palette-bg', '--cst-palette-text', '--cst-palette-page-bg']) {
+		if (!web.includes('var(' + varName + ')')) {
 			problems.push('AppearanceSection.svelte 缺少预览色变量引用 var(' + varName + ')');
 		}
 	}
-	if (!file.includes("'vibrant dark'") || !file.includes('opt.id')) {
+	const subtleMix = 'color-mix(in srgb, var(--cst-palette-bg) 92%, var(--cst-palette-text) 8%)';
+	if (!web.includes(subtleMix)) {
+		problems.push('AppearanceSection.svelte 预览次级点须按 ' + subtleMix + ' 复算 surface-subtle（嵌套目标作用域下语义变量不会重解析）');
+	}
+	if (!web.includes("'vibrant dark'") || !web.includes('opt.id')) {
 		problems.push('AppearanceSection.svelte 预览容器缺少目标主题作用域 class（vibrant dark / opt.id）：三色须按目标主题而非当前主题解析');
+	}
+	const harmony = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/settings/pages/SettingsSupport.ets'), 'utf8');
+	const hStart = harmony.indexOf('export struct SettingsThemeSegmentCard');
+	const hEnd = hStart >= 0 ? harmony.indexOf('@Component', hStart + 10) : -1;
+	const hBlock = hStart >= 0 ? harmony.slice(hStart, hEnd > hStart ? hEnd : undefined) : '';
+	if (!hBlock) {
+		problems.push('SettingsSupport.ets 缺少 SettingsThemeSegmentCard 主题预览卡');
+	} else {
+		for (const target of ["getPaletteById('vibrant_dark')", "getPaletteById('default_clean_light')", "getPaletteById('inkwash_light')"]) {
+			if (!hBlock.includes(target)) problems.push('SettingsThemeSegmentCard 预览缺少固定目标调色板 ' + target);
+		}
+		if (hBlock.includes('getThemePalette().surfaceSubtle')) {
+			problems.push('SettingsThemeSegmentCard 次级色点不得直接取 ColorConfig.surfaceSubtle（与 Web --cst-surface-subtle 不同值），须用 mixOpaque 92/8 复算');
+		}
+		if (!hBlock.includes('mixOpaque') || !hBlock.includes('0.92') || !hBlock.includes('0.08')) {
+			problems.push('SettingsThemeSegmentCard 次级色点须用 AppThemeVisuals.mixOpaque(..., 0.92, ..., 0.08) 复算 surface-subtle');
+		}
+		for (const token of ['accentBackground', 'pageBackground', 'EMPHASIZED', 'MUTED']) {
+			if (!hBlock.includes(token)) problems.push('SettingsThemeSegmentCard 缺少预览色 token 引用 ' + token);
+		}
+	}
+	const android = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/SettingsScreen.kt'), 'utf8');
+	const aStart = android.indexOf('private fun ThemeOptionCard(');
+	const aEnd = aStart >= 0 ? android.indexOf('@Composable', aStart + 10) : -1;
+	const aBlock = aStart >= 0 ? android.slice(aStart, aEnd > aStart ? aEnd : undefined) : '';
+	if (!aBlock) {
+		problems.push('SettingsScreen.kt 缺少 ThemeOptionCard 主题预览卡');
+	} else {
+		for (const target of ['Tokens.Semantic.VibrantDark', 'Tokens.Semantic.ForestLight', 'Tokens.Semantic.InkwashLight']) {
+			if (!aBlock.includes(target)) problems.push('ThemeOptionCard 预览缺少固定目标调色板 ' + target);
+		}
+		for (const token of ['accentDefault', 'surfaceSubtle', 'surfacePage', '0.8f', '0.5f']) {
+			if (!aBlock.includes(token)) problems.push('ThemeOptionCard 缺少预览色 token 引用 ' + token);
+		}
+		if (aBlock.includes('palette.online') || aBlock.includes('Tokens.Palette.')) {
+			problems.push('ThemeOptionCard 仍使用旧预览口径（Palette.* / online）；须改为 Tokens.Semantic 目标档的 accentDefault/surfaceSubtle/surfacePage');
+		}
+		if (/#[0-9a-fA-F]{6}|Color\(0x/.test(aBlock)) {
+			problems.push('ThemeOptionCard 出现字面色值：预览色须取 Tokens.Semantic token');
+		}
 	}
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
 
 if (problems.length > 0) {
-	console.error('跨端色彩 token 不一致（前端 themes/*.css ↔ harmonyapp ThemeConstants.ets）：');
+	console.error('跨端色彩/主题预览 token 不一致（前端 themes/*.css ↔ harmonyapp ThemeConstants.ets / SettingsSupport.ets ↔ androidapp SettingsScreen.kt）：');
 	for (const p of problems) console.error(`  - ${p}`);
 	console.error('修正方向：以 spec/设计定稿为准，两侧同步改，勿单端改色。');
 	process.exit(1);

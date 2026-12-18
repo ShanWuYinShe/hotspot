@@ -169,9 +169,27 @@ export struct SettingsThemeSegmentCard {
     return AppThemeManager.getPaletteById(this.resolvedThemeId);
   }
 
-  /** 主题代表色：直接取该主题族的 palette token（accent / subtle / page），不硬编码色值 */
+  /**
+   * 预览目标主题调色板（对齐 web AppearanceSection：vibrant 固定取 dark 档呈现「深空」，
+   * 清野/水墨固定取 light 档），不随当前明暗偏好漂移，也不写字面色值。
+   */
   private getThemePalette() {
-    return AppThemeManager.getPaletteForMode(this.mode as ThemeMode);
+    switch (this.mode) {
+      case 'vibrant':
+        return AppThemeManager.getPaletteById('vibrant_dark');
+      case 'default_clean':
+        return AppThemeManager.getPaletteById('default_clean_light');
+      case 'inkwash':
+        return AppThemeManager.getPaletteById('inkwash_light');
+      default:
+        return AppThemeManager.getPaletteForMode(this.mode as ThemeMode);
+    }
+  }
+
+  /** 预览次级面色：对齐 web --cst-surface-subtle = 92% surface-primary + 8% text-primary（ColorConfig 同名旧字段与 Web token 不同值，不直接复用） */
+  private getThemeSubtle(): string {
+    const palette = this.getThemePalette();
+    return AppThemeVisuals.mixOpaque(palette.surfaceBackground, 0.92, palette.textPrimary, 0.08);
   }
 
   build() {
@@ -190,7 +208,7 @@ export struct SettingsThemeSegmentCard {
             .width(DesignConstants.SPACING.SM2)
             .height(DesignConstants.SPACING.SM2)
             .borderRadius(DesignConstants.RADIUS.FULL)
-            .backgroundColor(this.getThemePalette().surfaceSubtle)
+            .backgroundColor(this.getThemeSubtle())
             .opacity(DesignConstants.OPACITY.EMPHASIZED)
           Column()
             .width(DesignConstants.SPACING.SM2)
