@@ -471,6 +471,40 @@ function checkPreviewDerivation() {
 //   鸿蒙：SystemButton secondary = 1px borderColor + surfaceShadow；所有 bindSheet 弹层容器与内层根节点统一 sheetBackground；
 //        已移除未消费字段 quickActionBackgroundColor / quickAction 视觉样式。
 //   Android：HotSpotColors.panel = semantic.surfacePanel；全部 ModalBottomSheet containerColor = colors.panel。
+// ── 实底 danger 按钮文字对比度（C53）──
+// Web button.svelte danger = bg-status-danger + text-text-on-accent；Android SystemButton DANGER = colors.textOnAccent；
+// Figma Button/danger/* 文字绑 text-on-accent；鸿蒙 SystemButton danger 原硬编码 COLOR.WHITE（暗色亮 danger 上 2.10–2.77:1 < 4.5），
+// 改走 palette.accentText（= text-on-accent）。此处按 6 模式复算 text-on-accent / status-danger 对比度 ≥ 4.5。
+// 注：semantic.css 中 --cst-text-on-accent: var(--cst-palette-on-accent)、--cst-status-danger: var(--cst-palette-hot)
+// （14/79 行），且 themes/*.css 不覆写这两个语义别名，故直接读 palette 值与按钮实际渲染同源。
+function checkDangerButtonContrast(cssThemes) {
+	const problems = [];
+	let min = Infinity;
+	let minPair = '';
+	let checked = 0;
+	for (const theme of THEMES) {
+		for (const mode of MODES) {
+			const vars = cssThemes[theme][mode];
+			const bg = vars && vars['--cst-palette-hot'];
+			const fg = vars && vars['--cst-palette-on-accent'];
+			if (!bg || !fg) {
+				problems.push(`${theme}_${mode}: 缺少 --cst-palette-hot 或 --cst-palette-on-accent（danger 实底文字对比度无法复算）`);
+				continue;
+			}
+			const ratio = contrastRatio(fg.slice(0, 7), bg.slice(0, 7));
+			checked++;
+			if (ratio < 4.5) {
+				problems.push(`${theme}_${mode}: danger 实底文字 text-on-accent(${fg.slice(0, 7)}) 压 status-danger(${bg.slice(0, 7)}) 对比度 ${ratio.toFixed(2)} < 4.5`);
+			}
+			if (ratio < min) {
+				min = ratio;
+				minPair = `${theme}_${mode}`;
+			}
+		}
+	}
+	return { problems, checked, min, minPair };
+}
+
 function checkCrossPlatformControlSurfaces() {
 	const problems = [];
 	const mustInclude = (label, text, needle) => {
@@ -493,6 +527,14 @@ function checkCrossPlatformControlSurfaces() {
 		mustInclude('Web button.svelte secondary', secondaryMatch[1], 'border-border-default');
 		mustInclude('Web button.svelte secondary', secondaryMatch[1], 'shadow-raised-sm');
 	}
+	const dangerMatch = button.match(/danger:\s*'([^']+)'/);
+	if (!dangerMatch) {
+		problems.push('Web button.svelte 缺少 danger 变体定义');
+	} else {
+		mustInclude('Web button.svelte danger', dangerMatch[1], 'bg-status-danger');
+		mustInclude('Web button.svelte danger', dangerMatch[1], 'text-text-on-accent');
+		if (dangerMatch[1].includes('text-white')) problems.push('Web button.svelte danger 不得使用 text-white（须 text-text-on-accent，暗色主题翻转深字）');
+	}
 	// 鸿蒙
 	const harmonyButton = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemButton.ets'), 'utf8');
 	const bwStart = harmonyButton.indexOf('private getBorderWidth()');
@@ -508,6 +550,22 @@ function checkCrossPlatformControlSurfaces() {
 		if (!bwBlock.includes("'secondary'") || !bwBlock.includes('BORDER_WIDTH.REGULAR')) problems.push('鸿蒙 SystemButton secondary 缺少 1px 描边（BORDER_WIDTH.REGULAR）');
 		if (!bcBlock.includes("'secondary'") || !bcBlock.includes('p.borderColor')) problems.push('鸿蒙 SystemButton secondary 描边色应为 borderColor（border-default）');
 		if (!gwBlock.includes("'secondary'") || !gwBlock.includes('p.surfaceShadow')) problems.push('鸿蒙 SystemButton secondary 静态投影应为 surfaceShadow（对齐 Web shadow-raised-sm）');
+	}
+	const gtStart = harmonyButton.indexOf('private getTextColor()');
+	const gtEnd = gtStart >= 0 ? harmonyButton.indexOf('private getBorderWidth()', gtStart) : -1;
+	const gtBlock = gtStart >= 0 && gtEnd > gtStart ? harmonyButton.slice(gtStart, gtEnd) : '';
+	if (!gtBlock) {
+		problems.push('鸿蒙 SystemButton.ets 缺少 getTextColor 方法块');
+	} else {
+		// 去注释后再匹配，避免注释里出现 return / COLOR.WHITE 造成假通过或假失败
+		const gtClean = gtBlock.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+		const dangerReturn = gtClean.match(/case 'danger':\s*return\s+([^;]+);/);
+		if (!dangerReturn || dangerReturn[1].trim() !== 'p.accentText') {
+			problems.push('鸿蒙 SystemButton danger 文字色须为 p.accentText（= text-on-accent，随明暗翻转；与 Web/Android/Figma 一致）');
+		}
+		if (gtClean.includes('DesignConstants.COLOR.WHITE')) {
+			problems.push('鸿蒙 SystemButton getTextColor 不得硬编码 DesignConstants.COLOR.WHITE（暗色主题白字压亮 danger 仅 2.10–2.77:1 < 4.5）');
+		}
 	}
 	const chatActions = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/chat/components/ChatActionsSheet.ets'), 'utf8');
 	mustInclude('鸿蒙 ChatActionsSheet.ets', chatActions, '.backgroundColor(this.sheetBackground)');
@@ -638,10 +696,15 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Android SystemInput.kt 禁用态底', androidInput, '.background(if (enabled) colors.fieldBg else colors.fieldBgDisabled, shape)');
 	mustInclude('Android SystemInput.kt 禁用态边', androidInput, '!enabled -> colors.borderSubtle');
 	mustExclude('Android SystemInput.kt', androidInput, 'OPACITY.DISABLED');
+	const androidButton = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/SystemButton.kt'), 'utf8');
+	mustInclude('Android SystemButton.kt danger 文字色', androidButton, 'ButtonVariant.PRIMARY, ButtonVariant.DANGER -> colors.textOnAccent');
+	mustExclude('Android SystemButton.kt', androidButton, 'ButtonVariant.DANGER -> Color.White');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
 problems.push(...checkCrossPlatformControlSurfaces());
+const dangerContrast = checkDangerButtonContrast(cssThemes);
+problems.push(...dangerContrast.problems);
 
 if (problems.length > 0) {
 	console.error('跨端色彩/主题预览 token 不一致（前端 themes/*.css ↔ harmonyapp ThemeConstants.ets / SettingsSupport.ets ↔ androidapp SettingsScreen.kt）：');
@@ -650,5 +713,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 11} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground）+ 控件表面接线（弹层表面/次级按钮三端 + Android/Figma canonical）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 11} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字三端 + Android/Figma canonical）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );
