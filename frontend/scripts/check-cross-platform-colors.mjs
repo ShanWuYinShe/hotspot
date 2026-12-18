@@ -94,6 +94,7 @@ function checkHarmonySemanticSurfaces(cssThemes, arkPalettes) {
 				['surfaceBackground', `${p6}ff`, '--cst-surface-primary (= palette-bg)'],
 				['surfaceIsland', islandExpected, '--cst-surface-island (Web/Figma/Android canonical)'],
 				['inputBackgroundColor', `${p6}ff`, '--cst-field-bg (= surface-primary)'],
+				['inputBackgroundDisabled', tokenModel.themes[theme][mode].semantic['field-bg-disabled'], '--cst-field-bg-disabled (= surface-subtle)'],
 				...(toggleOffExpected ? [['surfaceToggleOff', toggleOffExpected, '--cst-surface-toggle-off']] : []),
 				['surfaceToggleThumb', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-toggle-thumb (= surface-panel: light surface-primary / dark 90% + 10%)'],
 				['buttonSecondaryBackground', `${p6}ff`, '--cst-surface-primary (次级按钮底 = surface-primary)'],
@@ -613,6 +614,30 @@ function checkCrossPlatformControlSurfaces() {
 		mustInclude('Android ' + label, text, 'containerColor = colors.panel');
 		mustExclude('Android ' + label, text, 'containerColor = colors.surface');
 	}
+	// 输入框四态表面（C52）：禁用态底 field-bg-disabled + 边 border-subtle + 不叠 opacity；focus/error 2px 单层边界
+	const utilities = readFileSync(join(frontendRoot, 'src/styles/theme/utilities.css'), 'utf8');
+	const disIdx = utilities.indexOf('.input-surface:has(input:disabled)');
+	const disEnd = disIdx >= 0 ? utilities.indexOf('}', disIdx) : -1;
+	const disBlock = disIdx >= 0 && disEnd > disIdx ? utilities.slice(disIdx, disEnd) : '';
+	if (!disBlock || !disBlock.includes('background: var(--cst-field-bg-disabled) !important;')) {
+		problems.push('Web utilities.css .input-surface 禁用态须使用 background: var(--cst-field-bg-disabled) !important');
+	}
+	if (disBlock.includes('opacity')) problems.push('Web .input-surface 禁用态不得叠 opacity（避免文字对比度掉档）');
+	mustInclude('Web utilities.css .input-surface 聚焦态', utilities, 'box-shadow: inset 0 0 0 1px var(--cst-field-border-focus) !important;');
+	mustInclude('Web utilities.css .input-surface 错误态', utilities, 'box-shadow: inset 0 0 0 1px var(--cst-status-danger) !important;');
+	const harmonyInput = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemInput.ets'), 'utf8');
+	mustInclude('鸿蒙 SystemInput.ets 禁用态底', harmonyInput, '.backgroundColor(this.disabled ? this.getPalette().inputBackgroundDisabled : this.getPalette().inputBackgroundColor)');
+	mustExclude('鸿蒙 SystemInput.ets', harmonyInput, '.opacity(this.disabled');
+	mustInclude('鸿蒙 ColorConfig', harmonyTheme, 'inputBackgroundDisabled: string;');
+	if ((harmonyTheme.match(/^\s*inputBackgroundDisabled: '#[0-9A-Fa-f]{6,8}',/gm) || []).length < 6) {
+		problems.push('鸿蒙 ThemeConstants.ets 须为 6 套色板配置 inputBackgroundDisabled（= field-bg-disabled / surfaceSubtle）');
+	}
+	mustInclude('鸿蒙 AppThemeTypes.ets', harmonyTypes, 'inputBackgroundDisabled: string;');
+	mustInclude('鸿蒙 AppThemeManager.ets', harmonyManager, 'inputBackgroundDisabled: colors.inputBackgroundDisabled,');
+	const androidInput = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/SystemInput.kt'), 'utf8');
+	mustInclude('Android SystemInput.kt 禁用态底', androidInput, '.background(if (enabled) colors.fieldBg else colors.fieldBgDisabled, shape)');
+	mustInclude('Android SystemInput.kt 禁用态边', androidInput, '!enabled -> colors.borderSubtle');
+	mustExclude('Android SystemInput.kt', androidInput, 'OPACITY.DISABLED');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
@@ -625,5 +650,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 10} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground）+ 控件表面接线（弹层表面/次级按钮三端 + Android/Figma canonical）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 11} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground）+ 控件表面接线（弹层表面/次级按钮三端 + Android/Figma canonical）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

@@ -3038,7 +3038,7 @@ async function buildScreensPage(page, device) {
 }
 
 // ---------- 设计规范页 ----------
-function simpleRect(parent, x, y, w, h, fill, radius, border) {
+function simpleRect(parent, x, y, w, h, fill, radius, border, strokeWeight) {
   var rect = figma.createRectangle();
   parent.appendChild(rect);
   rect.x = x; rect.y = y;
@@ -3047,7 +3047,7 @@ function simpleRect(parent, x, y, w, h, fill, radius, border) {
   rect.fills = fill ? [solidPaint(fill, 1)] : [];
   if (border) {
     rect.strokes = [solidPaint(border, 1)];
-    rect.strokeWeight = 1;
+    rect.strokeWeight = strokeWeight || 1;
     try { rect.strokeAlign = 'INSIDE'; } catch (e) {}
   }
   return rect;
@@ -3381,11 +3381,17 @@ async function buildComponents(page, startY) {
     }
   }
   y += 200;
-  var states = [['default', 'field-border', '输入内容'], ['focus', 'accent-default', '聚焦状态'], ['error', 'status-danger', '格式不正确'], ['disabled', 'border-subtle', '不可编辑']];
+  // C52：四态表面/描边对齐三端实现 —— 常态 field-bg/field-border 1px；focus/error 2px 单层边界；disabled 底 field-bg-disabled（= surface-subtle）/ border-subtle 1px
+  var states = [
+    ['default', 'field-bg', 'field-border', 1, '输入内容'],
+    ['focus', 'field-bg', 'accent-default', 2, '聚焦状态'],
+    ['error', 'field-bg', 'status-danger', 2, '格式不正确'],
+    ['disabled', 'field-bg-disabled', 'border-subtle', 1, '不可编辑']
+  ];
   for (var ii = 0; ii < states.length; ii++) {
     var inp = await makeComponent(page, 'Input/' + states[ii][0], 220, 43, ii * 240, y);
-    simpleRect(inp, 0, 0, 220, 43, 'field-bg', 16, states[ii][1]);
-    await addText(inp, { x: 14, y: 12, w: 190, h: 20, text: states[ii][2], size: 13, weight: 400, color: 'text-secondary' });
+    simpleRect(inp, 0, 0, 220, 43, states[ii][1], 16, states[ii][2], states[ii][3]);
+    await addText(inp, { x: 14, y: 12, w: 190, h: 20, text: states[ii][4], size: 13, weight: 400, color: 'text-secondary' });
   }
   y += 90;
   var badges = [['accent', 'accent-soft-bg', 'text-accent-on-soft'], ['online', 'status-online-bg', 'text-status-online-on-soft'], ['warning', 'status-warning-bg', 'text-status-warning-on-soft'], ['danger', 'status-danger-bg', 'text-status-danger-on-soft']];

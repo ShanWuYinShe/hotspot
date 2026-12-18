@@ -114,6 +114,7 @@ export interface AppThemePalette {
   buttonSecondaryText: string;
   primaryButtonBorderColor: string;
   inputBackgroundColor: string;
+  inputBackgroundDisabled: string;
   tabBarInactive: string;
   tabBarActiveBackground: string;
   surfaceShadow: AppThemeShadow;

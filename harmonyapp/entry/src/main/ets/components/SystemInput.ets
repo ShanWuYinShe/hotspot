@@ -111,7 +111,6 @@ export struct SystemInput {
         // 错误态需可听（对齐前端 aria-invalid + role="alert" 的就近错误行契约）
         .accessibilityText(this.hasError ? `${this.getFieldLabel()}，输入有误` : this.getFieldLabel())
         .accessibilityLevel(this.disabled ? 'no' : 'auto')
-    .opacity(this.disabled ? DesignConstants.OPACITY.DISABLED : 1)
         .type(this.getInputType())
         .maxLength(this.maxLength)
         .onChange((v: string) => {
@@ -150,7 +149,9 @@ export struct SystemInput {
     }
     .height(this.inputHeight)
     .padding({ left: this.getHorizontalPadding(), right: this.getHorizontalPadding() })
-    .backgroundColor(this.getPalette().inputBackgroundColor)
+    // 禁用态：底切到 inputBackgroundDisabled（= field-bg-disabled / surface-subtle），
+    // 文字不叠 opacity（对齐 Web .input-surface:disabled / Android fieldBgDisabled，避免文字对比度掉档，C52）
+    .backgroundColor(this.disabled ? this.getPalette().inputBackgroundDisabled : this.getPalette().inputBackgroundColor)
     .borderRadius(this.getRadius())
     // 边框三态单层（对齐 Android SystemInput / 设计稿 Input/focus、Input/error）：
     // 静态 1vp 发丝 → 聚焦 2vp accent → 错误 2vp error，无外层柔光环
