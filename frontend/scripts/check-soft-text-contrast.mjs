@@ -17,6 +17,11 @@
  *     —— 白字在高亮实底上：亮色主题尚可，深色主题实底提亮（#5b9cf6 / #52b878 / #e8967f）后仅 2.31~2.79:1。
  *     实底反白字必须用 text-text-on-accent / text-text-on-status（随明暗翻转成深字）。
  *
+ *  R4 secondary-text-not-translucent
+ *     text-text-secondary 再叠加无条件 opacity 档（faint/subtle/muted/dim/soft/emphasis）：
+ *     浅色主题下 0.6~0.8 档只剩 2.67~4.44:1（< 4.5，见 Figma 门禁 C41 translucent-text-contrast）；
+ *     信息文字必须保持不透明 text-secondary。仅 aria-hidden 的纯装饰分隔点（·/ 等）允许压淡。
+ *
  * 用法：node scripts/check-soft-text-contrast.mjs（已挂入 bun run check → check:ui-consistency）。
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -38,11 +43,14 @@ const SOLIDS = {
 	warning: { bg: ['bg-status-warning'], expected: 'text-text-on-status' }
 };
 const BREAKPOINTS = new Set(['sm', 'md', 'lg', 'xl', '2xl']);
+const TRANSLUCENT_OPACITY = new Set(['opacity-faint', 'opacity-subtle', 'opacity-muted', 'opacity-dim', 'opacity-soft', 'opacity-emphasis']);
+const TEXT_TAGS = new Set(['p', 'span', 'div', 'button', 'a', 'label', 'legend', 'dt', 'dd', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'em', 'small', 'td', 'th']);
 
 const RULES = {
 	'soft-text-not-on-soft': 'tint 淡底 + 同色语义文字必须用 on-soft 文字档（text-text-*-on-soft）',
 	'soft-hover-text-not-on-soft': '悬停出现 tint 淡底时须同时写 hover:text-text-*-on-soft',
-	'solid-bg-content-inverse': '实底反白字必须用 text-text-on-accent / text-text-on-status，禁止 text-content-inverse'
+	'solid-bg-content-inverse': '实底反白字必须用 text-text-on-accent / text-text-on-status，禁止 text-content-inverse',
+	'secondary-text-not-translucent': 'text-text-secondary 不得叠加无条件 opacity 档（信息文字须不透明；仅 aria-hidden 装饰点除外）'
 };
 
 function walk(dir, out = []) {
@@ -61,6 +69,35 @@ function lineOf(text, index) {
 	let line = 1;
 	for (let i = 0; i < index && i < text.length; i++) if (text[i] === '\n') line++;
 	return line;
+}
+
+/** 定位字符串片段所在的开标签：返回 { tag, ariaHidden }（用于区分装饰点与信息文字）。
+ *  取片段左侧最近的合法开标签，前向扫描跳过引号与 { } 表达式（表达式里的 > 比较/箭头不截断标签），
+ *  并跳过字符串字面量里形如 <b> 的假开标签，直到命中真正包住片段的标签。 */
+function tagContext(text, start, end) {
+	for (let lt = text.lastIndexOf('<', start); lt !== -1 && start - lt < 4000; lt = text.lastIndexOf('<', lt - 1)) {
+		if (!/^<[A-Za-z]/.test(text.slice(lt, lt + 2))) continue;
+		let gt = -1;
+		let depth = 0;
+		let quote = '';
+		for (let i = lt + 1; i < text.length; i++) {
+			const ch = text[i];
+			if (quote) {
+				if (ch === '\\') { i++; continue; }
+				if (ch === quote) quote = '';
+				continue;
+			}
+			if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+			if (ch === '{') { depth++; continue; }
+			if (ch === '}') { if (depth > 0) depth--; continue; }
+			if (ch === '>' && depth === 0) { gt = i; break; }
+		}
+		if (gt === -1 || gt < end) continue;
+		const src = text.slice(lt, gt + 1);
+		const m = src.match(/^<([A-Za-z][\w-]*)/);
+		return { tag: m ? m[1].toLowerCase() : '', ariaHidden: /aria-hidden(?:=["']true["'])?/.test(src) };
+	}
+	return { tag: '', ariaHidden: false };
 }
 
 /** 提取源码里的所有字符串字面量片段（单引号/双引号/模板串），返回 { text, index }。
@@ -130,6 +167,14 @@ for (const abs of files) {
 				report('soft-hover-text-not-on-soft', file, lineOf(text, chunk.index), `${hue}: 悬停 tint 淡底缺 hover:${cfg.onSoft}（当前 ${cfg.text.join('/')}）`);
 			}
 			if (anyOnSoft) continue;
+		}
+		const hasSecondary = tokens.some((t) => !t.conditional && t.base === 'text-text-secondary');
+		const hasTranslucent = tokens.some((t) => !t.conditional && TRANSLUCENT_OPACITY.has(t.base));
+		if (hasSecondary && hasTranslucent) {
+			const ctx = tagContext(text, chunk.index, chunk.index + chunk.text.length);
+			if (TEXT_TAGS.has(ctx.tag) && !ctx.ariaHidden) {
+				report('secondary-text-not-translucent', file, lineOf(text, chunk.index), 'text-text-secondary 叠加了半透明 opacity 档 → 去掉 opacity 档（信息文字保持全量）');
+			}
 		}
 		for (const [hue, cfg] of Object.entries(SOLIDS)) {
 			const persSolid = tokens.some((t) => !t.conditional && cfg.bg.includes(t.base));

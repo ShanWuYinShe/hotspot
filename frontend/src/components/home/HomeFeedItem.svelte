@@ -254,8 +254,8 @@
 					{moment.user?.nickname ?? '匿名用户'}
 				</button>
 				{#if locationText}
-					<span class="pointer-events-none shrink-0 text-xxs opacity-emphasis {useFallback ? 'text-text-secondary' : 'text-content-inverse'} sm:text-xs">·</span>
-					<span data-overlay-text="feed-author-meta" class="pointer-events-none min-w-0 truncate text-xxs opacity-emphasis {useFallback ? 'text-text-secondary' : 'text-content-inverse'} sm:text-xs">{locationText}</span>
+					<span class="pointer-events-none shrink-0 text-xxs {useFallback ? 'text-text-secondary' : 'text-content-inverse opacity-emphasis'} sm:text-xs">·</span>
+					<span data-overlay-text="feed-author-meta" class="pointer-events-none min-w-0 truncate text-xxs {useFallback ? 'text-text-secondary' : 'text-content-inverse opacity-emphasis'} sm:text-xs">{locationText}</span>
 				{/if}
 				{#if showFollowChip}
 					<span class="hidden sm:inline-flex">

@@ -856,6 +856,24 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **门禁**：新增第 16 条画布门禁 **C40 `top-text-touch`**（`scripts/design-kit/audit-top-text-touch.js`，挂入 `run-design-audit-suite.sh`）—— 屏顶（相对 y<150）可见文字（有效不透明度 ≥0.5）被后绘实心圆角矩形（r≥6、宽 ≥40、高 20..120、宽 ≤0.9 屏宽、填充有效透明度 ≥0.5）贴靠或覆盖：矩形顶边落在 [文字顶−1, 文字底+4] 且水平重叠 ≥4px → 违规；旧稿精确命中 1 条（`1299:2575` × `1299:2576`，gap −3px / overlap 3px）→ 修复后 0（117 屏 / 1095 屏顶文字 / 388 实心圆角矩形）。全库探针另确认无其他屏命中。
 - **验证**：十六条门禁全绿：toptexttouch `pages:3 screens:117 topTexts:1095 shapes:388 violations:0 pass:true`；dockoverflow 7 吸底栏/5640 0（末条气泡底 800.4 距栏顶 824 约 23.6px 不越界）、sliver 5645 0、textoverlap 5640 0、texttouch 5640 0、consistency `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1537 violations:0 warnings:0`，其余同 §八基线；改前/改后截图对照（移动私聊页头 + 首条气泡、整屏）确认副文案完整露出、气泡顶边与页头恢复约 18px 盒间距、底部输入栏区域无挤压。
 
+### 4.36 半透明次级文字对比度修复（text-secondary opacity 归一）+ 新增 C41 门禁（audit-translucent-text-contrast.js）· 2026-12-19 02:43
+
+- **问题（全库探针 + C41 基线）**：绑定 `text-secondary`（变量 5:9）的 TEXT 叠加节点级透明度后，4 类信息文字在浅/暗色屏上跌破 4.5:1：
+  - 桌面侧栏分组标签「发现」「个人中心」各 33 处：fs10 / opacity 0.7 / 3.26:1；
+  - 列表收尾「没有更多了」15 处：fs11 / opacity 0.6 / 2.67:1（部分 2.82 / 3.30）；
+  - 编辑资料兴趣标签计数 `(3/5)` 3 处：fs11 / opacity 0.6 / 2.80:1；
+  - 首页无图降级卡地点元信息「市中心商圈」2 处：fs10 / opacity 0.8 / 3.94:1（vibrant light）、4.44:1（inkwash-dark）。
+  合计 86 条违例（C41 基线 `translucentTexts:94 evaluated:92 violations:86`；探针另发现屏边裁切节点 `1302:9288` 同属一类一并修复；剩余 28 个 0.4/0.5/0.6 档分隔符为 `·`/`/` 纯装饰标点）。Web/鸿蒙/Android 现有实现对应文字均为全量 `text-secondary`（无 opacity 叠加），设计稿的节点 opacity 为早期遗留。
+- **修复（画布）**：把绑定 `text-secondary` 的 95 个半透明信息 TEXT（「发现」36、「个人中心」36、「没有更多了」17、「(3/5)」3、「市中心商圈」2、「济源市南天门」1，含屏外裁切节点 `1302:9288`）与 3 个 0.8 档配对分隔点 `·`（`1298:235` / `1555:247` / `1302:9287`）的 `opacity` 置 **1**（读回 98/98 一致，0 失败）；28 个 0.4/0.5/0.6 档纯装饰分隔符（`·`×20@0.5、`/`×5@0.4、`·`×3@0.6）保持不动。全量 `text-secondary` 复算：vibrant light 页面底 6.52 / 降级卡起点 4.90（最低）/ 中部 6.46，inkwash-dark 8.33，forest light 8.77，forest-dark 10.46，全部 ≥4.5。
+- **三端依据与修复**：
+  - Web 4 处同类半透明叠加一并修齐：`DesktopLayout.svelte` 侧栏分组标签展开态去掉 `opacity-soft`（折叠态 `opacity-none` 保留）；`ListEnd.svelte` 去掉 `opacity-dim`；`me/edit/+page.svelte` 计数去掉 `opacity-dim`；`HomeFeedItem.svelte` 作者行 `·` 与地点元信息改为条件 opacity（`useFallback` 降级卡用全量 `text-text-secondary`，压图分支保持 `text-content-inverse opacity-emphasis`）。
+  - 鸿蒙 `DesktopLayout.ets` 侧栏分组 `Text`、`ListEnd.ets`、`MomentFeedCard.ets` 无图降级地点元信息均为全量 `textSecondary`（压图分支 `OPACITY.SUBTLE` 属白字压图场景）；Android `States.kt` ListEnd、`MomentCard.kt` 地点（无图 `textSecondary` / 有图 `contentInverseMuted`）、`EditProfileScreen.kt` `(n/5)` 计数均为全量 `textSecondary`；两端无需改码。
+  - 装饰性分隔点 `·` 的 0.4–0.6 档（Web `NearbyUserRows`/`SearchDiscovery`/`SearchResults`/`SectionGroups` 等 `opacity-muted text-text-secondary`）保留，并补 `aria-hidden="true"`（SectionGroups 已有），与「装饰标点可压淡、信息文字不透明」口径一致。
+- **门禁**：
+  - 画布套件新增第 17 条门禁 **C41 `translucent-text-contrast`**（`scripts/design-kit/audit-translucent-text-contrast.js`，挂入 `run-design-audit-suite.sh`）：只查绑定 `text-secondary` 的可见 TEXT 且有效 alpha<0.995，排除纯标点分隔符（`· / | • — – -`），按绘制序由底到顶合成 SOLID 与 GRADIENT_LINEAR（含 stop alpha）背景，遇 IMAGE 跳过；WCAG AA（4.5:1，大字 3:1）。改前 86 条 → 改后 `translucentTexts:0 evaluated:0 violations:0`。
+  - Web lint `frontend/scripts/check-soft-text-contrast.mjs` 新增 **R4 `secondary-text-not-translucent`**：文本标签上的 `text-text-secondary` 不得与非条件 `opacity-{faint,subtle,muted,dim,soft,emphasis}` 同串（仅 `aria-hidden` 装饰点与图标组件豁免），已挂 `bun run check` 并用临时探针验证拦截与放行。
+- **验证**：`bun run check` 全绿（svelte-check 0 errors / 1 warning、eslint、10 项跨端一致性、UI 一致性 17 条、对比度 token lint）；`python3 harmonyapp/scripts/check_status_parity.py` PASS；`node scripts/check-design-kit-tokens.mjs` OK；`node scripts/design-tokens/gen-android.mjs --check` OK；十七条画布门禁全绿（translucenttext `pages:3 screens:117 translucentTexts:0 evaluated:0 violations:0 pass:true`；consistency `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1543 violations:0 warnings:0`，因 6 个原半透明文本变为不透明进入实底对比度校验全部通过；其余同 §八基线）；不限变量绑定的全库半透明文字探针确认 117 个可见半透明 TEXT 中仅剩 26 个装饰标点（`·`/`/`）与 91 个压图层（IMAGE 底跳过），无其他信息文字半透明；鸿蒙/Android 宽窗口扫描（textSecondary ±20 行）全部候选均为图标、装饰点、加载淡入/选中/禁用态或相邻元素透明度，无同类信息文字需改；改前/改后截图对照（桌面首页侧栏分组、我的举报列表收尾、编辑资料计数、亮/暗首页无图降级卡地点）确认信息文字更深更清晰、排版与其余样式无变化。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -958,11 +976,11 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十六条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十七条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
-| `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent，0 违规；已挂 `bun run check`） |
+| `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent / R4 `text-text-secondary` 禁叠半透明 opacity，仅 aria-hidden 装饰点豁免，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
 | `scripts/design-kit/audit-copy-leak.js` | 只读巡检：QA/测试残留文案（C30 `qa-copy-leak`，含 `/复测/` 泛化；117 屏 / 5645 文本，0 违规） |
@@ -976,19 +994,20 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-accent-tint-contrast.js` | 只读巡检：accent 淡底 on-soft 合成底对比度（C38 `accent-tint-contrast`；6 模式 × 2 合成底，0 违规，最低 4.80:1） |
 | `scripts/design-kit/audit-status-tint-contrast.js` | 只读巡检：status 淡底 on-soft 合成底对比度（C39 `status-tint-contrast`；6 模式 × 3 状态色 × 2 表面 × 全量/50 档 = 72 项，0 违规，最低 4.70:1） |
 | `scripts/design-kit/audit-top-text-touch.js` | 只读巡检：屏顶文字被后绘圆角实底贴靠/覆盖（C40 `top-text-touch`；117 屏 / 1095 屏顶文字 / 388 形状，0 违规） |
+| `scripts/design-kit/audit-translucent-text-contrast.js` | 只读巡检：绑定 `text-secondary` 的半透明信息文字对比度（C41 `translucent-text-contrast`；117 屏 / 非标点半透明文本 0 / 评估 0，0 违规） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-19 02:14 按当前画布直遍历刷新 · 117 屏 / 16 条门禁）
+## 八、回归基线（2026-12-19 02:43 按当前画布直遍历刷新 · 117 屏 / 17 条门禁）
 
-十六条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+十七条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
 | `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8743 短标签 | **0** | — | ✅ |
 | `audit-chip-over-text.js` | 117 屏 / 458 胶囊 / 5439 正文 | **0** | — | ✅ |
-| `audit-design-consistency.js` | 117 屏 / 5645 文本 / 1043 圆 / 2942 矩形 / 1815 图标 / 1537 实底文字（C1–C29） | **0** | **0** | ✅ |
+| `audit-design-consistency.js` | 117 屏 / 5645 文本 / 1043 圆 / 2942 矩形 / 1815 图标 / 1543 实底文字（C1–C29） | **0** | **0** | ✅ |
 | `audit-layers-icons.js` | 117 屏 / 4653 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
 | `audit-scrim-fit.js` | 117 屏 / 152 图片卡 / 119 实底 | **0** | — | ✅（封面类除外） |
 | `audit-copy-leak.js` | 117 屏 / 5645 文本（C30 `qa-copy-leak`） | **0** | — | ✅ |
@@ -1002,12 +1021,13 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `audit-accent-tint-contrast.js` | HotSpot Tokens 6 模式 × 2 合成底（C38 `accent-tint-contrast`） | **0** | — | ✅（最低 4.80:1） |
 | `audit-status-tint-contrast.js` | HotSpot Tokens 6 模式 × 3 状态色 × 2 表面 × 全量/50 档 = 72 项（C39 `status-tint-contrast`） | **0** | — | ✅（最低 4.70:1） |
 | `audit-top-text-touch.js` | 117 屏 / 1095 屏顶文字 / 388 实心圆角矩形（C40 `top-text-touch`） | **0** | — | ✅ |
+| `audit-translucent-text-contrast.js` | 117 屏 / 绑定 `text-secondary` 半透明信息文本 0（C41 `translucent-text-contrast`） | **0** | — | ✅ |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十六条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十七条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"

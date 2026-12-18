@@ -61,7 +61,7 @@
 						{#if hasTag || hasDistance}
 							<p class="mt-1 flex items-center gap-1.5 text-xxs">
 								{#if hasTag}<span class="text-accent-default">#{u.tag}</span>{/if}
-								{#if hasTag && hasDistance}<span class="opacity-muted text-text-secondary">·</span>{/if}
+								{#if hasTag && hasDistance}<span class="opacity-muted text-text-secondary" aria-hidden="true">·</span>{/if}
 								{#if hasDistance}<span class="text-text-secondary">{u.distance}</span>{/if}
 							</p>
 						{/if}
@@ -95,7 +95,7 @@
 				{#if hasTag || hasDistance}
 					<p class="mt-1 flex items-center gap-1.5 text-xs">
 						{#if hasTag}<span class="text-accent-default">#{u.tag}</span>{/if}
-						{#if hasTag && hasDistance}<span class="opacity-muted text-text-secondary">·</span>{/if}
+						{#if hasTag && hasDistance}<span class="opacity-muted text-text-secondary" aria-hidden="true">·</span>{/if}
 						{#if hasDistance}<span class="text-text-secondary tabular-nums">{u.distance}</span>{/if}
 					</p>
 				{/if}

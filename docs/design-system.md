@@ -562,7 +562,8 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   **C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`）校验 6 个变量模式的 `text-accent-on-soft` 压 accent 淡底合成底 ≥4.5（头像占位 `accent-soft-bg` over `surface-subtle`、弹层选中项 `accent-soft` over `surface-panel`，最低 4.80）；
   **C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`）校验 6 个变量模式的 `text-status-{online,warning,danger}-on-soft` 压各自状态淡底（全量/50 档）over `surface-subtle` / `surface-panel` ≥4.5（72 项，最低 4.70）；
   **C40 `top-text-touch`**（`audit-top-text-touch.js`）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖（矩形顶边落在 [文字顶−1, 文字底+4]、水平重叠 ≥4px；117 屏 1095 屏顶文字 / 388 形状，最低命中 0）；
-  前端 `check-soft-text-contrast.mjs`（`bun run check` → `check:ui-consistency`）静态拦截：tint 淡底同色字必须 on-soft、悬停淡底须配 hover on-soft、实底反白字必须 `text-text-on-accent` / `text-text-on-status`（禁 `content-inverse`）；
+  **C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity（有效 alpha<1）压 SOLID/渐变（含 stop alpha）合成底跌破 4.5:1（排除 `·`/`/` 等纯装饰标点分隔符；117 屏 0 违规）；
+  前端 `check-soft-text-contrast.mjs`（`bun run check` → `check:ui-consistency`）静态拦截：tint 淡底同色字必须 on-soft、悬停淡底须配 hover on-soft、实底反白字必须 `text-text-on-accent` / `text-text-on-status`（禁 `content-inverse`）、`text-text-secondary` 不得叠加无条件 opacity 档（R4 `secondary-text-not-translucent`，仅 aria-hidden 装饰点豁免）；
   **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
   输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；
   **页头**：返回 20 字形（42 视觉圆 + 44 热区）、图标动作 24 字形（36 视觉圆 + 44 热区），

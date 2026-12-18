@@ -174,7 +174,7 @@
 								{#if hasTag || hasDistance}
 									<p class="mt-1 flex items-center gap-1.5 text-xs">
 										{#if hasTag}<span class="text-accent-default">#{u.tag}</span>{/if}
-										{#if hasTag && hasDistance}<span class="opacity-muted text-text-secondary">·</span>{/if}
+										{#if hasTag && hasDistance}<span class="opacity-muted text-text-secondary" aria-hidden="true">·</span>{/if}
 										{#if hasDistance}<span class="text-text-secondary tabular-nums">{u.distance}</span>{/if}
 									</p>
 								{/if}
@@ -216,7 +216,7 @@
 								{#snippet subtitle()}
 									<p class="mt-1 flex items-center gap-1.5 truncate text-xs">
 										{#if g.category}<span class="text-accent-default">#{g.category}</span>{/if}
-										{#if g.category && g.memberCount > 0}<span class="opacity-muted text-text-secondary">·</span>{/if}
+										{#if g.category && g.memberCount > 0}<span class="opacity-muted text-text-secondary" aria-hidden="true">·</span>{/if}
 										<span class="tabular-nums text-text-secondary">{g.memberCount} 成员</span>
 									</p>
 								{/snippet}
