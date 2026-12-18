@@ -556,7 +556,8 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   **C32 `clipped-text-sliver`**（`audit-clip-sliver.js`）校验文本不得被裁剪祖先裁到只剩 ≤8px 细缝（可见面积 <20%）形成屏边残片（溢出节点应删除或完整展示），
   **C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`）校验输入栏左侧头像不得为空白中性灰占位圆（应有用户头像图片或首字覆盖），
   **C34 `text-ink-overlap`**（`audit-text-overlap.js`）校验同一屏内不同文本的字形墨迹不得互相重叠（交集面积 ≥较小墨迹盒 15% 且文本不同），
-  **C35 `text-ink-touch`**（`audit-text-touch.js`）校验同行不同文本的字形墨迹不得紧贴（垂直重叠 ≥50% 且 ≥4px、水平间隙 0..3px，如表格相邻列粘连）；
+  **C35 `text-ink-touch`**（`audit-text-touch.js`）校验同行不同文本的字形墨迹不得紧贴（垂直重叠 ≥50% 且 ≥4px、水平间隙 0..3px，如表格相邻列粘连），
+  **C36 `badge-covers-text`**（`audit-badge-covers-text.js`）校验小型角标胶囊底（宽 20..110 / 高 10..28）不得覆盖相邻文字墨迹（交集 ≥文字墨迹 8% 且文字中心在胶囊外）；
   前端 `check-soft-text-contrast.mjs`（`bun run check` → `check:ui-consistency`）静态拦截：tint 淡底同色字必须 on-soft、悬停淡底须配 hover on-soft、实底反白字必须 `text-text-on-accent` / `text-text-on-status`（禁 `content-inverse`）；
   **最小可见档 14**：任何承载语义或可点的图标不得低于 14（行内元信息、卡片元信息、关注 chip、
   输入框清除钮统一 14）；只有压图/状态角标与分段选中勾允许 12（特例，见下）；
