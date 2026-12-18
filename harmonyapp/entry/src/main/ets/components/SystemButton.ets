@@ -16,7 +16,7 @@ import { LucideIcon } from './LucideIcon';
  * - secondary：surface-primary 面 + 1px border-default 描边 + 主文字色（对齐前端 ui/button secondary 与 Android SystemButton）
  * - outline：透明底 + 品牌色描边 + 品牌色文字
  * - ghost：透明底 + 主文字色（对齐前端 ghost）
- * - danger：错误色填充 + 白字（删除/危险操作）
+ * - danger：错误色填充 + on-accent 字（随明暗翻转；删除/危险操作）
  *
  * 尺寸（buttonSize）：compact(28，卡片内小按钮) / small(32) / default(42) / large(48) /
  *   sheet(44，底部弹层操作行)。small/default/large 三档 = SM32 / MD42 / LG48
@@ -119,8 +119,10 @@ export struct SystemButton {
       case 'primary':
         return p.accentText; // --text-on-accent
       case 'danger':
-        // danger 实底文字：恒定白色（vibrant_light error #C81E4E 配白字 5.60 ≥ 4.5）
-        return DesignConstants.COLOR.WHITE;
+        // danger 实底文字：与 Web text-text-on-accent / Android colors.textOnAccent / Figma text-on-accent 同口径，
+        // 走 palette.accentText（light 白 / dark 深：压亮 danger #F87171/#DE8C6F/#E6A0AE 对比度 6.98/6.95/8.52 ≥ 4.5；
+        // 原硬编码白字在暗色仅 2.77/2.60/2.10，C53）
+        return p.accentText;
       case 'secondary':
         return p.buttonSecondaryText;
       case 'outline':

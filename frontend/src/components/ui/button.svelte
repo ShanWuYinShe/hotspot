@@ -43,7 +43,7 @@
 	// danger 实底文字走 text-text-on-accent（随明暗翻转：light 白 / dark 深），而非
 	// text-text-on-status——后者是 online/warning 实底的文字位（vibrant light 下为深字，
 	// 落在加深后的 danger 实底 #C81E4E 上对比度不足）。与各确认按钮
-	//（enabled:bg-status-danger + text-text-on-accent）保持一致，对齐鸿蒙 danger 实底统一白字。
+	//（enabled:bg-status-danger + text-text-on-accent）保持一致，对齐鸿蒙 danger 实底 accentText（= text-on-accent，随明暗翻转）。
 		danger: 'bg-status-danger text-text-on-accent shadow-raised-sm hover:shadow-raised-md',
 	// surface-accent Tonal：accent 淡底 + accent 字；hover 走描边加深（同 secondary/
 	// outline 档），无边投影（列表内嵌次级动作，quiet 语义）
