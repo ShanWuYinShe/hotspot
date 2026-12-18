@@ -3529,3 +3529,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复**：群 ID `1300:4607` / `1303:10887` x 60→84（对齐 5 字群名行 ID 列）；删除 5 个重复点节点（读回均 gone），举报页渲染不变。
 - **门禁**：新增独立只读脚本 `scripts/design-kit/audit-text-overlap.js`（C34 `text-ink-overlap`），挂入 `run-design-audit-suite.sh` 成为第 10 条门禁；修复前命中 7 条 → 修复后 0（117 屏 / 5660 墨迹文本）。
 - **验证**：十条门禁全绿（textoverlap 5660 0；copy 5665 0；consistency `texts:5665 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0`；badge 458/8789 0、chip 458/5473 0、layers 4659 0、scrim 152/119 0、orphan 204 头像 0、sliver 5665 0、blankavatar 368 0）；改前/改后截图对照群组表与举报页。
+
+## 修复表格列间墨迹紧贴（公告/标签/群组）+ 新增第 11 条门禁 C35 text-ink-touch · 2026-12-18 23:05
+
+- **问题**：同行文本墨迹间隙探针（垂直重叠 ≥50%、水平间隙 0..3px）命中 47 条 —— 管理后台-公告平板/桌面「浏览/推送」间隙 0.6px（表头「浏览推送」、行值「46—」）；管理后台-标签平板 18 行/桌面 14 行「使用次数/创建时间」间隙 1.7–2.6px 且日期单元比表头左 16px；管理后台-群组桌面「成员数/创建时间」间隙 1.1–1.7px（表头+12 行，形似「72026-10-09」）。
+- **修复**：51 个 TEXT 节点 x+16 —— 公告推送列（平板 `1299:4236/4245/4256`、桌面 `1302:10259/10268/10279`）；标签日期列（平板 18 个 x384→400、桌面 14 个 x511→527）；群组日期列（桌面表头 `1303:10821` + 12 个日期 x1068→1084）。改后列间墨迹间隙实测 ≥16.3px（最小为桌面标签表头 16.3）。
+- **门禁**：新增独立只读脚本 `scripts/design-kit/audit-text-touch.js`（C35 `text-ink-touch`），挂入 `run-design-audit-suite.sh` 成为第 11 条门禁；修复前探针命中 47 条 → 修复后 0（117 屏 / 5660 墨迹文本）。
+- **验证**：十一条门禁全绿（texttouch 5660 0；textoverlap 5660 0；consistency `texts:5665 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0`；badge 458/8789 0、chip 458/5473 0、layers 4659 0、scrim 152/119 0、copy 5665 0、orphan 204 头像 0、sliver 5665 0、blankavatar 368 0）；五屏改后截图目视复核通过（公告/标签/群组列间距恢复）。
+- **说明**：阈值 ≤3px 只框列粘连；放宽 ≤8px 的 65 条均为 5.4–8px 行内间距（含移动后台行数字+「解散」胶囊 8px，胶囊底已分隔），不纳入。
