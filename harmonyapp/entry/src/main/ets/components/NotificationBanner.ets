@@ -91,7 +91,7 @@ export struct NotificationBanner {
     }
     .width('100%')
     .padding(DesignConstants.SPACING.LG)
-    .backgroundColor(this.getPalette().surfaceBackground)
+    .backgroundColor(this.getPalette().sheetBackground)
     .borderRadius(DesignConstants.RADIUS.XL)
     .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getPalette().borderColor })
     .shadow(this.getPalette().surfaceShadow)

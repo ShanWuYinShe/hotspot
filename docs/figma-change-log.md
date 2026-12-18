@@ -3648,3 +3648,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复**：`SystemDialog.ets` 卡片背景改 `this.getPalette().sheetBackground`（仅表面色；圆角/描边/投影保持既有，不宣称全形态对齐）；`check-cross-platform-colors.mjs` 控件表面接线新增 SystemDialog 断言（红基线 2 条 → 0）。
 - **未纳入**：`NotificationBanner` 与 Web `ToastViewport`/`ConnectionBanner` 同用 `surface-primary`；`DesktopLayout` overlay / `PerformanceIndicator` / `BackToTopButton` / `ChatJumpToBottomButton` / `AnchorEntry` 为浮钮/全屏面板既有表面，不属弹层。Figma/Web/Android 无改动（Figma 无 Dialog 组件，变量 parity 0），22 条画布门禁不变。
 - **验证**：`bun run check` / `check:theme` 全绿；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；暗色面板 textPrimary 9.59–12.71、textSecondary 5.71–8.00、danger 图标 5.43–6.37；`hdc list targets` 为 `[Empty]`，端上渲染未验证（PR 附合成色板）。
+
+
+## 浮层 Toast / 通知横幅表面统一 surface-panel + C47 门禁扩展 Toast · 2026-12-19 06:40
+
+- **问题**：Figma `Toast`（`1268:104152`）已为 surface-panel + border-default；Web `ToastViewport.svelte:63` 使用 `bg-surface-primary/95`、鸿蒙 `NotificationBanner.ets:94`（实时通知横幅，Web 无同名组件）使用 `surfaceBackground`，暗色三主题下表面与 Figma/浮层 panel 不一致。
+- **修复**：Web `ToastViewport` toast 项改 `bg-surface-panel/95`；鸿蒙 `NotificationBanner` 卡片背景改 `sheetBackground`；仅表面色（保留 Web 状态色边框/24 圆角/blur、鸿蒙 opaque/24 圆角/borderColor/surfaceShadow；Figma 16 圆角/单描边形态差异保留，不宣称全形态对齐）；`ConnectionBanner`/浮动控件/系统原生 Toast（Android、鸿蒙瞬时）不改。
+- **门禁**：`checkCrossPlatformControlSurfaces()` 新增 Web ToastViewport（surface-panel/95）与鸿蒙 NotificationBanner（sheetBackground）断言（红基线 4 条 → 0）；C47 `audit-sheet-secondary-bindings.js` 扩展校验 `Toast`（summary components 4→5、toasts 1），画布门禁仍 22 条。
+- **验证**：`bun run check` / `check:theme` 全绿；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；扩展画布门禁 5 组件 0 违规、22 条 suite 全绿；Figma/Android 无代码画布改动；`hdc list targets` 为 `[Empty]`，鸿蒙端上渲染未验证；Web 本地栈 503 / docker daemon 不可用，浏览器实拍未验证（PR 附合成色板替代）。

@@ -60,7 +60,7 @@
 			     tw-animate 150ms/ease、出场走 toastExit 两套曲线；flip 让中间一条消失时其余补间，
 			     不再瞬时上跳。reduced 下 duration 均折算为 0（直接到终态）。 -->
 			<div
-				class="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border {cfg.borderClass} bg-surface-primary/95 p-3.5 shadow-raised-lg backdrop-blur-md"
+				class="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border {cfg.borderClass} bg-surface-panel/95 p-3.5 shadow-raised-lg backdrop-blur-md"
 				role="status"
 				animate:flip={{ duration: motionDuration(MOTION.exit) }}
 				in:fly={{ y: 8, duration: motionDuration(MOTION.exit), easing: cubicOut }}
