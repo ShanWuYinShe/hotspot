@@ -104,6 +104,8 @@ function buildPalette(
         : AppThemeVisuals.withAlpha(colors.surfaceBackground, 0.86)),
     surfaceSubtle: colors.surfaceSubtle,
     surfaceElevated: colors.surfaceElevated,
+    surfaceToggleOff: colors.surfaceToggleOff,
+    surfaceToggleThumb: colors.surfaceToggleThumb,
     borderColor: colors.borderColor,
     floatingBorderColor: colors.floatingBorderColor,
     sheetBackground: colors.sheetBackground,

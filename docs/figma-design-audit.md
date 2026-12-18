@@ -933,6 +933,27 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
   - `check-cross-platform-colors.mjs` 的 `checkPreviewDerivation()` 扩展为三端源级防漂移断言：Web 禁字面 hex、须读 `--cst-palette-accent-primary/bg/text/page-bg` + 92/8 `color-mix` + 目标作用域 class；鸿蒙须含 3 个固定目标调色板 id + `mixOpaque` 92/8 + `accentBackground`/`pageBackground`/`EMPHASIZED`/`MUTED` 且不得再用 `getThemePalette().surfaceSubtle`；Android 须含 3 个 `Tokens.Semantic.*` 目标档 + `accentDefault`/`surfaceSubtle`/`surfacePage` + 0.8f/0.5f，禁用 `Tokens.Palette.*`/`palette.online`/字面色值。
 - **验证**：`bun run check` 全绿（svelte-check 0 errors / 1 既有 warning、eslint、跨端 10 项含新三端预览断言、UI 一致性 17 条、对比度 lint）；`bun run check:theme` OK；`python3 harmonyapp/scripts/check_status_parity.py` PASS；`node scripts/design-tokens/gen-android.mjs --check` OK；`node scripts/check-design-kit-tokens.mjs` OK；Android `./gradlew --no-daemon testDebugUnitTest` BUILD SUCCESSFUL（含 compileDebugKotlin）；鸿蒙 `hvigor assembleApp`（debug，含 ArkTS 类型检查与签名打包）BUILD SUCCESSFUL；`verify-figma-plugin.mjs` exit 0（errors []）；20 条画布门禁全绿（unboundcolor 0；其余同 §八基线）；旧主巡检 `audit-figma-design.js` 移除豁免后复核 0 违规 / 0 警告；改前/改后移动+平板+桌面截图目视与像素采样确认色点可辨、无布局变化。
 
+### 4.40 鸿蒙语义基础表面 + Toggle token 对齐（surfaceSubtle / surfaceElevated / inputBackgroundColor / surfaceToggleOff / surfaceToggleThumb）· 2026-12-19 05:15
+
+- **问题**：C44 调查发现鸿蒙 `ColorConfig.surfaceSubtle` 与 Web `--cst-surface-subtle` 不一致：鸿蒙值自 2026-08-08 `a11e55297` 第七轮色板对齐后未随 Web 2026-09-10 `8b666050b` 的 92/8 公式更新。系统比对鸿蒙语义表面字段发现 **3 个同义字段 × 6 模式共 16 处漂移**（`surfaceSubtle` 6/6、`surfaceElevated` 4/6［forest-light / inkwash-light 已一致］、`inputBackgroundColor` 6/6，且鸿蒙输入底色实为旧 surfaceSubtle 值而非 Web `--cst-field-bg`）：如 vibrant-light `#EAF1FA` vs `#ECEDEF`、forest-light `#F0F1F0` vs `#E4E6E2`、vibrant-dark `#181E2B` vs `#242833`、surfaceElevated dark `#1E2536` vs `#313540`、inputBackgroundColor `#EAF1FA` vs `#FFFFFF`。鸿蒙 122 处 `surfaceSubtle`（分段底轨 / chip / 未选中主题卡 / 骨架 / 列表等）、20 处 `surfaceElevated`（卡片 / 托盘 / 预览卡）、15 处 `inputBackgroundColor`（输入框 / 文本域）因此与 Web/Android/Figma 不一致；此外鸿蒙缺 `surfaceToggleOff` / `surfaceToggleThumb` 两 token，`SystemToggle` 关闭轨道借用 `inputBackgroundColor`、滑块写死 WHITE，而 Web `Toggle.svelte` / Android `surfaceToggleOff/Thumb` 均用独立 token（补字段前新增断言报 12 条缺字段；合计红基线 16 + 12 = 28 条）。Android `Tokens.Semantic.*.surfaceSubtle / surfaceRaised / fieldBg` 与 Figma `surface-subtle / surface-raised / field-bg` 变量均已是 Web 值（C43 parity 0 漂移）。
+- **红基线**：`check-cross-platform-colors.mjs` 新增 `checkHarmonySemanticSurfaces()` 后先报 16 条表面漂移（`.workwork/evidence/c45/red-baseline.log`），扩展 Toggle token 断言后报 12 条缺字段（`.workwork/evidence/c45/red-toggle.log`），合计 28 条 → 修复后 0（5 字段 × 6 模式 = 30 项断言）。
+- **修复**：`harmonyapp/entry/src/main/ets/core/theme/ThemeConstants.ets` 六套 `ColorConfig` 更新 16 值：
+
+  | 配置 | surfaceSubtle | surfaceElevated | inputBackgroundColor |
+  |---|---|---|---|
+  | vibrant_light | `#ECEDEF` | `#FFFFFF` | `#FFFFFF` |
+  | vibrant_dark | `#242833` | `#313540` | `#121622` |
+  | forest_light | `#E4E6E2` | `#F6F7F3`（原已一致） | `#F6F7F3` |
+  | forest_dark | `#272B27` | `#333834` | `#161A16` |
+  | inkwash_light | `#EAE8E3` | `#FBF9F3`（原已一致） | `#FBF9F3` |
+  | inkwash_dark | `#313434` | `#3D3F3F` | `#212426` |
+
+  公式（三主题 CSS 一致：`themes/{vibrant,forest,inkwash}.css` light `--cst-surface-raised: var(--cst-surface-primary)`、dark `color-mix(in srgb, var(--cst-surface-primary) 86%, var(--cst-text-primary))`；`--cst-surface-toggle-thumb: var(--cst-surface-panel)`，dark panel = `90% + 10%`）：`surfaceSubtle` = 92% surface-primary（palette-bg）+ 8% text-primary（palette-text）；`surfaceElevated` = light: surface-primary / dark: 86% + 14%（对应 `AppThemeVisuals.ets:176/340/392` 抬升卡 / intentCard / 预览卡底，与 Android `surfaceRaised`、Figma `surface-raised` 同义）；`inputBackgroundColor` = Web `--cst-field-bg` = surface-primary（与 Web 输入框 `.input-surface`、Android `colors.fieldBg`、Figma `field-bg` 一致）。
+  - **Toggle token（补回归缺口）**：`ColorConfig` / `AppThemePalette` 新增 `surfaceToggleOff`（六模式均 `#38787880` = Web `rgba(120,120,128,0.22)`）与 `surfaceToggleThumb`（`#FFFFFF / #282C38 / #F6F7F3 / #2B302B / #FBF9F3 / #353738` = Web `surface-toggle-thumb` = `surface-panel` 90/10 深色派生）；`SystemToggle.ets` 关闭轨道改用 `surfaceToggleOff`、滑块改用 `surfaceToggleThumb`，不再借用 `inputBackgroundColor` 或写死 WHITE（对齐 Web `Toggle.svelte` 与 Android `Tokens.Semantic.surfaceToggleOff/Thumb`）。
+- **未纳入本轮（精确登记，见 design-system §15）**：`buttonSecondaryBackground`（Web/Android 次级按钮已为 surface-primary + 1px 描边；鸿蒙 `SystemButton` secondary 仍为旧 subtle 底、无描边/阴影，3 处调用，涉及组件样式契约需单独立项）；`sheetBackground`（Web SheetShell 用 `surface-panel`、Android ModalBottomSheet 用 `colors.surface`、鸿蒙旧 pageBackground 档，属三方弹层表面差异，单独轮次）；`quickActionBackgroundColor`（仅定义、未被页面消费）；`floatingBorderColor` 等平台派生字段。
+- **Figma 同步结论**：本轮**无画布改动**——Figma `surface-subtle` / `surface-raised` / `field-bg` 变量已于 C43 对齐 Web token（`token-variable-parity` 136 变量 × 6 模式 0 漂移），画布 20 条门禁基线不变（117 屏）。
+- **验证**：`bun run check` 全绿（svelte-check 0 errors / 1 既有 warning、eslint、跨端校验含新增 30 项表面/Toggle 断言、UI 一致性 17 条、对比度 lint）；`bun run check:theme` OK；`python3 harmonyapp/scripts/check_status_parity.py` PASS；`node scripts/design-tokens/gen-android.mjs --check` / `node scripts/check-design-kit-tokens.mjs` OK；鸿蒙 `hvigor assembleApp`（debug，含 ArkTS 类型检查/签名打包）BUILD SUCCESSFUL（含 AppThemePalette 新增字段与 SystemToggle 改动编译）；对比度复核：text-secondary 压新 surfaceSubtle 5.70–8.54、accent-on-soft 压 accent-soft@12% over new subtle 4.91–5.52、text-secondary 压新 surfaceElevated 5.06–8.77（均 ≥4.5）；本机完整路径 `hdc list targets` 为空、无连接设备且未启动模拟器，未做端上截图（PR 所附改前/改后色板对照图为合成色板证据，非端上截图）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -1039,6 +1060,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
+| `frontend/scripts/check-cross-platform-colors.mjs` | Web ↔ 鸿蒙跨端色彩校验（palette 逐值 + 合成色 + 语义基础表面 `surfaceSubtle/surfaceElevated/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb` + 三端主题预览断言；C45 表面断言 30 项） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent / R4 `text-text-secondary` 禁叠半透明 opacity，仅 aria-hidden 装饰点豁免，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |

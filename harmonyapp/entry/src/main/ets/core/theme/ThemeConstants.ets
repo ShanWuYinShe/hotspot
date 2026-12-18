@@ -29,6 +29,9 @@ export interface ColorConfig {
   buttonSecondaryText: string;
   primaryButtonBorderColor: string;
   inputBackgroundColor: string;
+  /** Toggle 关闭轨道 / 滑块（对齐 web --cst-surface-toggle-off / -thumb，C45） */
+  surfaceToggleOff: string;
+  surfaceToggleThumb: string;
   quickActionBackgroundColor: string;
   tabBarBackground: string;
   tabBarInactive: string;
@@ -266,7 +269,7 @@ export class ThemeConstants {
   static readonly DEFAULT_CLEAN_LIGHT_COLORS: ColorConfig = {
     pageBackground: '#F6F7F3',
     surfaceBackground: '#F6F7F3',
-    surfaceSubtle: '#F0F1F0',
+    surfaceSubtle: '#E4E6E2',
     surfaceElevated: '#F6F7F3',
     borderColor: '#3D2A4934',
     floatingBorderColor: '#142A4934',
@@ -288,7 +291,9 @@ export class ThemeConstants {
     buttonSecondaryBackground: '#F0F1F0',
     buttonSecondaryText: '#152219',
     primaryButtonBorderColor: '#39714F',
-    inputBackgroundColor: '#F0F1F0',
+    inputBackgroundColor: '#F6F7F3',
+    surfaceToggleOff: '#38787880',
+    surfaceToggleThumb: '#F6F7F3',
     quickActionBackgroundColor: '#FFFFFF',
     tabBarBackground: '#F9F9F5',
     tabBarInactive: '#354B3D',
@@ -325,8 +330,8 @@ export class ThemeConstants {
   static readonly DEFAULT_CLEAN_DARK_COLORS: ColorConfig = {
     pageBackground: '#161A16',
     surfaceBackground: '#161A16',
-    surfaceSubtle: '#242624',
-    surfaceElevated: '#181C18',
+    surfaceSubtle: '#272B27',
+    surfaceElevated: '#333834',
     borderColor: '#2EA9C7B2',
     floatingBorderColor: '#14A9C7B2',
     sheetBackground: '#161A16',
@@ -345,7 +350,9 @@ export class ThemeConstants {
     buttonSecondaryBackground: '#242624',
     buttonSecondaryText: '#E8F1E9',
     primaryButtonBorderColor: '#52B878',
-    inputBackgroundColor: '#242624',
+    inputBackgroundColor: '#161A16',
+    surfaceToggleOff: '#38787880',
+    surfaceToggleThumb: '#2B302B',
     quickActionBackgroundColor: '#111311',
     tabBarBackground: '#161A16',
     tabBarInactive: '#B7CDBD',
@@ -388,8 +395,8 @@ export class ThemeConstants {
     // 表面分层（对齐前端 vibrant.css）：画布灰蓝底 + 卡片纯白，卡片靠底色差与阴影浮起
     pageBackground: '#EFF3F9',
     surfaceBackground: '#FFFFFF',
-    surfaceSubtle: '#EAF1FA',
-    surfaceElevated: '#F7FAFF',
+    surfaceSubtle: '#ECEDEF',
+    surfaceElevated: '#FFFFFF',
     borderColor: '#2E2B5EB2',
     floatingBorderColor: '#142B5EB2',
     sheetBackground: '#F7FAFF',
@@ -408,7 +415,9 @@ export class ThemeConstants {
     buttonSecondaryBackground: '#EDF3FC',
     buttonSecondaryText: '#16233A',
     primaryButtonBorderColor: '#2B5EB2',
-    inputBackgroundColor: '#EAF1FA',
+    inputBackgroundColor: '#FFFFFF',
+    surfaceToggleOff: '#38787880',
+    surfaceToggleThumb: '#FFFFFF',
     quickActionBackgroundColor: '#FFFFFF',
     tabBarBackground: '#F7FAFF',
     tabBarInactive: '#47586F',
@@ -448,8 +457,8 @@ export class ThemeConstants {
   static readonly VIBRANT_DARK_COLORS: ColorConfig = {
     pageBackground: '#0B0E14',
     surfaceBackground: '#121622',
-    surfaceSubtle: '#181E2B',
-    surfaceElevated: '#1E2536',
+    surfaceSubtle: '#242833',
+    surfaceElevated: '#313540',
     borderColor: '#1CA0B9DC',
     floatingBorderColor: '#14A0B9DC',
     sheetBackground: '#0B0E14',
@@ -466,7 +475,9 @@ export class ThemeConstants {
     buttonSecondaryBackground: '#181E2B',
     buttonSecondaryText: '#F1F5F9',
     primaryButtonBorderColor: '#5B9CF6',
-    inputBackgroundColor: '#181E2B',
+    inputBackgroundColor: '#121622',
+    surfaceToggleOff: '#38787880',
+    surfaceToggleThumb: '#282C38',
     quickActionBackgroundColor: '#0B0E14',
     tabBarBackground: '#0B0E14',
     tabBarInactive: '#A3B1C4',
@@ -502,7 +513,7 @@ export class ThemeConstants {
     // 表面分层（对齐前端 inkwash.css）：画布宣纸暖底 + 卡片宣纸白，层级靠细墨线描边表达
     pageBackground: '#F5F2EA',
     surfaceBackground: '#FBF9F3',
-    surfaceSubtle: '#F0EBE0',
+    surfaceSubtle: '#EAE8E3',
     surfaceElevated: '#FBF9F3',
     // borderColor = CSS rgba(43,42,38,0.20)，ArkTS #AARRGGBB alpha 前置（跨端校验直比）
     borderColor: '#332B2A26',
@@ -524,7 +535,9 @@ export class ThemeConstants {
     buttonSecondaryBackground: '#F0EBE0',
     buttonSecondaryText: '#2B2A26',
     primaryButtonBorderColor: '#A63A2E',
-    inputBackgroundColor: '#F0EBE0',
+    inputBackgroundColor: '#FBF9F3',
+    surfaceToggleOff: '#38787880',
+    surfaceToggleThumb: '#FBF9F3',
     quickActionBackgroundColor: '#FFFFFF',
     tabBarBackground: '#FAF8F2',
     tabBarInactive: '#6E6A60',
@@ -561,8 +574,8 @@ export class ThemeConstants {
   static readonly INKWASH_DARK_COLORS: ColorConfig = {
     pageBackground: '#181A1C',
     surfaceBackground: '#212426',
-    surfaceSubtle: '#26292B',
-    surfaceElevated: '#24272A',
+    surfaceSubtle: '#313434',
+    surfaceElevated: '#3D3F3F',
     // borderColor = CSS rgba(234,230,218,0.16)，ArkTS #AARRGGBB alpha 前置（跨端校验直比）
     borderColor: '#29EAE6DA',
     floatingBorderColor: '#14EAE6DA',
@@ -583,7 +596,9 @@ export class ThemeConstants {
     buttonSecondaryBackground: '#26292B',
     buttonSecondaryText: '#EAE6DA',
     primaryButtonBorderColor: '#E8967F',
-    inputBackgroundColor: '#26292B',
+    inputBackgroundColor: '#212426',
+    surfaceToggleOff: '#38787880',
+    surfaceToggleThumb: '#353738',
     quickActionBackgroundColor: '#141617',
     tabBarBackground: '#181A1C',
     tabBarInactive: '#B7B3A8',

@@ -62,6 +62,47 @@ function nearColor(a, b) {
 	return a.slice(7, 9) === b.slice(7, 9);
 }
 
+// ── 鸿蒙语义基础表面 token 与 Web/Android/Figma 对齐（C45）──
+// 鸿蒙 ColorConfig.surfaceSubtle / surfaceElevated / inputBackgroundColor 须等于 Web token：
+//   surfaceSubtle        = --cst-surface-subtle = 92% surface-primary(palette-bg) + 8% text-primary(palette-text)
+//   surfaceElevated      = --cst-surface-raised = light: surface-primary；dark: 86% surface-primary + 14% text-primary
+//   inputBackgroundColor = --cst-field-bg (= surface-primary)
+//   surfaceToggleOff    = --cst-surface-toggle-off（rgba(120,120,128,0.22)）
+//   surfaceToggleThumb  = --cst-surface-toggle-thumb (= surface-panel：light surface-primary / dark 90% + 10%)
+// 容差 ±1/255（与 checkComposed 同口径）；Android gen-android 与 Figma C43 已锁同一 token。
+function checkHarmonySemanticSurfaces(cssThemes, arkPalettes) {
+	const problems = [];
+	for (const theme of THEMES) {
+		for (const mode of MODES) {
+			const ark = arkPalettes[`${theme}_${mode}`];
+			if (!ark) continue;
+			const primary = cssThemes[theme][mode]['--cst-palette-bg'];
+			const text = cssThemes[theme][mode]['--cst-palette-text'];
+			if (!primary || !text) continue;
+			const p6 = primary.slice(0, 7);
+			const t6 = text.slice(0, 7);
+			const rawToggleOff = cssThemes[theme][mode].__raw__ && cssThemes[theme][mode].__raw__['--cst-surface-toggle-off'];
+			const toggleOffExpected = rawToggleOff ? normalizeColor(rawToggleOff) : null;
+			const expected = [
+				['surfaceSubtle', `${mixHex(p6, t6, 0.92)}ff`, '--cst-surface-subtle (92% surface-primary + 8% text-primary)'],
+				['surfaceElevated', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.86)}ff`, '--cst-surface-raised (light surface-primary / dark 86% + 14%)'],
+				['inputBackgroundColor', `${p6}ff`, '--cst-field-bg (= surface-primary)'],
+				...(toggleOffExpected ? [['surfaceToggleOff', toggleOffExpected, '--cst-surface-toggle-off']] : []),
+				['surfaceToggleThumb', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-toggle-thumb (= surface-panel: light surface-primary / dark 90% + 10%)']
+			];
+			for (const [field, exp, desc] of expected) {
+				const actual = ark[field];
+				if (actual === undefined) {
+					problems.push(`${theme}_${mode}: ColorConfig 缺少字段 ${field}（对应 ${desc}）`);
+				} else if (!nearColor(actual, exp)) {
+					problems.push(`${theme}_${mode}: ColorConfig.${field}(${actual.slice(0, 7)}) ≠ ${desc}(${exp.slice(0, 7)})`);
+				}
+			}
+		}
+	}
+	return problems;
+}
+
 function checkComposed(theme, mode, ark) {
 	const problems = [];
 	const vars = cssThemes[theme][mode];
@@ -132,7 +173,7 @@ function parseThemeCSS(theme) {
 	const lightBlock = css.slice(lightStart, darkStart);
 	const darkEnd = css.indexOf('\n}', darkStart);
 	const darkBlock = css.slice(darkStart, darkEnd < 0 ? undefined : darkEnd);
-	const rawKeyRe = /--cst-(surface-subtle|surface-panel|accent-soft-bg|status-online-bg|status-danger-bg|status-warning-bg)\s*:\s*([^;]+);/g;
+	const rawKeyRe = /--cst-(surface-subtle|surface-panel|surface-toggle-off|surface-toggle-thumb|accent-soft-bg|status-online-bg|status-danger-bg|status-warning-bg)\s*:\s*([^;]+);/g;
 	const rawLight = {};
 	for (const m of lightBlock.matchAll(rawKeyRe)) rawLight[`--cst-${m[1]}`] = m[2].trim();
 	const rawDark = { ...rawLight };
@@ -342,6 +383,7 @@ for (const theme of THEMES) {
 		problems.push(...checkSoftTintContrast(theme, mode));
 	}
 }
+problems.push(...checkHarmonySemanticSurfaces(cssThemes, arkPalettes));
 problems.push(...checkSwatches(cssThemes));
 
 // ── 设置页主题预览防漂移（C44）：三端色点语义统一为「目标主题主色 / 次级面 / 画布」
@@ -422,5 +464,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 5} 项（surfaceSubtle/surfaceElevated/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

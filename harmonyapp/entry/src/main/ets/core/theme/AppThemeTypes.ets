@@ -84,6 +84,9 @@ export interface AppThemePalette {
   surfaceIsland: string;
   surfaceSubtle: string;
   surfaceElevated: string;
+  /** Toggle 关闭轨道 / 滑块（对齐 web --cst-surface-toggle-off / -thumb，C45） */
+  surfaceToggleOff: string;
+  surfaceToggleThumb: string;
   borderColor: string;
   floatingBorderColor: string;
   sheetBackground: string;
