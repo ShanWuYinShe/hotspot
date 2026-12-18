@@ -3537,3 +3537,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：新增独立只读脚本 `scripts/design-kit/audit-text-touch.js`（C35 `text-ink-touch`），挂入 `run-design-audit-suite.sh` 成为第 11 条门禁；修复前探针命中 47 条 → 修复后 0（117 屏 / 5660 墨迹文本）。
 - **验证**：十一条门禁全绿（texttouch 5660 0；textoverlap 5660 0；consistency `texts:5665 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0`；badge 458/8789 0、chip 458/5473 0、layers 4659 0、scrim 152/119 0、copy 5665 0、orphan 204 头像 0、sliver 5665 0、blankavatar 368 0）；五屏改后截图目视复核通过（公告/标签/群组列间距恢复）。
 - **说明**：阈值 ≤3px 只框列粘连；放宽 ≤8px 的 65 条均为 5.4–8px 行内间距（含移动后台行数字+「解散」胶囊 8px，胶囊底已分隔），不纳入。
+
+## 修复首页多图角标压地点文字 + 新增第 12 条门禁 C36 badge-covers-text · 2026-12-18 23:36
+
+- **问题**：移动端首页信息流浅色 `1298:114` / inkwash-dark `1555:125` 的多图卡片中，`1/2` 角标胶囊（50×20 黑@0.55）盖住地点文字「云龙湖大堤」/「云龙湖东岸」后半截（墨迹重叠 11px / 21%）；Web 头部为 `justify-between gap-2` + location `min-w-0 truncate`，本应截断而非叠字。
+- **修复**：4 个地点 TEXT 节点（`1298:158`/`1298:187`/`1555:167`/`1555:197`）resize 31px + `textAutoResize=TRUNCATE` + `textTruncation=ENDING`（可用宽 = 角标左缘 − 文本左缘 − 8px 间距）；墨迹宽 49→28，显示「云龙…」，与角标间隙 7px；浅/深色改后截图复核。
+- **门禁**：新增独立只读脚本 `scripts/design-kit/audit-badge-covers-text.js`（C36 `badge-covers-text`），挂入 `run-design-audit-suite.sh` 成为第 12 条门禁；修复前基线命中 4 条 → 修复后 0（117 屏 / 5660 墨迹文本 / 568 小胶囊）。
+- **验证**：十二条门禁全绿（badgecover 0；texttouch 5660 0；textoverlap 5660 0；copy 5665 0；consistency `texts:5665 circles:1043 rects:2950 icons:1816 contrastChecked:1553 violations:0 warnings:0`；badge 458/8789 0、chip 458/5473 0、layers 4659 0、scrim 152/119 0、orphan 204 头像 0、sliver 5665 0、blankavatar 368 0）；改前/改后截图对照（浅色两卡 + 深色）。
+- **残留**：胶囊-压字宽口径探针另命中移动私聊 `1299:2568` / 平板群聊 `1302:7985` 时间戳被吸底输入栏部分遮挡（滚动吸底叠加类，另案）；桌面瞬间详情 `1303:16508`/`1555:1291` 为评论栏白底后方隐藏文本，非可见缺陷。
