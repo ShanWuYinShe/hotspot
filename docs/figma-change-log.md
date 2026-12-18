@@ -3656,3 +3656,12 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复**：Web `ToastViewport` toast 项改 `bg-surface-panel/95`；鸿蒙 `NotificationBanner` 卡片背景改 `sheetBackground`；仅表面色（保留 Web 状态色边框/24 圆角/blur、鸿蒙 opaque/24 圆角/borderColor/surfaceShadow；Figma 16 圆角/单描边形态差异保留，不宣称全形态对齐）；`ConnectionBanner`/浮动控件/系统原生 Toast（Android、鸿蒙瞬时）不改。
 - **门禁**：`checkCrossPlatformControlSurfaces()` 新增 Web ToastViewport（surface-panel/95）与鸿蒙 NotificationBanner（sheetBackground）断言（红基线 4 条 → 0）；C47 `audit-sheet-secondary-bindings.js` 扩展校验 `Toast`（summary components 4→5、toasts 1），画布门禁仍 22 条。
 - **验证**：`bun run check` / `check:theme` 全绿；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；扩展画布门禁 5 组件 0 违规、22 条 suite 全绿；Figma/Android 无代码画布改动；`hdc list targets` 为 `[Empty]`，鸿蒙端上渲染未验证；Web 本地栈 503 / docker daemon 不可用，浏览器实拍未验证（PR 附合成色板替代）。
+
+
+## 悬浮 Dock 三端对齐（surface-island×0.95 + border-default + Figma Navigation/Dock 组件 + 平板选中态）· 2026-12-19 07:05
+
+- **问题**：鸿蒙 `PhoneLayout` 手机/平板 Dock 用旧 `tabBarBackground`（page 档）@0.95/0.94 与 `floatingBorderColor`（8%），Web 为 `bg-surface-island/95` + `border-border-default/70`、Android 为 `colors.island` + `colors.border`；Figma 组件 `Navigation/Dock`（`1268:104135`）r28/h64 无指示条（App 屏已 r20/h60 + 14×3 指示条 + `fa 0.816`）；平板 `FloatingTabItem` 仍用 `tabBarActiveBackground` 方形底、无指示条。
+- **修复**：Figma `Navigation/Dock` 改 r20/h60、子元素上移 2px、新增 `Indicator/Active` 14×3 r9999 accent-default（id `1947:2`）；鸿蒙新增 `AppThemeVisuals.withAlphaFactor`，手机/平板 Dock 改 `withAlphaFactor(surfaceIsland, 0.95)`（light vibrant/inkwash `#D0FFFFFF` = 0.816 复合 alpha）、`withAlphaFactor(borderColor, 0.7)`（有效 12.6%），移除 `tabBarBackground` 字段，`getTabBarVisualStyle` 改 surfaceIsland/withAlphaFactor(borderColor,0.7)/accentBackground，平板 `FloatingTabItem` 去方形底、改 ICON_SIZE_MD + SEMIBOLD + 14×3 accent 指示条；Android `BottomNav.kt` Dock 背景/描边改 `colors.island × 0.95` / `colors.border × 0.70`；Web 无改动。旧插件 `figma-runtime.js` / `code.js` 同步重建。
+- **门禁**：`checkCrossPlatformControlSurfaces()` 新增 Dock 断言（红基线 12 条 + Android BottomNav 2 条 → 0）；`audit-sheet-secondary-bindings.js` 扩展校验 `Navigation/Dock`（红基线 1 条 r28/h64/缺指示条 → 0；summary `components:6 ... docks:1 violations:0`）；22 条 suite 保持全绿。
+- **范围**：三端 + Figma App 屏背景有效 alpha 0.816（light vibrant/inkwash）/0.95（dark）与描边 12.6% 一致；Figma 组件库保留原始 token 绑定（变量绑定画笔 opacity 无法叠加，App 屏为计算值）；其它按钮/圆角形态不改。
+- **验证**：`bun run check` / `check:theme` 全绿；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；Android `testDebugUnitTest` BUILD SUCCESSFUL；旧插件重建 `verify-figma-plugin.mjs` exit 0；`hdc list targets` 为 `[Empty]`，鸿蒙端上渲染未验证；Web 本地栈 503，浏览器实拍未验证（PR 附合成色板 + Figma 组件改前/改后截图）。

@@ -103,8 +103,8 @@ fun BottomNav(
                     spotColor = colors.shadowDark,
                 )
                 .clip(AppShapes.card)
-                .background(colors.island)
-                .border(1.dp, colors.border, AppShapes.card)
+                .background(colors.island.copy(alpha = colors.island.alpha * 0.95f))
+                .border(1.dp, colors.border.copy(alpha = colors.border.alpha * 0.7f), AppShapes.card)
                 .height(Dimens.bottomNavHeight)
                 .padding(horizontal = DockIslandPadding),
             verticalAlignment = Alignment.CenterVertically,
