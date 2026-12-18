@@ -3640,3 +3640,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **问题**：鸿蒙 `AppThemeManager.buildPalette` 对暗色统一按 94% surface + 6% text 派生 `surfaceIsland`，唯一漂移在 vibrant_dark：算得 `#1F232F`，Web `vibrant.css:219` / Figma 变量 `surface-island` / Android `buildTokenModel()` 均为 `#181E2B`；64 处软岛背景受影响，且 `surfaceIsland` 未被门禁覆盖。
 - **修复**：`ThemeConstants.ets` 的 `ColorConfig` 新增 `surfaceIsland` 六值（`#DBFFFFFF` / `#181E2B` / `#E4E6E2` / `#232723` / `#DBFBF9F3` / `#2D3031`），`AppThemeManager` 改直接映射 `colors.surfaceIsland`；`check-cross-platform-colors.mjs` 语义表面断言 42→60 项（新增 surfaceIsland/surfaceBackground/buttonSecondaryText）+ AppThemeManager 映射接线断言（红基线 8 条 → 0）。
 - **验证**：`bun run check` / `check:theme` 全绿；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；22 条画布门禁不变；Figma/Web/Android 已是 canonical 无改动（C43 parity 锁定 Figma 变量）。
+
+
+## 鸿蒙 SystemDialog 确认框表面色对齐 surface-panel（sheetBackground）· 2026-12-19 06:25
+
+- **问题**：`SystemDialog.ets:123` 卡片背景用 `surfaceBackground`（surface-primary），暗色下 `#121622/#161A16/#212426`，而 Web `Dialog.Content` 居中模态用 `bg-surface-panel`、Android `AlertDialog` 已在 C47 映射 `panel`（`#282C38/#2B302B/#353738`）；19 处确认对话框受影响。
+- **修复**：`SystemDialog.ets` 卡片背景改 `this.getPalette().sheetBackground`（仅表面色；圆角/描边/投影保持既有，不宣称全形态对齐）；`check-cross-platform-colors.mjs` 控件表面接线新增 SystemDialog 断言（红基线 2 条 → 0）。
+- **未纳入**：`NotificationBanner` 与 Web `ToastViewport`/`ConnectionBanner` 同用 `surface-primary`；`DesktopLayout` overlay / `PerformanceIndicator` / `BackToTopButton` / `ChatJumpToBottomButton` / `AnchorEntry` 为浮钮/全屏面板既有表面，不属弹层。Figma/Web/Android 无改动（Figma 无 Dialog 组件，变量 parity 0），22 条画布门禁不变。
+- **验证**：`bun run check` / `check:theme` 全绿；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；暗色面板 textPrimary 9.59–12.71、textSecondary 5.71–8.00、danger 图标 5.43–6.37；`hdc list targets` 为 `[Empty]`，端上渲染未验证（PR 附合成色板）。

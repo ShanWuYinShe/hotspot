@@ -120,7 +120,7 @@ export struct SystemDialog {
         }
         .width('80%')
         .padding(DesignConstants.SPACING.XL)
-        .backgroundColor(this.getPalette().surfaceBackground)
+        .backgroundColor(this.getPalette().sheetBackground)
         .borderRadius(DesignConstants.SHAPE.CARD) // 20
         .border({ width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getPalette().floatingBorderColor })
         .shadow(this.getPalette().elevatedShadow)
