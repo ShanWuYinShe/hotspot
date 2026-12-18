@@ -31,6 +31,8 @@ export interface ColorConfig {
   buttonSecondaryText: string;
   primaryButtonBorderColor: string;
   inputBackgroundColor: string;
+  /** 禁用态输入框底（对齐 web --cst-field-bg-disabled = surface-subtle，C52） */
+  inputBackgroundDisabled: string;
   /** Toggle 关闭轨道 / 滑块（对齐 web --cst-surface-toggle-off / -thumb，C45） */
   surfaceToggleOff: string;
   surfaceToggleThumb: string;
@@ -293,6 +295,7 @@ export class ThemeConstants {
     buttonSecondaryText: '#152219',
     primaryButtonBorderColor: '#39714F',
     inputBackgroundColor: '#F6F7F3',
+    inputBackgroundDisabled: '#E4E6E2',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#F6F7F3',
     tabBarInactive: '#354B3D',
@@ -351,6 +354,7 @@ export class ThemeConstants {
     buttonSecondaryText: '#E8F1E9',
     primaryButtonBorderColor: '#52B878',
     inputBackgroundColor: '#161A16',
+    inputBackgroundDisabled: '#272B27',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#2B302B',
     tabBarInactive: '#B7CDBD',
@@ -415,6 +419,7 @@ export class ThemeConstants {
     buttonSecondaryText: '#16233A',
     primaryButtonBorderColor: '#2B5EB2',
     inputBackgroundColor: '#FFFFFF',
+    inputBackgroundDisabled: '#ECEDEF',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#FFFFFF',
     tabBarInactive: '#47586F',
@@ -474,6 +479,7 @@ export class ThemeConstants {
     buttonSecondaryText: '#F1F5F9',
     primaryButtonBorderColor: '#5B9CF6',
     inputBackgroundColor: '#121622',
+    inputBackgroundDisabled: '#242833',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#282C38',
     tabBarInactive: '#A3B1C4',
@@ -533,6 +539,7 @@ export class ThemeConstants {
     buttonSecondaryText: '#2B2A26',
     primaryButtonBorderColor: '#A63A2E',
     inputBackgroundColor: '#FBF9F3',
+    inputBackgroundDisabled: '#EAE8E3',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#FBF9F3',
     tabBarInactive: '#6E6A60',
@@ -593,6 +600,7 @@ export class ThemeConstants {
     buttonSecondaryText: '#EAE6DA',
     primaryButtonBorderColor: '#E8967F',
     inputBackgroundColor: '#212426',
+    inputBackgroundDisabled: '#313434',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#353738',
     tabBarInactive: '#B7B3A8',
