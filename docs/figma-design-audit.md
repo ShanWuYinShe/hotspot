@@ -966,6 +966,22 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **Figma 同步结论**：已同步 Figma 画布（9 胶囊底 + 9 发丝环；无布局/字号变更；色点维持 C44 绑定与显式模式）；Web/鸿蒙/Android 三端代码无需改动（已是 canonical 口径）。
 - **验证**：21 条画布门禁全绿（`previewpill` 0；`unboundcolor` 13,028 填充 + 4,995 描边 0 未绑定；其余同 §八基线）；旧主巡检 `audit-figma-design.js` 复核 0 违规 / 0 警告；旧插件重建与 mock 校验通过；改前/改后移动+平板+桌面截图目视与像素采样确认发丝环生效、内部无色差、无布局变化。
 
+### 4.42 弹层表面与次级按钮三端/Figma 对齐（sheetBackground / buttonSecondaryBackground）+ 新增 C47 门禁（audit-sheet-secondary-bindings.js）· 2026-12-19 05:55
+
+- **问题（C45 遗留三项闭环）**：C45 只登记未修的 `buttonSecondaryBackground` / `sheetBackground` / `quickActionBackgroundColor` 三字段及同类组件接线：
+  - `sheetBackground`：鸿蒙六套 ColorConfig 仍为旧 pageBackground 档（vibrant light `#F7FAFF` / dark `#0B0E14`、forest dark `#161A16`、inkwash light `#F5F2EA` / dark `#181A1C`，仅 forest light 恰与 canonical 相同），且 `GroupDetailPage` 3 处 / `GroupPage` 2 处 / `GroupMemberListSheet` / `AnnouncementEditorSheet` / `GroupApplicationListSheet` 弹层内容根节点铺 `pageBackground`，`ChatActionsSheet` / `MessageActionsSheet` 根背景铺 `surfaceBackground`，`DesktopLayout` 两处 bindSheet 与 `ThemeSheetContent` 根背景铺 `surfaceBackground`，覆盖了绑定层；Android 4 处 `ModalBottomSheet` 用 `colors.surface`（surface-primary）且 `HotSpotColors` 无 `panel`；Web `Dialog.Content` / `SheetShell` 已是 `bg-surface-panel`，Figma `Sheet/Bottom` 已是 `surface-panel`。
+  - `buttonSecondaryBackground`：鸿蒙六模式仍为旧 subtle 档（`#F0F1F0 / #242624 / #EDF3FC / #181E2B / #F0EBE0 / #26292B`），`SystemButton` secondary 无描边无投影；`AppThemeVisuals.getSecondaryButtonStyle` 用 `floatingBorderColor` + `previewShadow`；Web `button.svelte` secondary = `bg-surface-primary + border-border-default + shadow-raised-sm`，Android `SystemButton SECONDARY` = `colors.surface + 1dp border`，Figma `Button/secondary/{SM,MD,LG}` = `surface-primary` + 1px INSIDE `border-default`（Figma 全部按钮组件均不编码投影，主/次/危险 effects 均为空）。
+  - `quickActionBackgroundColor`：`ThemeConstants` / `AppThemeTypes` / `AppThemeManager` / `AppThemeVisuals` 中定义但 `harmonyapp` 无消费；`quickAction` 视觉样式同样无消费者。
+- **修复**：
+  - 鸿蒙 `ThemeConstants.ets` 六套 ColorConfig：`sheetBackground` → surface-panel（vibrant_light `#FFFFFF` / vibrant_dark `#282C38` / forest_light `#F6F7F3` / forest_dark `#2B302B` / inkwash_light `#FBF9F3` / inkwash_dark `#353738`）；`buttonSecondaryBackground` → surface-primary（`#FFFFFF / #121622 / #F6F7F3 / #161A16 / #FBF9F3 / #212426`）；移除 `quickActionBackgroundColor` 字段与 `quickAction` 视觉样式（`ThemeProfileQuickActionStyle` 一并清理）。
+  - 鸿蒙 `SystemButton.ets`：secondary 补 1px `borderColor`（border-default）+ 静态 `surfaceShadow`（对齐 Web `shadow-raised-sm`，hover 不抬档）；`AppThemeVisuals.getSecondaryButtonStyle` 描边改 `palette.borderColor`、投影改 `palette.surfaceShadow`。
+  - 鸿蒙弹层：`ChatActionsSheet` / `MessageActionsSheet` 根背景改用新增 `sheetBackground` prop（ChatPage 传入），`MessageActionsSheet` 表情行去掉与 Web 不一致的 `surfaceBackground` 实底（Web 为透明 + hover）；`DesktopLayout` 两处 bindSheet 与 `ThemeSheetContent` 根背景改 `sheetBackground`；`GroupDetailPage` 3 处、`GroupPage` 2 处、`GroupMemberListSheet` / `AnnouncementEditorSheet` / `GroupApplicationListSheet` 根背景 `pageBackground → sheetBackground`（17 处 bindSheet 统一 surface-panel）。
+  - Android：`HotSpotColors` 新增 `panel = s.surfacePanel`；4 处 `ModalBottomSheet`（AdminAuditScreen / MomentDetailScreen / MessageActionSheet / MemberActionSheet）`containerColor = colors.panel`；`buildColorScheme` 的 `surfaceContainer` / `surfaceContainerHigh` 由 `colors.surface` 改为 `colors.panel`（AlertDialog / DropdownMenu / DatePickerDialog 等 M3 浮层与 Web `Dialog.Content/DropdownMenu` surface-panel 同口径）；`ThemeColorSchemeTest` 新增 `panel == semantic.surfacePanel` 及 surfaceContainer/High == panel 断言。
+  - Figma：画布无需改动——01 规范页 `Sheet/Bottom` 已绑 `surface-panel`、`Button/secondary/{SM,MD,LG}` 已为 `surface-primary` + `border-default` 1px INSIDE（变量与 C43 parity 一致）。
+- **门禁**：新增第 **22** 条画布门禁 **C47 `sheet-secondary-bindings`**（`scripts/design-kit/audit-sheet-secondary-bindings.js`，挂入 `run-design-audit-suite.sh`）：校验 01 规范页 `Sheet/Bottom` 背景绑定 `surface-panel`、`Button/secondary/{SM,MD,LG}` 背景 `surface-primary` + 单描边 `border-default` 1px INSIDE；基线 `components:4 sheets:1 secondaryButtons:3 violations:0 pass:true`（存量即符合，作为防回退锁）。`check-cross-platform-colors.mjs`：`checkHarmonySemanticSurfaces()` 由 5 字段 × 6 模式 = 30 项扩展为 7 字段 × 6 模式 = **42 项**（新增 `buttonSecondaryBackground`/`sheetBackground`）；新增 `checkCrossPlatformControlSurfaces()` 静态断言 Web/Harmony/Android 弹层与次级按钮接线（含鸿蒙 5 个拆件/页面根背景、`SystemButton` 描边/投影、`getSecondaryButtonStyle`、Android 4 处 `ModalBottomSheet`、`Theme.kt` panel 与 M3 `surfaceContainer/surfaceContainerHigh` 映射、无 `quickAction*` 残留）。
+- **验证**：扩展后红基线 **45 条**（11 条 token 漂移 + 34 条接线/残留；另补 Android M3 `surfaceContainer/High → panel` 映射断言）→ 改后 0；`bun run check` 全绿；`bun run check:theme` 42 项 + 控件表面接线 OK；鸿蒙 `hvigor assembleApp` BUILD SUCCESSFUL；Android `testDebugUnitTest` BUILD SUCCESSFUL（含新增 panel 断言）；22 条画布门禁全绿（`sheetsecondary` 0、`tokenparity` 136×6 0、`unboundcolor` 0、其余同 §八）；旧插件快照无变化（Figma 无画布改动）。
+- **Figma 同步结论**：本轮无需改画布/变量（Figma `Sheet/Bottom` 与 `Button/secondary` 已为 canonical，变量 C43 parity 0）；新增 C47 门禁锁住规范页组件绑定，基线 117 屏 / 22 条门禁。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -1068,11 +1084,11 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑二十一条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑二十二条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
-| `frontend/scripts/check-cross-platform-colors.mjs` | Web ↔ 鸿蒙跨端色彩校验（palette 逐值 + 合成色 + 语义基础表面 `surfaceSubtle/surfaceElevated/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb` + 三端主题预览断言；C45 表面断言 30 项） |
+| `frontend/scripts/check-cross-platform-colors.mjs` | Web ↔ 鸿蒙跨端色彩校验（palette 逐值 + 合成色 + 语义基础表面 `surfaceSubtle/surfaceElevated/inputBackgroundColor/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/sheetBackground` + 控件表面接线三端静态断言 + 三端主题预览断言；C45/C47 表面断言 42 项） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent / R4 `text-text-secondary` 禁叠半透明 opacity，仅 aria-hidden 装饰点豁免，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
@@ -1093,13 +1109,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-token-variable-parity.js` | 只读巡检：Figma 颜色变量 ↔ 代码设计 token 全量一致性（C43 `token-variable-parity`；136 变量 × 6 模式 = 816 项，0 违规，allowlist 1 个） |
 | `scripts/design-kit/audit-unbound-color.js` | 只读巡检：117 屏全部可见 SOLID 填充/描边必须绑定现有 COLOR 变量（C44 `unbound-color`；13,028 填充 + 4,995 描边，0 违规） |
 | `scripts/design-kit/audit-preview-pill-style.js` | 只读巡检：设置页 3 屏主题预览胶囊口径（C46 `preview-pill-style`；胶囊底 surface-primary@0.9 + border-default 发丝环@0.4 + 27 色点 token/显式模式/opacity，0 违规） |
+| `scripts/design-kit/audit-sheet-secondary-bindings.js` | 只读巡检：01 规范页弹层/次级按钮表面绑定（C47 `sheet-secondary-bindings`；`Sheet/Bottom` surface-panel + `Button/secondary/{SM,MD,LG}` surface-primary + border-default 1px INSIDE，4 组件 0 违规） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-19 05:25 按当前画布直遍历刷新 · 117 屏 / 21 条门禁）
+## 八、回归基线（2026-12-19 05:55 按当前画布直遍历刷新 · 117 屏 / 22 条门禁）
 
-二十一条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+二十二条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
@@ -1124,12 +1141,13 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `audit-token-variable-parity.js` | HotSpot Tokens 136 变量 × 6 模式 = 816 项（C43 `token-variable-parity`，allowlist 1） | **0** | — | ✅ |
 | `audit-unbound-color.js` | 117 屏 / 13,028 SOLID 填充 / 4,995 SOLID 描边（C44 `unbound-color`） | **0** | — | ✅ |
 | `audit-preview-pill-style.js` | 117 屏 / 3 设置主屏 / 9 卡 / 27 色点 / 9 胶囊底 + 9 发丝环（C46 `preview-pill-style`） | **0** | — | ✅ |
+| `audit-sheet-secondary-bindings.js` | 01 规范页 1 `Sheet/Bottom` + 3 `Button/secondary/{SM,MD,LG}`（C47 `sheet-secondary-bindings`） | **0** | — | ✅ |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）；**C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`，独立门禁）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px，排除纯标点、多行、被后绘层遮挡与上下叠行文字）；**C43 `token-variable-parity`**（`audit-token-variable-parity.js`，独立门禁）校验 Figma 颜色变量 ↔ 代码设计 token 全量一致（136 变量 × 6 模式，±1/255 容差，缺失/未映射判违规，allowlist `surface-glass-badge`）；**C44 `unbound-color`**（`audit-unbound-color.js`，独立门禁）校验 117 屏全部可见 SOLID 填充/描边必须绑定到现存 COLOR 变量（设置页主题预览色点改用 palette/surface-subtle 变量 + 节点级显式模式，旧 9 色豁免取消；13,028 填充 + 4,986 描边 0 未绑定）；**C46 `preview-pill-style`**（`audit-preview-pill-style.js`，独立门禁）校验 3 设置主屏 9 卡胶囊底 `surface-primary`@0.9 + 无填充发丝环 `border-default`@0.4/1px INSIDE/同几何/绘制顺序位于底与色点之间 + 27 色点 token/显式模式/opacity（21 条门禁 117 屏基线）。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）；**C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`，独立门禁）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px，排除纯标点、多行、被后绘层遮挡与上下叠行文字）；**C43 `token-variable-parity`**（`audit-token-variable-parity.js`，独立门禁）校验 Figma 颜色变量 ↔ 代码设计 token 全量一致（136 变量 × 6 模式，±1/255 容差，缺失/未映射判违规，allowlist `surface-glass-badge`）；**C44 `unbound-color`**（`audit-unbound-color.js`，独立门禁）校验 117 屏全部可见 SOLID 填充/描边必须绑定到现存 COLOR 变量（设置页主题预览色点改用 palette/surface-subtle 变量 + 节点级显式模式，旧 9 色豁免取消；13,028 填充 + 4,986 描边 0 未绑定）；**C46 `preview-pill-style`**（`audit-preview-pill-style.js`，独立门禁）校验 3 设置主屏 9 卡胶囊底 `surface-primary`@0.9 + 无填充发丝环 `border-default`@0.4/1px INSIDE/同几何/绘制顺序位于底与色点之间 + 27 色点 token/显式模式/opacity；**C47 `sheet-secondary-bindings`**（`audit-sheet-secondary-bindings.js`，独立门禁）校验 01 规范页 `Sheet/Bottom` 底绑 `surface-panel`、`Button/secondary/{SM,MD,LG}` 底 `surface-primary` + 1px INSIDE `border-default`（22 条门禁 117 屏基线）。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑二十一条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑二十二条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"

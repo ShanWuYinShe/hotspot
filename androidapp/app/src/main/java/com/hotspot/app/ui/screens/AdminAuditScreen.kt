@@ -505,7 +505,7 @@ private fun AuditActionSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = colors.surface,
+        containerColor = colors.panel,
         shape = AppShapes.sheet,
     ) {
         Column(

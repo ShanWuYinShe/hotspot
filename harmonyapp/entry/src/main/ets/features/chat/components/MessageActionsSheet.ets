@@ -36,7 +36,7 @@ export struct MessageActionsSheet {
   /** 可引用回复（未撤回、非系统消息） */
   @Prop canReply: boolean = false;
   palette: AppThemePalette | null = null;
-  surfaceBackground: string = '';
+  sheetBackground: string = '';
   surfaceBorder: string | Resource = '';
   onEdit: (content: string) => void = () => {};
   onRecall: () => void = () => {};
@@ -124,7 +124,6 @@ export struct MessageActionsSheet {
               .height(DesignConstants.LAYOUT.ICON_BUTTON_SIZE)
               .textAlign(TextAlign.Center)
               .borderRadius(DesignConstants.SHAPE.BUTTON)
-              .backgroundColor(this.surfaceBackground)
               .onClick(() => { this.onReact(emoji); })
               .accessibilityText(`表情反应 ${emoji}`)
           }, (emoji: string) => emoji)
@@ -181,7 +180,7 @@ export struct MessageActionsSheet {
       top: DesignConstants.SPACING.LG,
       bottom: DesignConstants.SPACING.XXL
     })
-    .backgroundColor(this.surfaceBackground)
+    .backgroundColor(this.sheetBackground)
     .borderRadius(DesignConstants.SHAPE.SHEET_TOP_RADIUS)
   }
 }

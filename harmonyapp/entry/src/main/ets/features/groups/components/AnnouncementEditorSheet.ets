@@ -151,6 +151,6 @@ export struct AnnouncementEditorSheet {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(this.getCurrentThemePalette().pageBackground)
+    .backgroundColor(this.getCurrentThemePalette().sheetBackground)
   }
 }

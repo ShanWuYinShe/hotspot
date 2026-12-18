@@ -32,7 +32,6 @@ export interface ColorConfig {
   /** Toggle 关闭轨道 / 滑块（对齐 web --cst-surface-toggle-off / -thumb，C45） */
   surfaceToggleOff: string;
   surfaceToggleThumb: string;
-  quickActionBackgroundColor: string;
   tabBarBackground: string;
   tabBarInactive: string;
   tabBarActiveBackground: string;
@@ -288,13 +287,12 @@ export class ThemeConstants {
     // textTertiary 为 harmony-only palette（web 只有 primary/secondary），无跨端同步负担
     textTertiary: '#58645C',
     iconMuted: '#354B3D',
-    buttonSecondaryBackground: '#F0F1F0',
+    buttonSecondaryBackground: '#F6F7F3',
     buttonSecondaryText: '#152219',
     primaryButtonBorderColor: '#39714F',
     inputBackgroundColor: '#F6F7F3',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#F6F7F3',
-    quickActionBackgroundColor: '#FFFFFF',
     tabBarBackground: '#F9F9F5',
     tabBarInactive: '#354B3D',
     tabBarActiveBackground: '#DEE7DF',
@@ -334,7 +332,7 @@ export class ThemeConstants {
     surfaceElevated: '#333834',
     borderColor: '#2EA9C7B2',
     floatingBorderColor: '#14A9C7B2',
-    sheetBackground: '#161A16',
+    sheetBackground: '#2B302B',
     accentBackground: '#52B878',
     accentText: '#0C1911',
     accentMuted: '#1D2D22',
@@ -347,13 +345,12 @@ export class ThemeConstants {
     // 仍保持比 textSecondary(#B7CDBD) 弱一档的层次
     textTertiary: '#7E8D82',
     iconMuted: '#B7CDBD',
-    buttonSecondaryBackground: '#242624',
+    buttonSecondaryBackground: '#161A16',
     buttonSecondaryText: '#E8F1E9',
     primaryButtonBorderColor: '#52B878',
     inputBackgroundColor: '#161A16',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#2B302B',
-    quickActionBackgroundColor: '#111311',
     tabBarBackground: '#161A16',
     tabBarInactive: '#B7CDBD',
     tabBarActiveBackground: '#1E2E23',
@@ -399,7 +396,7 @@ export class ThemeConstants {
     surfaceElevated: '#FFFFFF',
     borderColor: '#2E2B5EB2',
     floatingBorderColor: '#142B5EB2',
-    sheetBackground: '#F7FAFF',
+    sheetBackground: '#FFFFFF',
     accentBackground: '#2B5EB2',
     accentText: '#FFFFFF',
     accentMuted: '#DBE5F3',
@@ -412,13 +409,12 @@ export class ThemeConstants {
     // 加深至 #626C80（5.28 / 4.74），同族微加深、仍比 textSecondary(#47586F) 弱一档
     textTertiary: '#626C80',
     iconMuted: '#47586F',
-    buttonSecondaryBackground: '#EDF3FC',
+    buttonSecondaryBackground: '#FFFFFF',
     buttonSecondaryText: '#16233A',
     primaryButtonBorderColor: '#2B5EB2',
     inputBackgroundColor: '#FFFFFF',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#FFFFFF',
-    quickActionBackgroundColor: '#FFFFFF',
     tabBarBackground: '#F7FAFF',
     tabBarInactive: '#47586F',
     tabBarActiveBackground: '#D6E0F0',
@@ -461,7 +457,7 @@ export class ThemeConstants {
     surfaceElevated: '#313540',
     borderColor: '#1CA0B9DC',
     floatingBorderColor: '#14A0B9DC',
-    sheetBackground: '#0B0E14',
+    sheetBackground: '#282C38',
     accentBackground: '#5B9CF6',
     accentText: '#0B0E14',
     accentMuted: '#151F2F',
@@ -472,13 +468,12 @@ export class ThemeConstants {
     textSecondary: '#A3B1C4',
     textTertiary: '#64748B',
     iconMuted: '#A3B1C4',
-    buttonSecondaryBackground: '#181E2B',
+    buttonSecondaryBackground: '#121622',
     buttonSecondaryText: '#F1F5F9',
     primaryButtonBorderColor: '#5B9CF6',
     inputBackgroundColor: '#121622',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#282C38',
-    quickActionBackgroundColor: '#0B0E14',
     tabBarBackground: '#0B0E14',
     tabBarInactive: '#A3B1C4',
     tabBarActiveBackground: '#152031',
@@ -518,7 +513,7 @@ export class ThemeConstants {
     // borderColor = CSS rgba(43,42,38,0.20)，ArkTS #AARRGGBB alpha 前置（跨端校验直比）
     borderColor: '#332B2A26',
     floatingBorderColor: '#142B2A26',
-    sheetBackground: '#F5F2EA',
+    sheetBackground: '#FBF9F3',
     accentBackground: '#A63A2E',
     accentText: '#FFFFFF',
     // accentMuted = accent-soft（10% 朱砂）预合成到 #F5F2EA（跨端校验直比）
@@ -532,13 +527,12 @@ export class ThemeConstants {
     // 宣纸灰 tertiary：on 画布 #F5F2EA 对比 4.82（≥4.5），比 textSecondary(#5D594F, 6.24) 弱一档
     textTertiary: '#706C62',
     iconMuted: '#6E6A60',
-    buttonSecondaryBackground: '#F0EBE0',
+    buttonSecondaryBackground: '#FBF9F3',
     buttonSecondaryText: '#2B2A26',
     primaryButtonBorderColor: '#A63A2E',
     inputBackgroundColor: '#FBF9F3',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#FBF9F3',
-    quickActionBackgroundColor: '#FFFFFF',
     tabBarBackground: '#FAF8F2',
     tabBarInactive: '#6E6A60',
     // tabBarActiveBackground = accent @ 0.13 预合成到 #F5F2EA（跨端校验直比）
@@ -579,7 +573,7 @@ export class ThemeConstants {
     // borderColor = CSS rgba(234,230,218,0.16)，ArkTS #AARRGGBB alpha 前置（跨端校验直比）
     borderColor: '#29EAE6DA',
     floatingBorderColor: '#14EAE6DA',
-    sheetBackground: '#181A1C',
+    sheetBackground: '#353738',
     accentBackground: '#E8967F',
     accentText: '#1F1512',
     // accentMuted = accent-soft（12% 暖赭）预合成到 #181A1C（跨端校验直比）
@@ -593,13 +587,12 @@ export class ThemeConstants {
     // 宣纸灰 tertiary：on 画布 #181A1C 对比 7.02（≥4.5），比 textSecondary(#B7B3A8, 8.33) 弱一档
     textTertiary: '#908C82',
     iconMuted: '#B7B3A8',
-    buttonSecondaryBackground: '#26292B',
+    buttonSecondaryBackground: '#212426',
     buttonSecondaryText: '#EAE6DA',
     primaryButtonBorderColor: '#E8967F',
     inputBackgroundColor: '#212426',
     surfaceToggleOff: '#38787880',
     surfaceToggleThumb: '#353738',
-    quickActionBackgroundColor: '#141617',
     tabBarBackground: '#181A1C',
     tabBarInactive: '#B7B3A8',
     // tabBarActiveBackground = accent @ 0.13 预合成到 #181A1C（跨端校验直比）

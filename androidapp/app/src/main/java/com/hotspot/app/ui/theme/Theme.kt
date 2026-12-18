@@ -60,6 +60,8 @@ data class HotSpotColors(
     // 画布与表面（--cst-surface-*）
     val page: Color,
     val surface: Color,
+    /** 弹层 surface-panel（Web --cst-surface-panel / Figma surface-panel，C47） */
+    val panel: Color,
     val island: Color,
     val subtle: Color,
     val chat: Color,
@@ -157,6 +159,7 @@ internal fun buildHotSpotColors(themeId: ThemeId, isDark: Boolean): HotSpotColor
         isDark = isDark,
         page = s.surfacePage,
         surface = s.surfacePrimary,
+        panel = s.surfacePanel,
         island = s.surfaceIsland,
         subtle = s.surfaceSubtle,
         chat = s.surfaceChat,
@@ -241,12 +244,13 @@ internal fun buildColorScheme(colors: HotSpotColors): ColorScheme {
         onSurface = colors.textPrimary,
         // Material3 容器组件（AlertDialog / BottomSheet / DropdownMenu 等）默认取 surfaceContainer*；
         // 不映射会回落到 lightColorScheme()/darkColorScheme() 的基线紫色，必须统一走 HotSpot 语义表面。
+        // C47：弹层/对话框/菜单容器统一取 panel（surface-panel），与 Web Dialog.Content/DropdownMenu 同口径。
         surfaceDim = colors.page,
         surfaceBright = colors.surface,
         surfaceContainerLowest = colors.page,
         surfaceContainerLow = colors.island,
-        surfaceContainer = colors.surface,
-        surfaceContainerHigh = colors.surface,
+        surfaceContainer = colors.panel,
+        surfaceContainerHigh = colors.panel,
         surfaceContainerHighest = colors.island,
         surfaceVariant = colors.subtle,
         onSurfaceVariant = colors.textSecondary,

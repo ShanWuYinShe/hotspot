@@ -15,7 +15,7 @@ export struct ChatActionsSheet {
   /** 私聊对端 user_id（控制「查看个人主页」可见性） */
   @Prop targetId: string = '';
   palette: AppThemePalette | null = null;
-  surfaceBackground: string = '';
+  sheetBackground: string = '';
   surfaceBorder: string | Resource = '';
   onOpenProfile: () => void = () => {};
   onScrollToBottom: () => void = () => {};
@@ -87,7 +87,7 @@ export struct ChatActionsSheet {
       top: DesignConstants.SPACING.LG,
       bottom: DesignConstants.SPACING.XXL
     })
-    .backgroundColor(this.surfaceBackground)
+    .backgroundColor(this.sheetBackground)
     .borderRadius(DesignConstants.SHAPE.SHEET_TOP_RADIUS)
   }
 }

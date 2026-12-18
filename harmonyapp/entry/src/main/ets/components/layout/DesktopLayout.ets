@@ -175,13 +175,13 @@ export struct DesktopLayout {
       height: SheetSize.FIT_CONTENT,
       dragBar: true,
       showClose: true,
-      backgroundColor: this.getPalette().surfaceBackground
+      backgroundColor: this.getPalette().sheetBackground
     })
     .bindSheet($$this.showThemeSheet, this.ThemeSheetContent(), {
       height: SheetSize.FIT_CONTENT,
       dragBar: true,
       showClose: true,
-      backgroundColor: this.getPalette().surfaceBackground
+      backgroundColor: this.getPalette().sheetBackground
     })
   }
 
@@ -341,7 +341,7 @@ export struct DesktopLayout {
       top: DesignConstants.SPACING.LG,
       bottom: DesignConstants.SPACING.XXL
     })
-    .backgroundColor(this.getPalette().surfaceBackground)
+    .backgroundColor(this.getPalette().sheetBackground)
   }
 
   @Builder

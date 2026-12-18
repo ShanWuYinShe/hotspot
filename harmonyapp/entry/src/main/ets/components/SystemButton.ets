@@ -13,7 +13,7 @@ import { LucideIcon } from './LucideIcon';
  *
  * 变体（variant）：
  * - primary：品牌色填充 + 白字 + 品牌阴影（对齐前端 .brand + --text-on-accent + --shadow-brand-btn）
- * - secondary：次级填充面 + 主文字色（对齐前端 surface-flat 二级操作）
+ * - secondary：surface-primary 面 + 1px border-default 描边 + 主文字色（对齐前端 ui/button secondary 与 Android SystemButton）
  * - outline：透明底 + 品牌色描边 + 品牌色文字
  * - ghost：透明底 + 主文字色（对齐前端 ghost）
  * - danger：错误色填充 + 白字（删除/危险操作）
@@ -143,13 +143,17 @@ export struct SystemButton {
       // r3：次级软填按钮无描边（fe 冻结按钮契约）
       return 0;
     }
-    return this.variant === 'outline' ? DesignConstants.BORDER_WIDTH.REGULAR : 0;
+    // outline 与 secondary（Web/Android 次级按钮 1px border-default）均带描边
+    return this.variant === 'outline' || this.variant === 'secondary' ? DesignConstants.BORDER_WIDTH.REGULAR : 0;
   }
 
   private getBorderColor(): ResourceColor {
     const p = this.getPalette();
     if (this.variant === 'outline') {
       return p.accentBackground;
+    }
+    if (this.variant === 'secondary') {
+      return p.borderColor;
     }
     if (this.variant === 'surface') {
       return p.borderColor;
@@ -180,6 +184,10 @@ export struct SystemButton {
       if (this.isHovered && this.isInteractive()) {
         return p.elevatedShadow;
       }
+      return p.surfaceShadow;
+    }
+    if (this.variant === 'secondary') {
+      // 对齐前端 ui/button.svelte secondary：静态 raised-sm（surfaceShadow），hover 只加深描边不抬档
       return p.surfaceShadow;
     }
     if (this.shadowed) {
