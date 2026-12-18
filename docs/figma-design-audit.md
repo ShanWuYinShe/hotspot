@@ -823,7 +823,30 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
   - `frontend/scripts/check-cross-platform-colors.mjs`（`bun run check:theme`，CI 生效）新增逐主题/明暗 accent on-soft 合成底校验；旧色板红基线精确报 `inkwash_dark ... 4.40 < 4.5` / `... 4.18 < 4.5`，改后通过。
   - `harmonyapp/scripts/check_status_parity.py` 新增 12 项 accent on-soft 压 `surface-subtle`/`surface-panel` 合成底断言；旧色板红基线报 4.40 / 4.19，改后 inkwash-dark 4.98 / 4.80，全部 PASS。
 - **验证**：`bun run check` 全绿（svelte-check 0 error / lint / `check:theme` 含新校验 / `check:ui-consistency`）；`python3 harmonyapp/scripts/check_status_parity.py` PASS（24 项 page 软底 + 12 项合成底 + 6 项 accentText/on-accent）；`node scripts/check-design-kit-tokens.mjs` OK；`node scripts/design-tokens/gen-android.mjs --check` OK；十四条门禁全绿（consistency `texts:5645 circles:1043 rects:2942 icons:1815 contrastChecked:1537 violations:0 warnings:0`；accenttint `modes:6 checked:12 minContrast:4.8 violations:0`；其余与 §八 基线一致）；改前/改后截图对照（桌面瞬间详情「作者M」头像占位首字与侧栏卡片、通知中心深色）确认首字更亮、无布局变化。
-- **另案登记（本轮未改）**：按同一合成底口径复算非 accent 的 status on-soft 发现既有边界：forest-dark danger 叠 `surface-panel` 4.44、inkwash-dark danger 叠 `surface-subtle` 4.44 / `panel` 4.22、inkwash-dark online 叠 `panel` 4.50；对应 `hot`/`online` palette 提亮涉及两主题 × 三端 × Figma，留待后续轮次单独处理；C38 与新增断言当前只守 accent 淡底。
+- **另案登记（本轮未改）**：按同一合成底口径复算非 accent 的 status on-soft 发现既有边界：forest-dark danger 叠 `surface-panel` 4.44、inkwash-dark danger 叠 `surface-subtle` 4.44 / `panel` 4.22、inkwash-dark online 叠 `panel` 4.50；对应 `hot`/`online` palette 提亮涉及两主题 × 三端 × Figma，留待后续轮次单独处理；C38 与新增断言当前只守 accent 淡底。→ **已于 §4.34 修复**（hot/online 提亮 + C39）。
+
+### 4.34 暗色状态色提亮修复 status on-soft 合成底对比度 + 新增 C39 门禁（audit-status-tint-contrast.js）· 2026-12-19 01:49
+
+- **问题（§4.33 另案）**：`status` on-soft（online/warning/danger 80/20）压 14% 淡底叠比 page-bg 更亮的 `surface-subtle` / `surface-panel` 时对比度不足：
+  - 真实代码：`GroupSettingsSheet` 危险区（`bg-danger-bg` + `text-text-status-danger-on-soft`，SheetShell 底 `surface-panel`）——forest-dark **4.44**、inkwash-dark **4.22**；`Badge` danger tone、`MessageBubble` / `ProfileMomentTile` / `GroupSettingsSheet` / `MomentActionMenu` 右键菜单危险项（`DropdownMenu.Content` 为 `surface-panel/95`）同源。
+  - 旧门禁：C24 与 C38 只按 page-bg / accent 淡底复算，无法覆盖 status 淡底；`check-cross-platform-colors.mjs` 与 `check_status_parity.py` 也仅按 page-bg 校验。
+  - 红基线：C39 旧变量命中 3 条（forest-dark danger/panel **4.42**（旧变量 drift）、inkwash-dark danger/subtle **4.39**、danger/panel **4.22**）；JS 跨端门禁红基线 4.44 / 4.44 / 4.22；parity 红基线 4.44 / 4.44 / 4.22。inkwash-dark online/panel 4.50（精确 4.5028）属临界，一并提亮给余量。
+- **修复（色板提亮，80/20 公式与淡底比例不变）**：
+  - forest-dark `hot #D97C5A → #DE8C6F`（on-soft `#DC9377 → #E0A087`）：on-soft 压 danger-bg@14% 叠 subtle **5.15** / panel **4.86**（原 4.75 / 4.44）；on-accent 深字压实底 6.00→6.95；/50 档 subtle 5.25 / panel 4.96。
+  - inkwash-dark `hot #DE8496 → #E6A0AE`（on-soft `#E098A4 → #E7AEB7`）：subtle **5.11** / panel **4.85**（原 4.44 / 4.22）；on-accent 实底 6.68→8.52；/50 档 subtle 5.80 / panel 5.60。
+  - inkwash-dark `online #82B297 → #8FBAA2`（on-soft `#97BCA4 → #A1C3AD`）：subtle **4.99** / panel **4.80**（原 4.68 / 4.50 临界）；on-status 实底 7.46→8.27；/50 档 subtle 5.75 / panel 5.49。
+  - 全量复算：6 配置 × 4 语义色 × 2 表面 × 2 淡底档（全量 /50）均 ≥4.5，最低 4.70（inkwash-dark warning/panel）。
+- **三端与设计包同步**：
+  - Web：`frontend/src/styles/theme/themes/forest.css`（hot）、`inkwash.css`（hot/online）深色块 + 注释；`status-*-bg/border` 由 var 自动跟随。
+  - 鸿蒙：`ThemeConstants.ets` DEFAULT_CLEAN_DARK（`error #DE8C6F`、`dangerSoft #322A22`、`dangerOnSoft #E0A087`，同时修正原 `#31271F` 预混漂移）；INKWASH_DARK（`online/success #8FBAA2`、`error #E6A0AE`、`dangerSoft #352D30`、`onlineOnSoft #A1C3AD`、`dangerOnSoft #E7AEB7`）。
+  - Android：`node scripts/design-tokens/gen-android.mjs` 重生成 `Tokens.kt` + `design-tokens.json`。
+  - Design Kit：`build-tokens.mjs` + `build-ui-kit.mjs` 重生成 `docs/design-kit/tokens*`、`ui-kit.html`（`tokens/runtime.json` 为浏览器抓取快照、不纳入门禁，本轮未重抓）。
+  - Figma：更新 mode `5:3`（forest-dark，7 变量）与 `5:5`（inkwash-dark，12 变量），逐项读回一致（原值备份 `.workwork/review/figma_status_vars_before_20261219.json`）：hot 派生 `destructive / status-danger / palette-hot → #DE8C6F@1 / #E6A0AE@1`、`text-status-danger-on-soft → #E0A087 / #E7AEB7`、`status-danger-bg @0.14`、`status-danger-border @0.28`、`field-ring-danger @0.24`；inkwash online 派生 `status-online / palette-online → #8FBAA2`、`text-status-online-on-soft → #A1C3AD`、`status-online-bg @0.14`、`status-online-border @0.28`；同步消除原 `status-danger-bg #dc805c@0.141` 等历史漂移。画布仅 inkwash-dark 9 屏为独立深色对照稿（forest-dark 无独立屏、仅变量模式）：受影响 12 个节点（13 处填充/描边绑定：内容屏 10 个节点——移动首页点赞心形/计数、移动与平板通知角标、桌面通知概览图标/角标；模式规范帧 2 个色块），改后截图对照；9 屏未绑定旧 status 实色填充扫描 0 处。117 屏无群设置/危险区独立屏，真实失败面由代码路径 + 令牌矩阵门禁（C39 / 跨端校验）覆盖，截图证据为绑定节点与色板。
+- **门禁**：
+  - 画布套件新增第 15 条门禁 **C39 `status-tint-contrast`**（`scripts/design-kit/audit-status-tint-contrast.js`）：6 模式 × 3 状态色 × 2 表面 × 全量/50 档 = 72 项 ≥4.5；旧变量红基线 3 条 → 改后 0 违规，最低 **4.70**（inkwash-dark/warning/surface-panel）。
+  - `frontend/scripts/check-cross-platform-colors.mjs`（`bun run check:theme`，CI 生效）扩展为 4 语义色 × 2 表面 × 全量/50 档合成底校验；旧色板红基线 3 条（forest_dark danger/panel 4.44、inkwash_dark danger/subtle 4.44、danger/panel 4.22）→ 改后通过。
+  - `harmonyapp/scripts/check_status_parity.py` 由 12 项扩展为 96 项合成底断言；红基线同上，改后 PASS。注：parity 浅色淡底统一取 13% 档（forest/inkwash 实际 12%，口径偏保守）；鸿蒙 `dangerSoft` 按 14% hot/warning 预混 over page-bg 重算（forest-dark / inkwash-dark 与 CSS 模型 diff 0），既有 Soft 字段无独立门禁。
+- **验证**：`bun run check` 全绿；parity PASS（24 项 page + 96 项合成底 + 6 项 accentText/on-accent）；`check-design-kit-tokens.mjs` OK；`gen-android.mjs --check` OK；鸿蒙 `assembleApp` BUILD SUCCESSFUL；十五条画布门禁全绿（statustint `modes:6 checked:72 minContrast:4.7 violations:0`；accenttint `minContrast:4.8 violations:0`；consistency `texts:5645 contrastChecked:1537 violations:0`；其余同 §八基线）；改前/改后截图对照（通知中心概览点赞/附近图标、移动首页点赞心形/计数、模式规范帧色块）确认颜色柔和提亮、无布局变化；色板对比确认 forest-dark danger `#DE8C6F` 与 accent 绿 / warning 琥珀可辨，inkwash-dark danger `#E6A0AE` 与 accent `#E8967F`（橙赭）/ warning `#D6A54E` 可辨。
 
 ## 五、P2：审美改进建议
 
@@ -927,7 +950,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十四条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑十五条只读门禁并汇总（117 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
@@ -943,13 +966,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-badge-covers-text.js` | 只读巡检：角标胶囊压字（C36 `badge-covers-text`；117 屏 / 568 小胶囊，0 违规） |
 | `scripts/design-kit/audit-dock-overflow.js` | 只读巡检：吸底输入栏越界内容（C37 `content-under-dock`；117 屏 / 7 吸底栏 / 5640 墨迹文本，0 违规） |
 | `scripts/design-kit/audit-accent-tint-contrast.js` | 只读巡检：accent 淡底 on-soft 合成底对比度（C38 `accent-tint-contrast`；6 模式 × 2 合成底，0 违规，最低 4.80:1） |
+| `scripts/design-kit/audit-status-tint-contrast.js` | 只读巡检：status 淡底 on-soft 合成底对比度（C39 `status-tint-contrast`；6 模式 × 3 状态色 × 2 表面 × 全量/50 档 = 72 项，0 违规，最低 4.70:1） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-19 01:19 按当前画布直遍历刷新 · 117 屏 / 14 条门禁）
+## 八、回归基线（2026-12-19 01:49 按当前画布直遍历刷新 · 117 屏 / 15 条门禁）
 
-十四条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+十五条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
@@ -967,12 +991,13 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `audit-badge-covers-text.js` | 117 屏 / 5640 墨迹文本 / 568 小胶囊（C36 `badge-covers-text`） | **0** | — | ✅ |
 | `audit-dock-overflow.js` | 117 屏 / 7 吸底栏 / 5640 墨迹文本（C37 `content-under-dock`） | **0** | — | ✅ |
 | `audit-accent-tint-contrast.js` | HotSpot Tokens 6 模式 × 2 合成底（C38 `accent-tint-contrast`） | **0** | — | ✅（最低 4.80:1） |
+| `audit-status-tint-contrast.js` | HotSpot Tokens 6 模式 × 3 状态色 × 2 表面 × 全量/50 档 = 72 项（C39 `status-tint-contrast`） | **0** | — | ✅（最低 4.70:1） |
 
-维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）。
+维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十四条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑十五条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
 
 ```bash
 python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"

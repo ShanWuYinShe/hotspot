@@ -264,8 +264,10 @@
   --cst-palette-hover: rgba(232, 150, 127, 0.18);
   --cst-palette-active-hover: rgba(232, 150, 127, 0.24);
   --cst-palette-on-accent: #1F1512;
-  --cst-palette-online: #82B297;
-  --cst-palette-hot: #DE8496;
+  /* online / hot 提亮：#82B297 / #DE8496 时 on-soft 压 soft-bg@14% 叠 surface-panel
+     仅 4.50 / 4.22、surface-subtle 4.68 / 4.44；提亮后 panel 4.80 / 4.85、subtle 4.99 / 5.11 */
+  --cst-palette-online: #8FBAA2;
+  --cst-palette-hot: #E6A0AE;
   --cst-palette-warning: #D6A54E;
   --cst-palette-map-user: #E8967F;
   --cst-palette-map-group: #7FA88B;

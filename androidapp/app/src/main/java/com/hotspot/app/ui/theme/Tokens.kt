@@ -107,7 +107,7 @@ object Tokens {
             override val cardFallbackStart: Color = Color(0xFF223A2A) // --cst-palette-card-fallback-start
             override val chatBg: Color = Color(0xFF0E100E) // --cst-palette-chat-bg
             override val glow: Color = Color(0x00000000) // --cst-palette-glow
-            override val hot: Color = Color(0xFFD97C5A) // --cst-palette-hot
+            override val hot: Color = Color(0xFFDE8C6F) // --cst-palette-hot
             override val hover: Color = Color(0x2E52B878) // --cst-palette-hover
             override val mapGroup: Color = Color(0xFF88B85A) // --cst-palette-map-group
             override val mapMoment: Color = Color(0xFFC4A75A) // --cst-palette-map-moment
@@ -163,13 +163,13 @@ object Tokens {
             override val cardFallbackStart: Color = Color(0xFF433432) // --cst-palette-card-fallback-start
             override val chatBg: Color = Color(0xFF1D2022) // --cst-palette-chat-bg
             override val glow: Color = Color(0x00000000) // --cst-palette-glow
-            override val hot: Color = Color(0xFFDE8496) // --cst-palette-hot
+            override val hot: Color = Color(0xFFE6A0AE) // --cst-palette-hot
             override val hover: Color = Color(0x2EE8967F) // --cst-palette-hover
             override val mapGroup: Color = Color(0xFF7FA88B) // --cst-palette-map-group
             override val mapMoment: Color = Color(0xFFC89B5A) // --cst-palette-map-moment
             override val mapUser: Color = Color(0xFFE8967F) // --cst-palette-map-user
             override val onAccent: Color = Color(0xFF1F1512) // --cst-palette-on-accent
-            override val online: Color = Color(0xFF82B297) // --cst-palette-online
+            override val online: Color = Color(0xFF8FBAA2) // --cst-palette-online
             override val overlayStrong: Color = Color(0x94000000) // --cst-palette-overlay-strong
             override val pageBg: Color = Color(0xFF181A1C) // --cst-palette-page-bg
             override val shadowDark: Color = Color(0x99000000) // --cst-palette-shadow-dark
@@ -441,7 +441,7 @@ object Tokens {
             override val fieldBorderFocus: Color = Color(0xFF52B878) // --cst-field-border-focus
             override val fieldBorderHover: Color = Color(0x4DA9C7B2) // --cst-field-border-hover
             override val fieldRing: Color = Color(0x3852B878) // --cst-field-ring
-            override val fieldRingDanger: Color = Color(0x3DD97C5A) // --cst-field-ring-danger
+            override val fieldRingDanger: Color = Color(0x3DDE8C6F) // --cst-field-ring-danger
             override val glowAccent: Color = Color(0x00000000) // --cst-glow-accent
             override val glowDanger: Color = Color(0x1F000000) // --cst-glow-danger
             override val interactiveActive: Color = Color(0x3D52B878) // --cst-interactive-active
@@ -463,9 +463,9 @@ object Tokens {
             override val navigationActiveIndicator: Color = Color(0xFF52B878) // --cst-navigation-active-indicator
             override val navigationContent: Color = Color(0xFFB7CDBD) // --cst-navigation-content
             override val navigationContentActive: Color = Color(0xFF52B878) // --cst-navigation-content-active
-            override val statusDanger: Color = Color(0xFFD97C5A) // --cst-status-danger
-            override val statusDangerBg: Color = Color(0x24D97C5A) // --cst-status-danger-bg
-            override val statusDangerBorder: Color = Color(0x47D97C5A) // --cst-status-danger-border
+            override val statusDanger: Color = Color(0xFFDE8C6F) // --cst-status-danger
+            override val statusDangerBg: Color = Color(0x24DE8C6F) // --cst-status-danger-bg
+            override val statusDangerBorder: Color = Color(0x47DE8C6F) // --cst-status-danger-border
             override val statusOnline: Color = Color(0xFF52B878) // --cst-status-online
             override val statusOnlineBg: Color = Color(0x2452B878) // --cst-status-online-bg
             override val statusOnlineBorder: Color = Color(0x4752B878) // --cst-status-online-border
@@ -497,7 +497,7 @@ object Tokens {
             override val textOnStatus: Color = Color(0xFF0C1911) // --cst-text-on-status
             override val textPrimary: Color = Color(0xFFE8F1E9) // --cst-text-primary
             override val textSecondary: Color = Color(0xFFB7CDBD) // --cst-text-secondary
-            override val textStatusDangerOnSoft: Color = Color(0xFFDC9377) // --cst-text-status-danger-on-soft
+            override val textStatusDangerOnSoft: Color = Color(0xFFE0A087) // --cst-text-status-danger-on-soft
             override val textStatusOnlineOnSoft: Color = Color(0xFF70C38F) // --cst-text-status-online-on-soft
             override val textStatusWarningOnSoft: Color = Color(0xFFCBB677) // --cst-text-status-warning-on-soft
         }
@@ -601,7 +601,7 @@ object Tokens {
             override val fieldBorderFocus: Color = Color(0xFFE8967F) // --cst-field-border-focus
             override val fieldBorderHover: Color = Color(0x47EAE6DA) // --cst-field-border-hover
             override val fieldRing: Color = Color(0x38E8967F) // --cst-field-ring
-            override val fieldRingDanger: Color = Color(0x3DDE8496) // --cst-field-ring-danger
+            override val fieldRingDanger: Color = Color(0x3DE6A0AE) // --cst-field-ring-danger
             override val glowAccent: Color = Color(0x00000000) // --cst-glow-accent
             override val glowDanger: Color = Color(0x1F000000) // --cst-glow-danger
             override val interactiveActive: Color = Color(0x3DE8967F) // --cst-interactive-active
@@ -623,12 +623,12 @@ object Tokens {
             override val navigationActiveIndicator: Color = Color(0xFFE8967F) // --cst-navigation-active-indicator
             override val navigationContent: Color = Color(0xFFB7B3A8) // --cst-navigation-content
             override val navigationContentActive: Color = Color(0xFFE8967F) // --cst-navigation-content-active
-            override val statusDanger: Color = Color(0xFFDE8496) // --cst-status-danger
-            override val statusDangerBg: Color = Color(0x24DE8496) // --cst-status-danger-bg
-            override val statusDangerBorder: Color = Color(0x47DE8496) // --cst-status-danger-border
-            override val statusOnline: Color = Color(0xFF82B297) // --cst-status-online
-            override val statusOnlineBg: Color = Color(0x2482B297) // --cst-status-online-bg
-            override val statusOnlineBorder: Color = Color(0x4782B297) // --cst-status-online-border
+            override val statusDanger: Color = Color(0xFFE6A0AE) // --cst-status-danger
+            override val statusDangerBg: Color = Color(0x24E6A0AE) // --cst-status-danger-bg
+            override val statusDangerBorder: Color = Color(0x47E6A0AE) // --cst-status-danger-border
+            override val statusOnline: Color = Color(0xFF8FBAA2) // --cst-status-online
+            override val statusOnlineBg: Color = Color(0x248FBAA2) // --cst-status-online-bg
+            override val statusOnlineBorder: Color = Color(0x478FBAA2) // --cst-status-online-border
             override val statusWarning: Color = Color(0xFFD6A54E) // --cst-status-warning
             override val statusWarningBg: Color = Color(0x24D6A54E) // --cst-status-warning-bg
             override val statusWarningBorder: Color = Color(0x47D6A54E) // --cst-status-warning-border
@@ -657,8 +657,8 @@ object Tokens {
             override val textOnStatus: Color = Color(0xFF1F1512) // --cst-text-on-status
             override val textPrimary: Color = Color(0xFFEAE6DA) // --cst-text-primary
             override val textSecondary: Color = Color(0xFFB7B3A8) // --cst-text-secondary
-            override val textStatusDangerOnSoft: Color = Color(0xFFE098A4) // --cst-text-status-danger-on-soft
-            override val textStatusOnlineOnSoft: Color = Color(0xFF97BCA4) // --cst-text-status-online-on-soft
+            override val textStatusDangerOnSoft: Color = Color(0xFFE7AEB7) // --cst-text-status-danger-on-soft
+            override val textStatusOnlineOnSoft: Color = Color(0xFFA1C3AD) // --cst-text-status-online-on-soft
             override val textStatusWarningOnSoft: Color = Color(0xFFDAB26A) // --cst-text-status-warning-on-soft
         }
     }

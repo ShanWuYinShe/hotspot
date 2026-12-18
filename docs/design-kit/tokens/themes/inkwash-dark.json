@@ -76,11 +76,11 @@
       },
       "online": {
         "$type": "color",
-        "$value": "#82B297"
+        "$value": "#8FBAA2"
       },
       "hot": {
         "$type": "color",
-        "$value": "#DE8496"
+        "$value": "#E6A0AE"
       },
       "warning": {
         "$type": "color",
@@ -242,11 +242,11 @@
       },
       "status-online": {
         "$type": "color",
-        "$value": "#82B297"
+        "$value": "#8FBAA2"
       },
       "status-danger": {
         "$type": "color",
-        "$value": "#DE8496"
+        "$value": "#E6A0AE"
       },
       "status-warning": {
         "$type": "color",
@@ -258,7 +258,7 @@
       },
       "text-status-online-on-soft": {
         "$type": "color",
-        "$value": "rgba(151, 188, 164, 1.000)"
+        "$value": "rgba(161, 195, 173, 1.000)"
       },
       "text-status-warning-on-soft": {
         "$type": "color",
@@ -266,7 +266,7 @@
       },
       "text-status-danger-on-soft": {
         "$type": "color",
-        "$value": "rgba(224, 152, 164, 1.000)"
+        "$value": "rgba(231, 174, 183, 1.000)"
       },
       "surface-card-fallback-start": {
         "$type": "color",
@@ -390,19 +390,19 @@
       },
       "status-online-bg": {
         "$type": "color",
-        "$value": "rgba(130, 178, 151, 0.140)"
+        "$value": "rgba(143, 186, 162, 0.140)"
       },
       "status-online-border": {
         "$type": "color",
-        "$value": "rgba(130, 178, 151, 0.280)"
+        "$value": "rgba(143, 186, 162, 0.280)"
       },
       "status-danger-bg": {
         "$type": "color",
-        "$value": "rgba(222, 132, 150, 0.140)"
+        "$value": "rgba(230, 160, 174, 0.140)"
       },
       "status-danger-border": {
         "$type": "color",
-        "$value": "rgba(222, 132, 150, 0.280)"
+        "$value": "rgba(230, 160, 174, 0.280)"
       },
       "status-warning-bg": {
         "$type": "color",
