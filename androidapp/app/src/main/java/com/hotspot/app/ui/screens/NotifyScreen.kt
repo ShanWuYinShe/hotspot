@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,9 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -73,6 +76,7 @@ import com.hotspot.app.R
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
+import com.hotspot.app.ui.theme.Tokens
 import com.hotspot.app.util.TimeFormat
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
@@ -339,17 +343,25 @@ fun NotifyScreen(
                                 color = if (selected) colors.textPrimary else colors.textSecondary,
                             )
                             if (id == "all" && tabUnread > 0) {
+                                // C75：筛选 tab 计数胶囊对齐 Figma 6 个 BadgeBg（24×16 / 胶囊 / accent 实底 / 10sp Regular 400 行高 16 / 横 8 居中）
                                 Box(
                                     modifier = Modifier
+                                        .height(16.dp)
+                                        .defaultMinSize(minWidth = 24.dp)
                                         .clip(CircleShape)
                                         .background(colors.accent)
-                                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                                        .padding(horizontal = Spacing.sm),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
                                         text = tabUnread.toString(),
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = TextStyle(
+                                            fontSize = Tokens.FontSize.xxs.sp,
+                                            lineHeight = 16.sp,
+                                            fontWeight = FontWeight.Normal,
+                                        ),
                                         color = colors.textOnAccent,
+                                        maxLines = 1,
                                     )
                                 }
                             }

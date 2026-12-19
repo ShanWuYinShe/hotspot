@@ -951,8 +951,24 @@ function checkCrossPlatformControlSurfaces() {
 	const harmonyTabs = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/TabsPillGroup.ets'), 'utf8');
 	mustInclude('鸿蒙 segmented 选项间距 4', harmonyTabs, 'this.isSegmented() && index < this.tabs.length - 1');
 	mustInclude('鸿蒙 segmented 选项间距右距 4', harmonyTabs, '{ right: DesignConstants.SPACING.XS }');
-	mustInclude('鸿蒙 segmented 文字与 ✓ 间距 4', harmonyTabs, 'Row({ space: this.isSegmented() ? DesignConstants.SPACING.XS : DesignConstants.SPACING.SM2 })');
+	mustInclude('鸿蒙 segmented/text 文字与 ✓/计数间距 4', harmonyTabs, 'Row({ space: this.isSegmented() || this.isText() ? DesignConstants.SPACING.XS : DesignConstants.SPACING.SM2 })');
 	mustExclude('鸿蒙 TabsPillGroup', harmonyTabs, 'Row({ space: DesignConstants.SPACING.SM2 })');
+	// C75：筛选 tab 计数胶囊（text 变体）四端对齐（24×16 / 横 8 / 10px Regular 400 / 行高 16 / 胶囊 / accent 实底 / 与标签间距 4）
+	mustInclude('Web TabBar 计数胶囊几何与字重', webTabBar, 'inline-flex h-4 min-w-6 items-center justify-center rounded-full bg-accent-default px-2 text-[10px] leading-4 font-normal text-text-on-accent');
+	const androidNotify = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NotifyScreen.kt'), 'utf8');
+	mustInclude('Android NotifyScreen 计数胶囊高 16', androidNotify, '.height(16.dp)');
+	mustInclude('Android NotifyScreen 计数胶囊最小宽 24', androidNotify, '.defaultMinSize(minWidth = 24.dp)');
+	mustInclude('Android NotifyScreen 计数胶囊横 8', androidNotify, '.padding(horizontal = Spacing.sm)');
+	mustInclude('Android NotifyScreen 计数胶囊 10sp xxs', androidNotify, 'fontSize = Tokens.FontSize.xxs.sp');
+	mustInclude('Android NotifyScreen 计数胶囊行高 16', androidNotify, 'lineHeight = 16.sp');
+	mustInclude('Android NotifyScreen 计数胶囊 Regular 400', androidNotify, 'fontWeight = FontWeight.Normal');
+	mustExclude('Android NotifyScreen 计数胶囊', androidNotify, 'padding(horizontal = 5.dp, vertical = 1.dp)');
+	mustInclude('鸿蒙 TabsPillGroup 计数胶囊高 16', harmonyTabs, '.height(16)');
+	mustInclude('鸿蒙 TabsPillGroup 计数胶囊最小宽 24', harmonyTabs, '.constraintSize({ minWidth: 24 })');
+	mustInclude('鸿蒙 TabsPillGroup 计数胶囊行高 16', harmonyTabs, '.lineHeight(16)');
+	mustInclude('鸿蒙 TabsPillGroup 计数胶囊 10fp Regular 400', harmonyTabs, '.fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)');
+	mustInclude('鸿蒙 TabsPillGroup 计数胶囊横 8', harmonyTabs, 'left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM');
+	mustExclude('鸿蒙 TabsPillGroup 计数胶囊', harmonyTabs, '.padding({ left: 5, right: 5, top: 1, bottom: 1 })');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
@@ -967,5 +983,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ 分段控制器几何（轨道选项间距 4 / ✓ 14 / 文字与 ✓ 间距 4：Web TabBar ↔ Android SegmentedTabs ↔ 鸿蒙 TabsPillGroup）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ 分段控制器几何（轨道选项间距 4 / ✓ 14 / 文字与 ✓ 间距 4：Web TabBar ↔ Android SegmentedTabs ↔ 鸿蒙 TabsPillGroup）+ 筛选 tab 计数胶囊（24×16 / 横 8 / 10px Regular 400 / 行高 16：Web TabBar text ↔ Android NotifyScreen ↔ 鸿蒙 TabsPillGroup text）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

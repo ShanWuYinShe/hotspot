@@ -157,7 +157,8 @@
 			>
 				{tab.label}
 				{#if tab.count !== undefined}
-					<span class="rounded-full bg-accent-default px-1.5 text-[10px] leading-4 text-text-on-accent">{tab.count}</span>
+					<!-- C75：筛选 tab 计数胶囊对齐 Figma 6 个 BadgeBg（24×16 / 胶囊 / accent 实底 / 10px Regular 400 行高 16 / 横 8 居中 / 与标签间距 4） -->
+					<span class="inline-flex h-4 min-w-6 items-center justify-center rounded-full bg-accent-default px-2 text-[10px] leading-4 font-normal text-text-on-accent">{tab.count}</span>
 				{/if}
 				{#if isActive}
 					<span class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent-default" aria-hidden="true"></span>
