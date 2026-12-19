@@ -3514,6 +3514,15 @@ async function buildComponents(page, startY) {
   await addText(errorState, { x: 24, y: 129, w: 192, h: 17, text: '请检查网络后重试', size: 12, weight: 400, align: 'center', color: 'text-secondary', lineHeight: 17 });
   simpleRect(errorState, 55, 162, 130, 32, 'surface-primary', 999, 'border-default');
   await addText(errorState, { x: 55, y: 171, w: 130, h: 14, text: '重试', size: 12, weight: 500, align: 'center', color: 'text-primary', lineHeight: 14 });
+  // C65：List End 240×47（左右 24 / 上下 16）：11px / 行高 15 Regular text-secondary 水平垂直居中
+  var listEnd = await makeComponent(page, 'List End', 240, 47, 560, y);
+  var listEndText = await addText(listEnd, { x: 24, y: 16, w: 192, h: 15, text: '没有更多了', size: 11, weight: 400, align: 'center', color: 'text-secondary', lineHeight: 15 });
+  listEndText.name = 'ListEndText';
+  listEndText.textAutoResize = 'NONE';
+  listEndText.resize(192, 15);
+  listEndText.x = 24; listEndText.y = 16;
+  listEndText.textAlignHorizontal = 'CENTER';
+  listEndText.textAlignVertical = 'CENTER';
 }
 
 // ---------- 入口 ----------

@@ -639,7 +639,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 | `overlays/SheetShell` / `ui/dialog` | `SystemDialog` / `bindSheet` | 弹层/抽屉 |
 | `forms/TagPill` | `TabsPillGroup` chip / `FILTER_CHIP_HEIGHT` | 标签/筛选胶囊 |
 | `data-display/EmptyState` | `EmptyState` | 空列表态（同名同契约；`fillMode` 对齐前端 fill 模式；放在高度无界的滚动内容里传 `wrapContent`） |
-| `data-display/ListEnd` | `components/ListEnd` | **分页到底收尾提示**（「没有更多了」）。分页列表内容耗尽**必须**渲染，否则用户无法区分「已到底」与「加载卡住」 |
+| `data-display/ListEnd` | `components/ListEnd` | **分页到底收尾提示**（「没有更多了」）。分页列表内容耗尽**必须**渲染，否则用户无法区分「已到底」与「加载卡住」。几何（C65）：11px / 行高 15 / Regular `text-secondary` / 水平垂直居中 / 上下留白 16（总高 47）；Web `ListEnd` 用 `py-4 text-xs`（Tailwind 行高≈14.67），Figma 01 规范页 `List End` 240×47 + 17 屏节点，Android `States.kt` / 鸿蒙 `ListEnd.ets` 已 canonical；由 `list-end-spacing` / `list-end-bindings` 门禁约束 |
 | `data-display/LoadError` | `ErrorState`（`components/EmptyState.ets`） | 加载失败态：危险色软底砖 + 警示图标 + 重试。契约要求「失败必须展示错误并提供重试，禁止静默转空态」，失败分支不得复用 `EmptyState` |
 | `data-display/InlineLoading` | 无独立组件 → `LoadingMoreIndicator`（分页）/ 行内 `LoadingProgress`（局部） | 局部加载态。分页场景一律走 `LoadingMoreIndicator`（含向上分页，如聊天「加载更早消息…」）；行内指示用 `LoadingProgress` |
 | `data-display/EmptyState` 整页加载 | `SystemLoadingView` / `Skeleton` / `SkeletonShimmer` | 整页/面板加载与列表骨架 |
@@ -1020,6 +1020,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - 首屏加载：列表/卡片优先 Skeleton；单实体/短列表可 InlineLoading（需给理由：结构轻、<1s、
   避免二次位移）。空态/错误态统一 `EmptyState` / `LoadError` + 重试；失败态不得静默转空态或复用
   `EmptyState`（C64，口径见 §21.7）；admin/长尾页一致。
+- **列表到底收尾 ListEnd 口径（C65，首次显式登记几何）**：分页内容耗尽**必须**渲染 `ListEnd`（文案「没有更多了」），区分「已到底」与「加载卡住」；规格为 **11px / 行高 15 / Regular 400 / `text-secondary`（opacity 1）/ 水平垂直居中 / 上下留白 16（总高 47）**。Web `ListEnd.svelte` 用 `py-4 text-center text-xs text-text-secondary`（原 `py-6` 上下 24 → 16；`text-xs` 字号 11px、Tailwind 默认行高≈14.67，与 15 差 0.33px）；Android `States.kt` `ListEnd`（`bodySmall`=11/15、`Spacing.lg` 上下 16、`textSecondary`）与鸿蒙 `ListEnd.ets`（`FONT.SIZE.XS` 11 / `textLineHeight=15`、`SPACING.LG` 上下 16、`textSecondary`）已 canonical 不改；Figma 17 屏「没有更多了」节点由 `h=62.7 / 行高 14.7 / alignV TOP`（文字贴顶、下方 48 空白）修为 `h=47 / 行高 15 / alignV CENTER`，01 规范页新增 `List End` 组件（**240×47 为首次登记新规格**：内文 192×15 @(24,16) 11/15 Regular `text-secondary` 居中）；Web 由第 22 条规则 `list-end-spacing` 锁定、Figma 由第 31 条门禁 `list-end-bindings` 锁定。平台范围：仅对齐收尾提示几何与颜色，不改四态语义/文案（空 `EmptyState` / 加载 `InlineLoading` / 失败 `LoadError` / 到底 `ListEnd`），不宣称行高完全逐像素一致（Web≈14.67 vs 端上/Figma 15）。
 - 回归基线：39 页 0 console error / 0 横向溢出 / h1=1。
 
 ### 20.5 语义结构规则（axe-core 基线）
