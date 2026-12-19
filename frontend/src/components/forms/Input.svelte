@@ -13,7 +13,7 @@
 	// 受控模式：value 进、onChange 出（同 SearchInput）。label 两种形态：
 	// label（标准 tracking-field 档位行）或 labelSnippet（自定义整行，含图标等，
 	// 调用方自行用 id 关联 for=）；无可见 label 时传 ariaLabel。
-	// 尺寸：density='default' 43px（px-4 py-2.5 + text-md 21 + border 2，≈INPUT_HEIGHT 42）
+	// 尺寸：density='default' 43px（px-3 py-2.5 + text-md 21 + border 2，≈INPUT_HEIGHT 42；横向内距 12 对齐端上 SystemInput）
 	// / density='compact' 39px（px-3.5 py-2，与搜索/后台紧凑档一致）。
 
 	let {
@@ -96,7 +96,7 @@
 	const errorId = $derived(inputId + '-error');
 	let inputEl = $state<HTMLInputElement | null>(null);
 
-	const shellPadding = $derived(density === 'compact' ? 'px-3.5 py-2' : 'px-4 py-2.5');
+	const shellPadding = $derived(density === 'compact' ? 'px-3.5 py-2' : 'px-3 py-2.5');
 	const errId = $derived(hasError && errorText ? errorId : undefined);
 
 	function clear() {
@@ -141,7 +141,7 @@
 			{@render labelSnippet()}
 		{/if}
 		<!-- 默认内边距不可省：input-surface 只提供底色/描边/焦点态，不含 padding。
-		     density 决定两档：default 43px（px-4 py-2.5）/ compact 39px（px-3.5 py-2）；
+		     density 决定两档：default 43px（px-3 py-2.5，横 12）/ compact 39px（px-3.5 py-2）；
 		     调用方 className 仍可覆盖（cn 走 tailwind-merge，兼容历史用法）。 -->
 		<span class={cn('flex items-center gap-2 rounded-md input-surface', shellPadding, className)}>
 			{@render prefix?.()}

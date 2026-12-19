@@ -47,7 +47,7 @@
 | `navigation/ActionIconButton` | 图标按钮（ghost/outline） |
 | `hover-btn` / `scale-btn`（utilities） | 行内文字/图标动作的 hover/tap CSS 语言 |
 | `hit-slop` / `hit-slop-y`（utilities） | 紧凑控件的触控热区扩展（视觉尺寸不变）。`hit-slop` 四周各 6px，用于图标按钮等**孤立**控件；`hit-slop-y` 只扩纵向，用于**横向相邻**的紧凑控件（筛选胶囊、分段控制器）——前者的水平 6px 会与相邻项重叠，命中落到 DOM 靠后那颗。注意：两者都靠 `::before` 绝对定位，**会被祖先的 `overflow` 裁剪**，横滚容器需留出纵向 padding（TabBar 的 `py-1` 即为此） |
-| `forms/SearchInput` / `forms/Input` / `forms/Toggle` / `forms/ImagePicker` / `forms/TagPill` | 输入类原语。**输入族**：两者共用 `.input-surface` 表面（单层 1px 边 + hover 边界加深 + focus accent 2px 单层视觉边界（1px 边界 + 1px 同色内缘，无外层柔光环）+ danger 单层错误边界 + disabled 弱化底，见 utilities.css）；`forms/SearchInput` = 搜索胶囊（rounded-full / 39px / text-md 14 / 图标 16 / 32px 清空钮 + hit-slop 44 命中 / `ariaLabel` 按页面语义 / 清空后回焦 / Esc 清空 / ⌘K 提示槽）；`forms/Input` = 表单 16 圆角（43px ≈ INPUT 42 / text-md / 默认 px-4 py-2.5；`label`/`labelSnippet`、`prefix`、`clearable`、错误态三件套、`compact` 形态均保留）。契约对齐鸿蒙 `SystemInput`（表单）/`SearchInput`（搜索） |
+| `forms/SearchInput` / `forms/Input` / `forms/Toggle` / `forms/ImagePicker` / `forms/TagPill` | 输入类原语。**输入族**：两者共用 `.input-surface` 表面（单层 1px 边 + hover 边界加深 + focus accent 2px 单层视觉边界（1px 边界 + 1px 同色内缘，无外层柔光环）+ danger 单层错误边界 + disabled 弱化底，见 utilities.css）；`forms/SearchInput` = 搜索胶囊（rounded-full / 39px / text-md 14 / 图标 16 / 32px 清空钮 + hit-slop 44 命中 / `ariaLabel` 按页面语义 / 清空后回焦 / Esc 清空 / ⌘K 提示槽）；`forms/Input` = 表单 16 圆角（43px ≈ INPUT 42 / text-md / 默认 px-3 py-2.5（横向内距 12，C69 对齐端上 SystemInput）；`label`/`labelSnippet`、`prefix`、`clearable`、错误态三件套、`compact` 形态均保留）。契约对齐鸿蒙 `SystemInput`（表单）/`SearchInput`（搜索） |
 | `layout/page/DetailHeader` | 实体详情页专用页头（瞬间/群组/他人主页）。**顶部透明、与画布融合**，外层始终保持 `pointer-events-none bg-transparent`，绝对禁止通栏硬条与白带遮挡底层内容。**对齐与宽度契约**：初始态左侧返回胶囊与右侧操作按钮严格对齐正文 `ContentColumn` 的两侧边线（共享 `px-[var(--cst-page-gutter)]` 与页面宽度，严禁双层嵌套 padding 或写死窄宽度造成页头偏内悬浮）。**页面锚点岛（Page Island）跨端契约**：桌面端页头整体 `lg:h-0 lg:overflow-hidden`（不显示页内工具行），身份/行动由常驻灵动岛承担（作者头像 + 名字 + 地点·时间 + 行动区，`data-desktop-dynamic-island`）；移动/平板端首屏为左右分离的微毛玻璃悬浮胶囊，滚动超过 `scrollThreshold`（默认 48px × uiScale）后收敛为页内居中吸顶胶囊（`data-detail-header-island`）。 |
 | `layout/page/PageHeader` | 页面页头（sticky，移动/平板显示）。**顶部透明（与画布融合、无白带）→ 滚动 >4px 加 glass**（`surface-page 78% + blur(16px) + 细底边 + elevation`，150ms，reduced 立即）；仅背景/边框/阴影变化，不改定位；`glass` prop 统一为该行为。**桌面端默认整条隐藏（`desktopVisible={false}` → `lg:hidden`）**：标题/副标题/`below` 筛选行由常驻灵动岛承担；隐藏时组件额外输出 `sr-only` h1（`hidden lg:block`，移动端 display:none 不重复）保证唯一可访问一级标题；移动/平板端：**有返回钮的子页标题让位**（常规 iOS 返回位，登记例外），**顶层页不占位、标题与正文同轴**（轴漂移实测以 390 为准）；展开面板 footer 统一由 `IslandCapsule` 渲染，页面片段不自带。`/messages` 左栏是唯一传 `desktopVisible` 的登记例外。**`variant="floating"`（通用沉浸页原语）**：整行玻璃工具条（返回 + 可见标题 + 更多同一面板：`rounded-md` + 细边 + `bg-surface-primary/85` + `backdrop-blur-md` + `shadow-raised-sm`，吸顶）；保留给需要悬浮 chrome 的沉浸页。**瞬间详情页使用 `DetailHeader`**，不使用本 `floating` 变体，也不使用「不吸顶极简工具行」（见「详情页契约」）。**`variant="integrated"`（hub/列表页「内容内页头」）**：桌面/平板无背景/边框/吸顶、整段随内容滚走；移动端（<600px）例外吸顶（画布 85% + blur，保证筛选入口不随内容滚走）；标题（紧凑 `text-lg sm:text-xl`，不再随 titleSize 变页面大标题）+ 副标题/计数 + trailing 工具同一行，below 筛选/操作 `mt-2.5` 紧随，正文 `pt-4` 开始。适用：/nearby/people、/nearby/groups、/nearby/moments、/me/relationships、/me/reports、/notify；这些页面**禁止在正文重复页面标题/再放一条分区头**。**/nearby 枢纽页是登记例外**：使用默认 sticky 变体（顶部保留常驻搜索/地图工具；桌面端整条隐藏，地图入口由左侧栏 `LocationCard` 常驻承担，不重复进岛）。搜索页桌面端不渲染页头，输入框/筛选中枢由灵动岛 `center` 承担；移动端 integrated 吸顶保住输入入口。设置/表单页、聊天分栏、品牌首页不属于同类，保持各自形态。**页面锚点岛注册 API（仅桌面端）**：`island`（默认 true；`floating` 变体不注册）/`islandMeta`（岛上第二行，缺省用 subtitle）/`islandTrailing`（岛上右侧行动区，≤2 控件）/`islandExpanded`（展开中枢内容，未传且有 `below` 时自动映射）/`islandIcon`（左侧语义图标）。上下文由 `stores/header-island.svelte.ts` 注册，岛默认常驻（无滚动交接动画），形态与展开契约见 design-system §22。默认变体全站统一 `titleSize = 'xl'`(20)（三端一致），不得逐页自选、不得再传 `2xl`(24)。 |
 | `layout/page/IslandCapsule` + `layout/page/PageIsland` | 桌面端顶栏「页面锚点岛」唯一形态实现：`IslandCapsule` 承载常驻 34px 胶囊外壳 / 展开中枢（宽度 min/max 插值 + 高度 slide + 圆角 20→24px，220ms）/ 统一 hover·focus 表面呼吸 / 最右侧 18px 阅读进度圆环（`stroke-dashoffset` 每帧直写、无 CSS 过渡）/ `Esc`·点外收起；`PageIsland` 只组合内容（返回（注册 onBack 才有）/ 作者头像 / 标题 + meta / `center` / ≤2 行动 / 默认展开面板（页面控制或作者名片））；展开面板 footer（`Esc` 收起 / `平滑回顶`）由本组件统一渲染，页面片段不自带；回顶仅在页面可滚动时出现（短页只留 Esc），回顶按钮带 44px 命中扩展。首页 `HomeDesktop`、搜索页 `search/+page.svelte` 直接注册 store（复用同一形态）。点击标题/身份回锚点/作者主页；`role="group"` + `aria-label`；`data-desktop-dynamic-island` 为稳定测试钩子。岛常驻显示（与滚动无关），移动/平板不渲染；顶栏定位按**视口居中**（实测两侧宽度补偿，空间不足按可用区夹取，展开态不压左右控件）。 |
@@ -233,8 +233,8 @@
 | 语义 | 原语 | 几何 | 说明 |
 |---|---|---|---|
 | 搜索（发现入口） | `forms/SearchInput` | 胶囊 `rounded-full`，39px（`px-3.5 py-2` + `text-md`），图标 16，清空钮 32px 视觉 + `hit-slop`（44 命中） | 页面不得再传 padding/圆角/字号覆盖；`ariaLabel` 按页面语义（搜索会话/用户/标签…）；清空后回焦；Esc 有内容时先清空（`stopPropagation`，弹层内不会连关），空输入才交还弹层；Enter/Escape 判 IME `isComposing`；输入带 `inputmode=search`/`enterkeyhint`/`autocomplete=off` |
-| 单行输入 | `forms/Input` | `rounded-md`(16)；`density="default"` 43px（`px-4 py-2.5` + `text-md`）/`density="compact"` 39px（`px-3.5 py-2`） | label `tracking-field`；错误态三件套；`prefix`/`suffix` snippet；`reserveErrorSpace` 预留错误行（登录/设置防跳动）；清空钮同搜索 |
-| 多行文本 | `forms/Textarea` | 壳 `rounded-md`(16) + `.input-surface` + `px-3.5 py-3`；高度由 `rows`/`inputClass`(min-h) 决定 | label/错误态契约同 Input；`footer` snippet 放字符计数（同一壳内）；不套单行 39/43 档；全站多行输入统一用它 |
+| 单行输入 | `forms/Input` | `rounded-md`(16)；`density="default"` 43px（`px-3 py-2.5` + `text-md`，横向内距 12 对齐端上 SystemInput）/`density="compact"` 39px（`px-3.5 py-2`，Web 专有紧凑档） | label `tracking-field`；错误态三件套；`prefix`/`suffix` snippet；`reserveErrorSpace` 预留错误行（登录/设置防跳动）；清空钮同搜索 |
+| 多行文本 | `forms/Textarea` | 壳 `rounded-md`(16) + `.input-surface` + `px-3 py-1.5`（内距横 12 纵 6，C69 对齐端上 SystemTextArea）；高度由 `rows`/`inputClass`(min-h) 决定 | label/错误态契约同 Input；`footer` snippet 放字符计数（同一壳内）；不套单行 39/43 档；全站多行输入统一用它 |
 | 下拉选择 | `forms/Select` | `variant="field"`：`.input-surface` + `rounded-md` + `text-md`（default 43 / compact 39）+ 自绘 chevron；`variant="ghost"`：透明底 + accent 文字（行内排序/轻量切换） | 保留原生 `<select>` 可访问性；后台筛选/表单统一 `field`，行内排序统一 `ghost`；页面不得再写裸 select |
 | 复选框 | `forms/Checkbox` | 原生 checkbox 16px + `accent-accent-default` 语义色 + `focus-ring` | 权限勾选/多选/危险确认统一用它；可见文案走 children，无文案传 `ariaLabel` |
 | 表面状态 | 单一来源 `.input-surface`（utilities.css） | 静态 = `--cst-field-bg` + 1px `--cst-field-border`；hover = border-strong；focus = accent 1px + 内缘 1px 同色（视觉 2px 单层边界，不叠外层柔光环）；error = danger 单层边界；disabled = `--cst-field-bg-disabled` | 主题文件禁止覆写 `.input-surface`；输入表面禁止 `backdrop-filter`；placeholder 锁 `text-secondary` + `opacity:1`（叠 0.6 只有 2.43–4.0:1，不达标） |
@@ -247,7 +247,7 @@
 
 **原则：一种语义（搜索/单行/多行/下拉/复选/文件/Tab/按钮/卡片/列表行/空态…）在全部页面只允许一种实现路径**。同类型组件在所有地方的视觉（几何/字号/圆角/状态）与行为（交互/可访问性）必须一致；上下文差异只能通过原语的**登记变体**（如 Input `density`、Select `field|ghost`）表达，**禁止页内近似实现**（手写 input/select/textarea/checkbox、复制粘贴的卡片样式、自绘 Tab、给原语传几何覆盖类）。
 
-已强制覆盖的原语族（源码级检查器 `scripts/check-component-consistency.mjs` + 25 条规则）：
+已强制覆盖的原语族（源码级检查器 `scripts/check-component-consistency.mjs` + 26 条规则）：
 
 | 规则 | 强制内容 |
 |---|---|
@@ -276,13 +276,14 @@
 | `inline-loading-pagination` | InlineLoading.svelte 分页行内档（C66）：源码含 `inline = false` / `inline?: boolean`，标记层含 `flex items-center justify-center`、`flex-row gap-2 py-4`、`flex-col gap-2 py-6`、`flex-col gap-3 py-20`、`spinner size-4/5`、`role="status"`、`aria-label={label}`；所有「加载更多… / 加载更早消息…」`<InlineLoading>` 调用必须传 `inline` 且不得用 `py-*` 覆盖 |
 | `inline-loading-page` | InlineLoading.svelte 页面级默认档（C67）：标记层含 `flex-col gap-3 py-20`、`spinner size-6`（24px）、`text-text-secondary text-xs`（11px 文案）；禁止旧 `spinner size-7`（28px）与 `text-sm`（12px） |
 | `button-size-geometry` | Button.svelte 尺寸档对齐端上 SystemButton（C68）：`SIZES` 必须含 `sm: 'h-8 px-3 text-sm'`（32/12）、`md: 'h-10.5 px-4 text-md'`（42/14）、`lg: 'h-12 px-5 text-md'`（48/14）；禁止旧 `md: 'h-10 px-4 text-sm'`（40/12）与 `lg: 'h-11 px-5 text-sm'`（44/12） |
+| `input-field-geometry` | Input 族内距/字号对齐端上 SystemInput（C69）：`Input.svelte` 与 `Select.svelte` 的 `shellPadding` 默认必须含 `: 'px-3 py-2.5'`（43 高 / 横 12），禁止旧 `'px-4 py-2.5'`；`Textarea.svelte` 壳必须含 `rounded-md input-surface px-3 py-1.5`（横 12 纵 6），禁止旧 `px-3.5 py-3`；`SearchInput.svelte` 必须保留 `rounded-full input-surface px-3.5 py-2`（胶囊横 14） |
 
 - **执行**：`bun run check:ui-consistency`（已挂入 `bun run check`，CI frontend job 漂移即拦截）。
 - **例外**：只能登记 `frontend/scripts/ui-consistency-allowlist.json`（`rule + file + reason`），并在 `docs/frontend-ui-audit.md` 记录理由；禁止用 ignore 注释绕过。
 - **新增同类型 UI 的流程**：先查本表 → 有原语就复用/扩展 prop → 没有则**先建原语 + 契约测试 + 检查器规则**再使用，禁止直接在各页写近似实现。
 - 非输入族的同类型偏差由 `docs/frontend-ui-audit.md` 的「UI 一致性」节登记与收敛（按钮/卡片/列表行等 backlog 见下节），新代码不得新增近似实现。
 
-> 多行文本域统一 `forms/Textarea` 的 `px-3.5 py-3` 壳（禁止各页传 `p-4`/`px-4 py-3`）；高度由 rows/min-h 决定，不套单行 39/43 档；不要为了「完全统一」把 textarea 压成单行高度。
+> 多行文本域统一 `forms/Textarea` 的 `px-3 py-1.5` 壳（内距横 12 纵 6，禁止各页传 `p-4`/`px-4 py-3`）；高度由 rows/min-h 决定，不套单行 39/43 档；不要为了「完全统一」把 textarea 压成单行高度。
 
 ## 近重复收敛 backlog（按危害排序）
 

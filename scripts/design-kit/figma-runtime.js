@@ -3391,7 +3391,7 @@ async function buildComponents(page, startY) {
   for (var ii = 0; ii < states.length; ii++) {
     var inp = await makeComponent(page, 'Input/' + states[ii][0], 220, 43, ii * 240, y);
     simpleRect(inp, 0, 0, 220, 43, states[ii][1], 16, states[ii][2], states[ii][3]);
-    await addText(inp, { x: 14, y: 12, w: 190, h: 20, text: states[ii][4], size: 13, weight: 400, color: 'text-secondary' });
+    await addText(inp, { x: 12, y: 13, w: 190, h: 17, text: states[ii][4], size: 14, weight: 400, color: 'text-secondary' });
   }
   y += 90;
   var badges = [['accent', 'accent-soft-bg', 'text-accent-on-soft'], ['online', 'status-online-bg', 'text-status-online-on-soft'], ['warning', 'status-warning-bg', 'text-status-warning-on-soft'], ['danger', 'status-danger-bg', 'text-status-danger-on-soft']];

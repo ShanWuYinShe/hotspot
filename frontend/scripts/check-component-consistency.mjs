@@ -53,7 +53,8 @@ const RULES = {
 	'list-end-spacing': 'ListEnd 收尾提示：11px text-xs + text-secondary 居中，上下留白 16（py-4），禁止旧 py-6（上下 24）',
 	'inline-loading-pagination': '分页行内加载 InlineLoading inline 变体：横向 16 环 + 11 文案 + gap 8 + 上下 16（总高 48）；「加载更多…」「加载更早消息…」调用必须带 inline 且无 py-* 覆盖',
 	'inline-loading-page': '页面级加载默认档 InlineLoading：24 环（spinner size-6）+ 11 文案（text-xs）+ gap 12（gap-3）+ py-20（Web 平台呼吸约定）；禁止旧 28 环 size-7 / 12 文案 text-sm',
-	'button-size-geometry': 'Button 尺寸档对齐端上 SystemButton：SM 32/12、MD 42/14、LG 48/14（h-8/h-10.5/h-12 + text-sm/text-md），禁止旧 md h-10/lg h-11 与 12 字号'
+	'button-size-geometry': 'Button 尺寸档对齐端上 SystemButton：SM 32/12、MD 42/14、LG 48/14（h-8/h-10.5/h-12 + text-sm/text-md），禁止旧 md h-10/lg h-11 与 12 字号',
+	'input-field-geometry': 'Input 族内距/字号对齐端上 SystemInput：表单 43 高 14 字号横 12（Input/Select 默认 px-3 py-2.5）、Textarea 内距 12/6（px-3 py-1.5）、SearchInput 胶囊横 14（px-3.5 py-2）；禁止旧 px-4 py-2.5 / px-3.5 py-3'
 };
 
 function loadAllowlist() {
@@ -446,6 +447,31 @@ for (const abs of files) {
 			}
 			for (const [needle, msg] of forbiddenInSource) {
 				if (text.includes(needle)) report('button-size-geometry', file, lineOf(text, text.indexOf(needle)), msg);
+			}
+		}
+
+		// R25 Input 族内距/字号对齐端上 SystemInput：表单横 12（Input/Select 默认 px-3 py-2.5）、Textarea 内距 12/6（px-3 py-1.5）、SearchInput 胶囊横 14（px-3.5 py-2）（C69）
+		if (!isAllowed('input-field-geometry', file)) {
+			if (file === 'src/components/forms/Input.svelte' || file === 'src/components/forms/Select.svelte') {
+				if (!text.includes(": 'px-3 py-2.5'")) {
+					report('input-field-geometry', file, 1, '表单字段（43 高）横向内距需 12（shellPadding 默认 px-3 py-2.5，对齐 Android/鸿蒙 SystemInput / Figma Input 左内距 12）');
+				}
+				if (text.includes("'px-4 py-2.5'")) {
+					report('input-field-geometry', file, lineOf(text, text.indexOf("'px-4 py-2.5'")), '禁止旧 px-4 py-2.5（横 16），对齐横 12');
+				}
+			}
+			if (file === 'src/components/forms/Textarea.svelte') {
+				if (!markup.includes('rounded-md input-surface px-3 py-1.5')) {
+					report('input-field-geometry', file, 1, 'Textarea 壳需 px-3 py-1.5（横 12 纵 6，对齐 Android/鸿蒙 SystemTextArea）');
+				}
+				if (markup.includes('px-3.5 py-3')) {
+					report('input-field-geometry', file, lineOf(markup, markup.indexOf('px-3.5 py-3')), '禁止旧 px-3.5 py-3（横 14 纵 12），对齐横 12 纵 6');
+				}
+			}
+			if (file === 'src/components/forms/SearchInput.svelte') {
+				if (!markup.includes('rounded-full input-surface px-3.5 py-2')) {
+					report('input-field-geometry', file, 1, 'SearchInput 胶囊壳需保留 px-3.5 py-2（横 14，对齐 Android Spacing.md3 / 鸿蒙 SPACING.MD3）');
+				}
 			}
 		}
 

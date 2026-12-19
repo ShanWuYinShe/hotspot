@@ -871,6 +871,25 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙按钮 SM 32', harmonyConstants, 'BUTTON_HEIGHT_SM: 32,');
 	mustInclude('鸿蒙按钮 LG 48', harmonyConstants, 'BUTTON_HEIGHT_LG: 48,');
 	mustInclude('鸿蒙按钮胶囊形状 SHAPE.BUTTON FULL', harmonyConstants, 'BUTTON: RADIUS.FULL,');
+	// C69：Input 族内距/字号四端对齐（表单 43 高 16 圆角 14 字号 横 12；Textarea 内距 12/6；Search 胶囊横 14）
+	const webInput = readFileSync(join(repoRoot, 'frontend/src/components/forms/Input.svelte'), 'utf8');
+	const webSelect = readFileSync(join(repoRoot, 'frontend/src/components/forms/Select.svelte'), 'utf8');
+	const webTextarea = readFileSync(join(repoRoot, 'frontend/src/components/forms/Textarea.svelte'), 'utf8');
+	const webSearchInput = readFileSync(join(repoRoot, 'frontend/src/components/forms/SearchInput.svelte'), 'utf8');
+	mustInclude('Web forms/Input 表单内距 12', webInput, ": 'px-3 py-2.5'");
+	mustInclude('Web forms/Select 表单内距 12', webSelect, ": 'px-3 py-2.5'");
+	mustInclude('Web forms/Textarea 内距 12/6', webTextarea, 'rounded-md input-surface px-3 py-1.5');
+	mustInclude('Web forms/SearchInput 胶囊内距 14', webSearchInput, 'rounded-full input-surface px-3.5 py-2');
+	mustInclude('Android SystemInput.kt 表单内距 12', androidInput, '.padding(horizontal = Spacing.md)');
+	const androidTextarea = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/SystemTextArea.kt'), 'utf8');
+	mustInclude('Android SystemTextArea.kt 内距 12/6', androidTextarea, '.padding(horizontal = Spacing.md, vertical = Spacing.sm2)');
+	const androidSearchInput = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/SearchInput.kt'), 'utf8');
+	mustInclude('Android SearchInput.kt 胶囊内距 14', androidSearchInput, '.padding(horizontal = Spacing.md3)');
+	const harmonyInputEts = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemInput.ets'), 'utf8');
+	mustInclude('鸿蒙 SystemInput.ets 表单/胶囊内距', harmonyInputEts, 'return this.pill ? DesignConstants.SPACING.MD3 : DesignConstants.SPACING.MD;');
+	const harmonyTextarea = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemTextArea.ets'), 'utf8');
+	mustInclude('鸿蒙 SystemTextArea.ets 内距 12', harmonyTextarea, 'left: DesignConstants.SPACING.MD,');
+	mustInclude('鸿蒙 SystemTextArea.ets 内距 6', harmonyTextarea, 'top: DesignConstants.SPACING.SM2,');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
@@ -885,5 +904,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );
