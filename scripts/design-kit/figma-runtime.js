@@ -3403,10 +3403,23 @@ async function buildComponents(page, startY) {
   y += 60;
   var tabs = await makeComponent(page, 'Tabs/Pills', 300, 34, 0, y);
   simpleRect(tabs, 0, 0, 300, 34, 'surface-subtle', 17);
-  simpleRect(tabs, 4, 3, 94, 28, 'accent-default', 14);
-  await addText(tabs, { x: 4, y: 9, w: 94, h: 16, text: '全部', size: 11, weight: 600, align: 'center', color: 'text-on-accent' });
-  await addText(tabs, { x: 102, y: 9, w: 94, h: 16, text: '附近', size: 11, weight: 500, align: 'center', color: 'text-secondary' });
-  await addText(tabs, { x: 200, y: 9, w: 94, h: 16, text: '关注', size: 11, weight: 500, align: 'center', color: 'text-secondary' });
+  // C58：segmented 选中块填满轨道高（3 等分 gap 4 → 97.33×34 r17），选中项加右侧 ✓（gap 4）
+  simpleRect(tabs, 0, 0, 97.33, 34, 'accent-default', 17);
+  await addText(tabs, { x: 28.67, y: 10.5, w: 22, h: 16, text: '全部', size: 11, weight: 600, color: 'text-on-accent' });
+  await addText(tabs, { x: 139, y: 10.5, w: 22, h: 16, text: '附近', size: 11, weight: 400, color: 'text-secondary' });
+  await addText(tabs, { x: 240.33, y: 10.5, w: 22, h: 16, text: '关注', size: 11, weight: 400, color: 'text-secondary' });
+  try {
+    var checkIcon = figma.createNodeFromSvg('<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"><path d="M 11.667 3.5 L 5.25 9.917 L 2.33 7" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    tabs.appendChild(checkIcon);
+    checkIcon.name = 'Check';
+    checkIcon.x = 54.67; checkIcon.y = 10; checkIcon.resize(14, 14);
+    if (checkIcon.children && checkIcon.children[0]) {
+      checkIcon.children[0].strokes = [solidPaint('text-on-accent', 1)];
+      checkIcon.children[0].strokeWeight = 2.5;
+      checkIcon.children[0].strokeCap = 'ROUND';
+      checkIcon.children[0].strokeJoin = 'ROUND';
+    }
+  } catch (e) {}
   var underline = await makeComponent(page, 'Tabs/Underline', 260, 36, 320, y);
   await addText(underline, { x: 0, y: 8, w: 60, h: 20, text: '简介', size: 13, weight: 600, color: 'text-primary' });
   simpleRect(underline, 0, 32, 60, 2, 'accent-default', 1);
