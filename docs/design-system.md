@@ -922,6 +922,9 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 | 触控热区 | 轨道只有 34，纵向外扩到 ≥44：Web `hit-slop-y-44`、鸿蒙 `responseRegion`、Android 外层 Box `wrapContentHeight(unbounded) + heightIn(min = minTouchTarget)` | 视觉尺寸不变，只扩命中区 |
 | 验收 | 取数：Web `getBoundingClientRect`（轨道与选中块高度相等）、Android `uiautomator dump`、鸿蒙 `uitest dumpLayout`（选中块高 = 34vp、外框 = 36vp） | 三端同页同条件截图并排 |
 
+- **设计稿同步（C58）**：01 规范页 `Tabs/Pills`（`1268:104114`，共享轨道 segmented 结构）选中块填满 34 高（97.33×34 r17，三列 gap 4）、✓ 14×14 置于选中文字右侧 gap 4、未选中 Regular(400)；117 屏 7 处 segmented 选中项 ✓ 同步移至文字右侧；旧插件 `figma-runtime.js` 同步重建（SPEC 108 屏 5 处 segmented 核对均已 ✓ 右侧）；由第 27 条门禁 `audit-segmented-selection.js`（`segmented-selection`）锁定。
+  **平台差异（登记）**：Web 分段 ✓ 以 `absolute right-3` 固定段尾（标签居中不跳动；按源码尺寸 108px 段 gap≈4px、158px 段≈29px），Android / 鸿蒙 / Figma 为「文字 + gap 4 + ✓」组居中；三端 ✓ 均在文字右侧，暂不强行统一 Web 布局。
+
 ---
 
 ## 19. 内容岛（Content Island）
