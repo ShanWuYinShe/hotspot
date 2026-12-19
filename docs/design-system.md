@@ -622,6 +622,8 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 > `SurfaceIconButton` / `Pressable` / `SoftDivider` / `LucideIcon` / `SystemIcon` /
 > `NativeMapComponent`）登记在 skill `hotspot-harmony-ui` 的「组件原语强制」章节，
 > 不重复列在这里。
+>
+> 注（C59）：`Badge` 非压图软底 tone 的文案字重口径为 Medium 500（Web `font-medium` / Android `Badge()` `FontWeight.Medium` / Figma 规范组件与 117 屏 172 徽章）；鸿蒙暂无通用 tone Badge 原语（`SystemBadge` 为数字未读徽章），后续复用需新增。
 
 | 前端（Svelte） | 鸿蒙（ArkTS） | 说明 |
 |---|---|---|

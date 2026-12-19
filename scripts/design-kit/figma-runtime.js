@@ -3398,7 +3398,7 @@ async function buildComponents(page, startY) {
   for (var bi = 0; bi < badges.length; bi++) {
     var badge = await makeComponent(page, 'Badge/' + badges[bi][0], 88, 24, bi * 110, y);
     simpleRect(badge, 0, 0, 88, 24, badges[bi][1], 999);
-    await addText(badge, { x: 0, y: 4, w: 88, h: 16, text: badges[bi][0], size: 11, weight: 600, align: 'center', color: badges[bi][2] });
+    await addText(badge, { x: 0, y: 4, w: 88, h: 16, text: badges[bi][0], size: 11, weight: 500, align: 'center', color: badges[bi][2] });
   }
   y += 60;
   var tabs = await makeComponent(page, 'Tabs/Pills', 300, 34, 0, y);
