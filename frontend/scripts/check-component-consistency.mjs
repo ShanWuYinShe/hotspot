@@ -57,7 +57,8 @@ const RULES = {
 	'input-field-geometry': 'Input 族内距/字号对齐端上 SystemInput：表单 43 高 14 字号横 12（Input/Select 默认 px-3 py-2.5）、Textarea 内距 12/6（px-3 py-1.5）、SearchInput 胶囊横 14（px-3.5 py-2）；禁止旧 px-4 py-2.5 / px-3.5 py-3',
 	'toggle-thumb-geometry': 'Toggle 滑块内距对齐鸿蒙 SystemToggle：50×28 轨道 + 22 滑块 + 边距 3 对称（on 左 25 / off 左 3；compact 48×28 → 23 / 3），禁止旧 on 23 / off 2（0.125rem）',
 	'badge-status-geometry': 'Badge 尺寸档/状态药丸（C71 防漂移）：sm 20/10/8、md 24/11/10、status 20/11/10（胶囊 + 11 Medium + leading-none 水平垂直居中）、author 28×16；禁止 status 回退 10 字号 / 横 8',
-	'skeleton-list-geometry': '列表骨架 SkeletonList 几何同源（C72）：文本列条间距 8（gap-2）、主条 14·55%、次条 11·35%、条圆角 12（rounded-sm）、前导圆 36/40/44/48（默认 40）；禁止条间距回退 4（gap-1）'
+	'skeleton-list-geometry': '列表骨架 SkeletonList 几何同源（C72）：文本列条间距 8（gap-2）、主条 14·55%、次条 11·35%、条圆角 12（rounded-sm）、前导圆 36/40/44/48（默认 40）；禁止条间距回退 4（gap-1）',
+	'unread-badge-geometry': '未读数字徽章 UnreadBadge（C73 防漂移）：h-5 / min-w-5 / px-2 / text-xxs（10）/ font-semibold（600）/ rounded-full / leading-none / tabular-nums，max=99 截断；禁止回退 font-medium / min-w-4 / px-1.5'
 };
 
 function loadAllowlist() {
@@ -451,6 +452,26 @@ for (const abs of files) {
 			for (const [needle, msg] of forbiddenInSource) {
 				if (text.includes(needle)) report('button-size-geometry', file, lineOf(text, text.indexOf(needle)), msg);
 			}
+		}
+
+		// R29 未读数字徽章 UnreadBadge：20 高 / min 20 / 横 8 / 10px Semibold 600 / 胶囊 / leading-none / tabular-nums（C73 防漂移锁）
+		if (file === 'src/components/shared/UnreadBadge.svelte' && !isAllowed('unread-badge-geometry', file)) {
+			const requiredInSource = [
+				['max = 99', '计数 99+ 截断（max 默认 99）'],
+				['count > max ?', '超过 max 显示 max+'],
+				['String(count)', '未超限显示原数字']
+			];
+			const requiredInMarkup = [
+				['inline-flex h-5 min-w-5 items-center justify-center rounded-full px-2 text-xxs font-semibold leading-none tabular-nums', '未读徽章需 20 高 / min-w 20 / 横 8 / 10px / Semibold 600 / 胶囊 / leading-none / tabular-nums（对齐端上 UnreadBadge）']
+			];
+			const forbiddenInMarkup = [
+				['font-medium', '禁止回退 500 字重（font-medium），对齐 Semibold 600'],
+				['min-w-4', '禁止回退 min-w 16，保持 min-w 20'],
+				['px-1.5', '禁止回退横 6（px-1.5），对齐 px-2 横 8']
+			];
+			for (const [needle, msg] of requiredInSource) if (!text.includes(needle)) report('unread-badge-geometry', file, 1, msg);
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('unread-badge-geometry', file, 1, msg);
+			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('unread-badge-geometry', file, lineOf(markup, markup.indexOf(needle)), msg);
 		}
 
 		// R28 列表骨架 SkeletonList 几何同源：条间距 8（gap-2）/ 主条 14·55% / 次条 11·35% / 圆角 12 / 前导 36/40/44/48（C72 防漂移锁）

@@ -920,6 +920,26 @@ function checkCrossPlatformControlSurfaces() {
 	mustExclude('鸿蒙 ListSkeleton', harmonyListSkeleton, 'Column({ space: DesignConstants.SPACING.XS })');
 	mustInclude('鸿蒙 ListSkeleton 次条宽 35%', harmonyListSkeleton, "blockWidth: '35%'");
 	mustExclude('鸿蒙 ListSkeleton', harmonyListSkeleton, "blockWidth: '34%'");
+	// C73：未读数字徽章 UnreadBadge 四端对齐（20 高 / min 20 / 横 8 / 10px Semibold 600 / 胶囊 / tabular-nums）
+	const webUnreadBadge = readFileSync(join(repoRoot, 'frontend/src/components/shared/UnreadBadge.svelte'), 'utf8');
+	mustInclude('Web UnreadBadge 几何与字重', webUnreadBadge, 'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-2 text-xxs font-semibold leading-none tabular-nums');
+	const androidBadgeKt = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Badge.kt'), 'utf8');
+	mustInclude('Android Badge.kt UnreadBadge 组件', androidBadgeKt, 'fun UnreadBadge(');
+	mustInclude('Android UnreadBadge 最小宽 20', androidBadgeKt, 'defaultMinSize(minWidth = 20.dp)');
+	mustInclude('Android UnreadBadge Semibold 600', androidBadgeKt, 'fontWeight = FontWeight.SemiBold');
+	mustInclude('Android UnreadBadge tabular-nums', androidBadgeKt, 'fontFeatureSettings = "tnum"');
+	const androidMessages = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MessagesScreen.kt'), 'utf8');
+	mustInclude('Android MessagesScreen 未读徽章使用 UnreadBadge', androidMessages, 'UnreadBadge(text =');
+	const harmonySystemBadge = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemBadge.ets'), 'utf8');
+	mustInclude('鸿蒙 SystemBadge 最小宽/高 20', harmonySystemBadge, 'DesignConstants.LAYOUT.UNREAD_BADGE_SIZE');
+	mustInclude('鸿蒙 SystemBadge Semibold 600', harmonySystemBadge, 'DesignConstants.FONT.WEIGHT.SEMIBOLD');
+	mustInclude('鸿蒙 SystemBadge 横 8', harmonySystemBadge, 'DesignConstants.SPACING.SM,');
+	mustInclude('鸿蒙 SystemBadge 居中', harmonySystemBadge, 'justifyContent(FlexAlign.Center)');
+	mustExclude('鸿蒙 SystemBadge', harmonySystemBadge, 'DesignConstants.SPACING.SM2');
+	mustExclude('鸿蒙 SystemBadge', harmonySystemBadge, 'DesignConstants.FONT.WEIGHT.MEDIUM');
+	const harmonyMessage = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/messages/pages/MessagePage.ets'), 'utf8');
+	mustInclude('鸿蒙 MessagePage 未读徽章 10 字号', harmonyMessage, '.fontSize(DesignConstants.FONT.SIZE.XS2) // 10 对齐前端 text-xxs');
+	mustExclude('鸿蒙 MessagePage', harmonyMessage, '.fontSize(DesignConstants.FONT.SIZE.XS) // 11 对齐前端 text-xs');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
@@ -934,5 +954,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

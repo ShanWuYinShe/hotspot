@@ -1135,11 +1135,11 @@ export struct MessagePage {
           if (item.unreadCount > 0) {
             Row() {
               Text(item.unreadCount > 99 ? '99+' : `${item.unreadCount}`)
-                .fontSize(DesignConstants.FONT.SIZE.XS) // 11 对齐前端 text-xs
+                .fontSize(DesignConstants.FONT.SIZE.XS2) // 10 对齐前端 text-xxs
                 .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
                 .fontColor(this.getCurrentThemePalette().accentText)
                 .maxLines(1)
-                .lineHeight(DesignConstants.FONT.SIZE.XS) // leading-none：行高锁字号防下沉
+                .lineHeight(DesignConstants.FONT.SIZE.XS2) // leading-none：行高锁字号防下沉
             }
             .constraintSize({ minWidth: DesignConstants.LAYOUT.UNREAD_BADGE_SIZE })
             .height(DesignConstants.LAYOUT.UNREAD_BADGE_SIZE)

@@ -31,7 +31,7 @@
 | `data-display/NearbyImageCard` | 邻近场景图片优先内容卡（附近瞬间/附近的人/附近群组/首页轮播/群组详情）；根节点必须 `isolate` + `use:cardPress` |
 | `data-display/ImageCardActions` | **图片卡覆盖操作行唯一实现**：点赞/评论/分享/收藏四类操作、计数弹跳、状态语义与 hover/press/focus 全站一致；`size="md"\|"sm"`（sm 用于手机 2 列窄卡） |
 | `.media-badge` / `.media-badge--icon`（utilities） | **压图徽章唯一类**：深色遮罩底 + 反色字 + h-5 紧凑档（**禁止 backdrop-filter**，见 design-system §21.11）；分类/位置/距离/1-N/已关注/身份角标一律用本类，禁止手写组合 |
-| `data-display/Badge` | **非压图徽章/标签唯一原语**：尺寸四档 `sm`=20px（`h-5 px-2 text-xxs`）/`md`=24px（`h-6 px-2.5 text-xs`）/`status`=20px 状态药丸（`h-5 px-2.5 text-xs`，11px Medium、水平垂直居中；举报状态与举报类型徽标专用，`/admin/reports` 类型=accent / 待处理=warning / 已确认=online / 已驳回=neutral）/`author`=28×16 评论作者微徽章（`h-4 px-1 rounded-[4px] text-xxs`，与昵称间距 6px；4px 圆角是微徽章物理形状细件的登记例外，禁止扩散到其它徽章）；`tone`=`neutral/accent/solid/danger/warning/online/outline`；数字未读用 `shared/UnreadBadge`（`variant="accent"\|"inverse"`）。`.badge` 类仅兼容保留，新代码禁止使用。**`style` 逃生口仅限地图 marker 调色板等动态语义色**（值必须是 design token 变量，禁止 hex/rgba；常规场景一律用 `tone`）。**状态药丸口径（C71）**：`size="status"` = 20 高 / 11px Medium / 横 10 / 胶囊（`h-5 px-2.5 text-xs`）；Figma 39 状态药丸（管理后台-举报 33 + 我的举报 3 + 我的分享 3）；Android `BadgeSize.STATUS` 用于我的举报状态与分享可用性 3 药丸；鸿蒙 MyReportsPage / MySharesPage 同口径；`sm`/`md`/`author` 档不变 |
+| `data-display/Badge` | **非压图徽章/标签唯一原语**：尺寸四档 `sm`=20px（`h-5 px-2 text-xxs`）/`md`=24px（`h-6 px-2.5 text-xs`）/`status`=20px 状态药丸（`h-5 px-2.5 text-xs`，11px Medium、水平垂直居中；举报状态与举报类型徽标专用，`/admin/reports` 类型=accent / 待处理=warning / 已确认=online / 已驳回=neutral）/`author`=28×16 评论作者微徽章（`h-4 px-1 rounded-[4px] text-xxs`，与昵称间距 6px；4px 圆角是微徽章物理形状细件的登记例外，禁止扩散到其它徽章）；`tone`=`neutral/accent/solid/danger/warning/online/outline`；数字未读用 `shared/UnreadBadge`（`variant="accent"\|"inverse"`）。`.badge` 类仅兼容保留，新代码禁止使用。**`style` 逃生口仅限地图 marker 调色板等动态语义色**（值必须是 design token 变量，禁止 hex/rgba；常规场景一律用 `tone`）。**状态药丸口径（C71）**：`size="status"` = 20 高 / 11px Medium / 横 10 / 胶囊（`h-5 px-2.5 text-xs`）；Figma 39 状态药丸（管理后台-举报 33 + 我的举报 3 + 我的分享 3）；Android `BadgeSize.STATUS` 用于我的举报状态与分享可用性 3 药丸；鸿蒙 MyReportsPage / MySharesPage 同口径；`sm`/`md`/`author` 档不变。**未读数字徽章口径（C73）**：`shared/UnreadBadge` = 20 高 / min-w 20 / 横 8 / 10px Semibold 600 / 胶囊 / leading-none / tabular-nums / 99+ 截断（`h-5 min-w-5 px-2 text-xxs font-semibold`）；Figma 117 屏 79 个未读数字徽章（20 高 / 10px 600）；Android `UnreadBadge`（`MessagesScreen`）；鸿蒙 `SystemBadge`（Dock/侧栏）与 `MessagePage` 会话行（10fp Semibold） |
 | `use:cardPress`（lib/motion） | 卡片按压统一入口：卡本体/覆盖按钮按下 → 根节点 `data-pressed` → CSS 按 `--cst-card-tap-scale` 缩放；行内按钮按下不缩放整卡 |
 | `card-hover`（utilities） | 可点击卡片唯一 hover 语言：投影抬升 + `--cst-hover-lift`（vibrant）/ 纸面微染+边框（forest）；按压档由 `[data-pressed]` 规则承载（`--cst-card-tap-scale`） |
 | `card-raised` / `surface-hero` / `ListItem tone=card` | 静态卡片语言（白底 + 投影），禁止再发明第四种 |
@@ -247,7 +247,7 @@
 
 **原则：一种语义（搜索/单行/多行/下拉/复选/文件/Tab/按钮/卡片/列表行/空态…）在全部页面只允许一种实现路径**。同类型组件在所有地方的视觉（几何/字号/圆角/状态）与行为（交互/可访问性）必须一致；上下文差异只能通过原语的**登记变体**（如 Input `density`、Select `field|ghost`）表达，**禁止页内近似实现**（手写 input/select/textarea/checkbox、复制粘贴的卡片样式、自绘 Tab、给原语传几何覆盖类）。
 
-已强制覆盖的原语族（源码级检查器 `scripts/check-component-consistency.mjs` + 29 条规则）：
+已强制覆盖的原语族（源码级检查器 `scripts/check-component-consistency.mjs` + 30 条规则）：
 
 | 规则 | 强制内容 |
 |---|---|
@@ -280,6 +280,7 @@
 | `toggle-thumb-geometry` | Toggle 滑块内距对齐鸿蒙 SystemToggle（C70）：`Toggle.svelte` 必须含 `const thumbOffset = $derived(compact ? 23 : 25);` 与 `left:{on ? thumbOffset / 16 : 0.1875}rem`（边距 3 对称），禁止旧 `0.125}rem`（off 2px）与 `compact ? 22 : 23`（on 右距 5/4） |
 | `badge-status-geometry` | Badge 尺寸档/状态药丸防漂移（C71）：`Badge.svelte` 源码必须保留 `status: 'h-5 px-2.5 text-xs'`（20 高 / 横 10 / 11 字号）、`sm: 'h-5 px-2 text-xxs'`、`md: 'h-6 px-2.5 text-xs'`、`author: 'h-4 px-1 rounded-[4px] text-xxs'`；标记层必须含 `whitespace-nowrap rounded-full font-medium` 与 `leading-none`；禁止 `status: 'h-5 px-2 text-xxs'`（回退 sm 档） |
 | `skeleton-list-geometry` | 列表骨架 SkeletonList 几何同源（C72）：源码必须含 `leading?: 36 | 40 | 44 | 48` 与 `leading = 40`；标记层必须含 `flex min-w-0 flex-1 flex-col gap-2`（条间距 8）、`style="height: 0.875rem; width: 55%;"`（主条 14·55%）、`style="height: 0.6875rem; width: 35%;"`（次条 11·35%）、`rounded-sm`（圆角 12）；禁止 `gap-1`（条间距回退 4） |
+| `unread-badge-geometry` | 未读数字徽章 UnreadBadge（C73 防漂移）：`UnreadBadge.svelte` 源码必须含 `max = 99` / `count > max ?` / `String(count)`；标记层必须含 `inline-flex h-5 min-w-5 items-center justify-center rounded-full px-2 text-xxs font-semibold leading-none tabular-nums`；禁止 `font-medium`（500）/ `min-w-4`（16）/ `px-1.5`（横 6） |
 
 - **执行**：`bun run check:ui-consistency`（已挂入 `bun run check`，CI frontend job 漂移即拦截）。
 - **例外**：只能登记 `frontend/scripts/ui-consistency-allowlist.json`（`rule + file + reason`），并在 `docs/frontend-ui-audit.md` 记录理由；禁止用 ignore 注释绕过。
