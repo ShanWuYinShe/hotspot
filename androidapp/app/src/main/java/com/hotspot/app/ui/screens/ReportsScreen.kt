@@ -37,6 +37,7 @@ import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.Page
 import com.hotspot.app.data.model.ReportItem
 import com.hotspot.app.ui.components.Badge
+import com.hotspot.app.ui.components.BadgeSize
 import com.hotspot.app.ui.components.BadgeTone
 import com.hotspot.app.ui.components.EmptyState
 import com.hotspot.app.ui.components.ErrorState
@@ -277,7 +278,8 @@ private fun ReportRow(item: ReportItem) {
             )
             Spacer(Modifier.width(Spacing.sm))
             val (label, tone) = statusStyle(item.status)
-            Badge(text = label, tone = tone)
+            // C71：状态药丸 20 高 / 11 字号 / 横 10（对齐 Web Badge size="status" 与鸿蒙 MyReportsPage）
+            Badge(text = label, tone = tone, size = BadgeSize.STATUS)
         }
         if (!item.description.isNullOrBlank()) {
             Spacer(Modifier.height(Spacing.xs))

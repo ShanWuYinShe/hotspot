@@ -8,7 +8,9 @@
 //       88×24 胶囊（r9999）；填充绑 accent-soft-bg（或等值 accent-soft）/ status-*-bg；
 //       文案绑对应 text-*-on-soft、11px、字重 Medium 500、水平/垂直居中（≤1.5px）。
 //   - 117 屏内软底状态徽章（h19–25 / w30–140 / 胶囊圆角，绑定上述 4 族 soft 底）：
-//       文案字重 ≥500 且绑定对应 on-soft 字色（当前 172 个徽章 / 174 文本，全部 500）。
+//       文案字重 ≥500 且绑定对应 on-soft 字色（当前 172 个徽章 / 174 文本，全部 500）；
+//   - C71 扩展：状态药丸（20 高 / 11 字号 / 500 字重，管理后台-举报 33 + 我的举报 3 + 我的分享 3 = 39）：
+//       胶囊圆角 ≥10、水平内距 10/10（±1.5）、垂直居中（上下差 ≤1.5），识别数恒为 39。
 //
 // 实测基线（2026-12-19）：C59 修复前规范页 4 组件文案字重 400（4 违规）→ 修复后 0。
 // ============================================================================
@@ -47,6 +49,7 @@ let reasonsCount = 0;
 let specBadges = 0;
 let screenPills = 0;
 let screenTexts = 0;
+let statusPills = 0;
 const screensWithPills = new Set();
 const addViolation = (payload, reasons) => {
   if (!reasons.length) return;
@@ -124,6 +127,20 @@ for (const page of pages) {
       screenPills++;
       screensWithPills.add(top.id);
       const reasons = [];
+      // C71：状态药丸（20 高 / 11 字号 / 500 字重）—— 胶囊 + 横 10/10 + 垂直居中
+      const isStatusPill = texts.length === 1 && Math.abs(b.height - 20) <= 0.6 && Math.abs(texts[0].fontSize - 11) <= 0.1;
+      if (isStatusPill) {
+        statusPills++;
+        const st = texts[0];
+        const sb = bb(st);
+        if (!(r === 9999 || r >= 9.5)) reasons.push('状态药丸圆角 ' + r + '（应胶囊 ≥10）');
+        const leftI = Math.round((sb.x - b.x) * 10) / 10;
+        const rightI = Math.round(((b.x + b.width) - (sb.x + sb.width)) * 10) / 10;
+        if (Math.abs(leftI - 10) > 1.5 || Math.abs(rightI - 10) > 1.5) reasons.push('状态药丸水平内距 ' + leftI + '/' + rightI + '（应 10/10）');
+        const topI = Math.round((sb.y - b.y) * 10) / 10;
+        const botI = Math.round(((b.y + b.height) - (sb.y + sb.height)) * 10) / 10;
+        if (Math.abs(topI - botI) > 1.5) reasons.push('状态药丸垂直未居中（上/下 ' + topI + '/' + botI + '）');
+      }
       for (const t of texts) {
         screenTexts++;
         if (!(t.fontWeight >= 500)) reasons.push('文案「' + String(t.characters || '').slice(0, 8) + '」字重 ' + t.fontWeight + '（应 ≥500）');
@@ -136,12 +153,14 @@ for (const page of pages) {
 }
 if (specBadges !== 4) addViolation({ where: '01 规范页 Badge/*' }, ['识别规范组件数 ' + specBadges + ' ≠ 4']);
 if (screenPills < 170) addViolation({ where: '117 屏' }, ['识别屏内软底徽章数 ' + screenPills + ' < 170（检查几何/变量规则是否过期）']);
+if (statusPills !== 39) addViolation({ where: '117 屏' }, ['识别状态药丸数 ' + statusPills + ' ≠ 39（管理后台-举报 33 + 我的举报 3 + 我的分享 3；20 高 / 11 字号 / 500 字重）']);
 
 return {
   pass: violations.length === 0,
   summary: {
     components: specBadges,
     screenPills,
+    statusPills,
     screenTexts,
     screens: screensWithPills.size,
     violations: violations.length,

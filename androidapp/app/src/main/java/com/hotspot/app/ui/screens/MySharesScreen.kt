@@ -31,6 +31,7 @@ import com.hotspot.app.AppContainer
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.ShareListItem
 import com.hotspot.app.ui.components.Badge
+import com.hotspot.app.ui.components.BadgeSize
 import com.hotspot.app.ui.components.BadgeTone
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
@@ -229,12 +230,13 @@ private fun ShareCard(item: ShareListItem, onCopy: () -> Unit, onRevoke: () -> U
         Row(verticalAlignment = Alignment.CenterVertically) {
             Badge(text = shareTypeLabel(item.shareType), tone = BadgeTone.NEUTRAL)
             Spacer(Modifier.padding(horizontal = Spacing.xs))
+            // C71：可用性状态药丸 20 高 / 11 字号 / 横 10（类型标签保持 SM 紧凑档）
             if (item.isRevoked) {
-                Badge(text = "已撤销", tone = BadgeTone.WARNING)
+                Badge(text = "已撤销", tone = BadgeTone.WARNING, size = BadgeSize.STATUS)
             } else if (!item.expiresAt.isNullOrBlank()) {
-                Badge(text = "有效期至 " + formatShareTime(item.expiresAt), tone = BadgeTone.OUTLINE)
+                Badge(text = "有效期至 " + formatShareTime(item.expiresAt), tone = BadgeTone.OUTLINE, size = BadgeSize.STATUS)
             } else {
-                Badge(text = "长期有效", tone = BadgeTone.OUTLINE)
+                Badge(text = "长期有效", tone = BadgeTone.OUTLINE, size = BadgeSize.STATUS)
             }
         }
         Spacer(Modifier.height(Spacing.xs))
