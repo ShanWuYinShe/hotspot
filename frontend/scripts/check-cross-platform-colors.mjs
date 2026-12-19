@@ -969,6 +969,28 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙 TabsPillGroup 计数胶囊 10fp Regular 400', harmonyTabs, '.fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)');
 	mustInclude('鸿蒙 TabsPillGroup 计数胶囊横 8', harmonyTabs, 'left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM');
 	mustExclude('鸿蒙 TabsPillGroup 计数胶囊', harmonyTabs, '.padding({ left: 5, right: 5, top: 1, bottom: 1 })');
+	// C76：页头通知铃铛未读徽标四端对齐（UnreadBadge 20 高 / min 20 / 横 8 / 10px Semibold 600 / 右上外扩 4）
+	const webActionIcon = readFileSync(join(repoRoot, 'frontend/src/components/navigation/ActionIconButton.svelte'), 'utf8');
+	mustInclude('Web ActionIconButton 未读徽标锚点外扩 4', webActionIcon, 'absolute -right-1 -top-1 z-1');
+	mustInclude('Web ActionIconButton 未读徽标复用 UnreadBadge', webActionIcon, '<UnreadBadge count={badge} />');
+	for (const rel of ['frontend/src/components/home/mobile/HomeMobile.svelte', 'frontend/src/components/home/tablet/HomeTablet.svelte', 'frontend/src/components/layout/desktop/DesktopLayout.svelte']) {
+		const src = readFileSync(join(repoRoot, rel), 'utf8');
+		if (!src.includes('badge={unread.notify}')) problems.push(`Web 通知铃铛入口（${rel}）须传 badge={unread.notify} 给 ActionIconButton`);
+	}
+	const androidPageHeader = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/PageHeader.kt'), 'utf8');
+	mustInclude('Android HeaderIconButton 未读徽标复用 UnreadBadge', androidPageHeader, 'UnreadBadge(');
+	mustInclude('Android HeaderIconButton 99+ 截断', androidPageHeader, 'if (badgeCount > 99) "99+" else badgeCount.toString()');
+	mustInclude('Android HeaderIconButton 徽标锚点 TopEnd', androidPageHeader, 'Modifier.align(Alignment.TopEnd)');
+	mustInclude('Android HeaderIconButton 徽标外扩 4', androidPageHeader, 'offset(x = 4.dp, y = (-4).dp)');
+	mustExclude('Android HeaderIconButton', androidPageHeader, 'padding(top = Spacing.xs, end = Spacing.xs)');
+	mustExclude('Android HeaderIconButton', androidPageHeader, 'background(colors.danger, CircleShape)');
+	const androidHome = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/HomeScreen.kt'), 'utf8');
+	mustInclude('Android HomeScreen 通知铃铛传未读数', androidHome, 'badgeCount = unreadTotal');
+	const harmonyHomePage = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/home/pages/HomePage.ets'), 'utf8');
+	mustInclude('鸿蒙 HomePage 通知铃铛徽标复用 SystemBadge', harmonyHomePage, 'SystemBadge({ count: this.unreadCount.total_unread_count })');
+	mustInclude('鸿蒙 HomePage 通知铃铛徽标外扩 4', harmonyHomePage, '.offset({ x: 4, y: -4 })');
+	mustExclude('鸿蒙 HomePage', harmonyHomePage, 'constraintSize({ minWidth: 16, minHeight: 16 })');
+	mustExclude('鸿蒙 HomePage', harmonyHomePage, '.offset({ x: 2, y: -2 })');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
@@ -983,5 +1005,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ 分段控制器几何（轨道选项间距 4 / ✓ 14 / 文字与 ✓ 间距 4：Web TabBar ↔ Android SegmentedTabs ↔ 鸿蒙 TabsPillGroup）+ 筛选 tab 计数胶囊（24×16 / 横 8 / 10px Regular 400 / 行高 16：Web TabBar text ↔ Android NotifyScreen ↔ 鸿蒙 TabsPillGroup text）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ 分段控制器几何（轨道选项间距 4 / ✓ 14 / 文字与 ✓ 间距 4：Web TabBar ↔ Android SegmentedTabs ↔ 鸿蒙 TabsPillGroup）+ 筛选 tab 计数胶囊（24×16 / 横 8 / 10px Regular 400 / 行高 16：Web TabBar text ↔ Android NotifyScreen ↔ 鸿蒙 TabsPillGroup text）+ 页头通知铃铛未读徽标（20 高 / min 20 / 横 8 / 10px Semibold 600 / 右上外扩 4：Web ActionIconButton ↔ Android HeaderIconButton/HomeScreen ↔ 鸿蒙 HomePage/SystemBadge）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

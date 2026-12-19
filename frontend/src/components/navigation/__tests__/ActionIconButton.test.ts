@@ -54,3 +54,22 @@ describe('ActionIconButton', () => {
 		expect(container.querySelector('svg')?.getAttribute('width')).toBe('20');
 	});
 });
+
+// C76：页头/导航图标按钮未读徽标复用 UnreadBadge 并锚定右上外扩 4（对齐 Figma 页头铃铛徽标与端上）。
+describe('ActionIconButton 未读徽标', () => {
+	it('badge>0 时右上角渲染 UnreadBadge（20 高 / 10px Semibold 600），99+ 截断', () => {
+		const { container } = render(ActionIconButton, { props: { icon: ArrowLeft, label: '通知', badge: 120 } });
+		const wrap = container.querySelector('span.absolute') as HTMLElement;
+		expect(wrap.className).toContain('absolute -right-1 -top-1 z-1');
+		const badge = wrap.querySelector('span') as HTMLElement;
+		expect(badge.className).toContain(
+			'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-2 text-xxs font-semibold leading-none tabular-nums'
+		);
+		expect(badge.textContent?.trim()).toBe('99+');
+	});
+
+	it('badge=0 不渲染徽标', () => {
+		const { container } = render(ActionIconButton, { props: { icon: ArrowLeft, label: '通知' } });
+		expect(container.querySelector('span.absolute')).toBeNull();
+	});
+});

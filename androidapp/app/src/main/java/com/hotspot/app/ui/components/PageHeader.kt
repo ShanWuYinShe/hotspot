@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -134,36 +135,39 @@ fun HeaderIconButton(
 ) {
     val colors = HotSpotTheme.colors
     Box(
-        modifier = modifier
-            .size(Dimens.minTouchTarget)
-            .clip(CircleShape)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick,
-            )
-            .hotSpotFocusRing(cornerRadius = 22.dp),
+        modifier = modifier.size(Dimens.minTouchTarget),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
-                .size(Dimens.iconButton),
+                .size(Dimens.minTouchTarget)
+                .clip(CircleShape)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onClick,
+                )
+                .hotSpotFocusRing(cornerRadius = 22.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                modifier = Modifier.size(Dimens.iconMd),
-                tint = colors.textPrimary,
-            )
-        }
-        if (badgeCount > 0) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = Spacing.xs, end = Spacing.xs)
-                    .size(8.dp)
-                    .background(colors.danger, CircleShape),
+                    .size(Dimens.iconButton),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = contentDescription,
+                    modifier = Modifier.size(Dimens.iconMd),
+                    tint = colors.textPrimary,
+                )
+            }
+        }
+        // C76：页头铃铛未读数字徽标对齐 Web ActionIconButton UnreadBadge / Figma 页头 20 高数字徽标（右上角外扩 4）
+        if (badgeCount > 0) {
+            UnreadBadge(
+                text = if (badgeCount > 99) "99+" else badgeCount.toString(),
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp),
             )
         }
     }
