@@ -99,7 +99,8 @@ function checkHarmonySemanticSurfaces(cssThemes, arkPalettes) {
 				['surfaceToggleThumb', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-toggle-thumb (= surface-panel: light surface-primary / dark 90% + 10%)'],
 				['buttonSecondaryBackground', `${p6}ff`, '--cst-surface-primary (次级按钮底 = surface-primary)'],
 				['buttonSecondaryText', `${t6}ff`, '--cst-palette-text (= text-primary)'],
-				['sheetBackground', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-panel (light surface-primary / dark 90% + 10%)']
+				['sheetBackground', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-panel (light surface-primary / dark 90% + 10%)'],
+				['borderStrongColor', tokenModel.themes[theme][mode].semantic['border-strong'], '--cst-border-strong (Web/Figma border-strong)']
 			];
 			for (const [field, exp, desc] of expected) {
 				const actual = ark[field];
@@ -535,6 +536,14 @@ function checkCrossPlatformControlSurfaces() {
 		mustInclude('Web button.svelte danger', dangerMatch[1], 'text-text-on-accent');
 		if (dangerMatch[1].includes('text-white')) problems.push('Web button.svelte danger 不得使用 text-white（须 text-text-on-accent，暗色主题翻转深字）');
 	}
+	const outlineMatch = button.match(/outline:\s*'([^']+)'/);
+	if (!outlineMatch) {
+		problems.push('Web button.svelte 缺少 outline 变体定义');
+	} else {
+		mustInclude('Web button.svelte outline', outlineMatch[1], 'text-text-primary');
+		mustInclude('Web button.svelte outline', outlineMatch[1], 'border-border-default');
+		mustInclude('Web button.svelte outline', outlineMatch[1], 'hover:border-border-strong');
+	}
 	// 鸿蒙
 	const harmonyButton = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemButton.ets'), 'utf8');
 	const bwStart = harmonyButton.indexOf('private getBorderWidth()');
@@ -547,10 +556,26 @@ function checkCrossPlatformControlSurfaces() {
 	if (!bwBlock || !bcBlock || !gwBlock) {
 		problems.push('鸿蒙 SystemButton.ets 缺少 getBorderWidth/getBorderColor/getShadow 方法块');
 	} else {
-		if (!bwBlock.includes("'secondary'") || !bwBlock.includes('BORDER_WIDTH.REGULAR')) problems.push('鸿蒙 SystemButton secondary 缺少 1px 描边（BORDER_WIDTH.REGULAR）');
-		if (!bcBlock.includes("'secondary'") || !bcBlock.includes('p.borderColor')) problems.push('鸿蒙 SystemButton secondary 描边色应为 borderColor（border-default）');
+		if (!bwBlock.includes("'outline'") || !bwBlock.includes("'secondary'") || !bwBlock.includes('BORDER_WIDTH.HAIRLINE')) problems.push('鸿蒙 SystemButton secondary/outline 须为 1px 描边（BORDER_WIDTH.HAIRLINE，对齐 Web 1px / Android 1dp / Figma 1px）');
+		if (bwBlock.includes('BORDER_WIDTH.REGULAR')) problems.push('鸿蒙 SystemButton secondary/outline 不得使用 BORDER_WIDTH.REGULAR（1.5px）');
+		if (!/if \(this\.variant === 'outline' \|\| this\.variant === 'secondary'\)\s*\{\s*return p\.borderColor;\s*\}/.test(bcBlock)) {
+			problems.push('鸿蒙 SystemButton outline/secondary 描边色须为 p.borderColor（border-default，对齐 Web outline/secondary）');
+		}
 		if (!gwBlock.includes("'secondary'") || !gwBlock.includes('p.surfaceShadow')) problems.push('鸿蒙 SystemButton secondary 静态投影应为 surfaceShadow（对齐 Web shadow-raised-sm）');
 	}
+	const hbStart = harmonyButton.indexOf('private getHoverOverlayBackground()');
+	const hbEnd = hbStart >= 0 ? harmonyButton.indexOf('private getHoverBorderColor()', hbStart) : -1;
+	const hbBlock = hbStart >= 0 && hbEnd > hbStart ? harmonyButton.slice(hbStart, hbEnd) : '';
+	if (!hbBlock || !hbBlock.includes("const transparentVariants = ['ghost'];") || hbBlock.includes("'outline'")) {
+		problems.push('鸿蒙 SystemButton outline hover 不得铺 accentMuted 底（Web outline hover 仅描边加深；transparentVariants 仅保留 ghost）');
+	}
+	const hbcStart = harmonyButton.indexOf('private getHoverBorderColor()');
+	const hbcEnd = hbcStart >= 0 ? harmonyButton.indexOf('private isInteractive()', hbcStart) : -1;
+	const hbcBlock = hbcStart >= 0 && hbcEnd > hbcStart ? harmonyButton.slice(hbcStart, hbcEnd) : '';
+	if (!hbcBlock || !hbcBlock.includes('p.floatingBorderColor') || !hbcBlock.includes("'secondary'") || !hbcBlock.includes("'outline'") || !hbcBlock.includes('p.borderStrongColor')) {
+		problems.push('鸿蒙 SystemButton hover 描边须保留 ghost floatingBorderColor，且 secondary/outline 使用 p.borderStrongColor（对齐 Web hover:border-border-strong）');
+	}
+
 	const gtStart = harmonyButton.indexOf('private getTextColor()');
 	const gtEnd = gtStart >= 0 ? harmonyButton.indexOf('private getBorderWidth()', gtStart) : -1;
 	const gtBlock = gtStart >= 0 && gtEnd > gtStart ? harmonyButton.slice(gtStart, gtEnd) : '';
@@ -565,6 +590,10 @@ function checkCrossPlatformControlSurfaces() {
 		}
 		if (gtClean.includes('DesignConstants.COLOR.WHITE')) {
 			problems.push('鸿蒙 SystemButton getTextColor 不得硬编码 DesignConstants.COLOR.WHITE（暗色主题白字压亮 danger 仅 2.10–2.77:1 < 4.5）');
+		}
+		const outlineReturn = gtClean.match(/case 'outline':\s*return\s+([^;]+);/);
+		if (!outlineReturn || outlineReturn[1].trim() !== 'p.textPrimary') {
+			problems.push('鸿蒙 SystemButton outline 文字色须为 p.textPrimary（对齐 Web outline text-text-primary）');
 		}
 	}
 	const chatActions = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/chat/components/ChatActionsSheet.ets'), 'utf8');
@@ -692,6 +721,12 @@ function checkCrossPlatformControlSurfaces() {
 	}
 	mustInclude('鸿蒙 AppThemeTypes.ets', harmonyTypes, 'inputBackgroundDisabled: string;');
 	mustInclude('鸿蒙 AppThemeManager.ets', harmonyManager, 'inputBackgroundDisabled: colors.inputBackgroundDisabled,');
+	mustInclude('鸿蒙 ColorConfig', harmonyTheme, 'borderStrongColor: string;');
+	if ((harmonyTheme.match(/^\s*borderStrongColor: '#[0-9A-Fa-f]{6,8}',/gm) || []).length < 6) {
+		problems.push('鸿蒙 ThemeConstants.ets 须为 6 套色板配置 borderStrongColor（= --cst-border-strong）');
+	}
+	mustInclude('鸿蒙 AppThemeTypes.ets', harmonyTypes, 'borderStrongColor: string;');
+	mustInclude('鸿蒙 AppThemeManager.ets', harmonyManager, 'borderStrongColor: colors.borderStrongColor,');
 	const androidInput = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/SystemInput.kt'), 'utf8');
 	mustInclude('Android SystemInput.kt 禁用态底', androidInput, '.background(if (enabled) colors.fieldBg else colors.fieldBgDisabled, shape)');
 	mustInclude('Android SystemInput.kt 禁用态边', androidInput, '!enabled -> colors.borderSubtle');
@@ -713,5 +748,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 11} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字三端 + Android/Figma canonical）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

@@ -14,7 +14,7 @@ import { LucideIcon } from './LucideIcon';
  * 变体（variant）：
  * - primary：品牌色填充 + 白字 + 品牌阴影（对齐前端 .brand + --text-on-accent + --shadow-brand-btn）
  * - secondary：surface-primary 面 + 1px border-default 描边 + 主文字色（对齐前端 ui/button secondary 与 Android SystemButton）
- * - outline：透明底 + 品牌色描边 + 品牌色文字
+ * - outline：透明底 + 1px 中性描边 + 主文字色（对齐前端 outline：border-default / text-primary / hover border-strong，C56）
  * - ghost：透明底 + 主文字色（对齐前端 ghost）
  * - danger：错误色填充 + on-accent 字（随明暗翻转；删除/危险操作）
  *
@@ -126,7 +126,7 @@ export struct SystemButton {
       case 'secondary':
         return p.buttonSecondaryText;
       case 'outline':
-        return p.accentBackground;
+        return p.textPrimary;
       case 'ghost':
         return p.textPrimary;
       case 'surface':
@@ -145,16 +145,13 @@ export struct SystemButton {
       // r3：次级软填按钮无描边（fe 冻结按钮契约）
       return 0;
     }
-    // outline 与 secondary（Web/Android 次级按钮 1px border-default）均带描边
-    return this.variant === 'outline' || this.variant === 'secondary' ? DesignConstants.BORDER_WIDTH.REGULAR : 0;
+    // outline 与 secondary（Web 1px border / Android 1dp / Figma 1px INSIDE / 鸿蒙 getSecondaryButtonStyle 1）均带 1vp 描边，C56
+    return this.variant === 'outline' || this.variant === 'secondary' ? DesignConstants.BORDER_WIDTH.HAIRLINE : 0;
   }
 
   private getBorderColor(): ResourceColor {
     const p = this.getPalette();
-    if (this.variant === 'outline') {
-      return p.accentBackground;
-    }
-    if (this.variant === 'secondary') {
+    if (this.variant === 'outline' || this.variant === 'secondary') {
       return p.borderColor;
     }
     if (this.variant === 'surface') {
@@ -199,10 +196,10 @@ export struct SystemButton {
     return none;
   }
 
-  /** hover 背景/边框（键鼠）：透明变体（ghost/outline）hover = accentMuted 淡填充 + 边框提亮 */
+  /** hover 背景（键鼠）：ghost hover = accentMuted 淡填充；outline/secondary hover 不铺底色，仅描边加深（见 getHoverBorderColor，C56） */
   private getHoverOverlayBackground(): ResourceColor {
     const p = this.getPalette();
-    const transparentVariants = ['ghost', 'outline'];
+    const transparentVariants = ['ghost'];
     const softVariants = ['surface', 'surface-accent', 'surface-danger'];
     if (this.isHovered && this.isInteractive()) {
       if (transparentVariants.indexOf(this.variant) >= 0) {
@@ -217,8 +214,14 @@ export struct SystemButton {
 
   private getHoverBorderColor(): ResourceColor {
     const p = this.getPalette();
-    if (this.isHovered && this.isInteractive() && this.variant === 'ghost') {
-      return p.floatingBorderColor;
+    if (this.isHovered && this.isInteractive()) {
+      if (this.variant === 'ghost') {
+        return p.floatingBorderColor;
+      }
+      // secondary / outline：hover 描边加深到 border-strong（对齐 Web hover:border-border-strong，C56）
+      if (this.variant === 'secondary' || this.variant === 'outline') {
+        return p.borderStrongColor;
+      }
     }
     return this.getBorderColor();
   }
