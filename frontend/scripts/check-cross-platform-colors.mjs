@@ -908,6 +908,18 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙 MySharesPage 状态药丸高 20', harmonyShares, '.height(DesignConstants.SPACING.LG2)');
 	mustInclude('鸿蒙 MySharesPage 状态药丸 11 字号', harmonyShares, '.fontSize(DesignConstants.FONT.SIZE.XS)');
 	mustInclude('鸿蒙 MySharesPage 状态药丸横 10', harmonyShares, 'left: DesignConstants.SPACING.MD2,');
+	// C72：列表骨架 ListSkeleton 几何同源（条间距 8 / 次条宽 35%）
+	const webSkeletonList = readFileSync(join(repoRoot, 'frontend/src/components/data-display/SkeletonList.svelte'), 'utf8');
+	mustInclude('Web SkeletonList 文本列条间距 8', webSkeletonList, 'flex min-w-0 flex-1 flex-col gap-2');
+	mustInclude('Web SkeletonList 主条 14·55%', webSkeletonList, 'style="height: 0.875rem; width: 55%;"');
+	mustInclude('Web SkeletonList 次条 11·35%', webSkeletonList, 'style="height: 0.6875rem; width: 35%;"');
+	const harmonyListSkeleton = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/states/ListSkeleton.ets'), 'utf8');
+	if ((harmonyListSkeleton.match(/Column\(\{ space: DesignConstants\.SPACING\.SM \}\)/g) || []).length < 2) {
+		problems.push('鸿蒙 ListSkeleton 文本列条间距 8 缺少第二个 Column({ space: SPACING.SM })（内列原为 XS 4）');
+	}
+	mustExclude('鸿蒙 ListSkeleton', harmonyListSkeleton, 'Column({ space: DesignConstants.SPACING.XS })');
+	mustInclude('鸿蒙 ListSkeleton 次条宽 35%', harmonyListSkeleton, "blockWidth: '35%'");
+	mustExclude('鸿蒙 ListSkeleton', harmonyListSkeleton, "blockWidth: '34%'");
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
@@ -922,5 +934,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

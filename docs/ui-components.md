@@ -58,7 +58,7 @@
 | `overlays/SheetShell`、`ui/dialog`、`ui/popover`、`ui/dropdown-menu` | 弹层体系。`Dialog.Content` 提供 `floating`（浮层卡片式底部 sheet：inset-x-4/bottom-4/max-w-md/rounded-xl/shadow-modal 唯一实现）；调用方只传内距 `p-4|p-5`，不得再自拼定位/圆角/阴影；标准 bottom sheet 仍为 `rounded-t-sheet`(28) 贴底全宽 |
 | `overlays/MenuPanel` | 弹出菜单面板唯一实现（标题 + 选项行 + 可选底部动作；容器走 `ui/popover` Content）。已有：地图源菜单、地图筛选菜单。新菜单只传数据，不复制行结构 |
 | `data-display/EmptyState` / `InlineLoading` / `LoadError` / `ListEnd`、`overlays/ToastViewport`、`shared/ConnectionBanner` | 状态反馈。Toast 可带**一个**可选行动入口（`showToast(message, kind, { label, onAction })`，如分享成功后「管理分享」），点按即执行并关闭 toast；禁止在一张 toast 里堆多个按钮。`EmptyState` 可选 `spotlight`：超大空态的信标装饰层（光晕 + 双环 + 四向星点，纯 token、无动画、`aria-hidden`）；小面板空态不得开启。`LoadError` 为独立失败态（C64）：64 r20 `bg-danger-bg` 砖 + 32 `TriangleAlert` `text-text-status-danger-on-soft` 1.5（淡底 on-soft 档）+ 标题「加载失败」12 medium + 12 描述 + `secondary sm` 重试（仅 `onRetry` 时显示），禁止回退 `EmptyState` bare。`ListEnd` 收尾提示（C65）：11px/15 行高 Regular `text-text-secondary` 居中 + 上下留白 16（Web `py-4 text-xs` 总高 47，禁止旧 `py-6`；Figma `List End` 240×47 + 17 屏节点；Android/鸿蒙已 canonical）。`InlineLoading` 分页行内档（C66）：`inline` 横向 16 环 + 11 文案 + gap 8 + 上下 16（总高 48，`flex-row items-center justify-center gap-2 py-4` + `spinner size-4` + `text-xs text-text-secondary`）；仅 4 处分页调用启用。默认页面级档（C67）：24 环（`spinner size-6`）+ 11 文案（`text-xs`）+ gap 12 + `py-20`（Web 平台呼吸；Android `LoadingState` / 鸿蒙 `SystemLoadingView` 为 24 环 + 11 文 + gap 12 + 上下 32）；`compact` 弹层档（20 环 + `py-6`，1 处）保留 |
-| `data-display/Skeleton` / `SkeletonList` / `SkeletonFeed` | 列表/信息流**首屏骨架屏**。`Skeleton` 基础占位块（`aria-hidden`）；`SkeletonList` 行式（前导圆 36/40/44/48 + 两行文本条，`role=status + aria-busy`，ListContainer 内自动补 listitem）；`SkeletonFeed` 卡式（同步整卡图片卡：图片块 + 底部文本条，与真实卡同比例/同文字位置，保证零位移；另有 `card`/`portrait` 形态）。几何对齐鸿蒙 `Skeleton`/`SkeletonShimmer`，动效 `--cst-motion-skeleton`(1500ms)，reduced-motion 停用 |
+| `data-display/Skeleton` / `SkeletonList` / `SkeletonFeed` | 列表/信息流**首屏骨架屏**。`Skeleton` 基础占位块（`aria-hidden`）；`SkeletonList` 行式（前导圆 36/40/44/48 + 两行文本条，`role=status + aria-busy`，ListContainer 内自动补 listitem）；`SkeletonFeed` 卡式（同步整卡图片卡：图片块 + 底部文本条，与真实卡同比例/同文字位置，保证零位移；另有 `card`/`portrait` 形态）。几何对齐鸿蒙 `Skeleton`/`SkeletonShimmer`，动效 `--cst-motion-skeleton`(1500ms)，reduced-motion 停用。**列表骨架几何口径（C72）**：条间距 8（`gap-2`）、主条 14·55% + 次条 11·35%、圆角 12、前导圆 36/40/44/48 默认 40；鸿蒙 `ListSkeleton` 已对齐（条间距 4→8 / 次条 34%→35%） |
 | `shared/Avatar` | 头像（尺寸/形状/状态点/环）。图片经 `lib/images.ts` avatar 档、渐显；**占位层始终渲染**（有 name 首字母 / 无 name UserRound，`aria-hidden`）+ 图片 absolute 覆盖渐显、失败保留占位不闪烁；占位字用 text-primary（accent-bg 上 3 主题×亮暗 ≥4.5） |
 | `.media-placeholder`（utilities） | **媒体占位统一底层**：主题 accent 渐变/图标占位，图片渐显覆盖、失败保留；用于群封面/通知·搜索·rail·主页瞬间缩略图/详情封面与九宫格/群 hero；有 Skeleton 的列表不叠加（design-system §21.13 第 6 条） |
 | `lib/search-url.ts` | **搜索 URL 状态契约**：`?query=&tab=&tag=` 解析/序列化；`people/posts` 为内部 Tab（兼容 `users/moments` 别名）、非法 tab→all、空 query 清空全部参数；replaceState 同步（不增历史）、popstate 恢复。路由契约见 `hotspot-frontend-routing` skill |
@@ -247,7 +247,7 @@
 
 **原则：一种语义（搜索/单行/多行/下拉/复选/文件/Tab/按钮/卡片/列表行/空态…）在全部页面只允许一种实现路径**。同类型组件在所有地方的视觉（几何/字号/圆角/状态）与行为（交互/可访问性）必须一致；上下文差异只能通过原语的**登记变体**（如 Input `density`、Select `field|ghost`）表达，**禁止页内近似实现**（手写 input/select/textarea/checkbox、复制粘贴的卡片样式、自绘 Tab、给原语传几何覆盖类）。
 
-已强制覆盖的原语族（源码级检查器 `scripts/check-component-consistency.mjs` + 28 条规则）：
+已强制覆盖的原语族（源码级检查器 `scripts/check-component-consistency.mjs` + 29 条规则）：
 
 | 规则 | 强制内容 |
 |---|---|
@@ -279,6 +279,7 @@
 | `input-field-geometry` | Input 族内距/字号对齐端上 SystemInput（C69）：`Input.svelte` 与 `Select.svelte` 的 `shellPadding` 默认必须含 `: 'px-3 py-2.5'`（43 高 / 横 12），禁止旧 `'px-4 py-2.5'`；`Textarea.svelte` 壳必须含 `rounded-md input-surface px-3 py-1.5`（横 12 纵 6），禁止旧 `px-3.5 py-3`；`SearchInput.svelte` 必须保留 `rounded-full input-surface px-3.5 py-2`（胶囊横 14） |
 | `toggle-thumb-geometry` | Toggle 滑块内距对齐鸿蒙 SystemToggle（C70）：`Toggle.svelte` 必须含 `const thumbOffset = $derived(compact ? 23 : 25);` 与 `left:{on ? thumbOffset / 16 : 0.1875}rem`（边距 3 对称），禁止旧 `0.125}rem`（off 2px）与 `compact ? 22 : 23`（on 右距 5/4） |
 | `badge-status-geometry` | Badge 尺寸档/状态药丸防漂移（C71）：`Badge.svelte` 源码必须保留 `status: 'h-5 px-2.5 text-xs'`（20 高 / 横 10 / 11 字号）、`sm: 'h-5 px-2 text-xxs'`、`md: 'h-6 px-2.5 text-xs'`、`author: 'h-4 px-1 rounded-[4px] text-xxs'`；标记层必须含 `whitespace-nowrap rounded-full font-medium` 与 `leading-none`；禁止 `status: 'h-5 px-2 text-xxs'`（回退 sm 档） |
+| `skeleton-list-geometry` | 列表骨架 SkeletonList 几何同源（C72）：源码必须含 `leading?: 36 | 40 | 44 | 48` 与 `leading = 40`；标记层必须含 `flex min-w-0 flex-1 flex-col gap-2`（条间距 8）、`style="height: 0.875rem; width: 55%;"`（主条 14·55%）、`style="height: 0.6875rem; width: 35%;"`（次条 11·35%）、`rounded-sm`（圆角 12）；禁止 `gap-1`（条间距回退 4） |
 
 - **执行**：`bun run check:ui-consistency`（已挂入 `bun run check`，CI frontend job 漂移即拦截）。
 - **例外**：只能登记 `frontend/scripts/ui-consistency-allowlist.json`（`rule + file + reason`），并在 `docs/frontend-ui-audit.md` 记录理由；禁止用 ignore 注释绕过。
