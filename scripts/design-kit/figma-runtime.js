@@ -3256,11 +3256,11 @@ async function buildMotionSection(page, startY) {
       code: 'translateX(22px) · overshoot bounce',
       desc: '开关激活时滑块横移并在泊位产生微弹回弹；背景底色同时由中性灰向 accent 品牌色平滑过渡。',
       renderMini: async function(p, bx, by) {
-        simpleRect(p, bx + 36, by + 18, 52, 32, 'surface-subtle', 16, 'border-default');
-        var thumb1 = figma.createEllipse(); p.appendChild(thumb1); thumb1.x = bx + 40; thumb1.y = by + 22; thumb1.resize(24, 24); thumb1.fills = [solidPaint('surface-primary', 1)];
+        simpleRect(p, bx + 36, by + 18, 52, 32, 'surface-toggle-off', 16, 'border-default');
+        var thumb1 = figma.createEllipse(); p.appendChild(thumb1); thumb1.x = bx + 40; thumb1.y = by + 22; thumb1.resize(24, 24); thumb1.fills = [solidPaint('surface-toggle-thumb', 1)];
         await addText(p, { x: bx + 116, y: by + 24, w: 30, h: 20, text: '→', size: 16, weight: 700, align: 'center', color: 'text-secondary' });
         simpleRect(p, bx + 176, by + 18, 52, 32, 'accent-default', 16);
-        var thumb2 = figma.createEllipse(); p.appendChild(thumb2); thumb2.x = bx + 200; thumb2.y = by + 22; thumb2.resize(24, 24); thumb2.fills = [solidPaint('surface-primary', 1)];
+        var thumb2 = figma.createEllipse(); p.appendChild(thumb2); thumb2.x = bx + 200; thumb2.y = by + 22; thumb2.resize(24, 24); thumb2.fills = [solidPaint('surface-toggle-thumb', 1)];
       }
     },
     {

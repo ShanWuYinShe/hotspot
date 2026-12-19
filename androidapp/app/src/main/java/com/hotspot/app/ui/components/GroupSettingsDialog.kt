@@ -15,7 +15,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +28,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.hotspot.app.data.model.GroupSettings
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
+import com.hotspot.app.ui.theme.hotSpotSwitchColors
 
 /** 群设置（owner/admin）：搜索可见性、成员可搜索、入群审批、人数上限、加入方式与群密码。 */
 @Composable
@@ -242,10 +242,7 @@ private fun SettingSwitchRow(
             checked = checked,
             onCheckedChange = onChange,
             enabled = enabled,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = colors.textOnAccent,
-                checkedTrackColor = colors.accent,
-            ),
+            colors = hotSpotSwitchColors(),
         )
     }
 }
