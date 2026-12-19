@@ -44,6 +44,7 @@
 | 行内加载 / 到底提示 | `LoadingMoreIndicator`：16 环 + 11 文，上下 16；`ListEnd`：11 / 行高 15 次要色，上下 16 | Android `InlineLoading` / `ListEnd` | `EmptyState.ets`、`ListEnd.ets` |
 | 列表骨架 `ListSkeleton` | 行内上下 12 / 前导圆 40（`AVATAR_SIZE.SMALL`）/ 主条 14·55% + 次条 11·35% / 条间距 8（`SPACING.SM`）/ 圆角 12（`RADIUS.SM`） | Web `SkeletonList` canonical；C72 修内列条间距 XS 4→SM 8、次条 34%→35%；行间（外层 8 + 行内 24 = 32）与 Web 相邻行 24 登记平台差异 | `ListSkeleton.ets` |
 | 状态药丸（举报 / 分享） | 20 高 / 11fp Medium / 横 10 / 全胶囊 / 水平垂直居中（`Row` height `SPACING.LG2` + `FONT.SIZE.XS` + `padding MD2` + `RADIUS.FULL`） | Android `BadgeSize.STATUS(20, md2, xs)`、Web `Badge size="status"`、Figma 39 状态药丸一致（C71：`MyReportsPage` 已 canonical，`MySharesPage` 由 10fp/6px 改对齐） | `MyReportsPage.ets`、`MySharesPage.ets` |
+| 未读数字徽章 `SystemBadge` | 20 高 / min 20（`LAYOUT.UNREAD_BADGE_SIZE`）/ 横 8（`SPACING.SM`）/ 10fp Semibold 600 / 胶囊 / 居中；`MessagePage` 会话行 10fp（`XS2`） | Web `shared/UnreadBadge` canonical；C73：`SystemBadge` 由 10fp Medium 500 / 横 6 / ≈12 高改对齐，`MessagePage` 11→10fp；Android 新增 `UnreadBadge`；Figma 79 未读数字徽章 400→600 | `SystemBadge.ets`、`MessagePage.ets` |
 | 头像首字母占位 `SystemAvatar` | accent 软底 + `textAccentOnSoft` 字，字号 `max(14, 尺寸 × 0.42)` semibold | 字号与字重跟 Android；无 name 时保留人形图标（Android 显示「?」），人形图标语义更清楚 | `SystemAvatar.ets` |
 
 设计稿侧尚未同步的既有不一致（不在本表范围，另立事项）：页头 20px 标题的 Medium 与 Regular 混用；首字母头像占位的字号与字重不统一。

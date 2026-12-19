@@ -3,6 +3,7 @@ package com.hotspot.app.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -68,6 +69,39 @@ fun Badge(
                 fontWeight = FontWeight.Medium,
             ),
             color = foreground,
+            maxLines = 1,
+        )
+    }
+}
+
+/**
+ * 未读数字徽章（C73）：对齐 Web shared/UnreadBadge（h-5 min-w-5 px-2 text-xxs font-semibold leading-none tabular-nums）
+ * 与鸿蒙 SystemBadge：20 高 / min 20 / 横 8 / 10sp Semibold 600 / 胶囊 / 水平垂直居中 / tabular-nums。
+ */
+@Composable
+fun UnreadBadge(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = HotSpotTheme.colors
+    val shape = RoundedCornerShape(percent = 50)
+    Box(
+        modifier = modifier
+            .height(20.dp)
+            .defaultMinSize(minWidth = 20.dp)
+            .background(colors.accent, shape)
+            .padding(horizontal = Spacing.sm),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = TextStyle(
+                fontSize = com.hotspot.app.ui.theme.Tokens.FontSize.xxs.sp,
+                lineHeight = com.hotspot.app.ui.theme.Tokens.FontSize.xxs.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFeatureSettings = "tnum",
+            ),
+            color = colors.textOnAccent,
             maxLines = 1,
         )
     }

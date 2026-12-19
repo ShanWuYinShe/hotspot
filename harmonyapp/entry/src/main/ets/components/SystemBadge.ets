@@ -31,18 +31,25 @@ export struct SystemBadge {
 
   build() {
     if (this.count > 0) {
-      // 对齐前端徽标契约（22cbd552）：紧凑徽标 h-5 px-2 text-xxs + leading-none，
-      // 行高锁字号防文字下沉，minFontScale 保数字溢出可读
-      Text(this.getDisplayText())
-        .fontSize(DesignConstants.FONT.SIZE.XS2)
-        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
-        .fontColor(this.getPalette().accentText)
-        .backgroundColor(this.getPalette().accentBackground)
-        .borderRadius(DesignConstants.RADIUS.FULL)
-        .padding({ left: DesignConstants.SPACING.SM2, right: DesignConstants.SPACING.SM2, top: 1, bottom: 1 })
-        .lineHeight(DesignConstants.FONT.SIZE.XS2) // leading-none：行高锁字号
-        .minFontScale(0.8)
-        .maxLines(1)
+      // C73：对齐 Web shared/UnreadBadge（h-5 min-w-5 px-2 text-xxs font-semibold leading-none tabular-nums）——
+      // 20 高 / min 20（UNREAD_BADGE_SIZE）/ 横 8 / 10fp Semibold 600 / 胶囊 / 居中；
+      // 原 10fp Medium / 横 SM2 6 / 上下 1（≈12 高）已修。
+      Row() {
+        Text(this.getDisplayText())
+          .fontSize(DesignConstants.FONT.SIZE.XS2)
+          .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+          .fontColor(this.getPalette().accentText)
+          .lineHeight(DesignConstants.FONT.SIZE.XS2) // leading-none：行高锁字号
+          .minFontScale(0.8)
+          .maxLines(1)
+      }
+      .constraintSize({ minWidth: DesignConstants.LAYOUT.UNREAD_BADGE_SIZE })
+      .height(DesignConstants.LAYOUT.UNREAD_BADGE_SIZE)
+      .padding({ left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM })
+      .borderRadius(DesignConstants.RADIUS.FULL)
+      .backgroundColor(this.getPalette().accentBackground)
+      .justifyContent(FlexAlign.Center)
+      .alignItems(VerticalAlign.Center)
     } else if (this.dotOnly) {
       Row()
         .width(DesignConstants.SPACING.SM)

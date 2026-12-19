@@ -55,9 +55,7 @@ import com.hotspot.app.data.model.PrivateChatItem
 import com.hotspot.app.data.model.UserItem
 import com.hotspot.app.data.realtime.RealtimeProtocol
 import com.hotspot.app.ui.components.Avatar
-import com.hotspot.app.ui.components.Badge
-import com.hotspot.app.ui.components.BadgeSize
-import com.hotspot.app.ui.components.BadgeTone
+import com.hotspot.app.ui.components.UnreadBadge
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.components.EmptyState
@@ -522,11 +520,8 @@ private fun ConversationRow(
                 )
                 if (entry.unread > 0) {
                     Spacer(Modifier.width(Spacing.sm))
-                    Badge(
-                        text = if (entry.unread > 99) "99+" else entry.unread.toString(),
-                        tone = BadgeTone.SOLID,
-                        size = BadgeSize.SM,
-                    )
+                    // C73：未读数字徽章 20 高 / min 20 / 横 8 / 10sp Semibold 600（对齐 Web UnreadBadge）
+                    UnreadBadge(text = if (entry.unread > 99) "99+" else entry.unread.toString())
                 }
             }
         }
