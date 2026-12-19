@@ -63,7 +63,7 @@
 			description="带图瞬间会展示在这里；文字瞬间暂不计入画廊。"
 		>
 			{#snippet icon()}
-				<ImageIcon class="size-7" strokeWidth={1.5} />
+				<ImageIcon class="size-8" strokeWidth={1.5} />
 			{/snippet}
 		</EmptyState>
 	{/if}

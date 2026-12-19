@@ -274,7 +274,7 @@
 					class="py-10"
 				>
 					{#snippet icon()}
-						<MapPin class="size-6" strokeWidth={1.5} />
+						<MapPin class="size-8" strokeWidth={1.5} />
 					{/snippet}
 				</EmptyState>
 			</div>

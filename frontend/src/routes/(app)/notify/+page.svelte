@@ -189,7 +189,7 @@
 			{:else}
 				<EmptyState pageCentered spotlight iconTone="accent" title={q ? '没有匹配的公告' : '暂无平台公告'} description={q ? '换个公告标题/内容关键词试试，或清空搜索词。' : '平台更新与规则调整会在这里发布。'}>
 					{#snippet icon()}
-						<Bell class="size-7" strokeWidth={1.5} aria-hidden="true" />
+						<Bell class="size-8" strokeWidth={1.5} aria-hidden="true" />
 					{/snippet}
 				</EmptyState>
 			{/if}
@@ -293,7 +293,7 @@
 								: '换个分类看看，或去附近逛逛。'}
 				>
 					{#snippet icon()}
-						<Bell class="size-7" strokeWidth={1.5} aria-hidden="true" />
+						<Bell class="size-8" strokeWidth={1.5} aria-hidden="true" />
 					{/snippet}
 				</EmptyState>
 			{/if}

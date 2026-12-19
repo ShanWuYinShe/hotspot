@@ -90,7 +90,7 @@
 
 {#if !canRead}
 	<EmptyState pageCentered title="无访问权限" description="需要 admin.stats.read 权限" iconTone="accent">
-		{#snippet icon()}<Activity class="size-7" strokeWidth={1.5} />{/snippet}
+		{#snippet icon()}<Activity class="size-8" strokeWidth={1.5} />{/snippet}
 	</EmptyState>
 {:else}
 	<div class="flex w-full flex-col gap-6">

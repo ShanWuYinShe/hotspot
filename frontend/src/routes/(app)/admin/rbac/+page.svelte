@@ -244,7 +244,7 @@
 
 {#if !canManage}
 	<EmptyState pageCentered title="无访问权限" description="需要 admin.rbac.manage 权限" iconTone="accent">
-		{#snippet icon()}<KeyRound class="size-7" strokeWidth={1.5} />{/snippet}
+		{#snippet icon()}<KeyRound class="size-8" strokeWidth={1.5} />{/snippet}
 	</EmptyState>
 {:else}
 	<div class="flex w-full flex-col gap-6">
@@ -268,7 +268,7 @@
 				<LoadError message={rolesError} onRetry={() => void loadRoles()} />
 			{:else if roles.length === 0}
 				<EmptyState title="还没有角色" description="创建第一个角色并分配权限，再把角色授予平台管理员。" iconTone="neutral">
-					{#snippet icon()}<KeyRound class="size-7" strokeWidth={1.5} />{/snippet}
+					{#snippet icon()}<KeyRound class="size-8" strokeWidth={1.5} />{/snippet}
 				</EmptyState>
 			{:else}
 				<div class={TABLE_WRAP} use:scrollFade>

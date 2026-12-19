@@ -315,7 +315,7 @@
 				: '在动态、评论或聊天中遇到违规内容时，可通过「举报」提交，处理结果会在这里同步。'}
 		>
 			{#snippet icon()}
-				<ShieldCheck class="size-7" strokeWidth={1.5} />
+				<ShieldCheck class="size-8" strokeWidth={1.5} />
 			{/snippet}
 		</EmptyState>
 	{:else}

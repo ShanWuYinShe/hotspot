@@ -109,7 +109,7 @@ import NeedsAuthNotice from '@/components/auth/NeedsAuthNotice.svelte';
 			description={searchQuery ? '换个关键词试试，或发起一个新会话。' : '和附近的人打个招呼，会话就会出现在这里。'}
 		>
 			{#snippet icon()}
-				<MessageSquareDashed class="size-6" strokeWidth={1.5} aria-hidden="true" />
+				<MessageSquareDashed class="size-8" strokeWidth={1.5} aria-hidden="true" />
 			{/snippet}
 		</EmptyState>
 	</div>

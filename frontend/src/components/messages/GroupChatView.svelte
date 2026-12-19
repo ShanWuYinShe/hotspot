@@ -404,7 +404,7 @@
 					: '加入群组后即可查看和参与群聊。'}
 			>
 				{#snippet icon()}
-					<Users class="size-7" strokeWidth={1.75} />
+					<Users class="size-8" strokeWidth={1.5} />
 				{/snippet}
 				{#snippet action()}
 					<div class="flex flex-col items-center gap-2">

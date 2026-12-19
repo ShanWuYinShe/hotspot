@@ -216,7 +216,7 @@
 				: '换个类型看看，或回到全部。'}
 		>
 			{#snippet icon()}
-				<Share2 class="size-7" strokeWidth={1.5} />
+				<Share2 class="size-8" strokeWidth={1.5} />
 			{/snippet}
 		</EmptyState>
 	{:else if filteredItems.length === 0}
@@ -228,7 +228,7 @@
 			description="只搜索已加载的分享记录，换个关键词试试。"
 		>
 			{#snippet icon()}
-				<Share2 class="size-7" strokeWidth={1.5} />
+				<Share2 class="size-8" strokeWidth={1.5} />
 			{/snippet}
 		</EmptyState>
 	{:else}

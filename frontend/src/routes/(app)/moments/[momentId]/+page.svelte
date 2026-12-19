@@ -171,7 +171,7 @@
 				description="这条动态可能已被删除，或你没有查看权限。"
 			>
 				{#snippet icon()}
-					<EyeOff class="size-7" strokeWidth={1.5} />
+					<EyeOff class="size-8" strokeWidth={1.5} />
 				{/snippet}
 				{#snippet action()}
 					<Button variant="soft" size="md" class="mt-1" onclick={() => smartBack()}>返回上一页</Button>

@@ -171,7 +171,7 @@
 				class="py-2"
 			>
 				{#snippet icon()}
-					<Clock class="size-5" strokeWidth={1.5} />
+					<Clock class="size-8" strokeWidth={1.5} />
 				{/snippet}
 			</EmptyState>
 		{/if}

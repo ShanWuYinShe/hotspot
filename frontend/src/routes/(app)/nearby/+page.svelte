@@ -188,7 +188,7 @@
 				description="去发布第一条瞬间，或换个位置看看。"
 			>
 				{#snippet icon()}
-					<MapPin class="size-7" strokeWidth={1.5} />
+					<MapPin class="size-8" strokeWidth={1.5} />
 				{/snippet}
 			</EmptyState>
 		{:else}
