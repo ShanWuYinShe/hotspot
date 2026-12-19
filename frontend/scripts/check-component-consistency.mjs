@@ -49,7 +49,8 @@ const RULES = {
 	'empty-state-icon-size': 'EmptyState 自定义图标：非 bare 32px（size-8）/ bare 24px（size-6），与默认 Inbox/鸿蒙 ICON_SIZE_MD=24 对齐',
 	'empty-state-icon-tone': 'EmptyState bare 自定义图标必须 text-text-secondary + opacity-50（对齐鸿蒙 textSecondary / OPACITY.MUTED=0.5）',
 	'empty-state-spacing': 'EmptyState 非 bare 纵向节奏：砖→标题 12 / 标题→描述 4 / 描述→extra 12 / 底部 action 16；bare 保留 gap-3',
-	'load-error-state': 'LoadError 必须独立对齐 ErrorState（64px 危险软底砖 + 32px 警示图标 + 标题/描述/重试），禁止回退 EmptyState bare'
+	'load-error-state': 'LoadError 必须独立对齐 ErrorState（64px 危险软底砖 + 32px 警示图标 + 标题/描述/重试），禁止回退 EmptyState bare',
+	'list-end-spacing': 'ListEnd 收尾提示：11px text-xs + text-secondary 居中，上下留白 16（py-4），禁止旧 py-6（上下 24）'
 };
 
 function loadAllowlist() {
@@ -423,6 +424,26 @@ for (const abs of files) {
 						);
 					}
 				}
+			}
+		}
+
+		// R21 ListEnd 收尾提示：11px/15 行高 text-xs + text-secondary 水平居中，上下留白 16（py-4），禁止旧 py-6（上下 24）留白（C65）
+		if (file === 'src/components/data-display/ListEnd.svelte' && !isAllowed('list-end-spacing', file)) {
+			const requiredInSource = [['没有更多了', '需默认文案「没有更多了」']];
+			const requiredInMarkup = [
+				['py-4', '需上下留白 16（py-4，对齐 Android/鸿蒙 ListEnd 上下 16）'],
+				['text-center', '需水平居中（text-center）'],
+				['text-xs', '需 11px 辅助字号（text-xs）'],
+				['text-text-secondary', '需次要文字色 text-text-secondary']
+			];
+			for (const [needle, msg] of requiredInSource) {
+				if (!text.includes(needle)) report('list-end-spacing', file, 1, msg);
+			}
+			for (const [needle, msg] of requiredInMarkup) {
+				if (!markup.includes(needle)) report('list-end-spacing', file, 1, msg);
+			}
+			if (/\bpy-6\b/.test(markup)) {
+				report('list-end-spacing', file, lineOf(markup, Math.max(0, markup.indexOf('py-6'))), '禁止保留旧 py-6（上下 24）留白，对齐 Android/鸿蒙 上下 16');
 			}
 		}
 
