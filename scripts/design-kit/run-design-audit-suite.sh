@@ -2,7 +2,7 @@
 # ============================================================================
 # run-design-audit-suite.sh —— 设计稿门禁一键复跑（只读）
 #
-# 依次跑三十七条只读门禁并汇总结果；远程写通道按会话限次，脚本会先建新会话。
+# 依次跑三十八条只读门禁并汇总结果；远程写通道按会话限次，脚本会先建新会话。
 # 用法：bash scripts/design-kit/run-design-audit-suite.sh <fileKey>
 # 对照基线见 docs/figma-design-audit.md 「八、回归基线」。
 # ============================================================================
@@ -10,7 +10,7 @@ set -u
 KEY="${1:-}"
 if [ -z "$KEY" ]; then echo "用法: $0 <fileKey>"; exit 1; fi
 FMC="${FIGMA_MCP_BIN:-$HOME/.agents/bin/figma-mcp}"
-DESC='对 HotSpot 设计稿跑三十七条一致性/几何/文案/对比度/变量/控件门禁做回归复核（徽章压字、胶囊压正文、设计一致性、图层遮挡、压图实底贴合、QA 残留文案、列表孤立头像行、裁切文本残片、输入栏空白头像、文本墨迹重叠、文本墨迹紧贴、角标胶囊压字、吸底输入栏越界内容、accent 淡底 on-soft 合成底对比度、status 淡底 on-soft 合成底对比度、屏顶文字被后绘圆角实底贴靠覆盖、text-secondary 半透明信息文字对比度、同排标签/内联文字垂直基线、Figma 颜色变量与代码 token 全量一致性、纯色画笔未绑定变量、设置页主题预览胶囊口径、弹层/次级按钮/Toast/Dock 表面绑定、输入框四态表面/描边绑定、按钮族（primary/secondary/soft/ghost/danger）底色与文案绑定、Card/Feed 卡面与占位绑定、开关轨道/滑块绑定、分段控件选中态与轨道几何、状态徽章绑定与字重、空态规范组件绑定与几何、错误态规范组件绑定与几何、列表收尾绑定与几何、按钮尺寸/字号/胶囊几何、输入框字号/左内距/垂直居中几何、未读数字徽章几何、筛选 tab 计数胶囊几何、头像角标在线状态点几何、画板重复稿巡检），只读不改画布。产出面：终端报告。'
+DESC='对 HotSpot 设计稿跑三十八条一致性/几何/文案/对比度/变量/控件门禁做回归复核（徽章压字、胶囊压正文、设计一致性、图层遮挡、压图实底贴合、QA 残留文案、列表孤立头像行、裁切文本残片、输入栏空白头像、文本墨迹重叠、文本墨迹紧贴、角标胶囊压字、吸底输入栏越界内容、accent 淡底 on-soft 合成底对比度、status 淡底 on-soft 合成底对比度、屏顶文字被后绘圆角实底贴靠覆盖、text-secondary 半透明信息文字对比度、同排标签/内联文字垂直基线、Figma 颜色变量与代码 token 全量一致性、纯色画笔未绑定变量、设置页主题预览胶囊口径、弹层/次级按钮/Toast/Dock 表面绑定、输入框四态表面/描边绑定、按钮族（primary/secondary/soft/ghost/danger）底色与文案绑定、Card/Feed 卡面与占位绑定、开关轨道/滑块绑定、分段控件选中态与轨道几何、状态徽章绑定与字重、空态规范组件绑定与几何、错误态规范组件绑定与几何、列表收尾绑定与几何、按钮尺寸/字号/胶囊几何、输入框字号/左内距/垂直居中几何、未读数字徽章几何、筛选 tab 计数胶囊几何、头像角标在线状态点几何、画板重复稿巡检、附近的人名片卡几何巡检），只读不改画布。产出面：终端报告。'
 
 python3 -c "
 import json, sys
@@ -39,7 +39,9 @@ import json, sys
 code = open(sys.argv[1], encoding='utf-8').read()
 json.dump({'fileKey': sys.argv[2], 'sessionId': sys.argv[3], 'code': code, 'description': '回归基线：' + sys.argv[4]}, open('/tmp/suite_args.json','w'), ensure_ascii=False)
 " "$file" "$KEY" "$SID" "$name"
-  out=$(timeout 250 "$FMC" call use_figma /tmp/suite_args.json 2>&1)
+  # 单条门禁超时 420s：最慢的几条（全量扫描 108 屏）在 MCP 通道变慢时易被 250s 掐断，
+  # 而一次超时会连带终止整个会话、使其后所有门禁误报失败（C82 实测）
+  out=$(timeout 420 "$FMC" call use_figma /tmp/suite_args.json 2>&1)
   line=$(printf '%s' "$out" | head -c 400)
   echo "--- $name ---"
   echo "  $line"
@@ -82,6 +84,7 @@ run unreadbadge scripts/design-kit/audit-unread-badge-geometry.js
 run tabcount    scripts/design-kit/audit-tab-count-badge.js
 run onlinedot   scripts/design-kit/audit-online-dot-geometry.js
 run screendup   scripts/design-kit/audit-screen-duplication.js
+run nearbycard  scripts/design-kit/audit-nearby-card-geometry.js
 
 echo
 if [ "$FAIL" -eq 0 ]; then echo "全部通过（新增违规应为 0）"; else echo "有 $FAIL 条门禁未通过"; fi
