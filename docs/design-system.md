@@ -1059,6 +1059,14 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **轨道 50×28 + 滑块 22 + 边距 3px 对称**：上下边距 = on 右距 = off 左距 = (轨道高 − 滑块高) / 2 = **3**（01 规范页动效示意 52×32 + 24 滑块同公式 = 4，已对称）。Web `forms/Toggle.svelte` 默认 `width 50` / `thumbOffset 25`（on `left: 1.5625rem` 右距 3；off `left: 0.1875rem` 左距 3，`top: 0.1875rem`），原 on 23（右距 5）/ off 2（`0.125rem`）不对称已修；`compact` Web 专有 48×28 档 `thumbOffset 23`（on `1.4375rem`，右距 3）/ off 3 同规则（仅 `CreateGroupSheet` / `GroupSettingsSheet` 4 处使用，端上无 compact 变体，登记平台差异）；鸿蒙 `SystemToggle.ets` `TRACK_WIDTH 50` / `TRACK_HEIGHT 28` / `THUMB_SIZE 22` / `THUMB_MARGIN 3`（on `50 - 22 - 3 = 25` / off 3）已 canonical；Android 使用 M3 `Switch`（`hotSpotSwitchColors()` 由跨端门禁锁定配色，几何为 Material 平台组件，登记平台差异）；Figma 117 屏 4 屏 20 个屏幕开关（管理后台-配置 12 + 设置 8：19 on + 1 off）修正为对称边距 3（on 左 23→25 / 右 5→3；off 左 2→3 / 右 26→25），01 规范页 2 个动效示意已对称不改。
 - **范围**：只锁 Toggle 滑块对称内距（纵向 + 状态侧边距）；不改配色绑定（C57）、不改轨道/滑块尺寸档、不改 Web compact 48×28 档、不改 Android M3 Switch 几何。Web 由第 27 条规则 `toggle-thumb-geometry` 锁定（红 4 → 0；探针 2）；Figma 由第 29 条门禁 `switch-toggle-bindings` 扩展内距断言（红 20 开关 / 20 条 → 0；22 开关 0 违规）。
 
+### 20.9 状态药丸（Badge status 档）几何口径（C71，首次显式登记跨端几何）
+
+- **状态药丸 = 20 高 / 11px Medium / 横向内距 10 / 全胶囊 / 水平垂直居中**（文字上下各 4.5 居中）：用于举报状态/类型（`/admin/reports`、`/me/reports`）与分享可用性状态（`/me/shares`）。canonical = Web `Badge size="status"`（`h-5 px-2.5 text-xs` + `font-medium rounded-full leading-none`，3 处消费）+ Figma 117 屏 39 个状态药丸（管理后台-举报 33 + 我的举报 3 + 我的分享 3：20h / 11fs / 500fw / 胶囊 r≥10 / 左右内距 10 / 上下 4.5 居中）+ 鸿蒙 `MyReportsPage`（`Row` `height(SPACING.LG2)` 20 + `FONT.SIZE.XS` 11 + `WEIGHT.MEDIUM` + `padding MD2` 10 + `RADIUS.FULL` + 居中）。
+- Android `Badge.kt` 新增 `BadgeSize.STATUS(20.dp, Spacing.md2, Tokens.FontSize.xs)`（原仅 SM 20/横 8/10 字 与 MD 24/横 10/11 字）；`ReportsScreen.kt`（我的举报状态）与 `MySharesScreen.kt`（已撤销 / 有效期至 / 长期有效 3 个可用性状态药丸；类型标签保持 SM）改用 `size = BadgeSize.STATUS`。
+- 鸿蒙 `MySharesPage.ets` 状态药丸由 `Text`（`XS2` 10 / `padding SM2` 6 / 上下 `XS` 4 ≈ 18 高）改为 `Row` 20 高 + `FONT.SIZE.XS` 11 + `lineHeight(textLineHeight(11))` + `padding MD2` 10 + `RADIUS.FULL` + 居中（与 `MyReportsPage` 同构）。
+- **不变**：Badge `sm`（20 高 / 10 字 / 横 8；Figma 117 个 20/10 标签）、`md`（24 高 / 11 字 / 横 10；Figma 18 个 24/11 徽章）、`author`（28×16 / 10px）已四端对齐不改；配色/字重绑定（C59）不改；117 屏画布不改（39 状态药丸已 canonical）。
+- **范围**：锁状态药丸几何（20 高 / 11px Medium / 横 10 / 胶囊 / 垂直居中）；Android 与鸿蒙由跨端 `checkCrossPlatformControlSurfaces()` C71 断言锁定（红 6 → 0；Web Badge status 档 + 鸿蒙 MyReportsPage 已 canonical 一并锁定）；Web 由第 28 条规则 `badge-status-geometry` 防漂移锁（探针 2）；Figma 由第 28 条画布门禁 `badge-bindings`（C59 扩展）锁定 `statusPills 39`（探针 39 条）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

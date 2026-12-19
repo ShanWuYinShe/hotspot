@@ -42,6 +42,7 @@
 | 空态 / 失败态放在滚动内容里 | 上方还有其它内容时传 `wrapContent: true` | 默认根节点 `height('100%')` 在无界父容器里被解析成视口高度：瞬间详情评论区空态落到屏幕外、群公告空态离标题约半屏，两处已修。附近页、地点选择器、消息搜索的空态是所在区域唯一内容，居中后仍在屏内，保持原样 | `MomentDetailPage`、`GroupDetailPage` |
 | 加载态 `SystemLoadingView` | 24 旋转环（不确定进度）或 2vp 环形进度（确定进度）+ 11 文 | Android `LoadingState`；原 46 环与无引用的 `card` 模式已删 | `SystemLoadingView.ets` |
 | 行内加载 / 到底提示 | `LoadingMoreIndicator`：16 环 + 11 文，上下 16；`ListEnd`：11 / 行高 15 次要色，上下 16 | Android `InlineLoading` / `ListEnd` | `EmptyState.ets`、`ListEnd.ets` |
+| 状态药丸（举报 / 分享） | 20 高 / 11fp Medium / 横 10 / 全胶囊 / 水平垂直居中（`Row` height `SPACING.LG2` + `FONT.SIZE.XS` + `padding MD2` + `RADIUS.FULL`） | Android `BadgeSize.STATUS(20, md2, xs)`、Web `Badge size="status"`、Figma 39 状态药丸一致（C71：`MyReportsPage` 已 canonical，`MySharesPage` 由 10fp/6px 改对齐） | `MyReportsPage.ets`、`MySharesPage.ets` |
 | 头像首字母占位 `SystemAvatar` | accent 软底 + `textAccentOnSoft` 字，字号 `max(14, 尺寸 × 0.42)` semibold | 字号与字重跟 Android；无 name 时保留人形图标（Android 显示「?」），人形图标语义更清楚 | `SystemAvatar.ets` |
 
 设计稿侧尚未同步的既有不一致（不在本表范围，另立事项）：页头 20px 标题的 Medium 与 Regular 混用；首字母头像占位的字号与字重不统一。

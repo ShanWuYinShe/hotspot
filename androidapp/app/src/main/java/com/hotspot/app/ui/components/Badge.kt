@@ -23,10 +23,11 @@ import com.hotspot.app.ui.theme.Spacing
 /** 非压图徽章 tone（design-system §17 / ui-components：neutral/accent/solid/danger/warning/online/outline）。 */
 enum class BadgeTone { NEUTRAL, ACCENT, SOLID, DANGER, WARNING, ONLINE, OUTLINE }
 
-/** 徽章尺寸严格两档：sm=20 / md=24（Figma 组件库 Badge 24 高，sm 为紧凑档）。 */
+/** 徽章尺寸三档：sm=20/横8/10 字（紧凑标签）/ md=24/横10/11 字（标准徽章）/ status=20/横10/11 字（状态药丸：举报状态与分享状态，对齐 Web Badge status 与鸿蒙状态药丸，C71）。 */
 enum class BadgeSize(val height: Dp, val horizontalPadding: Dp, val fontSp: Float) {
     SM(20.dp, Spacing.sm, com.hotspot.app.ui.theme.Tokens.FontSize.xxs),
     MD(24.dp, Spacing.md2, com.hotspot.app.ui.theme.Tokens.FontSize.xs),
+    STATUS(20.dp, Spacing.md2, com.hotspot.app.ui.theme.Tokens.FontSize.xs),
 }
 
 /**

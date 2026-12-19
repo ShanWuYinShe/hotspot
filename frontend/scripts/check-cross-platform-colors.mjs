@@ -890,6 +890,24 @@ function checkCrossPlatformControlSurfaces() {
 	const harmonyTextarea = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemTextArea.ets'), 'utf8');
 	mustInclude('鸿蒙 SystemTextArea.ets 内距 12', harmonyTextarea, 'left: DesignConstants.SPACING.MD,');
 	mustInclude('鸿蒙 SystemTextArea.ets 内距 6', harmonyTextarea, 'top: DesignConstants.SPACING.SM2,');
+	// C71：状态药丸（Badge status 档）四端对齐（20 高 / 11 字号 Medium / 横 10 / 胶囊）
+	const webBadge = readFileSync(join(repoRoot, 'frontend/src/components/data-display/Badge.svelte'), 'utf8');
+	mustInclude('Web Badge status 档（20 高 / 11 字号 / 横 10）', webBadge, "status: 'h-5 px-2.5 text-xs'");
+	const androidBadge = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Badge.kt'), 'utf8');
+	mustInclude('Android Badge.kt STATUS 档（20 高 / 11 字号 / 横 10）', androidBadge, 'STATUS(20.dp, Spacing.md2, com.hotspot.app.ui.theme.Tokens.FontSize.xs)');
+	const androidReports = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/ReportsScreen.kt'), 'utf8');
+	mustInclude('Android ReportsScreen 状态药丸使用 STATUS 档', androidReports, 'Badge(text = label, tone = tone, size = BadgeSize.STATUS)');
+	const androidShares = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MySharesScreen.kt'), 'utf8');
+	if ((androidShares.match(/size = BadgeSize\.STATUS/g) || []).length < 3) {
+		problems.push('Android MySharesScreen 状态药丸（已撤销/有效期至/长期有效）须使用 BadgeSize.STATUS（3 处）');
+	}
+	const harmonyReports = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/pages/MyReportsPage.ets'), 'utf8');
+	mustInclude('鸿蒙 MyReportsPage 状态药丸 11 字号', harmonyReports, '.fontSize(DesignConstants.FONT.SIZE.XS)');
+	mustInclude('鸿蒙 MyReportsPage 状态药丸横 10', harmonyReports, '.padding({ left: DesignConstants.SPACING.MD2, right: DesignConstants.SPACING.MD2 })');
+	const harmonyShares = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/share/pages/MySharesPage.ets'), 'utf8');
+	mustInclude('鸿蒙 MySharesPage 状态药丸高 20', harmonyShares, '.height(DesignConstants.SPACING.LG2)');
+	mustInclude('鸿蒙 MySharesPage 状态药丸 11 字号', harmonyShares, '.fontSize(DesignConstants.FONT.SIZE.XS)');
+	mustInclude('鸿蒙 MySharesPage 状态药丸横 10', harmonyShares, 'left: DesignConstants.SPACING.MD2,');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
@@ -904,5 +922,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

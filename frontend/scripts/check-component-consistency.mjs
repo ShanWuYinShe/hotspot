@@ -55,7 +55,8 @@ const RULES = {
 	'inline-loading-page': '页面级加载默认档 InlineLoading：24 环（spinner size-6）+ 11 文案（text-xs）+ gap 12（gap-3）+ py-20（Web 平台呼吸约定）；禁止旧 28 环 size-7 / 12 文案 text-sm',
 	'button-size-geometry': 'Button 尺寸档对齐端上 SystemButton：SM 32/12、MD 42/14、LG 48/14（h-8/h-10.5/h-12 + text-sm/text-md），禁止旧 md h-10/lg h-11 与 12 字号',
 	'input-field-geometry': 'Input 族内距/字号对齐端上 SystemInput：表单 43 高 14 字号横 12（Input/Select 默认 px-3 py-2.5）、Textarea 内距 12/6（px-3 py-1.5）、SearchInput 胶囊横 14（px-3.5 py-2）；禁止旧 px-4 py-2.5 / px-3.5 py-3',
-	'toggle-thumb-geometry': 'Toggle 滑块内距对齐鸿蒙 SystemToggle：50×28 轨道 + 22 滑块 + 边距 3 对称（on 左 25 / off 左 3；compact 48×28 → 23 / 3），禁止旧 on 23 / off 2（0.125rem）'
+	'toggle-thumb-geometry': 'Toggle 滑块内距对齐鸿蒙 SystemToggle：50×28 轨道 + 22 滑块 + 边距 3 对称（on 左 25 / off 左 3；compact 48×28 → 23 / 3），禁止旧 on 23 / off 2（0.125rem）',
+	'badge-status-geometry': 'Badge 尺寸档/状态药丸（C71 防漂移）：sm 20/10/8、md 24/11/10、status 20/11/10（胶囊 + 11 Medium + leading-none 水平垂直居中）、author 28×16；禁止 status 回退 10 字号 / 横 8'
 };
 
 function loadAllowlist() {
@@ -449,6 +450,26 @@ for (const abs of files) {
 			for (const [needle, msg] of forbiddenInSource) {
 				if (text.includes(needle)) report('button-size-geometry', file, lineOf(text, text.indexOf(needle)), msg);
 			}
+		}
+
+		// R27 Badge 尺寸档/状态药丸：sm 20/10/8、md 24/11/10、status 20/11/10（胶囊 + 11 Medium）、author 28×16（C71 防漂移锁）
+		if (file === 'src/components/data-display/Badge.svelte' && !isAllowed('badge-status-geometry', file)) {
+			const requiredInSource = [
+				["status: 'h-5 px-2.5 text-xs'", 'status 状态药丸需 h-5 px-2.5 text-xs（20 高 / 横 10 / 11 字号，对齐 Figma 39 状态药丸与鸿蒙 MyReportsPage）'],
+				["sm: 'h-5 px-2 text-xxs'", 'sm 紧凑标签需保留 h-5 px-2 text-xxs（20 高 / 横 8 / 10 字号）'],
+				["md: 'h-6 px-2.5 text-xs'", 'md 标准徽章需保留 h-6 px-2.5 text-xs（24 高 / 横 10 / 11 字号）'],
+				["author: 'h-4 px-1 rounded-[4px] text-xxs'", 'author 微徽章需保留 28×16（h-4 px-1 r4 10px）']
+			];
+			const requiredInMarkup = [
+				['whitespace-nowrap rounded-full font-medium', '徽章根需保留胶囊 + Medium 字重（rounded-full font-medium）'],
+				['leading-none', '徽章行高需 leading-none（单行居中）']
+			];
+			const forbiddenInSource = [
+				["status: 'h-5 px-2 text-xxs'", '禁止 status 状态药丸回退 sm 档（10 字号 / 横 8），对齐 11 字号 / 横 10']
+			];
+			for (const [needle, msg] of requiredInSource) if (!text.includes(needle)) report('badge-status-geometry', file, 1, msg);
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('badge-status-geometry', file, 1, msg);
+			for (const [needle, msg] of forbiddenInSource) if (text.includes(needle)) report('badge-status-geometry', file, lineOf(text, text.indexOf(needle)), msg);
 		}
 
 		// R26 Toggle 滑块内距对齐鸿蒙 SystemToggle：轨道 50×28（compact 48×28）+ 滑块 22 + 边距 3 对称（C70）

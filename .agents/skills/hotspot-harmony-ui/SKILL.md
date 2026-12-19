@@ -75,7 +75,7 @@ description: hotspot 鸿蒙端 UI/UX 与组件原语契约：设计 token 强制
   | `SystemLoadingView` | 整页 / 面板加载态：24 旋转环（不确定进度）或 2vp 环形进度（确定进度）+ 11 文，撑满父容器并居中 |
   | `ListEnd` | 分页到底提示「没有更多了」：11 / 行高 15 次要色，上下 16 留白；分页列表内容耗尽必须渲染 |
   | `SystemToggle` | 开关；视觉 50×28 固定 + 滑块 22 + 边距 3px 对称（on 左 25 / off 左 3，C70 Web/Figma 对齐基准），外层透明容器扩热区到 `MIN_HIT_TARGET` |
-  | `SystemBadge` | 计数/状态徽章（含未读角标） |
+  | `SystemBadge` | 计数/状态徽章（含未读角标）；状态药丸（举报/分享）20 高 / 11fp Medium / 横 10 / 胶囊（`MyReportsPage` / `MySharesPage`，对齐 Web Badge status 与 Figma 39 状态药丸，C71） |
   | `SurfaceIconButton` | 纯图标按钮；视觉尺寸可小，**热区必须 `max(视觉, MIN_HIT_TARGET)`**，且**必传 `accessibilityLabel`** |
   | `Pressable` | 通用可按压容器（统一 spring 按压反馈 + 缩放 token） |
   | `SoftDivider` | 发丝分隔线（对齐前端 divide 线） |

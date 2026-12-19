@@ -542,19 +542,21 @@ export struct MySharesPage {
         }
         .layoutWeight(1)
 
-        Text(this.shareStatusText(share))
-          .fontSize(DesignConstants.FONT.SIZE.XS2)
-          .lineHeight(DesignConstants.FONT.SIZE.XS2)
-          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
-          .fontColor(this.shareStatusColor(share))
-          .backgroundColor(this.shareStatusBackground(share))
-          .borderRadius(DesignConstants.RADIUS.FULL)
-          .padding({
-            left: DesignConstants.SPACING.SM2,
-            right: DesignConstants.SPACING.SM2,
-            top: DesignConstants.SPACING.XS,
-            bottom: DesignConstants.SPACING.XS
-          })
+        // 状态药丸（C71：20 高 / 11fp Medium / 横 10 / 胶囊，对齐 Web Badge size="status" 与 Figma 39 状态药丸）
+        Row() {
+          Text(this.shareStatusText(share))
+            .fontSize(DesignConstants.FONT.SIZE.XS)
+            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+            .fontColor(this.shareStatusColor(share))
+            .maxLines(1)
+        }
+        .height(DesignConstants.SPACING.LG2)
+        .padding({ left: DesignConstants.SPACING.MD2, right: DesignConstants.SPACING.MD2 })
+        .borderRadius(DesignConstants.RADIUS.FULL)
+        .backgroundColor(this.shareStatusBackground(share))
+        .justifyContent(FlexAlign.Center)
+        .alignItems(VerticalAlign.Center)
       }
 
       if (share.preview?.subtitle) {
