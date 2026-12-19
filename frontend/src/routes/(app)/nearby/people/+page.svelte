@@ -102,7 +102,7 @@
 				<LoadError message={data.loadError} onRetry={data.reload} />
 			{:else if data.loading}
 				<SkeletonFeed
-					variant="portrait"
+						variant="namecard"
 					count={10}
 					cardClass="h-full"
 					class="grid grid-flow-dense grid-cols-2 gap-3 px-1 max-sm:px-0 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-[repeat(auto-fill,minmax(18.75rem,1fr))] [grid-auto-rows:clamp(12.1875rem,20vw,17.1875rem)]"
