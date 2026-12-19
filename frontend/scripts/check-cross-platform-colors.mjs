@@ -1051,6 +1051,22 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙 FOLLOW_PILL_HEIGHT 档 32', harmonyDesignConstantsC81, 'FOLLOW_PILL_HEIGHT: 32');
 	mustInclude('鸿蒙 UserCard 关注胶囊用 FOLLOW_PILL_HEIGHT', harmonyUserCard, '.height(DesignConstants.COMPONENT.FOLLOW_PILL_HEIGHT)');
 	mustInclude('鸿蒙 骨架关注胶囊块 32', harmonyCardGridSkeleton, 'blockHeight: DesignConstants.COMPONENT.FOLLOW_PILL_HEIGHT');
+	// C83：群组卡「加入」胶囊 32 高 + 分类胶囊 20 高 / 文字 10px（对齐 Figma 群组卡加入钮 48×32、分类胶囊 40×20）
+	// 匹配口径：端上按**具体函数块**限定（Android NearbyGroupCard / 鸿蒙 buildJoinPill·buildCategoryChip），
+	// 避免同文件其它变体（carousel / 详情页）里的同名尺寸串造成误命中 → 门禁看着绿、其实没锁住目标函数。
+	const webJoinButton = readFileSync(join(repoRoot, 'frontend/src/components/ui/JoinButton.svelte'), 'utf8');
+	mustInclude('Web JoinButton 走 Button sm（h-8 = 32 高）', webJoinButton, 'size="sm"');
+	mustInclude('Web JoinButton 胶囊形', webJoinButton, 'shape="pill"');
+	mustInclude('Android 加入胶囊档 32', androidDimensC81, 'val joinPill = 32.dp');
+	const androidGroupCardBlock = extractFnBlock(androidNearbyCards, 'fun NearbyGroupCard(');
+	mustInclude('Android 群组卡加入钮用 joinPill 档', androidGroupCardBlock, '.height(Dimens.joinPill)');
+	mustInclude('Android 群组卡分类胶囊固定高 20', androidGroupCardBlock, '.height(20.dp)');
+	mustInclude('Android 群组卡分类胶囊文字 10px', androidGroupCardBlock, 'fontSize = Tokens.FontSize.xxs.sp');
+	const harmonyGroupCard = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/groups/components/GroupCard.ets'), 'utf8');
+	const harmonyJoinPillBlock = extractFnBlock(harmonyGroupCard, 'private buildJoinPill()');
+	mustInclude('鸿蒙 群组卡加入 pill 高 32（BUTTON_HEIGHT_SM）', harmonyJoinPillBlock, '.height(DesignConstants.COMPONENT.BUTTON_HEIGHT_SM)');
+	const harmonyCategoryChipBlock = extractFnBlock(harmonyGroupCard, 'private buildCategoryChip()');
+	mustInclude('鸿蒙 群组卡分类 chip 高 20', harmonyCategoryChipBlock, '.height(DesignConstants.SPACING.LG2)');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
