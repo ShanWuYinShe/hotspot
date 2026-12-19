@@ -3,6 +3,8 @@ package com.hotspot.app.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -114,6 +116,9 @@ data class HotSpotColors(
     val interactionHover: Color,
     val interactionActive: Color,
     val shadowDark: Color,
+    // 开关（--cst-surface-toggle-*，C57）
+    val toggleOff: Color,
+    val toggleThumb: Color,
     // 地图标记（--cst-marker-*）
     val markerUser: Color,
     val markerGroup: Color,
@@ -206,6 +211,8 @@ internal fun buildHotSpotColors(themeId: ThemeId, isDark: Boolean): HotSpotColor
         interactionHover = s.interactiveHover,
         interactionActive = s.interactiveActive,
         shadowDark = p.shadowDark,
+        toggleOff = s.surfaceToggleOff,
+        toggleThumb = s.surfaceToggleThumb,
         markerUser = s.markerUser,
         markerGroup = s.markerGroup,
         markerMoment = s.markerMoment,
@@ -216,6 +223,31 @@ internal fun buildHotSpotColors(themeId: ThemeId, isDark: Boolean): HotSpotColor
         navActiveSurface = s.surfaceNavigationActive,
         navActiveHoverSurface = s.surfaceNavigationActiveHover,
         ambient = ambientOf(themeId, isDark),
+    )
+}
+
+/**
+ * 开关共享配色（C57）：对齐 Web Toggle（off track surface-toggle-off / on accent-default / thumb surface-toggle-thumb）
+ * 与鸿蒙 SystemToggle（surfaceToggleOff / accentBackground / surfaceToggleThumb）。
+ * 覆盖 checked / unchecked × enabled / disabled 四态；disabled 按 OpacityTokens.DISABLED(0.38) 衰减
+ * （对齐 Android SystemButton 与鸿蒙 OPACITY.DISABLED；Web 端 opacity-faint 为 0.30 平台刻度）。
+ */
+@Composable
+fun hotSpotSwitchColors(): SwitchColors {
+    val colors = HotSpotTheme.colors
+    return SwitchDefaults.colors(
+        checkedThumbColor = colors.toggleThumb,
+        checkedTrackColor = colors.accent,
+        checkedBorderColor = Color.Transparent,
+        uncheckedThumbColor = colors.toggleThumb,
+        uncheckedTrackColor = colors.toggleOff,
+        uncheckedBorderColor = Color.Transparent,
+        disabledCheckedThumbColor = colors.toggleThumb.copy(alpha = colors.toggleThumb.alpha * OpacityTokens.DISABLED),
+        disabledCheckedTrackColor = colors.accent.copy(alpha = colors.accent.alpha * OpacityTokens.DISABLED),
+        disabledCheckedBorderColor = Color.Transparent,
+        disabledUncheckedThumbColor = colors.toggleThumb.copy(alpha = colors.toggleThumb.alpha * OpacityTokens.DISABLED),
+        disabledUncheckedTrackColor = colors.toggleOff.copy(alpha = colors.toggleOff.alpha * OpacityTokens.DISABLED),
+        disabledUncheckedBorderColor = Color.Transparent,
     )
 }
 

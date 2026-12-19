@@ -49,6 +49,7 @@ import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
+import com.hotspot.app.ui.theme.hotSpotSwitchColors
 import com.hotspot.app.util.TimeFormat
 import kotlinx.coroutines.launch
 
@@ -333,7 +334,12 @@ fun AdminAnnouncementsScreen(onBack: () -> Unit) {
                                 color = colors.textSecondary,
                                 modifier = Modifier.weight(1f),
                             )
-                            Switch(checked = sendPush, onCheckedChange = { sendPush = it }, enabled = !saving)
+                            Switch(
+                                checked = sendPush,
+                                onCheckedChange = { sendPush = it },
+                                enabled = !saving,
+                                colors = hotSpotSwitchColors(),
+                            )
                         }
                     }
                 }

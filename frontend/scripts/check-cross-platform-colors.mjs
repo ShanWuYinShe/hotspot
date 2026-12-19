@@ -3,9 +3,9 @@
 // 防止两端各自改色后漂移。配套约定见 frontend/AGENTS.md「跨端色彩对齐」。
 //
 // 用法：node scripts/check-cross-platform-colors.mjs（由 `bun run check:theme` 串联）
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { buildTokenModel } from '../../scripts/design-tokens/gen-android.mjs';
 
 const frontendRoot = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -514,6 +514,85 @@ function checkCrossPlatformControlSurfaces() {
 	const mustExclude = (label, text, needle) => {
 		if (text.includes(needle)) problems.push(`${label} 仍包含 ${needle}（应改用 canonical 表面）`);
 	};
+	const extractFnBlock = (text, sig) => {
+		const start = text.indexOf(sig);
+		if (start < 0) return '';
+		const open = text.indexOf('{', start);
+		if (open < 0) return '';
+		let depth = 0;
+		for (let i = open; i < text.length; i++) {
+			if (text[i] === '{') depth++;
+			else if (text[i] === '}') { depth--; if (depth === 0) return text.slice(start, i + 1); }
+		}
+		return '';
+	};
+	// 词法级剥离 Kotlin 注释与字符串：避免 "http://" 后同行代码被误删、或字符串/注释里的 Switch( 误报
+	const stripKotlinTrivia = (text) => {
+		let out = '';
+		let i = 0;
+		const n = text.length;
+		while (i < n) {
+			const ch = text[i];
+			const next = text[i + 1];
+			if (ch === '/' && next === '/') {
+				while (i < n && text[i] !== '\n') i++;
+				out += ' ';
+				continue;
+			}
+			if (ch === '/' && next === '*') {
+				i += 2;
+				while (i < n && !(text[i] === '*' && text[i + 1] === '/')) i++;
+				i += 2;
+				out += ' ';
+				continue;
+			}
+			if (ch === '"') {
+				if (text[i + 1] === '"' && text[i + 2] === '"') {
+					i += 3;
+					while (i < n && !(text[i] === '"' && text[i + 1] === '"' && text[i + 2] === '"')) i++;
+					i += 3;
+					out += ' ';
+					continue;
+				}
+				i++;
+				while (i < n) {
+					if (text[i] === '\\') { i += 2; continue; }
+					if (text[i] === '"') { i++; break; }
+					if (text[i] === '\n') break;
+					i++;
+				}
+				out += ' ';
+				continue;
+			}
+			if (ch === "'") {
+				let j = i + 1;
+				if (text[j] === '\\') j += 2; else j++;
+				if (text[j] === "'") { out += ' '; i = j + 1; continue; }
+			}
+			out += ch;
+			i++;
+		}
+		return out;
+	};
+	const extractCalls = (text, sig) => {
+		const calls = [];
+		let i = 0;
+		while (true) {
+			const j = text.indexOf(sig, i);
+			if (j < 0) break;
+			const prev = j > 0 ? text[j - 1] : '';
+			if (/[A-Za-z0-9_]/.test(prev)) { i = j + sig.length; continue; }
+			let depth = 0;
+			let k = j + sig.length - 1;
+			for (; k < text.length; k++) {
+				if (text[k] === '(') depth++;
+				else if (text[k] === ')') { depth--; if (depth === 0) break; }
+			}
+			calls.push(text.slice(j, k + 1));
+			i = k + 1;
+		}
+		return calls;
+	};
 	// Web
 	const sheetShell = readFileSync(join(frontendRoot, 'src/components/overlays/SheetShell.svelte'), 'utf8');
 	mustInclude('Web SheetShell.svelte', sheetShell, 'bg-surface-panel');
@@ -687,6 +766,49 @@ function checkCrossPlatformControlSurfaces() {
 	if (!androidTheme.includes('surfaceContainer = colors.panel') || !androidTheme.includes('surfaceContainerHigh = colors.panel')) {
 		problems.push('Android Theme.kt buildColorScheme 的 surfaceContainer / surfaceContainerHigh 须映射 colors.panel（AlertDialog/DropdownMenu 对齐 Web surface-panel）');
 	}
+	// 开关配色（C57）：Android Switch 统一走 hotSpotSwitchColors()，对齐 Web Toggle / 鸿蒙 SystemToggle 的 toggle token
+	if (!androidTheme.includes('val toggleOff: Color') || !androidTheme.includes('val toggleThumb: Color')) {
+		problems.push('Android Theme.kt HotSpotColors 须新增 toggleOff / toggleThumb 字段');
+	}
+	if (!androidTheme.includes('toggleOff = s.surfaceToggleOff') || !androidTheme.includes('toggleThumb = s.surfaceToggleThumb')) {
+		problems.push('Android Theme.kt HotSpotColors 须映射 toggleOff = s.surfaceToggleOff / toggleThumb = s.surfaceToggleThumb');
+	}
+	const switchColorsBlock = extractFnBlock(androidTheme, 'fun hotSpotSwitchColors()');
+	if (!switchColorsBlock || !switchColorsBlock.includes('SwitchDefaults.colors(') || !switchColorsBlock.includes('checkedTrackColor = colors.accent') || !switchColorsBlock.includes('checkedThumbColor = colors.toggleThumb') || !switchColorsBlock.includes('uncheckedTrackColor = colors.toggleOff') || !switchColorsBlock.includes('uncheckedThumbColor = colors.toggleThumb') || !switchColorsBlock.includes('OpacityTokens.DISABLED')) {
+		problems.push('Android Theme.kt 须提供 hotSpotSwitchColors()：checkedTrack=colors.accent / checkedThumb & uncheckedThumb=colors.toggleThumb / uncheckedTrack=colors.toggleOff / disabled 用 OpacityTokens.DISABLED');
+	}
+	// 全量扫描 androidapp 主源码：任何 Switch 调用都必须走 hotSpotSwitchColors()（避免新增页面漏接）
+	const androidMainRoot = join(repoRoot, 'androidapp/app/src/main/java');
+	const walkKt = (dir) => {
+		const files = [];
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			const full = join(dir, entry.name);
+			if (entry.isDirectory()) files.push(...walkKt(full));
+			else if (entry.isFile() && entry.name.endsWith('.kt')) files.push(full);
+		}
+		return files;
+	};
+	let androidSwitchCallSites = 0;
+	for (const file of walkKt(androidMainRoot)) {
+		const text = readFileSync(file, 'utf8');
+		const rel = relative(repoRoot, file);
+		const codeOnly = stripKotlinTrivia(text);
+		// Theme.kt 的 hotSpotSwitchColors() helper 自身调用 SwitchDefaults.colors(...) 是唯一许可点
+		const defaultsScan = rel.endsWith('/ui/theme/Theme.kt')
+			? codeOnly.replace(extractFnBlock(codeOnly, 'fun hotSpotSwitchColors()'), '')
+			: codeOnly;
+		if (defaultsScan.includes('SwitchDefaults.colors(')) problems.push(`Android ${rel} 仍包含 SwitchDefaults.colors(（应改用 hotSpotSwitchColors()）`);
+		const calls = extractCalls(codeOnly, 'Switch(');
+		if (calls.length === 0) continue;
+		androidSwitchCallSites += calls.length;
+		if (!/import\s+com\.hotspot\.app\.ui\.theme\.hotSpotSwitchColors\b/.test(codeOnly)) {
+			problems.push(`Android ${rel} 缺少 import com.hotspot.app.ui.theme.hotSpotSwitchColors`);
+		}
+		calls.forEach((call, idx) => {
+			if (!call.includes('colors = hotSpotSwitchColors()')) problems.push(`Android ${rel} 第 ${idx + 1} 处 Switch 须传 colors = hotSpotSwitchColors()`);
+		});
+	}
+	if (androidSwitchCallSites === 0) problems.push('Android 未扫描到任何 Switch 调用（若开关已移除请更新 C57 门禁）');
 	const bottomNav = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/BottomNav.kt'), 'utf8');
 	mustInclude('Android BottomNav.kt', bottomNav, 'colors.island.copy(alpha = colors.island.alpha * 0.95f)');
 	mustInclude('Android BottomNav.kt', bottomNav, 'colors.border.copy(alpha = colors.border.alpha * 0.7f)');

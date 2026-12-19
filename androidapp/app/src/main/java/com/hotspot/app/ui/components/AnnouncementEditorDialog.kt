@@ -11,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
+import com.hotspot.app.ui.theme.hotSpotSwitchColors
 
 /**
  * 群公告发布/编辑弹窗（owner/admin）：标题 + 正文 + 置顶开关。
@@ -82,10 +82,7 @@ fun AnnouncementEditorDialog(
                         onCheckedChange = { pinned = it },
                         enabled = !submitting,
                         modifier = Modifier.semantics { contentDescription = "置顶公告" },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = colors.textOnAccent,
-                            checkedTrackColor = colors.accent,
-                        ),
+                        colors = hotSpotSwitchColors(),
                     )
                 }
                 if (error != null) {

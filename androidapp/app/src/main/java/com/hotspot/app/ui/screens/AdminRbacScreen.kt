@@ -56,6 +56,7 @@ import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
+import com.hotspot.app.ui.theme.hotSpotSwitchColors
 import com.hotspot.app.util.TimeFormat
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -412,7 +413,12 @@ fun AdminRbacScreen(onBack: () -> Unit) {
                             color = colors.textSecondary,
                             modifier = Modifier.weight(1f),
                         )
-                        Switch(checked = awardAll, onCheckedChange = { awardAll = it }, enabled = !awardSaving)
+                        Switch(
+                            checked = awardAll,
+                            onCheckedChange = { awardAll = it },
+                            enabled = !awardSaving,
+                            colors = hotSpotSwitchColors(),
+                        )
                     }
                 }
             },
