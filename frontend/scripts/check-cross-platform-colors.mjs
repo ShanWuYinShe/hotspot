@@ -1018,7 +1018,7 @@ function checkCrossPlatformControlSurfaces() {
 	// C79：卡墙骨架与内容同构——三端「骨架头像块尺寸 == 真实卡头像尺寸」不变量（Web namecard ↔ UserCard / Android CardSkeleton ↔ NearbyUserCard / 鸿蒙 CardGridSkeleton ↔ UserCard）
 	const webSkeletonFeed = readFileSync(join(repoRoot, 'frontend/src/components/data-display/SkeletonFeed.svelte'), 'utf8');
 	mustInclude('Web SkeletonFeed namecard 头像块 48', webSkeletonFeed, 'size-12 shrink-0 rounded-full');
-	mustInclude('Web SkeletonFeed namecard 关注胶囊 28', webSkeletonFeed, 'h-7 w-14');
+	mustInclude('Web SkeletonFeed namecard 关注胶囊 32', webSkeletonFeed, 'h-8 w-14');
 	const webUserCard = readFileSync(join(repoRoot, 'frontend/src/components/data-display/UserCard.svelte'), 'utf8');
 	mustInclude('Web UserCard 头像 48（骨架须同尺寸）', webUserCard, 'size={48}');
 	const androidSkeletons = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Skeletons.kt'), 'utf8');
@@ -1038,6 +1038,19 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙 UserCard 昵称 Bold 700', harmonyUserCard, '.fontWeight(DesignConstants.FONT.WEIGHT.BOLD)');
 	mustInclude('鸿蒙 UserCard 昵称 12px', harmonyUserCard, '.fontSize(DesignConstants.FONT.SIZE.MD)');
 	mustInclude('鸿蒙 UserCard 副标题 10px', harmonyUserCard, '.fontSize(DesignConstants.FONT.SIZE.XS2)');
+	// C81：关注胶囊 32 高四端对齐（Web 由 Button sm 的 h-8 承担 / Android Dimens.followPill / 鸿蒙 COMPONENT.FOLLOW_PILL_HEIGHT）
+	const webFollowButton = readFileSync(join(repoRoot, 'frontend/src/components/ui/FollowButton.svelte'), 'utf8');
+	mustInclude('Web FollowButton 非 block 档走 Button sm（h-8 = 32 高）', webFollowButton, "size === 'block' ? 'lg' : 'sm'");
+	mustInclude('Web FollowButton pill 档内距契约', webFollowButton, "size === 'pill' ? 'px-3.5 py-1.5 text-xs'");
+	mustInclude('Web 骨架关注胶囊条 32 高', webSkeletonFeed, 'h-8 w-14');
+	const androidDimensC81 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/theme/Dimens.kt'), 'utf8');
+	mustInclude('Android 关注胶囊档 32', androidDimensC81, 'val followPill = 32.dp');
+	mustInclude('Android NearbyFollowButton 用 followPill 档', androidNearbyCards, '.height(Dimens.followPill)');
+	mustInclude('Android 骨架关注胶囊块 32', androidSkeletons, 'height = Dimens.followPill');
+	const harmonyDesignConstantsC81 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/constants/DesignConstants.ets'), 'utf8');
+	mustInclude('鸿蒙 FOLLOW_PILL_HEIGHT 档 32', harmonyDesignConstantsC81, 'FOLLOW_PILL_HEIGHT: 32');
+	mustInclude('鸿蒙 UserCard 关注胶囊用 FOLLOW_PILL_HEIGHT', harmonyUserCard, '.height(DesignConstants.COMPONENT.FOLLOW_PILL_HEIGHT)');
+	mustInclude('鸿蒙 骨架关注胶囊块 32', harmonyCardGridSkeleton, 'blockHeight: DesignConstants.COMPONENT.FOLLOW_PILL_HEIGHT');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

@@ -165,7 +165,8 @@ export struct UserCard {
           .fontColor(this.getFollowForeground())
           .maxLines(1)
       }
-      .height(DesignConstants.COMPONENT.ACTION_BUTTON_HEIGHT)
+      // C81：关注胶囊 32 高（对齐 Figma 人卡 70×32 / 群组卡 48×32 / 关系行 81×32）
+      .height(DesignConstants.COMPONENT.FOLLOW_PILL_HEIGHT)
       .padding({ left: DesignConstants.SPACING.MD3, right: DesignConstants.SPACING.MD3 })
       .borderRadius(DesignConstants.RADIUS.FULL)
       // 未关注 = accent-soft 淡底（引导点击）；已关注 = 中性软填（回到信息态），对齐 web FollowButton

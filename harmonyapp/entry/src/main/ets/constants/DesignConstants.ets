@@ -312,6 +312,8 @@ export interface ComponentConstants {
   ONLINE_DOT_LG: number;
   /** 紧凑操作按钮（通知操作/角标按钮 28） */
   ACTION_BUTTON_HEIGHT: number;
+  /** 关注胶囊高 32（C81，对齐 Figma 附近的人卡 70×32 / 群组卡 48×32 / 关系行 81×32；勿与 ACTION_BUTTON_HEIGHT 28 混用） */
+  FOLLOW_PILL_HEIGHT: number;
   /** 中等操作按钮（详情页操作行 40） */
   ACTION_BUTTON_HEIGHT_MD: number;
   /** 大号操作按钮（胶囊标签组/邀请行 34） */
@@ -762,6 +764,7 @@ const COMPONENT: ComponentConstants = {
   ONLINE_DOT_MD: 10,
   ONLINE_DOT_LG: 12,
   ACTION_BUTTON_HEIGHT: 28,
+  FOLLOW_PILL_HEIGHT: 32,
   ACTION_BUTTON_HEIGHT_MD: 40,
   ACTION_BUTTON_HEIGHT_LG: 34,
   SHEET_ACTION_HEIGHT: 44,

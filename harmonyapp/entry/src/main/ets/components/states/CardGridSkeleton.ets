@@ -48,7 +48,8 @@ export struct CardGridSkeleton {
                   })
                   Skeleton({ blockWidth: '52%', blockHeight: DesignConstants.FONT.SIZE.MD, cornerRadius: DesignConstants.RADIUS.SM })
                   Skeleton({ blockWidth: '36%', blockHeight: DesignConstants.FONT.SIZE.XS, cornerRadius: DesignConstants.RADIUS.SM })
-                  Skeleton({ blockWidth: '44%', blockHeight: DesignConstants.COMPONENT.ACTION_BUTTON_HEIGHT, cornerRadius: DesignConstants.RADIUS.FULL })
+                  // C81：关注胶囊块 32 高（与 UserCard 关注胶囊一致）
+                  Skeleton({ blockWidth: '44%', blockHeight: DesignConstants.COMPONENT.FOLLOW_PILL_HEIGHT, cornerRadius: DesignConstants.RADIUS.FULL })
                     .margin({ top: DesignConstants.SPACING.XS })
                 }
                 .layoutWeight(1)
