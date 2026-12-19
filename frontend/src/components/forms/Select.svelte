@@ -39,7 +39,7 @@
 	const uid = $props.id();
 	const autoId = 'select-' + uid;
 	const selectId = $derived(id ?? autoId);
-	const shellPadding = $derived(density === 'compact' ? 'px-3.5 py-2' : 'px-4 py-2.5');
+	const shellPadding = $derived(density === 'compact' ? 'px-3.5 py-2' : 'px-3 py-2.5');
 </script>
 
 {#if variant === 'ghost'}

@@ -13,13 +13,14 @@ describe('Select', () => {
 		expect(el.className).toContain('appearance-none');
 	});
 
-	it('field 默认 43px 档（px-4 py-2.5），compact 为 39px 档（px-3.5 py-2）', () => {
+	it('field 默认 43px 档（px-3 py-2.5，横向内距 12），compact 为 39px 档（px-3.5 py-2）', () => {
 		const { container, unmount } = render(Select, {
 			props: { value: '', onChange: () => {}, ariaLabel: '类型' }
 		});
 		let el = container.querySelector('select') as HTMLElement;
-		expect(el.className).toContain('px-4');
+		expect(el.className).toContain('px-3');
 		expect(el.className).toContain('py-2.5');
+		expect(el.className).not.toContain('px-4');
 		unmount();
 		const second = render(Select, {
 			props: { value: '', onChange: () => {}, ariaLabel: '类型', density: 'compact' }

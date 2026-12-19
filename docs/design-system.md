@@ -535,8 +535,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   `FILTER_CHIP_HEIGHT 30` / `LOGOUT_BUTTON_HEIGHT 50`
 - 输入框 `INPUT_HEIGHT 43`（通用表单）/ `SEARCH_INPUT_HEIGHT 39`（搜索框）。输入族
   两端同口径：搜索框 = 胶囊 + 39px（前端 py-2(8) + text-md 行高 21 + border 2 = 39），
-  图标 16、字号 14、图标与文字间距 `gap-2.5`(10)；表单输入 = 16 圆角 + 43px（前端 px-4 py-2.5 +
-  行高 21 + border 2 = 43，与 `INPUT_HEIGHT` 同值）
+  图标 16、字号 14、图标与文字间距 `gap-2.5`(10)、横向内距 14（前端 `px-3.5` / Android `Spacing.md3` / 鸿蒙 `SPACING.MD3` 三端代码一致）；表单输入 = 16 圆角 + 43px（前端 px-3 py-2.5（横向内距 12，对齐 Android/鸿蒙 `Spacing.md`/`SPACING.MD` 与 Figma Input 左内距 12）+ 行高 21 + border 2 = 43，与 `INPUT_HEIGHT` 同值；Web `density="compact"` 39px 档保留 `px-3.5 py-2` 为 Web 专有紧凑档）；多行输入纵向内距 6（`Spacing.sm2`/`SPACING.SM2`）
 - 图标 `ICON_SIZE_2XS 14` / `ICON_SIZE_XS 16` / `ICON_SIZE_SM 20` / `ICON_SIZE_SM_PLUS 22` /
   `ICON_SIZE_MD 24` / `ICON_SIZE_LG 32` / `ICON_SIZE_EMPTY 48`（与 `FONT.SIZE` 解耦的独立
   ICON 刻度，图标尺寸一律走此档，不用字号 token）/ `STATUS_ICON_SIZE 28` /
@@ -1048,6 +1047,13 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   - Figma 15 个 Button 组件（`Button/{primary,secondary,soft,ghost,danger}/{SM,MD,LG}`）：130×32/42/48、底矩形圆角 ≥ 高/2（胶囊）、文案字号 12/14/14 Medium、水平垂直居中；原 5 个 MD 组件文案字号 13（越级档）改为 14 并重新居中，由第 32 条门禁 `button-geometry-bindings` 锁定（红基线 5 → 0）；旧插件 `figma-runtime.js` 同步 `sizes` 为 `[['SM',32,12],['MD',42,14],['LG',48,14]]` 并重建 `code.js`。
   - **范围**：只锁 SystemButton/Button 的尺寸/字号/内距/胶囊形状与居中；Web 两派 `shape`（`rect`/`pill`）与 secondary 投影、Android 无投影等既有登记差异不在本轮内，不宣称四端按钮完全同形；117 屏按钮为扁平节点，不改屏内实例。
 
+### 20.7 Input 族内距与字号口径（C69，首次显式登记跨端几何）
+
+- **表单输入（43 高 / 16 圆角 / 字号 14）**：横向内距 **12**（左内距 12）；Web `forms/Input.svelte` 默认 `shellPadding` `px-4 py-2.5`（16）→ `px-3 py-2.5`（12）；`forms/Select.svelte` field 默认同改 `px-3 py-2.5`（同页输入/下拉文字左轴对齐）；`density="compact"` 39px 档保留 `px-3.5 py-2`（14）为 Web 专有紧凑档（端上无 compact 变体，登记平台差异）；Android `SystemInput.kt` `.padding(horizontal = Spacing.md)`（12）、鸿蒙 `SystemInput.ets` 非 pill 返回 `SPACING.MD`（12）已 canonical；Figma `Input/{default,focus,error,disabled}` 4 组件文案字号 13（越级档）→ 14、左内距 14 → 12、y 12 → 13（43 高内垂直居中，cyOff 0），由第 33 条门禁 `input-geometry-bindings` 锁定（红 `components:4 checked:4 violations:4 reasons:12` → 绿 0）。
+- **多行输入 Textarea**：内距 **横 12 纵 6**；Web `forms/Textarea.svelte` 壳 `px-3.5 py-3`（14/12）→ `px-3 py-1.5`（12/6）；Android `SystemTextArea.kt` `.padding(horizontal = Spacing.md, vertical = Spacing.sm2)`（12/6）与鸿蒙 `SystemTextArea.ets` `left/right SPACING.MD` + `top/bottom SPACING.SM2`（12/6）已 canonical；**高度**：Web 由 `rows`/`minHeightClass` 决定、端上最小 `INPUT_HEIGHT × 3 = 129` / 最大 `215`，登记为平台差异（不宣称高度一致）。
+- **搜索输入 SearchInput**：胶囊 39 高横向内距 **14**（Web `px-3.5 py-2`、Android `SearchInput.kt` `Spacing.md3`、鸿蒙 `SystemInput pill` `SPACING.MD3`，三端代码一致；旧文档「横向内距 12」更正为 14；表单输入仍 12，两派不互换）。
+- **范围**：只锁 Input 族内距/字号与 Figma 4 组件排版几何；不改表面/描边状态（C52）、不改圆角/高度档、不改 SearchInput 胶囊 39 高与 Web 专有 compact 档、不改 Textarea 高度策略；117 屏内扁平输入节点未改。Web 由第 26 条规则 `input-field-geometry` 锁定（红 6 → 0），跨端 `checkCrossPlatformControlSurfaces()` 扩展断言（Web 3 项 + Android/鸿蒙 canonical，红 3 → 0），Figma 由第 33 条 `input-geometry-bindings` 锁定。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有
@@ -1541,9 +1547,9 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
 | 原语 | 规格（对齐设计规范页 `421:8`） |
 |---|---|
 | `SystemButton` | primary/secondary/soft/ghost/danger × SM 32 / MD 42 / LG 48，文字 12/14/14 Medium，内距 12/16/20，按下缩放 + 状态色，热区 ≥44dp。外形为全圆角胶囊（Figma 组件库 / Android `AppShapes.pill` / 鸿蒙 `RADIUS.FULL` 同此；Web `button.svelte` 保留两派 `shape` 为登记平台差异，见 §20.6）；Android 已于 C68 由 `AppShapes.compact`（16 圆角）改为 `AppShapes.pill`，`Dimens.buttonSm/Md/Lg` = 32/42/48 与 focus ring `(height ?: size.height) / 2` 由 `checkCrossPlatformControlSurfaces()` 锁定 |
-| `SystemInput` | 43 高 / 圆角 16 / 字号 14 / 三态边框（默认 1dp `fieldBorder`，聚焦或错误加粗到 2dp 单层 `fieldBorderFocus` / `danger`，无柔光环），支持前置图标槽；禁用态底切 `inputBackgroundDisabled`（= `field-bg-disabled` = surface-subtle）、文字不叠 opacity（C52） |
-| `SystemTextArea` | 多行输入（公告正文等）：与 `SystemInput` 同表面（fieldBg / 16 圆角 / 焦点 2dp accent / 错误 danger / disabled 弱底），最小 3 行、默认最高 215dp（超出后内部滚动） |
-| `SearchInput` | 39 高 / 全圆角胶囊（搜索派唯一壳）：左搜索图标 16 + 14 字号（`bodyLarge`）+ 横向内距 12，聚焦 2dp 单层边；表单输入仍走 `SystemInput`，两派不在页面内互换 |
+| `SystemInput` | 43 高 / 圆角 16 / 字号 14 / 横向内距 12（`.padding(horizontal = Spacing.md)`；Web 默认 `px-3 py-2.5` 于 C69 对齐）/ 三态边框（默认 1dp `fieldBorder`，聚焦或错误加粗到 2dp 单层 `fieldBorderFocus` / `danger`，无柔光环），支持前置图标槽；禁用态底切 `inputBackgroundDisabled`（= `field-bg-disabled` = surface-subtle）、文字不叠 opacity（C52） |
+| `SystemTextArea` | 多行输入（公告正文等）：与 `SystemInput` 同表面（fieldBg / 16 圆角 / 焦点 2dp accent / 错误 danger / disabled 弱底），内距横 12 纵 6（`Spacing.md` / `Spacing.sm2`；Web C69 对齐 `px-3 py-1.5`），最小 3 行、默认最高 215dp（超出后内部滚动） |
+| `SearchInput` | 39 高 / 全圆角胶囊（搜索派唯一壳）：左搜索图标 16 + 14 字号（`bodyLarge`）+ 横向内距 14（Web `px-3.5` / Android `Spacing.md3` / 鸿蒙 `SPACING.MD3`，C69 更正旧文档 12），聚焦 2dp 单层边；表单输入仍走 `SystemInput`（横 12），两派不在页面内互换 |
 | `Badge` | sm 20 / md 24 + 语义 tone（accent/online/warning/danger/neutral），数字未读用同族 accent |
 | `SegmentedTabs` / `Tabs` | 轨道 34 高胶囊分段，选中块填满轨道内高（不留内距，见 §18 轨道几何），热区纵向外扩到 44 / 34 高 Tab 行，选中态底色 + 文字色切换，垂直居中 |
 | `MomentCard` / `Surfaces` / `ListGroup` | 无描边软岛（`--cst-surface-island`）+ 圆角 20 + 轻投影，行 64 |

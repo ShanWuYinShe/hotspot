@@ -21,11 +21,12 @@ describe('Textarea', () => {
 		expect(screen.getByLabelText('简介')).toBeTruthy();
 	});
 
-	it('壳统一 px-3.5 py-3（所有多行输入同一表面）', () => {
+	it('壳统一 px-3 py-1.5（内距横 12 纵 6，所有多行输入同一表面）', () => {
 		const { container } = render(Textarea, { props: { value: '', onChange: () => {}, ariaLabel: '简介' } });
 		const surface = container.querySelector('.input-surface') as HTMLElement;
-		expect(surface.className).toContain('px-3.5');
-		expect(surface.className).toContain('py-3');
+		expect(surface.className).toContain('px-3');
+		expect(surface.className).toContain('py-1.5');
+		expect(surface.className).not.toContain('px-3.5');
 	});
 
 	it('rows/maxlength/disabled 透传', () => {

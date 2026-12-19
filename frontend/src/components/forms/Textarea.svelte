@@ -5,7 +5,7 @@
 	// Textarea —— 多行文本原语（输入族唯一多行实现；2026-10-29 一致性收口新增）。
 	// 与 forms/Input 共用 .input-surface 表面与 label/error 契约；所有多行输入
 	// （简介/公告/备注/群简介/瞬间正文）统一用这一个壳与字号，不再各页手写 padding。
-	// 高度由 rows / minHeightClass 决定，壳内边距固定 px-3.5 py-3（与单行 39/43 档区分）。
+	// 高度由 rows / minHeightClass 决定，壳内边距固定 px-3 py-1.5（横 12 纵 6，对齐端上 SystemTextArea；与单行 39/43 档区分）。
 	// footer snippet 渲染在壳内底部（字符计数等），保证计数与输入框同一边界。
 
 	let {
@@ -62,7 +62,7 @@
 	{:else if labelSnippet}
 		{@render labelSnippet()}
 	{/if}
-	<div class="rounded-md input-surface px-3.5 py-3">
+	<div class="rounded-md input-surface px-3 py-1.5">
 		<!-- 聚焦态由外层 input-surface:focus-within 整框承担（见 utilities.css） -->
 		<textarea
 			id={inputId}
