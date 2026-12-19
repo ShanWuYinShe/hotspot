@@ -9,7 +9,8 @@
 	// 视觉契约（C60 对齐三端 / design-system §21.7）：
 	// - 非 bare：64px 图标砖（neutral = surface-subtle 20px 圆角软底 / accent = accent-soft 圆形软底），
 	//   默认 32px Inbox 线框图标；标题 14px semibold、描述 12px 次级、限宽可读；
-	//   动作按钮与上方内容按 gap 排布，整块 py-20 保持页面级呼吸。
+	//   内部纵向节奏：砖→标题 12 / 标题→描述 4 / 描述→extra 12 / 底部 action 16（C63 对齐 Figma/Android/鸿蒙）；
+	//   整块 py-20 保持页面级呼吸。
 	// - bare：无图标砖紧凑空态；图标由 icon snippet 传 24px（class="size-6 text-text-secondary opacity-50"，对齐鸿蒙 ICON_SIZE_MD=24 / OPACITY.MUTED=0.5，C62），标题 text-primary。
 	// - 新增 extra snippet（标题/描述之后、动作之前）：承载价值点列表、建议 chips 等内容。
 	// - spotlight：超大空态（整页/整块内容区、访客引导）可选装饰层——中心光晕 +
@@ -66,7 +67,7 @@
 	{#if spotlight}
 		{@render spotlightLayer()}
 	{/if}
-	<div class="flex w-full flex-col items-center gap-3" use:centerOnPage={pageCentered}>
+	<div class={cn('flex w-full flex-col items-center', bare && 'gap-3')} use:centerOnPage={pageCentered}>
 	{#if bare}
 		{#if icon}
 			{@render icon()}
@@ -94,15 +95,15 @@
 				<Inbox class="size-8" strokeWidth={1.5} />
 			{/if}
 		</div>
-		<p class="text-md font-semibold text-text-primary">{title}</p>
+		<p class="mt-3 text-md font-semibold text-text-primary">{title}</p>
 		{#if description}
-			<p class="max-w-xs text-center text-sm leading-relaxed text-text-secondary">{description}</p>
+			<p class="mt-1 max-w-xs text-center text-sm leading-relaxed text-text-secondary">{description}</p>
 		{/if}
 		{#if extra}
-			{@render extra()}
+			<div class="mt-3 flex w-full flex-col items-center gap-3 empty:hidden">{@render extra()}</div>
 		{/if}
 		{#if action}
-			{@render action()}
+			<div class="mt-4 flex w-full flex-col items-center gap-3 empty:hidden">{@render action()}</div>
 		{/if}
 	{/if}
 	</div>

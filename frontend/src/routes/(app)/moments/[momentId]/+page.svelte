@@ -174,7 +174,7 @@
 					<EyeOff class="size-8" strokeWidth={1.5} />
 				{/snippet}
 				{#snippet action()}
-					<Button variant="soft" size="md" class="mt-1" onclick={() => smartBack()}>返回上一页</Button>
+					<Button variant="soft" size="md" onclick={() => smartBack()}>返回上一页</Button>
 				{/snippet}
 			</EmptyState>
 		{:else}

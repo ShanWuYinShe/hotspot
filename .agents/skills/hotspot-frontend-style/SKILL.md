@@ -131,7 +131,7 @@ utilities.css 的全局规则会给**无 `bg-*` 且无 `hover:*` 类**的 `<butt
 - **指标不用灰药丸**：用 `MetricRow variant="strip"`（24px semibold tabular 数字 + 12px 次级标签 + `divide-x divide-border-subtle` 发丝分隔），每屏最多一处强调色（如「在线」绿点）；禁止每个数字套圆角底块、禁止「卡片里的卡片」。
 - **分区标题唯一实现** `home/SectionHead`（icon 16 + 标题 14 semibold + count 11（`text-xs`）+ 右侧「查看全部」文字链；rail 变体 11）；页面不得再手写「标题 + 查看全部」行。
 - **资料身份卡唯一实现** `profile/IdentityHero`（封面 132/92 + 头像 88/72 压封面 ring-4 + 身份/简介/标签 + MetricRow strip + actions）；页面不得自写身份卡；他人主页动作：未关注=关注 primary/私信 soft，已关注=私信 primary/已关注 soft（禁止第三种描边胶囊）。
-- **空态**：页面级用新版 EmptyState（64px 软底图标砖 + 14 semibold 标题 + 12 描述 + `extra` 建议 chips/价值点），超大空态开 spotlight；访客态整块用 `auth/NeedsAuthNotice`（3 条 highlights + 主/次 CTA）。
+- **空态**：页面级用新版 EmptyState（64px 软底图标砖 + 14 semibold 标题 + 12 描述 + `extra` 建议 chips/价值点；非 bare 纵向节奏砖→标题 12 / 标题→描述 4 / 描述→extra 12 / 底部 action 16，C63；bare 保留 gap-3），超大空态开 spotlight；访客态整块用 `auth/NeedsAuthNotice`（3 条 highlights + 主/次 CTA）。
 - **图片卡文字层级**：标题 `text-base sm:text-lg` semibold leading-tight（压图仍白字，禁止降低遮罩对比度）；作者行头像 24–32 + 昵称 14 semibold + 时间 12；动作计数 12 tabular、动作间距 24；卡比例只随断点变一档（移动 3/4、≥600 4/5）。
 - **选中态不得只依赖颜色**：`segmented` 选中 = accent 实底 + ✓ icon + `font-semibold`；`pills` 选中 = `font-semibold`；`underline` 选中 = `font-semibold` + 下划线。验收必须附 `filter: grayscale(1)` 灰度截图，选中项仍一眼可辨；新增 Tab/分段控件按此执行。
 - **内容轴**：页面不得自设页面级 `max-w-*`，正文/页头/粘底条同轴（规则见 skill `hotspot-frontend-layout`「内容轴」）。

@@ -66,7 +66,7 @@
 		{/if}
 	{/snippet}
 	{#snippet action()}
-		<div class="mt-2 flex flex-wrap items-center justify-center gap-2.5">
+		<div class="mt-1 flex flex-wrap items-center justify-center gap-2.5">
 			<Button type="button" size="md" onclick={() => void goto(ROUTES.login)}>{primaryLabel}</Button>
 			<Button type="button" size="md" variant="ghost" onclick={goSecondary}>{secondaryLabel}</Button>
 		</div>

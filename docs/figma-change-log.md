@@ -3749,3 +3749,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：`empty-state-icon-size` 扩展 bare 24px（非 bare 仍 32px，拒绝 `size={n}`/动态渲染）；新增第 19 条 `empty-state-icon-tone`（bare 图标 class 必须含 `text-text-secondary` + `opacity-50`）；红基线 size 9 + tone 12 → 0（19 条规则、413 文件）；拒绝属性展开/混叠颜色透明度/`cn(...)` 动态 class，`bare={false}` 视非 bare；两批边界探针 6+2 与 3+3 命中后放行（临时文件已删除）；`bun run check` 全绿（含 `opacity-50` 类名校验）；定向 vitest 6/6。
 - **范围/同步**：仅 Web 12 处 bare 图标 + gate/文档（design-system §21.7 首次显式登记 Web bare 图标规格，text-secondary + opacity-50 为新增登记约定，取代 R13 未登记 28px；ui-components EmptyState/规则表 19 条、style skill）；Figma 无 bare 组件（复跑只读空态探针仍 `count:2`：2 处地图选点 36 圆+20 图标为独立紧凑态；规范页非 bare 32px 未改）；Android 无 bare 参数（复扫仅地图 36 圆/画廊 48 圆 2 处带圆底紧凑态，其余为纯文案/字段/Toast）；鸿蒙已 canonical 未改；画布 29 条门禁不受影响。
 - **验证**：`bun run check` 全绿；`EmptyState.test.ts` 6/6；`node scripts/check-component-consistency.mjs` 红→绿见证据；证据：合成示意图 `c62-bare-empty-state-icons-before-after.png`（非浏览器实拍）+ diff；Web 本地栈 `/healthz`=503 未实拍；无端上改动。
+
+## Web EmptyState 非 bare 纵向节奏对齐 Figma/Android/鸿蒙（12/4/12/16）+ 新增第 20 条规则 C63 empty-state-spacing · 2026-12-19 12:45
+
+- **问题**：Figma `Empty State` 240×182 为砖→标题 12 / 标题→描述 4（y32 h64→y108→y133）；Android `States.kt` 为 12/4/12/16，鸿蒙 `EmptyState.ets` 为 12/4/16（无 extra）；Web `EmptyState.svelte` 内层统一 `gap-3` 导致标题→描述 12、底部 action 12（R13 注释写了 4px 级差但未落地）。
+- **修复**：非 bare 改显式节奏标题 `mt-3` / 描述 `mt-1` / extra 包装 `mt-3 ... empty:hidden` / action 包装 `mt-4 ... empty:hidden`；内层 `cn(..., bare && 'gap-3')` bare 保留 gap-3；调用方 `moments/[momentId]/+page.svelte` action 去 `mt-1`、`NeedsAuthNotice.svelte` action `mt-2`→`mt-1` 维持原总间距，extra 不变。
+- **门禁/测试**：新增第 20 条 `empty-state-spacing`（锁 EmptyState.svelte 非 bare 节奏与 bare-only gap-3，红基线 6 → 0，规则 19→20）；EmptyState 新增 3 条契约测试（共 9 条，含 `EmptyStateHost` 空 snippet 包装验证：注释/零长文本按 CSS `:empty` 忽略），NeedsAuthNotice 3 条，两文件 12/12；`bun run check` 全绿（含 `empty:hidden` 类名校验）。
+- **范围/同步**：仅 Web EmptyState 非 bare 节奏 + 2 处调用方 margin + gate/测试/文档（design-system §21.7、ui-components 20 条、style skill）；Figma 只读复测仍 240×182/y32/y108/y133 不改稿；Android/鸿蒙 canonical 不改；遗留 LoadError 仍为 EmptyState bare（ErrorState 映射未闭环，另案）；画布 29 条门禁不受影响。
+- **验证**：`bun run check` 全绿；定向 vitest 12/12；`node scripts/check-component-consistency.mjs` 红 6 → 绿 0；证据：合成节奏示意图 `c63-empty-state-spacing-before-after.png`（非浏览器实拍）+ diff；Web 本地栈 `/healthz`=503 未实拍；无端上改动。
