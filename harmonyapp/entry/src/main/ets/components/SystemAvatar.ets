@@ -22,8 +22,12 @@ export struct SystemAvatar {
   @Prop avatarSize: number = 40;
   @Prop isOnline: boolean = false;
   /** 在线角标尺寸（对齐前端 OnlineDot sizeMap：sm 8 / md 10 / lg 12）；
-   *  0 = 按头像尺寸自适应（avatarSize*0.28，旧行为，大头像场景保留） */
+   *  0 = 取默认档 ONLINE_DOT_LG（12）。C77 起不再按头像尺寸自适应：
+   *  旧行为 avatarSize*0.28 会让 68px 资料头像得到 19vp 圆点（Web 为 12），且引入未登记的第四档 */
   @Prop onlineDotSize: number = 0;
+  /** 在线角标相对头像右下角的内缩（vp）：0 = 贴角（对齐 Web bottom-0 right-0）；
+   *  4 = 内缩 4（对齐 Web 身份卡 bottom-1 right-1 与 Figma 他人主页 4px 内缩） */
+  @Prop onlineDotInset: number = 0;
   @Prop showBorder: boolean = false;
   @Prop shape: 'circle' | 'squircle' | 'square' = 'circle';
   @Prop userType: string = '';
@@ -69,7 +73,8 @@ export struct SystemAvatar {
   }
 
   private getOnlineDotSize(): number {
-    return this.onlineDotSize > 0 ? this.onlineDotSize : this.avatarSize * 0.28;
+    // C77：固定三档（sm 8 / md 10 / lg 12），未显式指定时取 lg 12；不再按头像尺寸自适应
+    return this.onlineDotSize > 0 ? this.onlineDotSize : DesignConstants.COMPONENT.ONLINE_DOT_LG;
   }
 
   private getAvatarShadow(): ShadowOptions {
@@ -121,6 +126,8 @@ export struct SystemAvatar {
           .borderRadius(DesignConstants.RADIUS.FULL)
           .border({ width: DesignConstants.BORDER_WIDTH.STRONG, color: this.getPalette().surfaceBackground })
           .shadow(this.getPalette().controlShadow)
+          // C77：内缩档（身份卡 4vp，对齐 Web bottom-1 right-1 / Figma 他人主页 4px 内缩）
+          .offset({ x: -this.onlineDotInset, y: -this.onlineDotInset })
       } else if (this.userType && UserTypeUtil.isTempUser(this.userType)) {
         Text('临时')
           .fontSize(this.avatarSize * 0.25)

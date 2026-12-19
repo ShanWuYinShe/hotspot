@@ -991,6 +991,30 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙 HomePage 通知铃铛徽标外扩 4', harmonyHomePage, '.offset({ x: 4, y: -4 })');
 	mustExclude('鸿蒙 HomePage', harmonyHomePage, 'constraintSize({ minWidth: 16, minHeight: 16 })');
 	mustExclude('鸿蒙 HomePage', harmonyHomePage, '.offset({ x: 2, y: -2 })');
+	// C77：在线状态点档位收敛（固定三档 8/10/12，禁头像尺寸自适应）+ 调用点档位对齐
+	const webOnlineDot = readFileSync(join(repoRoot, 'frontend/src/components/data-display/OnlineDot.svelte'), 'utf8');
+	mustInclude('Web OnlineDot 固定三档 8/10/12', webOnlineDot, 'const sizeMap = { sm: 8, md: 10, lg: 12 } as const;');
+	mustExclude('Web OnlineDot', webOnlineDot, '* 0.28');
+	const webChatView = readFileSync(join(repoRoot, 'frontend/src/components/messages/ChatView.svelte'), 'utf8');
+	mustInclude('Web 会话页头在线点 sm 档', webChatView, '<OnlineDot size="sm" />');
+	const webChatList = readFileSync(join(repoRoot, 'frontend/src/components/messages/ChatListItem.svelte'), 'utf8');
+	mustInclude('Web 会话列表行在线点 md 档', webChatList, '<OnlineDot size="md" />');
+	const webIdentityHero = readFileSync(join(repoRoot, 'frontend/src/components/profile/IdentityHero.svelte'), 'utf8');
+	mustInclude('Web 身份卡在线点 lg 档 + 内缩 4', webIdentityHero, '<OnlineDot size="lg" class="bottom-1 right-1" />');
+	const harmonyDesignConstants = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/constants/DesignConstants.ets'), 'utf8');
+	mustInclude('鸿蒙 ONLINE_DOT_SM 档 8', harmonyDesignConstants, 'ONLINE_DOT_SM: 8');
+	mustInclude('鸿蒙 ONLINE_DOT_MD 档 10', harmonyDesignConstants, 'ONLINE_DOT_MD: 10');
+	mustInclude('鸿蒙 ONLINE_DOT_LG 档 12', harmonyDesignConstants, 'ONLINE_DOT_LG: 12');
+	const harmonySystemAvatar = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemAvatar.ets'), 'utf8');
+	mustExclude('鸿蒙 SystemAvatar', harmonySystemAvatar, 'this.avatarSize * 0.28');
+	mustInclude('鸿蒙 SystemAvatar 在线点默认档 lg 12', harmonySystemAvatar, 'DesignConstants.COMPONENT.ONLINE_DOT_LG');
+	mustInclude('鸿蒙 SystemAvatar 在线点内缩档', harmonySystemAvatar, '.offset({ x: -this.onlineDotInset, y: -this.onlineDotInset })');
+	const harmonyChatHeader = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/ChatPageHeader.ets'), 'utf8');
+	mustInclude('鸿蒙会话页头在线点 sm 档', harmonyChatHeader, 'onlineDotSize: DesignConstants.COMPONENT.ONLINE_DOT_SM');
+	mustExclude('鸿蒙 ChatPageHeader', harmonyChatHeader, 'onlineDotSize: DesignConstants.COMPONENT.ONLINE_DOT_MD');
+	const harmonyExternalProfile = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/components/ExternalProfileView.ets'), 'utf8');
+	mustInclude('鸿蒙资料页身份卡在线点 lg 档', harmonyExternalProfile, 'onlineDotSize: DesignConstants.COMPONENT.ONLINE_DOT_LG');
+	mustInclude('鸿蒙资料页身份卡在线点内缩 4', harmonyExternalProfile, 'onlineDotInset: 4');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
@@ -1005,5 +1029,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ 分段控制器几何（轨道选项间距 4 / ✓ 14 / 文字与 ✓ 间距 4：Web TabBar ↔ Android SegmentedTabs ↔ 鸿蒙 TabsPillGroup）+ 筛选 tab 计数胶囊（24×16 / 横 8 / 10px Regular 400 / 行高 16：Web TabBar text ↔ Android NotifyScreen ↔ 鸿蒙 TabsPillGroup text）+ 页头通知铃铛未读徽标（20 高 / min 20 / 横 8 / 10px Semibold 600 / 右上外扩 4：Web ActionIconButton ↔ Android HeaderIconButton/HomeScreen ↔ 鸿蒙 HomePage/SystemBadge）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ 分段控制器几何（轨道选项间距 4 / ✓ 14 / 文字与 ✓ 间距 4：Web TabBar ↔ Android SegmentedTabs ↔ 鸿蒙 TabsPillGroup）+ 筛选 tab 计数胶囊（24×16 / 横 8 / 10px Regular 400 / 行高 16：Web TabBar text ↔ Android NotifyScreen ↔ 鸿蒙 TabsPillGroup text）+ 页头通知铃铛未读徽标（20 高 / min 20 / 横 8 / 10px Semibold 600 / 右上外扩 4：Web ActionIconButton ↔ Android HeaderIconButton/HomeScreen ↔ 鸿蒙 HomePage/SystemBadge）+ 在线状态点档位（固定三档 8/10/12，禁自适应：Web OnlineDot ↔ 鸿蒙 ONLINE_DOT_SM/MD/LG）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

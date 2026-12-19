@@ -254,7 +254,11 @@ export struct ExternalProfileView {
           name: this.nickname,
           avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.PROFILE,
           shape: 'circle',
-          isOnline: this.isOnline
+          isOnline: this.isOnline,
+          // C77：身份卡在线点对齐 Web IdentityHero（OnlineDot lg 12 + bottom-1 right-1 内缩 4）/ Figma 他人主页 12 内缩 4；
+          // 旧行为按头像尺寸自适应（68*0.28 ≈ 19vp）已取消
+          onlineDotSize: DesignConstants.COMPONENT.ONLINE_DOT_LG,
+          onlineDotInset: 4
         })
 
         Column({ space: DesignConstants.SPACING.SM2 }) {
