@@ -40,7 +40,7 @@
 		 不渲染空 bordered 容器（线上反馈：空框 + 大片空白观感差）。 -->
 	<EmptyState bare title="附近暂时没有匹配的用户" description={emptyHint}>
 		{#snippet icon()}
-			<Users class="size-6 opacity-subtle text-text-secondary" strokeWidth={1.5} />
+			<Users class="size-6 text-text-secondary opacity-50" strokeWidth={1.5} />
 		{/snippet}
 	</EmptyState>
 {:else if columns === 2}

@@ -417,7 +417,7 @@
 			<div class="py-4">
 				<EmptyState bare title="还没有评论" description="来说点什么吧，成为第一个评论的人。">
 					{#snippet icon()}
-						<MessageCircle class="size-7" strokeWidth={1.5} />
+						<MessageCircle class="size-6 text-text-secondary opacity-50" strokeWidth={1.5} />
 					{/snippet}
 				</EmptyState>
 			</div>

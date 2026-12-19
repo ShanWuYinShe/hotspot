@@ -1101,6 +1101,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - 页面级空态：新版 EmptyState（64px 软底图标砖 + 14 semibold 标题 + 12 描述 + 动作），
   超大空态开 `spotlight`；小面板不开。
 - **图标砖口径（C60）**：64px 中性 `surface-subtle` 20px 圆角砖（accent tone 为 `accent-soft` 圆形软底）+ 32px 线框图标（默认 Lucide Inbox，stroke `text-secondary`）；14 Medium 标题（行高 21）+ 12 Regular 描述（行高 17）；Web 保留 `shadow-raised-sm`（§8.4 静态空态卡 surfaceShadow 语言），Android/鸿蒙无投影。Figma 规范页 `Empty State`（240×182）与旧插件同步，由第 29 条门禁 `empty-state-bindings` 锁定。
+- **bare 紧凑空态口径（C62，首次显式登记）**：无图标砖；图标规格声明与鸿蒙 `EmptyState` bare 对齐——24px（Web `class="size-6"` ↔ 鸿蒙 `ICON_SIZE_MD=24`）+ `text-text-secondary` + `opacity-50`（↔ 鸿蒙 `textSecondary` + `OPACITY.MUTED=0.5`），线宽 1.5。本轮只对齐图标规格，不宣称 bare 标题/间距三端一致（Web 标题 14 medium `text-primary`，鸿蒙 bare 标题 12 medium `text-secondary`、间距 16）；无图标 bare 实例与地图搜索中 spinner 不纳入。Web 由 `empty-state-icon-size`（bare 24px）与 `empty-state-icon-tone` 两条规则锁定；Android `EmptyState` 无 bare 参数（地图选点 36px accent-soft 圆 + 20dp 图标、画廊 48 圆 + 图标均为带圆底紧凑态，不在无砖口径内），Figma 无 bare 规范组件（仅 2 处地图选点「暂无最近记录」为 36px accent-soft 圆 + 20px 图标的独立紧凑空态）。
 - 访客态整页/整块：`NeedsAuthNotice` 面板（spotlight + 3 条价值点 + 主/次 CTA），
   页面按语境传 highlights（如消息：私聊与群聊会话 / 在线好友与群组 / 消息实时同步）。
 - **桌面端页面级空态整页居中（强制）**：页面级空态的水平中心对齐**整页（视口）中心**，与页面锚点岛同轴

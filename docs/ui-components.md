@@ -133,7 +133,7 @@
 |---|---|
 | `data-display/MetricRow` `variant="strip"` | **数字横幅唯一形态**（资料页/附近枢纽/群组详情/后台 KPI）：`flex divide-x divide-border-subtle` + 24px（`size="sm"` 20px）semibold `tabular-nums` 数字 + 12px 次级标签；`align="center"\|"start"`；可点项渲染为 button（focus-ring）。**禁止新增灰色药丸指标块**（`capsule` 仅保留既有调用） |
 | `home/SectionHead`（全站共享） | **分区标题唯一实现**：icon（16，text-secondary）+ 标题 14 semibold + `count`（12 次级 tabular）+ 副标题 + 右侧 `action` 文字链；`variant="section"\|"rail"\|"eyebrow"`。页面/rail 不再手写「标题 + 查看全部」行 |
-| `data-display/EmptyState` | 非 bare 图标砖 64px（`iconTone="neutral"\|"accent"`，accent = accent-soft 圆形软底，neutral = surface-subtle 20px 圆角砖；默认 32px Inbox 线框图标；非 bare 自定义 `icon` snippet 同样统一 32px `size-8`（`strokeWidth={1.5}` 与默认 Inbox 对齐），尺寸由 `empty-state-icon-size` 门禁约束；bare 紧凑空态不受此规则约束；C60 与 Figma/Android/鸿蒙对齐）；标题 14 semibold、描述 12 次级；新增 `extra` snippet（价值点/建议 chips，位于描述与动作之间）；spotlight 契约不变；`pageCentered` 开启桌面端页面级空态整页水平居中（分栏/面板内空态禁用，见 design-system §21.7） |
+| `data-display/EmptyState` | 非 bare 图标砖 64px（`iconTone="neutral"\|"accent"`，accent = accent-soft 圆形软底，neutral = surface-subtle 20px 圆角砖；默认 32px Inbox 线框图标；非 bare 自定义 `icon` snippet 统一 32px `class="size-8"`（`strokeWidth={1.5}` 与默认 Inbox 对齐）；bare 紧凑空态图标统一 24px `class="size-6 text-text-secondary opacity-50"`（对齐鸿蒙 `ICON_SIZE_MD=24` / `OPACITY.MUTED=0.5`，仅图标规格对齐）；分别由 `empty-state-icon-size` / `empty-state-icon-tone` 门禁约束；C60 与 Figma/Android/鸿蒙对齐）；标题 14 semibold、描述 12 次级；新增 `extra` snippet（价值点/建议 chips，位于描述与动作之间）；spotlight 契约不变；`pageCentered` 开启桌面端页面级空态整页水平居中（分栏/面板内空态禁用，见 design-system §21.7） |
 | `auth/NeedsAuthNotice` | **访客引导面板**：spotlight + accent 图标砖 + 标题/描述 + `highlights`（≤3 条 icon+文案）+ 主 CTA（登录/注册）+ 次 CTA（先随便逛逛，默认回首页浏览；语义见「登录/访客引导契约」）；`/me`、`/messages`、`/notify`、me 子页访客态统一使用 |
 | `profile/IdentityHero` | **资料页身份封面唯一实现**（/me、/users/[id]、ProfileMobile）：封面条（桌面 132 / 移动 92，主题渐变/封面图 + 遮罩）→ 头像（88/72，`-mt-11` 压封面 + `ring-4 ring-surface-page`）→ 昵称/handle/在线状态/简介/位置/标签 → `MetricRow strip` → `actions` snippet；桌面两栏（左身份 / 右指标+动作）、移动动作整行。**禁止页面再自写身份卡** |
 | `profile/ProfileCompleteness` | 资料状态卡：<100% 分段点 + 可点补全入口；100% 隐藏进度条只留完成态。`variant="card"`（默认，标题在卡内）/ `"section"`（桌面双栏用，标题在卡外，与左列 SectionHead 同基线） |
@@ -243,7 +243,7 @@
 
 **原则：一种语义（搜索/单行/多行/下拉/复选/文件/Tab/按钮/卡片/列表行/空态…）在全部页面只允许一种实现路径**。同类型组件在所有地方的视觉（几何/字号/圆角/状态）与行为（交互/可访问性）必须一致；上下文差异只能通过原语的**登记变体**（如 Input `density`、Select `field|ghost`）表达，**禁止页内近似实现**（手写 input/select/textarea/checkbox、复制粘贴的卡片样式、自绘 Tab、给原语传几何覆盖类）。
 
-已强制覆盖的原语族（源码级检查器 `scripts/check-component-consistency.mjs` + 18 条规则）：
+已强制覆盖的原语族（源码级检查器 `scripts/check-component-consistency.mjs` + 19 条规则）：
 
 | 规则 | 强制内容 |
 |---|---|
@@ -264,7 +264,8 @@
 | `raw-avatar-img` | 头像必须用 `shared/Avatar`（裸 `<img rounded-full>` 会丢占位/兜底/渐显；品牌 logo 除外） |
 | `sheet-radius-override` | Dialog 圆角由组件档位决定：浮层卡片用 `floating`，禁止调用方 class 覆盖 `rounded-*` |
 | `page-title-size` | 页头标题走默认档 `xl`(20px，三端统一)；页面级禁止再传 `titleSize="2xl"`(24px) |
-| `empty-state-icon-size` | EmptyState 非 bare 的 `{#snippet icon()}` 内组件根标签必须仅用 `class="size-8"`（32px，与 64px 图标砖/默认 Inbox 对齐；禁止混用 `size={n}` 属性；不支持 `<svelte:component>` / `{@render}` 动态渲染；bare 紧凑空态跳过） |
+| `empty-state-icon-size` | EmptyState 的 `{#snippet icon()}` 内组件根标签：非 bare 必须仅用 `class="size-8"`（32px，对齐 64px 图标砖/默认 Inbox），bare 必须仅用 `class="size-6"`（24px，对齐鸿蒙 `ICON_SIZE_MD=24`）；禁止混用 `size={n}` 属性；不支持 `<svelte:component>` / `{@render}` 动态渲染；不接受属性展开 `{...props}` 与 `cn(...)` 动态 class（静态字符串限定）；`bare={false}` 视作非 bare，其余 `bare` 表达式按 bare 处理；HTML 标签与无 icon snippet 实例跳过 |
+| `empty-state-icon-tone` | EmptyState bare 的 `{#snippet icon()}` 内组件根标签 `class` 必须且仅含 `text-text-secondary` + `opacity-50`（对齐鸿蒙 `textSecondary` / `OPACITY.MUTED=0.5`；不可混叠其他颜色/透明度类；HTML 标签如地图搜索中 spinner 跳过） |
 
 - **执行**：`bun run check:ui-consistency`（已挂入 `bun run check`，CI frontend job 漂移即拦截）。
 - **例外**：只能登记 `frontend/scripts/ui-consistency-allowlist.json`（`rule + file + reason`），并在 `docs/frontend-ui-audit.md` 记录理由；禁止用 ignore 注释绕过。

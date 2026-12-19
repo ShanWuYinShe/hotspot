@@ -29,7 +29,7 @@
 	<!-- 子 Tab 栏→内容统一 24（空态与列表同值，切换子 Tab 不跳） -->
 	<EmptyState bare title="暂无待处理的申请" description="新的入群申请会出现在这里。" class="mt-6">
 		{#snippet icon()}
-			<UserPlus class="size-7" strokeWidth={1.5} />
+			<UserPlus class="size-6 text-text-secondary opacity-50" strokeWidth={1.5} />
 		{/snippet}
 	</EmptyState>
 {:else}

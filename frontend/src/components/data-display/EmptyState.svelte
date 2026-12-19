@@ -10,7 +10,7 @@
 	// - 非 bare：64px 图标砖（neutral = surface-subtle 20px 圆角软底 / accent = accent-soft 圆形软底），
 	//   默认 32px Inbox 线框图标；标题 14px semibold、描述 12px 次级、限宽可读；
 	//   动作按钮与上方内容按 gap 排布，整块 py-20 保持页面级呼吸。
-	// - bare：列表内嵌空态保持纯图标 + 文案，标题提升到 text-primary 以脱离"灰字失效感"。
+	// - bare：无图标砖紧凑空态；图标由 icon snippet 传 24px（class="size-6 text-text-secondary opacity-50"，对齐鸿蒙 ICON_SIZE_MD=24 / OPACITY.MUTED=0.5，C62），标题 text-primary。
 	// - 新增 extra snippet（标题/描述之后、动作之前）：承载价值点列表、建议 chips 等内容。
 	// - spotlight：超大空态（整页/整块内容区、访客引导）可选装饰层——中心光晕 +
 	//   内外双环 + 四向星点；恒 aria-hidden / pointer-events-none / 无动画，
@@ -36,7 +36,7 @@
 		action?: Snippet;
 		/** 标题/描述之后、动作之前的补充内容（价值点、建议 chips 等）。 */
 		extra?: Snippet;
-		/** bare：对齐 Figma 列表内空态（无圆形容器，图标直接渲染 + muted 文案）。 */
+		/** bare：无图标砖紧凑空态（图标由 icon snippet 传 24px：class="size-6 text-text-secondary opacity-50"；文本直接渲染）。 */
 		bare?: boolean;
 		/** 非 bare 图标圆形软底尺寸（px）。 */
 		iconSize?: number;

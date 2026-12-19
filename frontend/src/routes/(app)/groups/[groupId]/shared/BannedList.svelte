@@ -23,7 +23,7 @@
 {#if banned.length === 0}
 	<EmptyState bare title="暂无封禁成员" description="被移出并封禁的成员会出现在这里。" class="mt-6">
 		{#snippet icon()}
-			<Ban class="size-7" strokeWidth={1.5} />
+			<Ban class="size-6 text-text-secondary opacity-50" strokeWidth={1.5} />
 		{/snippet}
 	</EmptyState>
 {:else}

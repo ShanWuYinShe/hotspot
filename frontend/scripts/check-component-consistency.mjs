@@ -46,7 +46,8 @@ const RULES = {
 	'raw-avatar-img': '头像必须使用 shared/Avatar（裸 <img rounded-full> 会丢占位/兜底/渐显）',
 	'sheet-radius-override': 'Dialog 圆角由组件档位决定（浮层卡片用 floating，禁止调用方覆盖 rounded-*）',
 	'page-title-size': '页头标题走默认档 xl(20px，三端统一)；页面级禁止再传 titleSize="2xl"(24px)',
-	'empty-state-icon-size': 'EmptyState 非 bare 自定义图标必须 32px（size-8），与 64px 图标砖/默认 Inbox 对齐'
+	'empty-state-icon-size': 'EmptyState 自定义图标：非 bare 32px（size-8）/ bare 24px（size-6），与默认 Inbox/鸿蒙 ICON_SIZE_MD=24 对齐',
+	'empty-state-icon-tone': 'EmptyState bare 自定义图标必须 text-text-secondary + opacity-50（对齐鸿蒙 textSecondary / OPACITY.MUTED=0.5）'
 };
 
 function loadAllowlist() {
@@ -122,7 +123,7 @@ function classTokens(tag) {
 	return raw.split(/\s+/).filter(Boolean);
 }
 
-/** 常见 HTML/SVG 标签：EmptyState 非 bare icon snippet 内只校验组件图标标签。 */
+/** 常见 HTML/SVG 标签：EmptyState icon snippet 内只校验组件图标标签。 */
 const HTML_TAGS = new Set([
 	'a', 'abbr', 'article', 'aside', 'b', 'blockquote', 'br', 'button', 'canvas', 'circle', 'code',
 	'defs', 'div', 'em', 'footer', 'form', 'g', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr',
@@ -375,21 +376,69 @@ for (const abs of files) {
 			}
 		}
 
-		// R17 EmptyState 非 bare 自定义图标必须 32px（size-8），与 64px 图标砖/默认 Inbox 对齐（C61）
+		// R17 EmptyState 自定义图标尺寸：非 bare 32px（size-8）/ bare 24px（size-6），对齐默认 Inbox 与鸿蒙 ICON_SIZE_MD=24（C61/C62）
 		if (!isAllowed('empty-state-icon-size', file)) {
 			const re = /<EmptyState\b/g;
 			let m;
 			while ((m = re.exec(markup))) {
 				const tag = readTag(markup, m.index);
-				if (hasProp(tag, 'bare')) continue;
+				const bare = hasProp(tag, 'bare');
 				const snippet = readIconSnippet(markup, m.index + tag.length);
 				if (!snippet) continue;
+				const sizeClass = bare ? 'size-6' : 'size-8';
+				const branch = bare ? 'bare' : '非 bare';
 				if (/<svelte:component\b|\{@render\b/.test(snippet.body)) {
 					report(
 						'empty-state-icon-size',
 						file,
 						lineOf(markup, snippet.offset),
-						'非 bare EmptyState 图标 snippet 不支持动态组件/@render，请直接内联图标组件并传 class="size-8"'
+						branch + ' EmptyState 图标 snippet 不支持动态组件/@render，请直接内联图标组件并传 class="' + sizeClass + '"'
+					);
+					continue;
+				}
+				const iconRe = /<([A-Za-z][A-Za-z0-9_.:-]*)\b/g;
+				let im;
+				while ((im = iconRe.exec(snippet.body))) {
+					const name = im[1];
+					if (HTML_TAGS.has(name.toLowerCase()) || name.includes(':')) continue;
+					const iconTag = readTag(snippet.body, im.index);
+					if (/\{\.\.\./.test(iconTag)) {
+						report(
+							'empty-state-icon-size',
+							file,
+							lineOf(markup, snippet.offset + im.index),
+							branch + ' EmptyState 图标不接受属性展开（{...props}），请显式写 class="' + sizeClass + '" 与 strokeWidth'
+						);
+						continue;
+					}
+					const tokens = classTokens(iconTag);
+					if (!tokens.includes(sizeClass) || /\ssize\s*=/.test(iconTag)) {
+						report(
+							'empty-state-icon-size',
+							file,
+							lineOf(markup, snippet.offset + im.index),
+							branch + ' EmptyState 图标必须仅用 class="' + sizeClass + '"（' + (bare ? '24px' : '32px') + '）：' + iconTag.replace(/\s+/g, ' ').slice(0, 120)
+						);
+					}
+				}
+			}
+		}
+
+		// R18 bare EmptyState 图标色调/透明度：text-text-secondary + opacity-50，对齐鸿蒙 textSecondary / OPACITY.MUTED=0.5（C62）
+		if (!isAllowed('empty-state-icon-tone', file)) {
+			const re = /<EmptyState\b/g;
+			let m;
+			while ((m = re.exec(markup))) {
+				const tag = readTag(markup, m.index);
+				if (!hasProp(tag, 'bare')) continue;
+				const snippet = readIconSnippet(markup, m.index + tag.length);
+				if (!snippet) continue;
+				if (/<svelte:component\b|\{@render\b/.test(snippet.body)) {
+					report(
+						'empty-state-icon-tone',
+						file,
+						lineOf(markup, snippet.offset),
+						'bare EmptyState 图标 snippet 不支持动态组件/@render，请直接内联图标组件并传 class="size-6 text-text-secondary opacity-50"'
 					);
 					continue;
 				}
@@ -400,12 +449,19 @@ for (const abs of files) {
 					if (HTML_TAGS.has(name.toLowerCase()) || name.includes(':')) continue;
 					const iconTag = readTag(snippet.body, im.index);
 					const tokens = classTokens(iconTag);
-					if (!tokens.includes('size-8') || /\ssize\s*=/.test(iconTag)) {
+					const colorTokens = tokens.filter((t) => /^text-(text-|status-|accent-|content-)/.test(t));
+					const opacityTokens = tokens.filter((t) => t.startsWith('opacity-'));
+					const okTone =
+						colorTokens.length === 1 &&
+						colorTokens[0] === 'text-text-secondary' &&
+						opacityTokens.length === 1 &&
+						opacityTokens[0] === 'opacity-50';
+					if (!okTone) {
 						report(
-							'empty-state-icon-size',
+							'empty-state-icon-tone',
 							file,
 							lineOf(markup, snippet.offset + im.index),
-							'非 bare EmptyState 图标必须仅用 class="size-8"（32px）：' + iconTag.replace(/\s+/g, ' ').slice(0, 120)
+							'bare EmptyState 图标 class 必须且仅含 text-text-secondary + opacity-50（不可混叠其他颜色/透明度类）：' + iconTag.replace(/\s+/g, ' ').slice(0, 120)
 						);
 					}
 				}

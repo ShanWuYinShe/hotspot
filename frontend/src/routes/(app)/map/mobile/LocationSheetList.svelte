@@ -78,7 +78,7 @@
 	<!-- 空态统一 EmptyState（bare + 紧凑 py-8：地图 sheet 不是整页，不套 py-20） -->
 	<EmptyState bare title="未找到匹配地点" description="换个关键词或拖动地图再试试" class="py-8">
 		{#snippet icon()}
-			<MapPin size={24} class="text-text-secondary opacity-faint" strokeWidth={1.5} />
+			<MapPin class="size-6 text-text-secondary opacity-50" strokeWidth={1.5} />
 		{/snippet}
 	</EmptyState>
 {:else}

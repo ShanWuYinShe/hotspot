@@ -202,8 +202,8 @@
 			<!-- 空会话（含「全部消息内容为空」的脏数据场景）：统一 EmptyState 空态 -->
 			<EmptyState class="h-full" title="还没有消息" description="打个招呼，开始这段对话吧" bare>
 				{#snippet icon()}
-					<!-- bare 空态裸图标统一 28px（style skill 已登记口径） -->
-					<MessageCircle class="size-7 text-text-secondary" strokeWidth={1.5} aria-hidden="true" />
+					<!-- bare 空态裸图标 24px + text-secondary + opacity-50（对齐鸿蒙 ICON_SIZE_MD=24 / OPACITY.MUTED=0.5，style skill 已登记口径） -->
+					<MessageCircle class="size-6 text-text-secondary opacity-50" strokeWidth={1.5} aria-hidden="true" />
 				{/snippet}
 			</EmptyState>
 		{:else}
