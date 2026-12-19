@@ -7,8 +7,8 @@
 //   - 01 规范页 Badge/{accent,online,warning,danger}：
 //       88×24 胶囊（r9999）；填充绑 accent-soft-bg（或等值 accent-soft）/ status-*-bg；
 //       文案绑对应 text-*-on-soft、11px、字重 Medium 500、水平/垂直居中（≤1.5px）。
-//   - 117 屏内软底状态徽章（h19–25 / w30–140 / 胶囊圆角，绑定上述 4 族 soft 底）：
-//       文案字重 ≥500 且绑定对应 on-soft 字色（当前 172 个徽章 / 174 文本，全部 500）；
+//   - 108 屏内软底状态徽章（h19–25 / w30–140 / 胶囊圆角，绑定上述 4 族 soft 底）：
+//       文案字重 ≥500 且绑定对应 on-soft 字色（C78 删除深色克隆后 169 个徽章 / 171 文本，全部 500）；
 //   - C71 扩展：状态药丸（20 高 / 11 字号 / 500 字重，管理后台-举报 33 + 我的举报 3 + 我的分享 3 = 39）：
 //       胶囊圆角 ≥10、水平内距 10/10（±1.5）、垂直居中（上下差 ≤1.5），识别数恒为 39。
 //
@@ -103,7 +103,7 @@ if (!specPage) {
   }
 }
 
-// ── 117 屏内软底状态徽章 ──
+// ── 108 屏内软底状态徽章 ──
 for (const page of pages) {
   const pname = String(page.name || '');
   if (pname.indexOf('01 ') === 0) continue;
@@ -152,8 +152,9 @@ for (const page of pages) {
   }
 }
 if (specBadges !== 4) addViolation({ where: '01 规范页 Badge/*' }, ['识别规范组件数 ' + specBadges + ' ≠ 4']);
-if (screenPills < 170) addViolation({ where: '117 屏' }, ['识别屏内软底徽章数 ' + screenPills + ' < 170（检查几何/变量规则是否过期）']);
-if (statusPills !== 39) addViolation({ where: '117 屏' }, ['识别状态药丸数 ' + statusPills + ' ≠ 39（管理后台-举报 33 + 我的举报 3 + 我的分享 3；20 高 / 11 字号 / 500 字重）']);
+// C78：删除 9 个深色对照稿克隆后 108 屏，屏内软底徽章 169（状态药丸 39 不变）
+if (screenPills < 169) addViolation({ where: '108 屏' }, ['识别屏内软底徽章数 ' + screenPills + ' < 169（检查几何/变量规则是否过期）']);
+if (statusPills !== 39) addViolation({ where: '108 屏' }, ['识别状态药丸数 ' + statusPills + ' ≠ 39（管理后台-举报 33 + 我的举报 3 + 我的分享 3；20 高 / 11 字号 / 500 字重）']);
 
 return {
   pass: violations.length === 0,

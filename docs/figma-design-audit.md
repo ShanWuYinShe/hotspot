@@ -264,7 +264,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 ### 4.6 画布直遍历实测基线（2026-12-15，全量 · 本文档的计数唯一权威）
 
-> 方法：Figma 插件在画布上直接遍历 3 页 / **117 屏**（108 功能屏 + 9 深色对照屏）/ **5679 个文本节点 / 1048 个圆形节点**（2026-12-15 补深色 9 屏后刷新），
+> 方法：Figma 插件在画布上直接遍历 3 页 / **108 屏**（C78 起一屏一稿，深色用变量模式切换）/ **5679 个文本节点 / 1048 个圆形节点**（2026-12-15 补深色 9 屏后刷新），
 > 不依赖任何带 `depth` 的导出缓存（原因见 10.5）。此前各节引用的旧计数取自 depth 缓存、普遍低估，
 > **凡引用本表以外数字处，均已标注「旧口径，待重算」**。
 
@@ -1400,6 +1400,19 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **Figma 同步结论**：画布 25 个头像角标在线点（10 / 12 两档、贴角或内缩 4）已 canonical，无需改稿；新增只读门禁 `online-dot-geometry` 绿 0 违规；探针 12 违规 / 12 条；suite 35 → 36 条。
 - **验证**：`bun run check` exit 0（34 条 / 413 文件；对比度 token 用法 OK / 367 文件）；定向 vitest `OnlineDot.test.ts` 4/4；`check-cross-platform-colors` exit 0（改前红 8 → 改后 0）；鸿蒙 hvigor `assembleApp` BUILD SUCCESSFUL；36 条画布门禁 suite `EXIT:0`（`suite-final-36.log`）；Android 无代码改动（平台差异登记，不重跑 assembleDebug）；证据：合成示意 `c77-online-dot-scale-before-after.png`（标注 Web 合成非浏览器实拍）；本地 Web 栈 `/healthz` = 503（Docker daemon 不可用）未做浏览器实拍；无端上设备（`adb devices` 无设备、`hdc list targets` `[Empty]`）；原始日志：`xplatform-red.log`、`xplatform-green.log`、`gate-green.log`、`web-vitest.log`、`frontend-check.log`、`harmony-build.log`、`figma-gate.json`、`figma-gate-probe.json`、`suite-final-36.log`、`figma-online-dot-scan.json`、`figma-dot-avatar-map.json`。
 
+### 4.73 Figma 画布「一屏一稿」：删除 9 个深色对照稿克隆，改用变量模式切换换肤 + 新增第 37 条门禁 C78 screen-duplication · 2026-12-19 22:20
+
+- **问题**：Figma 文件里除 01 规范页的 3 张 `mode/*-dark` 模式卡（250×210，是内容）外，另有 **9 个屏幕级深色克隆**（首页信息流 / 瞬间详情 / 通知中心 × 移动 / 平板 / 桌面）。成因是 Figma 的变量模式是**集合级全局**的——同一时刻整份文件只渲染一种模式，要让浅色稿与深色稿**并排对照**，只能复制画板并给克隆根节点设「节点级显式变量模式」（`setExplicitVariableModeForCollection`）。但这类克隆带来两个实际问题：(1) 文件里同一路由出现两份稿件，改浅色稿时深色稿不会跟着变（已分叉：深色克隆是浅色稿的早期快照）；(2) 深色覆盖被锁死在 9 屏 × 1 模式，而切模式可覆盖 **108 屏 × 6 模式**。实测 9 个克隆的节点结构：每个只在**画板根**设 1 个显式模式，子节点 100% 绑定变量（未绑定 0）——即它们与浅色稿同源，只是多存了一份。
+- **修复**：
+  - 删除 9 个深色克隆画板（ids `1555:125 / 1555:340 / 1555:440 / 1555:563 / 1555:729 / 1555:831 / 1555:993 / 1555:1291 / 1555:1532`），保留 01 规范页 3 张模式卡；画布由 117 屏 → **108 屏**（02/03/04 各 36 屏）。
+  - 新增**写脚本** `scripts/design-kit/restore-dark-reference-frames.js`（幂等、可逆）：从 9 张浅色原屏按 manifest 重建克隆（名称/坐标/模式 `inkwash-dark` 均登记在脚本内；已存在同名画板则跳过）。**保真度实测**：重建克隆与原克隆逐节点一致（123 节点 / 显式模式 1 / 绑定填充 75），整屏渲染截图比对 **347,490 像素中仅 1 像素差异**。
+  - 新增只读门禁 `scripts/design-kit/audit-screen-duplication.js`（`screen-duplication`）：断言 02/03/04 页内不得存在名字含 dark 的画板、同一页内同一路由不得有第二个画板（01 规范页模式卡豁免）；绿 `screens:108 violations:0 reasons:0 pass:true`。
+  - 刷新 5 条因克隆删除而基线过期的门禁断言：分段轨道 7→**5**、软底徽章 170→**169**、「没有更多了」17→**15**、未读数字徽章 79→**69**、筛选 tab 计数胶囊 6→**3**；§七/§八 基线表同步刷新（文本 5645→5122、圆 1043→896、矩形 2951→2695、图标 1815→1621、实底文字 1543→1195、SOLID 填充 13,028→12,124、描边 4,995→4,536、头像 204→178、中性圆 368→324、小胶囊 568→528、吸底栏墨迹 5640→5117、屏顶文字 1095→1018、形状 388→358、单行文 5169→4740、同几何组 854→776、头像首字 74→73、图片卡 152→116、实底 119→80）。
+- **深色验证方式（替代克隆）**：① 画布内切换 `HotSpot Tokens` 集合的 6 个模式逐档复核（覆盖 108 屏 × 6 模式）；② 代码侧主题矩阵：前端 `check:theme`（palette 逐值 + 语义色 + 控件表面）、Android `check-cross-platform-android.mjs`、鸿蒙 `checkHarmonySemanticSurfaces()`；③ 画布门禁 `audit-accent-tint-contrast` / `audit-status-tint-contrast`（6 模式 × 3 状态色 × 2 表面 × 全量/50 档 = 72 项）与 `audit-token-variable-parity`（136 变量 × 6 模式 = 816 项）逐档算对比度与变量一致性。**登记的取舍**：克隆是 Figma 唯一能做「同屏并排对照」的机制，若日后仍需并排对照，跑一次 `restore-dark-reference-frames.js` 即可复原（已验证 1 像素级保真）；画布级「深色才发现」的缺陷发现能力（如 C31 轮「无图降级卡浅底浅字 1.19:1」）改由切模式复核 + 代码侧矩阵承担。
+- **规范落位**：`docs/figma-design-audit.md` §4.73 + §七/§八（108 屏 / 37 条门禁，22:20）；`docs/design-system.md` 新增 §20.16；`docs/figma-change-log.md`；`scripts/design-kit/restore-dark-reference-frames.js`（写脚本，进清单）。**平台范围**：只动画布结构与门禁基线，不改任何节点的填充/描边/文字/几何（三端代码零改动）。
+- **Figma 同步结论**：画布实改——删除 9 个重复稿（保留 3 张规范模式卡），108 屏 0 违规；新增第 37 条 `screen-duplication` 门禁锁定「一屏一稿」；既有 36 条门禁基线随删除刷新后全绿（suite 37 条 EXIT:0）。
+- **验证**：删除后复跑 37 条画布门禁，5 条基线过期门禁红 → 刷新基线后全绿（`suite-final-37.log`）；重建脚本保真度实测 1/347,490 像素差；删除前后截图对照（`figma-delete.json`、`figma-dark-map-before.json`、`figma-count-impact-before.json`、`figma-dark-detail-before.json`）；三端代码零改动（`bun run check` exit 0）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
@@ -1502,92 +1515,95 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑三十四条只读门禁并汇总（117 屏，自建会话） |
+| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑三十七条只读门禁并汇总（108 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
 | `frontend/scripts/check-cross-platform-colors.mjs` | Web ↔ 鸿蒙跨端色彩校验（palette 逐值 + 合成色 + 语义基础表面 `surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor` + 控件表面接线三端静态断言（弹层/次级按钮/输入框四态/danger 文字/outline-secondary 描边态/Android Switch 开关）+ danger 实底文字对比度 6 项 + 三端主题预览断言；C45/C47/C48/C52/C56 表面断言 72 项 + C57 Android Switch 全量 Kotlin 扫描接线断言） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent / R4 `text-text-secondary` 禁叠半透明 opacity，仅 aria-hidden 装饰点豁免，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
-| `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（152 卡 / 119 实底，0 违规；封面类豁免） |
-| `scripts/design-kit/audit-copy-leak.js` | 只读巡检：QA/测试残留文案（C30 `qa-copy-leak`，含 `/复测/` 泛化；117 屏 / 5645 文本，0 违规） |
-| `scripts/design-kit/audit-orphan-avatar.js` | 只读巡检：列表孤立头像行（C31 `orphan-avatar-row`；117 屏 / 204 头像，0 违规） |
-| `scripts/design-kit/audit-clip-sliver.js` | 只读巡检：裁切文本残片（C32 `clipped-text-sliver`；117 屏 / 5645 文本，0 违规） |
-| `scripts/design-kit/audit-blank-input-avatar.js` | 只读巡检：输入栏空白头像（C33 `blank-input-avatar`；117 屏 / 368 中性圆，0 违规） |
-| `scripts/design-kit/audit-text-overlap.js` | 只读巡检：文本墨迹重叠（C34 `text-ink-overlap`；117 屏 / 5640 墨迹文本，0 违规） |
-| `scripts/design-kit/audit-text-touch.js` | 只读巡检：文本墨迹紧贴（C35 `text-ink-touch`；117 屏 / 5640 墨迹文本，0 违规） |
-| `scripts/design-kit/audit-badge-covers-text.js` | 只读巡检：角标胶囊压字（C36 `badge-covers-text`；117 屏 / 568 小胶囊，0 违规） |
-| `scripts/design-kit/audit-dock-overflow.js` | 只读巡检：吸底输入栏越界内容（C37 `content-under-dock`；117 屏 / 7 吸底栏 / 5640 墨迹文本，0 违规） |
+| `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（116 卡 / 80 实底，0 违规；封面类豁免） |
+| `scripts/design-kit/audit-copy-leak.js` | 只读巡检：QA/测试残留文案（C30 `qa-copy-leak`，含 `/复测/` 泛化；108 屏 / 5122 文本，0 违规） |
+| `scripts/design-kit/audit-orphan-avatar.js` | 只读巡检：列表孤立头像行（C31 `orphan-avatar-row`；108 屏 / 178 头像，0 违规） |
+| `scripts/design-kit/audit-clip-sliver.js` | 只读巡检：裁切文本残片（C32 `clipped-text-sliver`；108 屏 / 5122 文本，0 违规） |
+| `scripts/design-kit/audit-blank-input-avatar.js` | 只读巡检：输入栏空白头像（C33 `blank-input-avatar`；108 屏 / 324 中性圆，0 违规） |
+| `scripts/design-kit/audit-text-overlap.js` | 只读巡检：文本墨迹重叠（C34 `text-ink-overlap`；108 屏 / 5117 墨迹文本，0 违规） |
+| `scripts/design-kit/audit-text-touch.js` | 只读巡检：文本墨迹紧贴（C35 `text-ink-touch`；108 屏 / 5117 墨迹文本，0 违规） |
+| `scripts/design-kit/audit-badge-covers-text.js` | 只读巡检：角标胶囊压字（C36 `badge-covers-text`；108 屏 / 528 小胶囊，0 违规） |
+| `scripts/design-kit/audit-dock-overflow.js` | 只读巡检：吸底输入栏越界内容（C37 `content-under-dock`；108 屏 / 7 吸底栏 / 5117 墨迹文本，0 违规） |
 | `scripts/design-kit/audit-accent-tint-contrast.js` | 只读巡检：accent 淡底 on-soft 合成底对比度（C38 `accent-tint-contrast`；6 模式 × 2 合成底，0 违规，最低 4.80:1） |
 | `scripts/design-kit/audit-status-tint-contrast.js` | 只读巡检：status 淡底 on-soft 合成底对比度（C39 `status-tint-contrast`；6 模式 × 3 状态色 × 2 表面 × 全量/50 档 = 72 项，0 违规，最低 4.70:1） |
-| `scripts/design-kit/audit-top-text-touch.js` | 只读巡检：屏顶文字被后绘圆角实底贴靠/覆盖（C40 `top-text-touch`；117 屏 / 1095 屏顶文字 / 388 形状，0 违规） |
-| `scripts/design-kit/audit-translucent-text-contrast.js` | 只读巡检：绑定 `text-secondary` 的半透明信息文字对比度（C41 `translucent-text-contrast`；117 屏 / 非标点半透明文本 0 / 评估 0，0 违规） |
-| `scripts/design-kit/audit-inline-text-baseline.js` | 只读巡检：同排标签/表头、相邻内联文字与单字头像首字垂直中心（C42 `inline-text-baseline`；117 屏 / 5169 可见单行文 / 854 同几何组 / 30 相邻对 / 74 头像首字，0 违规） |
+| `scripts/design-kit/audit-top-text-touch.js` | 只读巡检：屏顶文字被后绘圆角实底贴靠/覆盖（C40 `top-text-touch`；108 屏 / 1018 屏顶文字 / 358 形状，0 违规） |
+| `scripts/design-kit/audit-translucent-text-contrast.js` | 只读巡检：绑定 `text-secondary` 的半透明信息文字对比度（C41 `translucent-text-contrast`；108 屏 / 非标点半透明文本 0 / 评估 0，0 违规） |
+| `scripts/design-kit/audit-inline-text-baseline.js` | 只读巡检：同排标签/表头、相邻内联文字与单字头像首字垂直中心（C42 `inline-text-baseline`；108 屏 / 4740 可见单行文 / 776 同几何组 / 23 相邻对 / 73 头像首字，0 违规） |
 | `scripts/design-kit/gen-token-parity-gate.mjs` | 生成器：由主题 JSON + CSS 公式生成 C43 校验脚本（`--check` 校验最新） |
 | `scripts/design-kit/audit-token-variable-parity.js` | 只读巡检：Figma 颜色变量 ↔ 代码设计 token 全量一致性（C43 `token-variable-parity`；136 变量 × 6 模式 = 816 项，0 违规，allowlist 1 个） |
-| `scripts/design-kit/audit-unbound-color.js` | 只读巡检：117 屏全部可见 SOLID 填充/描边必须绑定现有 COLOR 变量（C44 `unbound-color`；13,028 填充 + 4,995 描边，0 违规） |
+| `scripts/design-kit/audit-unbound-color.js` | 只读巡检：108 屏全部可见 SOLID 填充/描边必须绑定现有 COLOR 变量（C44 `unbound-color`；12,124 填充 + 4,536 描边，0 违规） |
 | `scripts/design-kit/audit-preview-pill-style.js` | 只读巡检：设置页 3 屏主题预览胶囊口径（C46 `preview-pill-style`；胶囊底 surface-primary@0.9 + border-default 发丝环@0.4 + 27 色点 token/显式模式/opacity，0 违规） |
 | `scripts/design-kit/audit-sheet-secondary-bindings.js` | 只读巡检：01 规范页弹层/次级按钮/Toast/Dock 表面绑定（C47/C50/C51 `sheet-secondary-bindings`；`Sheet/Bottom`/`Toast` surface-panel + `Button/secondary/{SM,MD,LG}` surface-primary + `Navigation/Dock` surface-island/border-default/r20/h60/指示条，6 组件 0 违规） |
 | `scripts/design-kit/audit-input-state-bindings.js` | 只读巡检：01 规范页输入框四态表面/描边绑定（C52 `input-state-bindings`；`Input/{default,focus,error,disabled}` fill field-bg/field-bg-disabled + stroke field-border/accent-default(2px)/status-danger(2px)/border-subtle + r16/w220/h43，4 组件 0 违规） |
 | `scripts/design-kit/audit-on-accent-button-bindings.js` | 只读巡检：01 规范页 Button 全 5 变体 × 3 尺寸 = 15 组件底色/文案绑定（C53/C54 `on-accent-button-bindings`；primary/danger 文案 text-on-accent，secondary/soft/ghost 文案 text-primary，底色 accent-default/surface-primary/surface-subtle/无填充/status-danger，15 组件 0 违规） |
 | `scripts/design-kit/audit-card-surface-bindings.js` | 只读巡检：01 规范页 `Card/Feed` 卡面/占位绑定（C55 `card-surface-bindings`；外卡 surface-island r20/240×300 + 内嵌图占位 surface-subtle r20/240×220，1 组件 0 违规） |
-| `scripts/design-kit/audit-switch-toggle-bindings.js` | 只读巡检：117 屏 4 屏 20 个开关 + 01 规范页 2 个 Toggle 动效的轨道/滑块绑定、状态侧向与滑块对称内距（C57/C70 `switch-toggle-bindings`；on 轨 accent-default / off 轨 surface-toggle-off / 滑块 surface-toggle-thumb；on 右距 = off 左距 = 上下距 = (轨道高−滑块高)/2（屏幕 3 / 规范页 4），22 开关 0 违规） |
-| `scripts/design-kit/audit-segmented-selection.js` | 只读巡检：01 规范页 `Tabs/Pills` + 117 屏 7 处 segmented 选中块几何/✓ 位置/字重（C58/C74 `segmented-selection`；选中块填满轨道高且宽 = (轨道宽−4×(n−1))/n、✓ 14×14 在文字右侧 gap 4、未选中 Regular 400，1 组件 + 7 屏 0 违规） |
-| `scripts/design-kit/audit-badge-bindings.js` | 只读巡检：01 规范页 `Badge/{accent,online,warning,danger}` + 117 屏 172 个软底状态徽章绑定/字重 + 39 个状态药丸几何（C59/C71 `badge-bindings`；底 88×24 胶囊 + on-soft 文案 11px Medium 500 居中；状态药丸 20 高 / 11 字号 / 500 / 胶囊 / 横 10 / 垂直居中，`statusPills:39`，4 组件 0 违规） |
+| `scripts/design-kit/audit-switch-toggle-bindings.js` | 只读巡检：108 屏 4 屏 20 个开关 + 01 规范页 2 个 Toggle 动效的轨道/滑块绑定、状态侧向与滑块对称内距（C57/C70 `switch-toggle-bindings`；on 轨 accent-default / off 轨 surface-toggle-off / 滑块 surface-toggle-thumb；on 右距 = off 左距 = 上下距 = (轨道高−滑块高)/2（屏幕 3 / 规范页 4），22 开关 0 违规） |
+| `scripts/design-kit/audit-segmented-selection.js` | 只读巡检：01 规范页 `Tabs/Pills` + 108 屏 5 处 segmented 选中块几何/✓ 位置/字重（C58/C74 `segmented-selection`；选中块填满轨道高且宽 = (轨道宽−4×(n−1))/n、✓ 14×14 在文字右侧 gap 4、未选中 Regular 400，1 组件 + 5 屏 0 违规） |
+| `scripts/design-kit/audit-badge-bindings.js` | 只读巡检：01 规范页 `Badge/{accent,online,warning,danger}` + 108 屏 169 个软底状态徽章绑定/字重 + 39 个状态药丸几何（C59/C71 `badge-bindings`；底 88×24 胶囊 + on-soft 文案 11px Medium 500 居中；状态药丸 20 高 / 11 字号 / 500 / 胶囊 / 横 10 / 垂直居中，`statusPills:39`，4 组件 0 违规） |
 | `scripts/design-kit/audit-empty-state-bindings.js` | 只读巡检：01 规范页 `Empty State` 规范组件（C60 `empty-state-bindings`；240×182 + 64 r20 surface-subtle 砖 + 32 Inbox text-secondary + 14/21 标题 + 12/17 描述 + 32 底边距，1 组件 0 违规） |
 | `scripts/design-kit/audit-error-state-bindings.js` | 只读巡检：01 规范页 `Error State` 规范组件（C64 `error-state-bindings`；240×226 + 64 r20 status-danger-bg 砖 @(88,32) + 32 TriangleAlert text-status-danger-on-soft 1.5（含竖线笔划）+ 12/17 标题/描述 @y108/y129 + 130×32 次按钮 @(55,162) + 底边距 32，1 组件 0 违规） |
-| `scripts/design-kit/audit-list-end-bindings.js` | 只读巡检：01 规范页 `List End` 规范组件 + 117 屏「没有更多了」（C65 `list-end-bindings`；组件 240×47 + 内文 192×15 @(24,16) 11/15 Regular text-secondary 居中；17 屏 17 处 h47 / lh15 / alignV CENTER / 400 / text-secondary opacity 1，0 违规） |
+| `scripts/design-kit/audit-list-end-bindings.js` | 只读巡检：01 规范页 `List End` 规范组件 + 108 屏「没有更多了」（C65 `list-end-bindings`；组件 240×47 + 内文 192×15 @(24,16) 11/15 Regular text-secondary 居中；15 屏 15 处 h47 / lh15 / alignV CENTER / 400 / text-secondary opacity 1，0 违规） |
 | `scripts/design-kit/audit-button-geometry.js` | 只读巡检：01 规范页 15 个 Button 组件几何与排版（C68 `button-geometry-bindings`；130×32/42/48 + 底矩形胶囊圆角 ≥ 高/2 + 文案 12/14/14 Medium + 水平垂直居中，0 违规） |
 | `scripts/design-kit/audit-input-geometry.js` | 只读巡检：01 规范页 4 个 Input 组件几何与排版（C69 `input-geometry-bindings`；220×43 + 文案 14 字号/400 字重 + 左内距 12 ±1 + 垂直居中 ±1，0 违规） |
-| `scripts/design-kit/audit-unread-badge-geometry.js` | 只读巡检：117 屏 79 个未读数字徽章几何/字号/字重（C73 `unread-badge-geometry`；20 高 + 宽 20–26 + 胶囊 + 10px + 600 字重 + 左右内距 8 ±1.5 + 垂直居中，0 违规） |
-| `scripts/design-kit/audit-tab-count-badge.js` | 只读巡检：117 屏（含 3 深色对照稿）通知中心筛选 tab 计数胶囊 6 个（C75 `tab-count-badge-geometry`；23.5×16 / 胶囊 / accent-default + text-on-accent 10px Regular 400 / 内距 8±1.5 / 与标签字形间距 4±1.5，0 违规） |
-| `scripts/design-kit/audit-online-dot-geometry.js` | 只读巡检：117 屏头像角标在线状态点 25 个（C77 `online-dot-geometry`；尺寸只允许 10 / 12 两档 + 不压头像外文字，0 违规） |
+| `scripts/design-kit/audit-unread-badge-geometry.js` | 只读巡检：108 屏 69 个未读数字徽章几何/字号/字重（C73 `unread-badge-geometry`；20 高 + 宽 20–26 + 胶囊 + 10px + 600 字重 + 左右内距 8 ±1.5 + 垂直居中，0 违规） |
+| `scripts/design-kit/audit-tab-count-badge.js` | 只读巡检：108 屏通知中心筛选 tab 计数胶囊 3 个（C75 `tab-count-badge-geometry`；23.5×16 / 胶囊 / accent-default + text-on-accent 10px Regular 400 / 内距 8±1.5 / 与标签字形间距 4±1.5，0 违规） |
+| `scripts/design-kit/audit-online-dot-geometry.js` | 只读巡检：108 屏头像角标在线状态点 25 个（C77 `online-dot-geometry`；尺寸只允许 10 / 12 两档 + 不压头像外文字，0 违规） |
+| `scripts/design-kit/audit-screen-duplication.js` | 只读巡检：一屏一稿（C78 `screen-duplication`；02/03/04 页不得存在深色克隆画板，同页同路由不得有第二个画板；108 屏 0 违规） |
+| `scripts/design-kit/restore-dark-reference-frames.js` | 写脚本（幂等、可逆）：从浅色原屏重建 9 个深色对照稿克隆（首页信息流 / 瞬间详情 / 通知中心 × 移动 / 平板 / 桌面，模式 inkwash-dark）；删除对照稿后跑一次即可 1:1 复原（实测重建与原克隆像素差 1/347,490） |
 | `scripts/design-kit/audit-figma-design.js` | 旧主巡检（大而全，未纳入 suite） |
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-19 21:45 按当前画布直遍历刷新 · 117 屏 / 36 条门禁）
+## 八、回归基线（2026-12-19 22:20 按当前画布直遍历刷新 · 108 屏 / 37 条门禁）
 
-三十六条只读门禁对全量 117 屏（02 移动 / 03 平板 / 04 桌面）+ 01 规范页的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
+三十七条只读门禁对全量 108 屏（02 移动 / 03 平板 / 04 桌面）+ 01 规范页的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
 | 门禁 | 范围 | 违规 | 警告 | 状态 |
 |---|---|---|---|---|
-| `audit-badge-overlap.js` | 117 屏 / 458 徽章 / 8743 短标签 | **0** | — | ✅ |
-| `audit-chip-over-text.js` | 117 屏 / 458 胶囊 / 5439 正文 | **0** | — | ✅ |
-| `audit-design-consistency.js` | 117 屏 / 5645 文本 / 1043 圆 / 2951 矩形 / 1815 图标 / 1543 实底文字（C1–C29） | **0** | **0** | ✅ |
-| `audit-layers-icons.js` | 117 屏 / 4653 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
-| `audit-scrim-fit.js` | 117 屏 / 152 图片卡 / 119 实底 | **0** | — | ✅（封面类除外） |
-| `audit-copy-leak.js` | 117 屏 / 5645 文本（C30 `qa-copy-leak`） | **0** | — | ✅ |
-| `audit-orphan-avatar.js` | 117 屏 / 204 头像（C31 `orphan-avatar-row`） | **0** | — | ✅ |
-| `audit-clip-sliver.js` | 117 屏 / 5645 文本（C32 `clipped-text-sliver`） | **0** | — | ✅ |
-| `audit-blank-input-avatar.js` | 117 屏 / 368 中性圆（C33 `blank-input-avatar`） | **0** | — | ✅ |
-| `audit-text-overlap.js` | 117 屏 / 5640 墨迹文本（C34 `text-ink-overlap`） | **0** | — | ✅ |
-| `audit-text-touch.js` | 117 屏 / 5640 墨迹文本（C35 `text-ink-touch`） | **0** | — | ✅ |
-| `audit-badge-covers-text.js` | 117 屏 / 5640 墨迹文本 / 568 小胶囊（C36 `badge-covers-text`） | **0** | — | ✅ |
-| `audit-dock-overflow.js` | 117 屏 / 7 吸底栏 / 5640 墨迹文本（C37 `content-under-dock`） | **0** | — | ✅ |
+| `audit-badge-overlap.js` | 108 屏 / 401 徽章 / 7776 短标签 | **0** | — | ✅ |
+| `audit-chip-over-text.js` | 108 屏 / 401 胶囊 / 4743 正文 | **0** | — | ✅ |
+| `audit-design-consistency.js` | 108 屏 / 5122 文本 / 896 圆 / 2695 矩形 / 1621 图标 / 1195 实底文字（C1–C29） | **0** | **0** | ✅ |
+| `audit-layers-icons.js` | 108 屏 / 4198 自动命名节点 | **0** | 1（generic-name 聚合） | ✅ |
+| `audit-scrim-fit.js` | 108 屏 / 116 图片卡 / 80 实底 | **0** | — | ✅（封面类除外） |
+| `audit-copy-leak.js` | 108 屏 / 5122 文本（C30 `qa-copy-leak`） | **0** | — | ✅ |
+| `audit-orphan-avatar.js` | 108 屏 / 178 头像（C31 `orphan-avatar-row`） | **0** | — | ✅ |
+| `audit-clip-sliver.js` | 108 屏 / 5122 文本（C32 `clipped-text-sliver`） | **0** | — | ✅ |
+| `audit-blank-input-avatar.js` | 108 屏 / 324 中性圆（C33 `blank-input-avatar`） | **0** | — | ✅ |
+| `audit-text-overlap.js` | 108 屏 / 5117 墨迹文本（C34 `text-ink-overlap`） | **0** | — | ✅ |
+| `audit-text-touch.js` | 108 屏 / 5117 墨迹文本（C35 `text-ink-touch`） | **0** | — | ✅ |
+| `audit-badge-covers-text.js` | 108 屏 / 5117 墨迹文本 / 528 小胶囊（C36 `badge-covers-text`） | **0** | — | ✅ |
+| `audit-dock-overflow.js` | 108 屏 / 7 吸底栏 / 5117 墨迹文本（C37 `content-under-dock`） | **0** | — | ✅ |
 | `audit-accent-tint-contrast.js` | HotSpot Tokens 6 模式 × 2 合成底（C38 `accent-tint-contrast`） | **0** | — | ✅（最低 4.80:1） |
 | `audit-status-tint-contrast.js` | HotSpot Tokens 6 模式 × 3 状态色 × 2 表面 × 全量/50 档 = 72 项（C39 `status-tint-contrast`） | **0** | — | ✅（最低 4.70:1） |
-| `audit-top-text-touch.js` | 117 屏 / 1095 屏顶文字 / 388 实心圆角矩形（C40 `top-text-touch`） | **0** | — | ✅ |
-| `audit-translucent-text-contrast.js` | 117 屏 / 绑定 `text-secondary` 半透明信息文本 0（C41 `translucent-text-contrast`） | **0** | — | ✅ |
-| `audit-inline-text-baseline.js` | 117 屏 / 5169 可见单行文 / 854 同几何组 / 30 相邻对 / 74 头像首字（C42 `inline-text-baseline`） | **0** | — | ✅ |
+| `audit-top-text-touch.js` | 108 屏 / 1018 屏顶文字 / 358 实心圆角矩形（C40 `top-text-touch`） | **0** | — | ✅ |
+| `audit-translucent-text-contrast.js` | 108 屏 / 绑定 `text-secondary` 半透明信息文本 0（C41 `translucent-text-contrast`） | **0** | — | ✅ |
+| `audit-inline-text-baseline.js` | 108 屏 / 4740 可见单行文 / 776 同几何组 / 23 相邻对 / 73 头像首字（C42 `inline-text-baseline`） | **0** | — | ✅ |
 | `audit-token-variable-parity.js` | HotSpot Tokens 136 变量 × 6 模式 = 816 项（C43 `token-variable-parity`，allowlist 1） | **0** | — | ✅ |
-| `audit-unbound-color.js` | 117 屏 / 13,028 SOLID 填充 / 4,995 SOLID 描边（C44 `unbound-color`） | **0** | — | ✅ |
-| `audit-preview-pill-style.js` | 117 屏 / 3 设置主屏 / 9 卡 / 27 色点 / 9 胶囊底 + 9 发丝环（C46 `preview-pill-style`） | **0** | — | ✅ |
+| `audit-unbound-color.js` | 108 屏 / 12,124 SOLID 填充 / 4,536 SOLID 描边（C44 `unbound-color`） | **0** | — | ✅ |
+| `audit-preview-pill-style.js` | 108 屏 / 3 设置主屏 / 9 卡 / 27 色点 / 9 胶囊底 + 9 发丝环（C46 `preview-pill-style`） | **0** | — | ✅ |
 | `audit-sheet-secondary-bindings.js` | 01 规范页 1 `Sheet/Bottom` + 3 `Button/secondary/{SM,MD,LG}` + 1 `Toast` + 1 `Navigation/Dock`（C47/C50/C51 `sheet-secondary-bindings`） | **0** | — | ✅ |
 | `audit-input-state-bindings.js` | 01 规范页 `Input/{default,focus,error,disabled}` 四态填充/描边/描边宽/圆角/尺寸（C52 `input-state-bindings`） | **0** | — | ✅ |
 | `audit-on-accent-button-bindings.js` | 01 规范页 `Button/{primary,secondary,soft,ghost,danger}` × {SM,MD,LG} 共 15 组件底色/文案绑定（C53/C54 `on-accent-button-bindings`） | **0** | — | ✅ |
 | `audit-card-surface-bindings.js` | 01 规范页 `Card/Feed` 外卡 `surface-island` r20/240×300 + 图占位 `surface-subtle` r20/240×220（C55 `card-surface-bindings`） | **0** | — | ✅ |
-| `audit-switch-toggle-bindings.js` | 117 屏 4 屏 20 个开关 + 01 规范页 2 个 Toggle 动效（C57/C70 `switch-toggle-bindings`；轨道/滑块绑定 + 滑块对称内距 on 右距 3 / off 左距 3 / 纵向 3（规范页 4），22 开关 0 违规） | **0** | — | ✅ |
-| `audit-segmented-selection.js` | 01 规范页 `Tabs/Pills` + 117 屏 7 处 segmented（C58/C74 `segmented-selection`；选中块宽 gap 4 公式 ±0.8 + ✓ 框 14×14 + 文字→✓ gap 4 ±1.5；components:1 tracks:7 screens:7 0 违规） | **0** | — | ✅ |
-| `audit-badge-bindings.js` | 01 规范页 4 个 Badge 组件 + 117 屏 44 屏 172 个软底徽章 / 174 文本 + 39 个状态药丸（C59/C71 `badge-bindings`；Medium 500 + 状态药丸 20h/11fs/500/横 10/垂直居中 `statusPills:39`，0 违规） | **0** | — | ✅ |
+| `audit-switch-toggle-bindings.js` | 108 屏 4 屏 20 个开关 + 01 规范页 2 个 Toggle 动效（C57/C70 `switch-toggle-bindings`；轨道/滑块绑定 + 滑块对称内距 on 右距 3 / off 左距 3 / 纵向 3（规范页 4），22 开关 0 违规） | **0** | — | ✅ |
+| `audit-segmented-selection.js` | 01 规范页 `Tabs/Pills` + 108 屏 5 处 segmented（C58/C74 `segmented-selection`；选中块宽 gap 4 公式 ±0.8 + ✓ 框 14×14 + 文字→✓ gap 4 ±1.5；components:1 tracks:5 screens:5 0 违规） | **0** | — | ✅ |
+| `audit-badge-bindings.js` | 01 规范页 4 个 Badge 组件 + 108 屏 169 个软底徽章 / 171 文本 + 39 个状态药丸（C59/C71 `badge-bindings`；Medium 500 + 状态药丸 20h/11fs/500/横 10/垂直居中 `statusPills:39`，0 违规） | **0** | — | ✅ |
 | `audit-empty-state-bindings.js` | 01 规范页 `Empty State` 240×182 + 64 r20 砖 + 32 Inbox + 14/12 文案（C60 `empty-state-bindings`；1 组件 0 违规） | **0** | — | ✅ |
 | `audit-error-state-bindings.js` | 01 规范页 `Error State` 240×226 + 64 r20 status-danger-bg 砖 + 32 TriangleAlert text-status-danger-on-soft + 12/17 标题/描述 + 130×32 次按钮（C64 `error-state-bindings`；1 组件 0 违规） | **0** | — | ✅ |
-| `audit-list-end-bindings.js` | 01 规范页 `List End` 240×47 + 内文 192×15 @(24,16) 11/15 Regular text-secondary + 17 屏 17 处「没有更多了」h47/lh15/alignV CENTER（C65 `list-end-bindings`；1 组件 0 违规） | **0** | — | ✅ |
+| `audit-list-end-bindings.js` | 01 规范页 `List End` 240×47 + 内文 192×15 @(24,16) 11/15 Regular text-secondary + 15 屏 15 处「没有更多了」h47/lh15/alignV CENTER（C65 `list-end-bindings`；1 组件 0 违规） | **0** | — | ✅ |
 | `audit-button-geometry.js` | 01 规范页 15 个 Button 组件 130×32/42/48 + 底矩形胶囊圆角 ≥ 高/2 + 文案 12/14/14 Medium 居中（C68 `button-geometry-bindings`；15 组件 0 违规） | **0** | — | ✅ |
 | `audit-input-geometry.js` | 01 规范页 4 个 Input 组件 220×43 + 文案 14 字号/400 字重 + 左内距 12 ±1 + 垂直居中 ±1（C69 `input-geometry-bindings`；4 组件 0 违规） | **0** | — | ✅ |
-| `audit-unread-badge-geometry.js` | 117 屏 79 个未读数字徽章 20 高 + 宽 20–26 + 胶囊 + 10px + 600 字重 + 左右内距 8 ±1.5 + 垂直居中（C73 `unread-badge-geometry`；79 个 0 违规） | **0** | — | ✅ |
-| `audit-tab-count-badge.js` | 117 屏（含 3 深色对照稿）6 个通知中心筛选 tab 计数胶囊 23.5×16 + 胶囊 + accent-default + text-on-accent 10px Regular 400 + 左右内距 8 ±1.5 + 与标签字形间距 4 ±1.5（C75 `tab-count-badge-geometry`；6 个 0 违规） | **0** | — | ✅ |
-| `audit-online-dot-geometry.js` | 117 屏 25 个头像角标在线状态点（移动 6 / 平板 6 / 桌面 13）+ 尺寸只允许 10 / 12 两档 + 不压头像外文字（C77 `online-dot-geometry`；25 个 0 违规） | **0** | — | ✅ |
+| `audit-unread-badge-geometry.js` | 108 屏 69 个未读数字徽章 20 高 + 宽 20–26 + 胶囊 + 10px + 600 字重 + 左右内距 8 ±1.5 + 垂直居中（C73 `unread-badge-geometry`；69 个 0 违规） | **0** | — | ✅ |
+| `audit-tab-count-badge.js` | 108 屏 3 个通知中心筛选 tab 计数胶囊 23.5×16 + 胶囊 + accent-default + text-on-accent 10px Regular 400 + 左右内距 8 ±1.5 + 与标签字形间距 4 ±1.5（C75 `tab-count-badge-geometry`；3 个 0 违规） | **0** | — | ✅ |
+| `audit-online-dot-geometry.js` | 108 屏 25 个头像角标在线状态点（移动 6 / 平板 6 / 桌面 13）+ 尺寸只允许 10 / 12 两档 + 不压头像外文字（C77 `online-dot-geometry`；25 个 0 违规） | **0** | — | ✅ |
+| `audit-screen-duplication.js` | 108 屏 / 一屏一稿巡检（C78 `screen-duplication`；02/03/04 页不得存在深色克隆画板、同页同路由不得有第二个画板，0 违规） | **0** | — | ✅ |
 
 维度编号（`audit-design-consistency.js`）：C1 字号刻度、C2 头像离群、C3 圆角离群、C4 页头标题混用、C5 最小字号、C6 头像首字下限、C7 首字混档、C8 内底错径、C9 首字比例、C10/C11 描边宽/透明度、C12/C13 投影几何/透明度、C14 行高、C15 字重、C16 字距、C17 描边方盒内容贴边、C18 图标尺寸、C19 图标实底、C20 容器底盖内容、C21 透明度、C22 页头标题被遮挡、C23 重复头像帧、C24 实底文字对比度、C25 中文字族、C26 文本溢出承托盒、C27 可见空卡片、C28 分节标题被卡片遮挡、C29 正文左贴画板边；另设 **C30 `qa-copy-leak`**（`audit-copy-leak.js`，独立门禁）校验 QA/测试残留文案；**C31 `orphan-avatar-row`**（`audit-orphan-avatar.js`，独立门禁）校验列表孤立头像行；**C32 `clipped-text-sliver`**（`audit-clip-sliver.js`，独立门禁）校验屏边裁切文本残片；**C33 `blank-input-avatar`**（`audit-blank-input-avatar.js`，独立门禁）校验输入栏空白头像占位圆；**C34 `text-ink-overlap`**（`audit-text-overlap.js`，独立门禁）校验可见文本字形墨迹不得互相重叠；**C35 `text-ink-touch`**（`audit-text-touch.js`，独立门禁）校验同行文本字形墨迹不得紧贴粘连；**C36 `badge-covers-text`**（`audit-badge-covers-text.js`，独立门禁）校验小型角标胶囊底不得覆盖相邻文字；**C37 `content-under-dock`**（`audit-dock-overflow.js`，独立门禁）校验透明吸底输入栏上方的滚动内容不得越界穿越栏顶边；**C38 `accent-tint-contrast`**（`audit-accent-tint-contrast.js`，独立门禁）校验 6 个变量模式 accent 淡底 on-soft 合成底对比度 ≥4.5（头像占位/弹层选中项）；**C39 `status-tint-contrast`**（`audit-status-tint-contrast.js`，独立门禁）校验 6 个变量模式 status 淡底（online/warning/danger，全量/50 档）on-soft 合成底对比度 ≥4.5；**C40 `top-text-touch`**（`audit-top-text-touch.js`，独立门禁）校验屏顶（相对 y<150）可见文字不得被后绘实心圆角矩形贴靠/覆盖；**C41 `translucent-text-contrast`**（`audit-translucent-text-contrast.js`，独立门禁）校验绑定 `text-secondary` 的可见信息文字不得带半透明 opacity 压 SOLID/渐变合成底跌破 4.5:1（纯装饰标点分隔符除外）；**C42 `inline-text-baseline`**（`audit-inline-text-baseline.js`，独立门禁）校验同排标签/表头（同 y/高/字号组）、相邻内联文字与单字头像首字（相对圆心 |dy|≤2px）渲染墨迹垂直中心一致（≤2px，排除纯标点、多行、被后绘层遮挡与上下叠行文字）；**C43 `token-variable-parity`**（`audit-token-variable-parity.js`，独立门禁）校验 Figma 颜色变量 ↔ 代码设计 token 全量一致（136 变量 × 6 模式，±1/255 容差，缺失/未映射判违规，allowlist `surface-glass-badge`）；**C44 `unbound-color`**（`audit-unbound-color.js`，独立门禁）校验 117 屏全部可见 SOLID 填充/描边必须绑定到现存 COLOR 变量（设置页主题预览色点改用 palette/surface-subtle 变量 + 节点级显式模式，旧 9 色豁免取消；13,028 填充 + 4,986 描边 0 未绑定）；**C46 `preview-pill-style`**（`audit-preview-pill-style.js`，独立门禁）校验 3 设置主屏 9 卡胶囊底 `surface-primary`@0.9 + 无填充发丝环 `border-default`@0.4/1px INSIDE/同几何/绘制顺序位于底与色点之间 + 27 色点 token/显式模式/opacity；**C47 `sheet-secondary-bindings`**（`audit-sheet-secondary-bindings.js`，独立门禁）校验 01 规范页 `Sheet/Bottom` 底绑 `surface-panel`、`Button/secondary/{SM,MD,LG}` 底 `surface-primary` + 1px INSIDE `border-default`；**C52 `input-state-bindings`**（`audit-input-state-bindings.js`，独立门禁）校验 01 规范页 `Input/{default,focus,error,disabled}` 四态填充/描边变量与宽度、INSIDE、r16/w220/h43；**C53 `on-accent-button-bindings`**（`audit-on-accent-button-bindings.js`，独立门禁）校验 `Button/primary/*` + `Button/danger/*` 底与文案绑定 `text-on-accent`（C54 扩展 secondary/soft/ghost 文案 `text-primary` 与全 15 组件底色）；**C55 `card-surface-bindings`**（`audit-card-surface-bindings.js`，独立门禁）校验 `Card/Feed` 外卡 `surface-island` 与内嵌图占位 `surface-subtle` 及几何；**C56** 不新增画布门禁（画布无改动），扩展 `checkCrossPlatformControlSurfaces()` 锁定鸿蒙 `SystemButton` outline/secondary 描边态与 `borderStrongColor`（25 条门禁 117 屏基线）；**C57** 新增第 26 条画布门禁 **C57 `switch-toggle-bindings`**（`audit-switch-toggle-bindings.js`，独立门禁）校验 117 屏 4 屏 20 个开关 + 01 规范页 2 个 Toggle 动效的轨道/滑块变量绑定与状态侧向（`accent-default` / `surface-toggle-off` / `surface-toggle-thumb`，22 开关 0 违规），并扩展 `checkCrossPlatformControlSurfaces()` 锁定 Android `Switch` 统一走 `hotSpotSwitchColors()`（`toggleOff`/`toggleThumb` token；26 条门禁 117 屏基线）；**C58** 新增第 27 条画布门禁 **C58 `segmented-selection`**（`audit-segmented-selection.js`，独立门禁）校验 01 规范页 `Tabs/Pills` + 117 屏 7 处 segmented 的选中块几何（填满轨道高）、✓ 位置（文字右侧）与字重（27 条门禁 117 屏基线）；**C59** 新增第 28 条画布门禁 **C59 `badge-bindings`**（`audit-badge-bindings.js`，独立门禁）校验 01 规范页 4 个 Badge 组件与 117 屏 172 个软底徽章/174 文本的填充绑定、11px Medium 500 与居中（28 条门禁 117 屏基线）；**C60** 新增第 29 条画布门禁 **C60 `empty-state-bindings`**（`audit-empty-state-bindings.js`，独立门禁）校验 01 规范页 `Empty State` 240×182、64 r20 surface-subtle 砖 + 32 Inbox text-secondary 图标 + 14/21 标题 + 12/17 描述 + 底边距 32（29 条门禁 117 屏基线）；**C64** 新增第 30 条画布门禁 **C64 `error-state-bindings`**（`audit-error-state-bindings.js`，独立门禁）校验 01 规范页 `Error State` 240×226、64 r20 status-danger-bg 砖 @(88,32) + 32 TriangleAlert text-status-danger-on-soft 1.5（含竖线笔划）+ 12/17 标题/描述 @y108/y129 + 130×32 次按钮 @(55,162) + 底边距 32（30 条门禁 117 屏基线）；**C65** 新增第 31 条画布门禁 **C65 `list-end-bindings`**（`audit-list-end-bindings.js`，独立门禁）校验 01 规范页 `List End` 240×47（内文 192×15 @(24,16) 11/15 Regular text-secondary 居中）+ 117 屏 17 处「没有更多了」h47 / lh15 / alignV CENTER / alignH CENTER / 400 / text-secondary opacity 1（31 条门禁 117 屏基线）；**C68** 新增第 32 条画布门禁 **C68 `button-geometry-bindings`**（`audit-button-geometry.js`，独立门禁）校验 01 规范页 15 个 Button 组件 130×32/42/48、底矩形胶囊圆角 ≥ 高/2、文案字号 12/14/14、字重 ≥500、水平垂直居中 ±1.5（32 条门禁 117 屏基线）；**C69** 新增第 33 条画布门禁 **C69 `input-geometry-bindings`**（`audit-input-geometry.js`，独立门禁）校验 01 规范页 4 个 Input 组件 220×43、文案 14 字号/400 字重、左内距 12 ±1、垂直居中 ±1（33 条门禁 117 屏基线）；**C70** 扩展第 29 条画布门禁 **C70 `switch-toggle-bindings`**（`audit-switch-toggle-bindings.js`）新增滑块对称内距断言（上下 = on 右距 / off 左距 = (轨道高 − 滑块高)/2：屏幕 3 / 规范页 4；红 20 开关 / 20 条（19 on 右距 5 + 1 off 左距 2）→ 绿 0，117 屏 20 开关修正为 on 左 25 / off 左 3；33 条门禁 117 屏基线不变），并新增前端第 27 条 `toggle-thumb-geometry`（红 4 → 0）；**C71** 扩展第 28 条画布门禁 **C71 `badge-bindings`**（`audit-badge-bindings.js`）新增状态药丸几何校验（20 高 / 11 字号 / 500 字重 / 胶囊 / 横 10 ±1.5 / 垂直居中，识别数恒为 39：管理后台-举报 33 + 我的举报 3 + 我的分享 3；探针期望内距改 8 命中 39 条；33 条门禁 117 屏基线不变），并新增前端第 28 条 `badge-status-geometry`（防漂移锁，探针 2 处）与跨端 C71 断言（Android BadgeSize.STATUS / ReportsScreen / MySharesScreen + 鸿蒙 MyReportsPage / MySharesPage + Web Badge status，红 6 → 0）；**C72** 画布无骨架组件/屏、无画布门禁改动（33 条基线不变，未重跑），扩展跨端 `checkCrossPlatformControlSurfaces()` C72 断言（Web SkeletonList ↔ 鸿蒙 ListSkeleton 条间距 8 / 次条 35%，红 4 → 0）并新增前端第 29 条 `skeleton-list-geometry`（防漂移锁，探针 3 处）；**C73** 新增第 34 条画布门禁 **C73 `unread-badge-geometry`**（`audit-unread-badge-geometry.js`，独立门禁）校验 117 屏 79 个未读数字徽章 20 高 / 宽 20–26 / 胶囊 / 10px / 600 字重 / 横 8 ±1.5 / 垂直居中（红 79 → 绿 0；34 条门禁 117 屏基线），并新增前端第 30 条 `unread-badge-geometry`（防漂移锁，探针 4 处）与跨端 C73 断言（Web UnreadBadge + Android UnreadBadge/MessagesScreen + 鸿蒙 SystemBadge/MessagePage，红 13 → 0）；**C74** 扩展第 27 条画布门禁 `segmented-selection`（选中块宽 `(轨道宽 − 4×(n−1))/n` 容差 1.5→0.8 + ✓ 框 14×14 ±0.6 + 文字→✓ gap 4 ±1.5，规范组件 + 7 屏 0 违规；探针 TRACK_GAP 6 / CHECK_GAP 8 → 8 违规 / 9 条；34 条门禁 117 屏基线不变），并新增前端第 31 条 `segmented-tab-geometry`（防漂移锁，探针 4 处）与跨端 C74 断言（Web TabBar + Android SegmentedTabs + 鸿蒙 TabsPillGroup，红 7 → 0）；**C75** 新增第 35 条画布门禁 **C75 `tab-count-badge-geometry`**（`audit-tab-count-badge.js`，独立门禁）校验 117 屏（含 3 深色对照稿）通知中心筛选 tab 计数胶囊 6 个 23.5×16 / 胶囊 / accent-default + text-on-accent / 10px Regular 400 / 内距 8±1.5 / 与标签间距 4±1.5（35 条门禁 117 屏基线），并新增前端第 32 条 `tab-count-badge-geometry`（防漂移锁，探针 2 处）与跨端 C75 断言（Web TabBar + Android NotifyScreen + 鸿蒙 TabsPillGroup，红 14 → 0）；**C76** 不改画布/不新增门禁（页头 39 个铃铛徽标已由既有第 34 条 `unread-badge-geometry` 覆盖，0 违规），新增前端第 33 条 `action-icon-badge-anchor`（探针 4 处）与跨端 C76 断言（Web ActionIconButton + Android HeaderIconButton/HomeScreen + 鸿蒙 HomePage/SystemBadge，红 10 → 0）；**C77** 新增第 36 条画布门禁 **C77 `online-dot-geometry`**（`audit-online-dot-geometry.js`，独立门禁）校验 117 屏 25 个头像角标在线状态点尺寸只允许 10 / 12 两档且不压头像外文字（36 条门禁 117 屏基线），并新增前端第 34 条 `online-dot-scale`（防漂移锁）与跨端 C77 断言（Web OnlineDot 三档 + 鸿蒙 ONLINE_DOT_SM/MD/LG 与去自适应，红 8 → 0）。
 

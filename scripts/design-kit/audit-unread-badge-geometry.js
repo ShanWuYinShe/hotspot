@@ -1,11 +1,11 @@
 // ============================================================================
-// audit-unread-badge-geometry.js —— 117 屏未读数字徽章几何/字号巡检（只读）
+// audit-unread-badge-geometry.js —— 108 屏未读数字徽章几何/字号巡检（只读）
 //
 // 规则 unread-badge-geometry（C73）：
 //   - 对齐 Web shared/UnreadBadge.svelte（h-5 min-w-5 px-2 text-xxs font-semibold
 //     leading-none tabular-nums rounded-full）与鸿蒙 MessagePage/Android UnreadBadge：
 //     20 高 / min 20 / 横 8 / 10px Semibold 600 / 全胶囊 / 水平垂直居中。
-//   - 117 屏内 accent-default 胶囊 + 数字文案（digits / 99+）共 79 个（底部 Dock / 侧栏导航 / 消息行等）：
+//   - 108 屏内 accent-default 胶囊 + 数字文案（digits / 99+）共 69 个（底部 Dock / 侧栏导航 / 消息行等）：
 //     h=20（±0.6）、w 20–26、胶囊 r≥10、文案 10px、字重 ≥600、左右内距 8±1.5、垂直居中 ±1.5。
 // ============================================================================
 const colorVars = await figma.variables.getLocalVariablesAsync('COLOR');
@@ -73,7 +73,8 @@ for (const page of pages) {
     }
   }
 }
-if (badges !== 79) addViolation({ where: '117 屏' }, ['识别未读数字徽章数 ' + badges + ' ≠ 79（检查几何/颜色规则是否过期）']);
+// C78：删除 9 个深色对照稿克隆后 108 屏，未读数字徽章 69（原 79 含深色克隆）
+if (badges !== 69) addViolation({ where: '108 屏' }, ['识别未读数字徽章数 ' + badges + ' ≠ 69（检查几何/颜色规则是否过期）']);
 return {
   pass: violations.length === 0,
   summary: { badges, violations: violations.length, reasons: reasonsCount, pass: violations.length === 0 },

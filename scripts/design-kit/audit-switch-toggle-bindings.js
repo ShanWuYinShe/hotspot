@@ -6,12 +6,12 @@
 //   thumb=surface-toggle-thumb；鸿蒙 SystemToggle on=accentBackground / off=surfaceToggleOff /
 //   thumb=surfaceToggleThumb；Android hotSpotSwitchColors on=accent / off=toggleOff /
 //   thumb=toggleThumb=toggle-thumb）：
-//   - 117 屏内扁平化开关（50×28 轨道 + 22×22 滑块）：on 轨道 accent-default、
+//   - 108 屏内扁平化开关（50×28 轨道 + 22×22 滑块）：on 轨道 accent-default、
 //     off 轨道 surface-toggle-off、滑块统一 surface-toggle-thumb，且滑块水平位置与状态一致；
 //   - 01 规范页动效示意 Toggle（52×32 轨道 + 24×24 滑块）同口径；
 //   - 识别为「胶囊轨道（w44–60/h26–36/圆角≥半高）+ 轨道内圆形滑块（w18–28）」；
 //   - C70 扩展：滑块内距对称 —— 上下内距与 on 右内距 / off 左内距均 = (轨道高 − 滑块高) / 2
-//     （117 屏 50×28/22 → 3；01 规范页 52×32/24 → 4），禁止 on 右距 5 / off 左距 2。
+//     （108 屏 50×28/22 → 3；01 规范页 52×32/24 → 4），禁止 on 右距 5 / off 左距 2。
 //
 // 实测基线（2026-12-19）：C57 修复前 22 个开关中 22 个违规（23 条原因：20 屏内滑块 +
 // 规范页 2 滑块 + 1 轨道填 surface-subtle）→ 修复后 0。
@@ -139,7 +139,7 @@ for (const page of pages) {
 }
 
 if (switches === 0) violations.push({ rule: 'switch-toggle-bindings', reasons: ['未识别到任何开关（检查轨道/滑块几何规则是否过期）'] });
-if (switches !== 22) violations.push({ rule: 'switch-toggle-bindings', reasons: ['识别到的开关数 ' + switches + ' ≠ 22（117 屏 20 + 规范页 2；若画布新增/删除开关请同步更新门禁基线）'] });
+if (switches !== 22) violations.push({ rule: 'switch-toggle-bindings', reasons: ['识别到的开关数 ' + switches + ' ≠ 22（108 屏 20 + 规范页 2；若画布新增/删除开关请同步更新门禁基线）'] });
 
 return {
   pass: violations.length === 0,

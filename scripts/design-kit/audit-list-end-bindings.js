@@ -1,11 +1,11 @@
 // ============================================================================
-// audit-list-end-bindings.js —— 01 规范页 List End 规范组件 + 117 屏「没有更多了」巡检（只读）
+// audit-list-end-bindings.js —— 01 规范页 List End 规范组件 + 108 屏「没有更多了」巡检（只读）
 //
 // 规则 list-end-bindings（C65）：
 //   - 01 规范页存在且仅 1 个 COMPONENT「List End」，240×47；
 //   - 组件内 TEXT 192×15 @(24,16)：「没有更多了」11px Regular(400) 行高 15
 //     text-secondary（opacity 1）水平/垂直居中；
-//   - 117 屏可见 TEXT「没有更多了」≥17 处：11px / 行高 15 / Regular 400 /
+//   - 108 屏可见 TEXT「没有更多了」≥15 处（C78 删除深色克隆后）：11px / 行高 15 / Regular 400 /
 //     水平居中 / 垂直居中 / 行高盒高 47（上下各 16 留白）/ text-secondary opacity 1 /
 //     textAutoResize NONE；禁止旧 h=62.7 + alignV TOP（文字贴顶 48px 空白）。
 // ============================================================================
@@ -79,7 +79,7 @@ if (!specPage) {
   }
 }
 
-// 117 屏巡检
+// 108 屏巡检
 for (const page of pages) {
   const pname = String(page.name || '');
   if (pname.indexOf('01 ') === 0) continue;
@@ -110,7 +110,8 @@ for (const page of pages) {
     }
   }
 }
-if (screenTexts < 17) addViolation({ where: '117 屏' }, ['可见「没有更多了」文本 ' + screenTexts + ' 处（基线 ≥17）']);
+// C78：删除 9 个深色对照稿克隆后 108 屏，可见「没有更多了」15 处
+if (screenTexts < 15) addViolation({ where: '108 屏' }, ['可见「没有更多了」文本 ' + screenTexts + ' 处（基线 ≥15）']);
 
 return {
   pass: violations.length === 0,

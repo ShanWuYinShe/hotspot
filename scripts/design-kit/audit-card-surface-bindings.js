@@ -5,7 +5,7 @@
 //   与三端内容卡卡面契约同源（design-system §17.2 / §19.1 / §27.2）：
 //   - Card/Feed 外卡（240×300 r20）背景必须绑定 surface-island
 //     （= Web MediaCard bg-surface-island / 鸿蒙 MomentFeedCard·ListGroup surfaceIsland /
-//       Android SystemCard·ListGroup colors.island；117 屏内容页 169/169 卡片为 surface-island，
+//       Android SystemCard·ListGroup colors.island；108 屏内容页 169/169 卡片为 surface-island，
 //       全屏大圆角卡 276/285 为 surface-island，另 9 张为登录/注册/分享落地静态卡）；
 //   - 内嵌图片占位（240×220 r20）绑定 surface-subtle；
 //   - 仅锁卡面填充绑定与几何，描边/投影差异（Web ring-border-strong / 鸿蒙 borderColor hairline /
