@@ -1116,8 +1116,8 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 ### 20.17 卡墙骨架与内容同构（C79，附近的人卡墙骨架）
 
 - **不变量：骨架头像块尺寸 == 真实卡头像尺寸**（骨架必须与加载后内容同构，否则加载完成整卡跳变）。三端实测（C79 当时值）：Web `SkeletonFeed` namecard 头像块 `size-14`(56) ↔ `UserCard` 头像 `size={56}`；Android `CardGridSkeleton` 头像块 56dp ↔ `NearbyUserCard` 头像 56dp；鸿蒙 `CardGridSkeleton` 头像块 `AVATAR_SIZE.MEDIUM`(48) ↔ `UserCard.ets` 头像 `AVATAR_SIZE.MEDIUM`(48)。**C80 已把 Web/Android 两侧同步到 48（见 §20.18），本段数值仅为 C79 历史记录。**
-- **Web「附近的人」骨架改用 namecard 变体**：原用 `variant="portrait"`（整卡图片位 + 底部两行文字条），而内容是 `UserCard`（顶栏徽章 + 头像 + 两行文字 + 底栏关注钮）—— 骨架与内容**不同构**，加载完成时整卡从「图片位」跳变为「头像 + 文字 + 按钮」。新增 `namecard` 变体按 `UserCard` 同构排布：顶栏徽章条 `h-5 w-11`(20 高) + 距离条 `h-2.5 w-5` → 头像 `size-14`(56) + 昵称条 `h-4 w-[55%]`(16 高) + 副标题条 `h-3 w-[35%]`(12 高) → 底栏标签条 `h-5 w-7` + 关注胶囊 `h-7 w-14`(28 高)；卡壳 `rounded-lg bg-surface-island p-4`（与 `UserCard` 外壳同档）。附近群组用 `variant="card"`（整卡封面 + 底部两行）与 `GroupCard`（封面图 + 覆盖文字）同构，不改。
-- **待收敛（卡片本身与 Figma 的差异）**：Figma 附近的人卡（画板 `附近的人 · /nearby/people`、卡 `1299:3188`、头像圆 `1299:3196`）为**竖排**：卡内距 12 · 头像 **48×48** · 昵称 **12px** · 副标题 **10px** · 关注胶囊 **70×32**(32 高)；Web `UserCard` 为**横向**（头像左 + 文字右）：卡内距 16 · 头像 56 · 昵称 16 · 副标题 11（`text-xs` = 11px，非 12）· 关注钮 ≈28；Android `NearbyUserCard` 竖排：头像 56 · 昵称 14 · 副标题 11 · 关注钮 28；鸿蒙 `UserCard` 竖排：头像 48 · 昵称 12 · 副标题 10 · 关注钮 28。三端关注钮均 28 高（Figma 32）；Web 卡片为横向布局而 Figma 与端上为竖排（登记为布局差异）。这些是**卡片**层面的收敛项，需逐项对齐（涉及卡片重排与视觉取舍），与本轮的骨架同构修复分开推进。
+- **Web「附近的人」骨架改用 namecard 变体**：原用 `variant="portrait"`（整卡图片位 + 底部两行文字条），而内容是 `UserCard`（顶栏徽章 + 头像 + 两行文字 + 底栏关注钮）—— 骨架与内容**不同构**，加载完成时整卡从「图片位」跳变为「头像 + 文字 + 按钮」。新增 `namecard` 变体按 `UserCard` 同构排布：顶栏徽章条 `h-5 w-11`(20 高) + 距离条 `h-2.5 w-5` → 头像 `size-14`(56) + 昵称条 `h-4 w-[55%]`(16 高) + 副标题条 `h-3 w-[35%]`(12 高) → 底栏标签条 `h-5 w-7` + 关注胶囊 `h-7 w-14`(28 高)；卡壳 `rounded-lg bg-surface-island p-4`（与 `UserCard` 外壳同档）。附近群组用 `variant="card"`（整卡封面 + 底部两行）与 `GroupCard`（封面图 + 覆盖文字）同构，不改。**（C80/C81 已把上述数值同步为 头像 48 / 昵称 12 / 副标题 10 / 关注胶囊 32，见 §20.18、§20.19；本段为 C79 历史记录。）**
+- **待收敛（卡片本身与 Figma 的差异）**：Figma 附近的人卡（画板 `附近的人 · /nearby/people`、卡 `1299:3188`、头像圆 `1299:3196`）为**竖排**：卡内距 12 · 头像 **48×48** · 昵称 **12px** · 副标题 **10px** · 关注胶囊 **70×32**(32 高)；Web `UserCard` 为**横向**（头像左 + 文字右）：卡内距 16 · 头像 56 · 昵称 16 · 副标题 11（`text-xs` = 11px，非 12）· 关注钮 32 高（`FollowButton` pill → `Button size="sm"` 的 `h-8`，此前按 padding+行高记为「≈28」有误）；Android `NearbyUserCard` 竖排：头像 56 · 昵称 14 · 副标题 11 · 关注钮 28；鸿蒙 `UserCard` 竖排：头像 48 · 昵称 12 · 副标题 10 · 关注钮 28。关注胶囊高度已由 C81 统一为 32（Figma 人卡 70×32 / 群组卡 48×32），宽度差异（内容驱动）登记不锁；Web 卡片为横向布局而 Figma 与端上为竖排（登记为布局差异）。这些是**卡片**层面的收敛项，需逐项对齐（涉及卡片重排与视觉取舍），与本轮的骨架同构修复分开推进。
 
 ### 20.18 附近的人名片卡几何对齐 Figma（C80，头像 48 · 昵称 12 Bold · 副标题 10）
 
@@ -1126,8 +1126,18 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **Android**（`NearbyCards.kt` `NearbyUserCard`）：头像 `size = 56.dp` → **`Dimens.avatarMd`(48)**；昵称 `bodyLarge`(14) + SemiBold → **12sp / 行高 17 / Bold**；副标题 `labelSmall`(11) → **10sp / 行高 15 / Regular**；标签胶囊文字与距离 `labelSmall`(11) → **10sp / 行高 15 / Regular**。
 - **鸿蒙**（`nearby/components/UserCard.ets`）：头像 `AVATAR_SIZE.MEDIUM`(48) 与副标题 `XS2`(10) 已一致；昵称由 `SEMIBOLD`(600) → **`BOLD`(700)**（对齐 Figma 700）；标签/距离 `XS2`(10) 已一致。
 - **骨架同步**（C79 门禁字面量随之更新）：Web `SkeletonFeed` namecard 头像块 `size-14`(56) → **`size-12`(48)**、昵称条 `h-4`(16) → **`h-3`(12)**、副标题条 `h-3`(12) → **`h-2.5`(10)**；Android `CardSkeleton` 头像块 56dp → **`Dimens.avatarMd`(48)**。
-- **仍待收敛**：Web 名片卡为**横向**排布（头像左 + 文字右）而 Figma 与端上为**竖排**；卡内距 Web 16 vs Figma/端上 12；关注胶囊三端 28 高 vs Figma 32 —— Web `FollowButton` **已有 32 高档位**（`wide`：px-4 py-2 text-xs = 8+8+16），但契约上归属「详情页宽胶囊」，名片卡当前用 `pill`(28)；另轮把名片卡改用 32 高胶囊并把 Android/鸿蒙 28 → 32。
+- **仍待收敛**：Web 名片卡为**横向**排布（头像左 + 文字右）而 Figma 与端上为**竖排**；卡内距 Web 16 vs Figma/端上 12；关注胶囊**宽度**差异（Figma 人卡 70 / 群组卡 48 / 关系行 81 vs Web 约 50 / Android 约 66）属内容驱动（标签长度 + 是否带加号图标），登记不锁；高度已由 C81 统一为 32。
 - **门禁**：前端新增第 36 条 `user-card-geometry`（锁 Web 1x1 档头像 48 / 昵称 12 Bold / 副标题 10，并禁回退 56 / 16 / 11）；跨端 `checkCrossPlatformControlSurfaces()` C80 断言锁定三端头像 48 与昵称/副标题档位；C79 的 `card-skeleton-geometry` 与跨端 C79 断言同步为 48/12/10。Figma 画布不改（稿即 canonical，37 条门禁基线不变）。
+
+### 20.19 关注胶囊高度口径（C81，32 高）
+
+- **关注/回关胶囊高 32**（canonical = Figma 附近的人卡「关注」`1299:3202` 70×32、附近群组卡「加入」`1299:3013` 48×32，两处同为 32 高；关系页行内的**动作**按钮「发消息」亦为 81×32，属行内动作胶囊、与关注胶囊分属不同语义，不作为本条依据）：
+  - **Web**：`FollowButton` 的 `pill` 档高度由 `Button size="sm"` 的 **h-8（32）** 承担（`pill` 只覆写横内距 `px-3.5` 与 `text-xs`，此前按 padding+行高估为 28 有误）；`wide` 档同为 32 高（横内距 16），归属「详情页宽胶囊」不变。Web 侧本轮只需把**骨架**胶囊条由 28（`h-7`）同步到 **32（`h-8`）**。
+  - **Android**：新增 `Dimens.followPill = 32.dp`（不复用 `ACTION_BUTTON_HEIGHT` 类常量、不写裸 dp）；`NearbyFollowButton` 高度 28 → **32**（该控件的三处调用点——人卡 / 群组卡 / 关系页行——在 Figma 均为 32 高，故全局改为 Figma 支撑）。
+  - **鸿蒙**：新增 `COMPONENT.FOLLOW_PILL_HEIGHT: 32`（**不动** `ACTION_BUTTON_HEIGHT`(28)，它同时驱动 `SystemButton` compact 与 `CardGridSkeleton` 的旧胶囊块）；`UserCard.buildFollowPill` 高度 28 → **32**；`CardGridSkeleton` 关注胶囊块同步为 32。
+  - **骨架**：Web `SkeletonFeed` namecard 胶囊条 `h-7` → `h-8`；Android `CardSkeleton` 胶囊块 28 → `Dimens.followPill`；鸿蒙 `CardGridSkeleton` 胶囊块 → `FOLLOW_PILL_HEIGHT`。
+- **只锁高度不锁宽度**：Figma 两处关注/加入胶囊宽度（70 / 48）随标签长度与是否带加号图标变化，属内容驱动，登记为差异，不进门禁。
+- **门禁**：前端新增第 37 条 `follow-pill-height`（锁 `FollowButton` 的 `pill` 内距契约与非 block 档走 Button sm；并与 C79 的 `card-skeleton-geometry` 同步 `h-8 w-14`）；跨端 `checkCrossPlatformControlSurfaces()` C81 断言锁定三端 32 高（Web `h-8 w-14` + Button sm / Android `Dimens.followPill` / 鸿蒙 `FOLLOW_PILL_HEIGHT`）。Figma 画布不改（稿即 canonical，37 条门禁基线不变）。
 - **门禁**：前端新增第 35 条 `card-skeleton-geometry`（锁 namecard 变体几何 + 「附近的人」必须用 namecard、禁 portrait）；跨端 `checkCrossPlatformControlSurfaces()` C79 断言锁定三端「骨架头像块 == 真实卡头像」不变量。Figma 画布无骨架屏组件，本轮不改稿、不新增画布门禁（37 条门禁基线不变）。
 
 ## 21. 视觉语言：锚点、同轴与安静动作

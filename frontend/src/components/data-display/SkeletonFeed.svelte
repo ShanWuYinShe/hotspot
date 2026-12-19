@@ -51,7 +51,7 @@
 				</div>
 			</article>
 		{:else if variant === 'namecard'}
-			<!-- 名片卡（UserCard 同构）：顶栏徽章 + 距离 → 头像 48 + 两行文字（昵称 12 / 副标题 10）→ 底栏标签 + 关注胶囊 28 -->
+			<!-- 名片卡（UserCard 同构）：顶栏徽章 + 距离 → 头像 48 + 两行文字（昵称 12 / 副标题 10）→ 底栏标签 + 关注胶囊 32 -->
 			<article
 				data-skeleton-card
 				class={cn('skeleton-block relative flex h-full w-full flex-col justify-between overflow-hidden rounded-lg bg-surface-island p-4', cardClass)}
@@ -72,7 +72,8 @@
 				</div>
 				<div class="flex items-center justify-between gap-2">
 					<div class="h-5 w-7 rounded-full bg-surface-primary/55"></div>
-					<div class="h-7 w-14 rounded-full bg-surface-primary/60"></div>
+					<!-- C81：关注胶囊条 32 高（h-8），与真实关注钮（FollowButton pill → Button sm 的 h-8）同构 -->
+					<div class="h-8 w-14 rounded-full bg-surface-primary/60"></div>
 				</div>
 			</article>
 		{:else if variant === 'card' && horizontal}

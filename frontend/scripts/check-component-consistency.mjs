@@ -63,8 +63,9 @@ const RULES = {
 	'tab-count-badge-geometry': '筛选 tab 计数胶囊（C75 防漂移）：TabBar text 变体计数 span 为 h-4 / min-w-6 / px-2 / text-[10px] / leading-4 / font-normal（10px Regular 400）/ rounded-full / bg-accent-default / text-text-on-accent 居中；禁止回退 px-1.5（横 6）或缺 font-normal',
 	'action-icon-badge-anchor': '页头/导航图标按钮未读徽标（C76 防漂移）：ActionIconButton badge>0 时右上角悬挂 UnreadBadge（20 高/min20/横8/10px Semibold 600）并锚定 absolute -right-1 -top-1 z-1（外扩 4）；禁止改用 8px 纯色圆点或改锚点档',
 	'online-dot-scale': '在线状态点档位（C77 防漂移）：OnlineDot sizeMap 固定三档 sm 8 / md 10 / lg 12，会话页头用 sm、身份卡用 lg + 内缩 4（bottom-1 right-1）；禁止按头像尺寸自适应（如 avatarSize*0.28）',
-	'card-skeleton-geometry': '卡墙骨架与内容同构（C79 防漂移 · C80 同步）：SkeletonFeed namecard 变体为 UserCard 同构（头像 size-12(48) / 昵称 h-3 w-[55%] / 副标题 h-2.5 w-[35%] / 关注胶囊 h-7(28) / 顶栏 h-5 徽章）；「附近的人」须用 variant=namecard，禁止用 portrait 整卡图片位',
-	'user-card-geometry': '名片卡 UserCard 几何（C80 防漂移，对齐 Figma 附近的人卡 1299:3188）：1x1 档头像 48（size={48}）/ 昵称 12px Bold（text-sm font-bold）/ 副标题 10px（text-xxs）/ 顶栏徽章 sm 20 高 / 距离 text-xxs 10；禁止回退头像 56、昵称 text-base(16)、副标题 text-xs(11)'
+	'card-skeleton-geometry': '卡墙骨架与内容同构（C79 防漂移 · C80/C81 同步）：SkeletonFeed namecard 变体为 UserCard 同构（头像 size-12(48) / 昵称 h-3 w-[55%] / 副标题 h-2.5 w-[35%] / 关注胶囊 h-8(32) / 顶栏 h-5 徽章）；「附近的人」须用 variant=namecard，禁止用 portrait 整卡图片位',
+	'user-card-geometry': '名片卡 UserCard 几何（C80 防漂移，对齐 Figma 附近的人卡 1299:3188）：1x1 档头像 48（size={48}）/ 昵称 12px Bold（text-sm font-bold）/ 副标题 10px（text-xxs）/ 顶栏徽章 sm 20 高 / 距离 text-xxs 10；禁止回退头像 56、昵称 text-base(16)、副标题 text-xs(11)',
+	'follow-pill-height': '关注胶囊 32 高（C81 防漂移，对齐 Figma 人卡 70×32 / 群组卡 48×32 / 关系行 81×32）：Web FollowButton pill 档高度由 Button sm 的 h-8 承担（禁改 pill 的 px-3.5 py-1.5 使高度漂移），骨架胶囊条 h-8 w-14；Android Dimens.followPill=32.dp；鸿蒙 COMPONENT.FOLLOW_PILL_HEIGHT=32'
 };
 
 function loadAllowlist() {
@@ -492,7 +493,7 @@ for (const abs of files) {
 				['size-12 shrink-0 rounded-full', 'namecard 骨架头像块需 48（size-12），与 UserCard 头像 48 同构（C80）'],
 				['h-3 w-[55%]', 'namecard 骨架昵称条需 12 高（h-3）· 55% 宽（C80）'],
 				['h-2.5 w-[35%]', 'namecard 骨架副标题条需 10 高（h-2.5）· 35% 宽（C80）'],
-				['h-7 w-14', 'namecard 骨架关注胶囊需 28 高（h-7），与 UserCard 关注钮 28 同构'],
+				['h-8 w-14', 'namecard 骨架关注胶囊需 32 高（h-8），与 UserCard 关注钮（FollowButton pill → Button sm h-8）同构（C81）'],
 				['h-5 w-11', 'namecard 骨架顶栏徽章条需 20 高（h-5）']
 			];
 			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('card-skeleton-geometry', file, 1, msg);
@@ -516,6 +517,15 @@ for (const abs of files) {
 			];
 			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('user-card-geometry', file, 1, msg);
 			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('user-card-geometry', file, lineOf(markup, markup.indexOf(needle)), msg);
+		}
+
+		// R36 关注胶囊 32 高：FollowButton pill 契约 + 骨架胶囊条（C81 防漂移锁）
+		if (file === 'src/components/ui/FollowButton.svelte' && !isAllowed('follow-pill-height', file)) {
+			const requiredInMarkup = [
+				["size === 'pill' ? 'px-3.5 py-1.5 text-xs'", 'FollowButton pill 档须保留 px-3.5 py-1.5 text-xs（高度由 Button sm 的 h-8 = 32 承担）'],
+				["size === 'block' ? 'lg' : 'sm'", 'FollowButton 非 block 档须走 Button sm（h-8 = 32 高，关注胶囊 32 的来源）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('follow-pill-height', file, 1, msg);
 		}
 
 		// R33 在线状态点档位：固定三档 8/10/12，禁自适应（C77 防漂移锁）

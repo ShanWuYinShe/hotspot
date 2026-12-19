@@ -306,7 +306,8 @@ fun NearbyFollowButton(
     val colors = HotSpotTheme.colors
     Row(
         modifier = modifier
-            .height(28.dp)
+            // C81：关注胶囊 32 高（对齐 Figma 人卡 70×32 / 群组卡 48×32 / 关系行 81×32）
+            .height(Dimens.followPill)
             .clip(AppShapes.pill)
             .background(if (following) colors.subtle else colors.accentSoftBg)
             .clickable(enabled = !busy, onClick = onClick)

@@ -3879,3 +3879,10 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：前端第 36 条 user-card-geometry（红 1 → 0，探针头像回退 56 命中 1 处）；C79 的 card-skeleton-geometry 与跨端 C79 断言同步为 48/12/10；跨端 C80 断言锁定三端头像 48 + 昵称 12 Bold + 副标题 10。
 - **仍待收敛**：Web 名片卡横向排布 vs Figma/端上竖排；卡内距 Web 16 vs 12；关注胶囊三端 28 高 vs Figma 32 —— Web FollowButton 已有 32 高档位（wide：px-4 py-2 text-xs = 8+8+16），但契约归属「详情页宽胶囊」，名片卡当前用 pill(28)，另轮改用 32 高胶囊并把 Android/鸿蒙 28 → 32。本轮不宣称四端对齐。
 - **验证**：bun run check exit 0（36 条/413 文件）；SkeletonFeed.test.ts 4/4；check-cross-platform-colors exit 0；Android assembleDebug BUILD SUCCESSFUL；鸿蒙 assembleApp BUILD SUCCESSFUL；证据：合成示意 c80-user-card-geometry-before-after.png（Web 合成非浏览器实拍；本地 Web 栈 503 未实拍；无端上设备）。
+
+## 关注胶囊高度对齐 Figma 32 高 + 新增第 37 条门禁 C81 follow-pill-height · 2026-12-19 23:30
+
+- **问题**：Figma 三处关注/回关胶囊同为 32 高（人卡 1299:3202 70×32 / 群组卡 1299:3013 48×32 / 关系行 81×32）；Android NearbyFollowButton 与鸿蒙 UserCard.buildFollowPill 均 28 高；Web FollowButton 的 pill 档高度实由 Button size="sm" 的 h-8（32）承担（C80 轮按 padding+行高记为「≈28」有误，本轮更正），但 Web 骨架胶囊条仍 28（h-7），与真实钮不同构。
+- **修复**：Android 新增 Dimens.followPill = 32.dp，NearbyFollowButton 高度 28 → 32（三处调用点在 Figma 均为 32 高，全局改动有稿支撑）；鸿蒙新增 COMPONENT.FOLLOW_PILL_HEIGHT = 32（不动 ACTION_BUTTON_HEIGHT 28，它驱动 SystemButton compact 与旧骨架胶囊块），UserCard.buildFollowPill 28 → 32、CardGridSkeleton 胶囊块同步 32；Web SkeletonFeed namecard 胶囊条 h-7 → h-8，测试断言同步。
+- **门禁**：前端第 37 条 follow-pill-height（锁 FollowButton pill 内距契约与非 block 档走 Button sm；C79 的 card-skeleton-geometry 与跨端 C79 断言同步 h-8 w-14）；跨端 C81 断言锁定三端 32 高；探针把 followPill 改回 28 命中 1 处。只锁高度不锁宽度（Figma 70/48/81 随内容变化，登记为差异）。
+- **验证**：bun run check exit 0（37 条/413 文件）；SkeletonFeed.test.ts 4/4；check-cross-platform-colors exit 0；Android assembleDebug BUILD SUCCESSFUL；鸿蒙 assembleApp BUILD SUCCESSFUL；证据：合成示意 c81-follow-pill-height-before-after.png（Web 合成非浏览器实拍；本地 Web 栈 503；无端上设备）。

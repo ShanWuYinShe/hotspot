@@ -112,7 +112,8 @@ private fun CardSkeleton(pulse: Float, key: Int) {
             Spacer(Modifier.height(6.dp))
             SkeletonBlock(width = 64.dp, height = 10.dp, shape = AppShapes.compact, color = blockColor)
             Spacer(Modifier.height(Spacing.md))
-            SkeletonBlock(width = 76.dp, height = 28.dp, shape = AppShapes.pill, color = blockColor)
+            // C81：关注胶囊块 32 高（与 NearbyFollowButton 一致）
+            SkeletonBlock(width = 76.dp, height = Dimens.followPill, shape = AppShapes.pill, color = blockColor)
         }
     }
 }

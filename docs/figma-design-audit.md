@@ -1437,6 +1437,20 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **Figma 同步结论**：画布**不改稿**（稿即 canonical：48 / 12 Bold / 10 Regular / 标签 20 / 关注 70×32），三端实现向稿收敛；Figma 无骨架屏组件，本轮不新增画布门禁（37 条基线不变、未重跑）。
 - **验证**：`bun run check` exit 0（36 条 / 413 文件）；定向 vitest `SkeletonFeed.test.ts` 4/4（同步 48 断言）；`check-cross-platform-colors` exit 0；Android `assembleDebug` BUILD SUCCESSFUL；鸿蒙 hvigor `assembleApp` BUILD SUCCESSFUL；证据：合成示意 `c80-user-card-geometry-before-after.png`（Web 合成非浏览器实拍；本地 Web 栈 `/healthz` = 503 未做浏览器实拍；无端上设备：`adb devices` 无设备、`hdc list targets` `[Empty]`）。
 
+### 4.76 关注胶囊高度对齐 Figma 32 高 + 新增第 37 条门禁 C81 follow-pill-height · 2026-12-19 23:30
+
+- **问题**：Figma 两处关注/加入胶囊同为 **32 高** —— 附近的人卡「关注」`1299:3202` 70×32、附近群组卡「加入」`1299:3013` 48×32（关系页行内的「发消息」动作按钮亦为 81×32，属行内动作胶囊、不同语义，不作为本条依据）。Android `NearbyFollowButton` 与鸿蒙 `UserCard.buildFollowPill` 均为 **28 高**；Web `FollowButton` 的 `pill` 档高度实际由 `Button size="sm"` 的 `h-8`（32）承担（C80 轮按 padding+行高估为 28，属记数误差，本轮更正），但 Web **骨架**胶囊条仍为 28（`h-7`），与真实钮不同构。
+- **修复**：
+  - Android：新增 `Dimens.followPill = 32.dp`（不写裸 dp、不复用其他档常量）；`NearbyFollowButton` 高度 28 → **32**。该控件三处调用点（人卡 / 群组卡 / 关系页行）在 Figma 均为 32 高，故为全局改动（Figma 支撑）。
+  - 鸿蒙：新增 `COMPONENT.FOLLOW_PILL_HEIGHT: 32`（**不动** `ACTION_BUTTON_HEIGHT`(28)，它同时驱动 `SystemButton` compact 与旧骨架胶囊块）；`UserCard.buildFollowPill` 高度 28 → **32**；`CardGridSkeleton` 关注胶囊块同步 32。
+  - Web：`FollowButton` 本身已 32 高，不改；`SkeletonFeed` namecard 胶囊条 `h-7`(28) → **`h-8`(32)**；`SkeletonFeed.test.ts` 断言同步。
+- **门禁**：前端新增第 37 条 `follow-pill-height`（锁 `FollowButton` 的 `pill` 内距契约与非 block 档走 Button sm；C79 的 `card-skeleton-geometry` 与跨端 C79 断言同步 `h-8 w-14`）；跨端 `checkCrossPlatformControlSurfaces()` C81 断言锁定三端 32 高（Web `h-8 w-14` + Button sm / Android `Dimens.followPill` / 鸿蒙 `FOLLOW_PILL_HEIGHT`）；探针把 `followPill` 改回 28 命中 1 处。
+- **只锁高度不锁宽度**：Figma 两处宽度（70 / 48）随标签长度与是否带加号图标变化，属内容驱动，登记为差异、不进门禁。
+- **更正**：C80 轮 §4.75 曾按 padding+行高把 Web 关注钮记为「≈28」，实际 `pill` 档高度由 `Button sm` 的 `h-8`（32）固定；本轮一并更正（见 §20.19 / §4.76）。另：§4.74 记「Web 副标题 12」应为 **11**（`text-xs` = 0.6875rem = 11px），C80 已把实现改为 `text-xxs`（10px）。
+- **规范落位**：`docs/design-system.md` 新增 §20.19；`docs/ui-components.md` 规则表新增 `follow-pill-height`；`docs/figma-change-log.md`。
+- **Figma 同步结论**：画布**不改稿**（稿即 canonical：三处关注胶囊均 32 高），三端实现向稿收敛；Figma 无对应门禁新增（37 条基线不变、未重跑）。
+- **验证**：`bun run check` exit 0（37 条 / 413 文件）；定向 vitest `SkeletonFeed.test.ts` 4/4；`check-cross-platform-colors` exit 0；Android `assembleDebug` BUILD SUCCESSFUL；鸿蒙 hvigor `assembleApp` BUILD SUCCESSFUL；证据：合成示意 `c81-follow-pill-height-before-after.png`（Web 合成非浏览器实拍；本地 Web 栈 `/healthz` = 503；无端上设备：`adb devices` 无设备、`hdc list targets` `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
