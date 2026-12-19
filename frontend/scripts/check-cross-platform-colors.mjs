@@ -1017,18 +1017,27 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙资料页身份卡在线点内缩 4', harmonyExternalProfile, 'onlineDotInset: 4');
 	// C79：卡墙骨架与内容同构——三端「骨架头像块尺寸 == 真实卡头像尺寸」不变量（Web namecard ↔ UserCard / Android CardSkeleton ↔ NearbyUserCard / 鸿蒙 CardGridSkeleton ↔ UserCard）
 	const webSkeletonFeed = readFileSync(join(repoRoot, 'frontend/src/components/data-display/SkeletonFeed.svelte'), 'utf8');
-	mustInclude('Web SkeletonFeed namecard 头像块 56', webSkeletonFeed, 'size-14 shrink-0 rounded-full');
+	mustInclude('Web SkeletonFeed namecard 头像块 48', webSkeletonFeed, 'size-12 shrink-0 rounded-full');
 	mustInclude('Web SkeletonFeed namecard 关注胶囊 28', webSkeletonFeed, 'h-7 w-14');
 	const webUserCard = readFileSync(join(repoRoot, 'frontend/src/components/data-display/UserCard.svelte'), 'utf8');
-	mustInclude('Web UserCard 头像 56（骨架须同尺寸）', webUserCard, 'size={56}');
+	mustInclude('Web UserCard 头像 48（骨架须同尺寸）', webUserCard, 'size={48}');
 	const androidSkeletons = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Skeletons.kt'), 'utf8');
-	mustInclude('Android CardSkeleton 头像块 56', androidSkeletons, 'SkeletonBlock(width = 56.dp, height = 56.dp');
+	mustInclude('Android CardSkeleton 头像块 48', androidSkeletons, 'SkeletonBlock(width = Dimens.avatarMd, height = Dimens.avatarMd');
 	const androidNearbyCards = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/NearbyCards.kt'), 'utf8');
-	mustInclude('Android NearbyUserCard 头像 56（骨架须同尺寸）', androidNearbyCards, 'size = 56.dp');
+	mustInclude('Android NearbyUserCard 头像 48（骨架须同尺寸）', androidNearbyCards, 'size = Dimens.avatarMd');
 	const harmonyCardGridSkeleton = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/states/CardGridSkeleton.ets'), 'utf8');
 	mustInclude('鸿蒙 CardGridSkeleton 头像块用 AVATAR_SIZE.MEDIUM（与真实卡同档）', harmonyCardGridSkeleton, 'blockWidth: DesignConstants.COMPONENT.AVATAR_SIZE.MEDIUM');
 	const harmonyUserCard = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/nearby/components/UserCard.ets'), 'utf8');
 	mustInclude('鸿蒙 UserCard 头像用 AVATAR_SIZE.MEDIUM（骨架须同档）', harmonyUserCard, 'avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.MEDIUM');
+	// C80：附近的人名片卡几何对齐 Figma 1299:3188（头像 48 / 昵称 12 Bold / 副标题 10 Regular / 标签·距离 10）
+	mustInclude('Web UserCard 昵称 12px Bold', webUserCard, 'truncate text-sm font-bold');
+	mustInclude('Web UserCard 副标题 10px', webUserCard, 'mt-0.5 text-xxs text-text-secondary');
+	mustInclude('Android NearbyUserCard 昵称 12sp Bold', androidNearbyCards, 'fontSize = Tokens.FontSize.sm.sp');
+	mustInclude('Android NearbyUserCard 昵称 Bold', androidNearbyCards, 'fontWeight = FontWeight.Bold');
+	mustInclude('Android NearbyUserCard 副标题 10sp', androidNearbyCards, 'fontSize = Tokens.FontSize.xxs.sp');
+	mustInclude('鸿蒙 UserCard 昵称 Bold 700', harmonyUserCard, '.fontWeight(DesignConstants.FONT.WEIGHT.BOLD)');
+	mustInclude('鸿蒙 UserCard 昵称 12px', harmonyUserCard, '.fontSize(DesignConstants.FONT.SIZE.MD)');
+	mustInclude('鸿蒙 UserCard 副标题 10px', harmonyUserCard, '.fontSize(DesignConstants.FONT.SIZE.XS2)');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

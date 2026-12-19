@@ -286,7 +286,8 @@
 | `tab-count-badge-geometry` | 筛选 tab 计数胶囊（C75 防漂移）：`TabBar.svelte` 标记层必须含 `inline-flex h-4 min-w-6 items-center justify-center rounded-full bg-accent-default px-2 text-[10px] leading-4 font-normal text-text-on-accent`（16 高 / min-w 24 / 横 8 / 10px Regular 400 / 行高 16 居中）；禁止 `rounded-full bg-accent-default px-1.5 text-[10px] leading-4`（回退横 6 且缺 min-w 24 / font-normal） |
 | `action-icon-badge-anchor` | 页头/导航图标按钮未读徽标（C76 防漂移）：`ActionIconButton.svelte` 标记层必须含 `absolute -right-1 -top-1 z-1` 与 `<UnreadBadge count={badge} />`；禁止 `absolute -right-0.5 -top-0.5`（外扩回退 2）与 `size-2 rounded-full bg-danger`（8px 纯色圆点） |
 | `online-dot-scale` | 在线状态点档位（C77 防漂移）：`OnlineDot.svelte` 源码必须含 `const sizeMap = { sm: 8, md: 10, lg: 12 } as const;`；禁止 `* 0.28`（按头像尺寸自适应，引入未登记的第四档） |
-| `card-skeleton-geometry` | 卡墙骨架与内容同构（C79 防漂移）：`SkeletonFeed.svelte` 的 `namecard` 变体必须含 `size-14 shrink-0 rounded-full`（头像 56）、`h-4 w-[55%]`（昵称 16 高 · 55%）、`h-3 w-[35%]`（副标题 12 高 · 35%）、`h-7 w-14`（关注胶囊 28）、`h-5 w-11`（顶栏徽章 20 高）；`nearby/people` 页必须用 `variant="namecard"`，禁止 `variant="portrait"`（整卡图片位与名片卡内容不同构，加载完成跳变） |
+| `card-skeleton-geometry` | 卡墙骨架与内容同构（C79 防漂移 · C80 同步）：`SkeletonFeed.svelte` 的 `namecard` 变体必须含 `size-12 shrink-0 rounded-full`（头像 48）、`h-3 w-[55%]`（昵称 12 高 · 55%）、`h-2.5 w-[35%]`（副标题 10 高 · 35%）、`h-7 w-14`（关注胶囊 28）、`h-5 w-11`（顶栏徽章 20 高）；`nearby/people` 页必须用 `variant="namecard"`，禁止 `variant="portrait"`（整卡图片位与名片卡内容不同构，加载完成跳变） |
+| `user-card-geometry` | 名片卡 UserCard 1x1 档几何（C80 防漂移，对齐 Figma 附近的人卡 `1299:3188`）：头像 `size={48}`、昵称 `truncate text-sm font-bold`（12px Bold）、副标题 `mt-0.5 text-xxs text-text-secondary`（10px）；禁止回退 `size={56}` / `truncate text-base font-bold`（16px） / `mt-0.5 text-xs text-text-secondary`（11px） |
 
 - **执行**：`bun run check:ui-consistency`（已挂入 `bun run check`，CI frontend job 漂移即拦截）。
 - **例外**：只能登记 `frontend/scripts/ui-consistency-allowlist.json`（`rule + file + reason`），并在 `docs/frontend-ui-audit.md` 记录理由；禁止用 ignore 注释绕过。
