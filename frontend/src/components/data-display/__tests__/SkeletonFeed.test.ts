@@ -26,13 +26,13 @@ describe('SkeletonFeed', () => {
 		expect(container.querySelector('article')?.className).toContain('aspect-[3/4]');
 	});
 
-	// C79：namecard 名片卡骨架必须与 UserCard 同构（头像 56 / 昵称 16 / 副标题 12 / 关注胶囊 28）
-	it('namecard 形态与 UserCard 同构：头像 56 + 两行文字 + 关注胶囊 28（非整卡图片位）', () => {
+	// C79/C80：namecard 名片卡骨架必须与 UserCard 同构（头像 48 / 昵称 12 / 副标题 10 / 关注胶囊 28）
+	it('namecard 形态与 UserCard 同构：头像 48 + 两行文字 + 关注胶囊 28（非整卡图片位）', () => {
 		const { container } = render(SkeletonFeed, { props: { variant: 'namecard', count: 1 } });
 		const card = container.querySelector('article') as HTMLElement;
 		expect(card.className).toContain('rounded-lg');
 		expect(card.className).not.toContain('aspect-[3/4]');
-		const avatar = card.querySelector('.size-14') as HTMLElement;
+		const avatar = card.querySelector('.size-12') as HTMLElement;
 		expect(avatar.className).toContain('rounded-full');
 		// 方括号类名（w-[55%]）无法用 CSS 选择器查询，改为扫描 class 列表
 		const classes = Array.from(card.querySelectorAll('div')).map((el) => el.className);

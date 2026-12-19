@@ -106,10 +106,11 @@
 		<div class="relative z-10 flex items-center gap-3.5 my-auto py-1">
 			<!-- 头像 -->
 			<div class="relative shrink-0 group-hover:scale-105 transition-transform duration-standard">
+				<!-- C80：头像 48（对齐 Figma 附近的人卡 1299:3196） -->
 				<Avatar
 					src={user.avatar}
 					name={user.name}
-					size={56}
+					size={48}
 					{priority}
 					class="shadow-xs ring-2 ring-accent-default/30"
 					badge={user.isOnline ? onlineBadge : undefined}
@@ -118,10 +119,12 @@
 
 			<!-- 资料文本 -->
 			<div class="min-w-0 flex-1">
-				<p class="truncate text-base font-bold text-text-primary group-hover:text-accent-default transition-colors">
+				<!-- C80：昵称 12px Bold（对齐 Figma 1299:3200：12 / 700 / 行高 17） -->
+				<p class="truncate text-sm font-bold text-text-primary group-hover:text-accent-default transition-colors">
 					{user.name}
 				</p>
-				<p class="mt-0.5 text-xs text-text-secondary line-clamp-1 leading-relaxed">
+				<!-- C80：副标题 10px Regular（对齐 Figma 1299:3201：10 / 400 / 行高 15） -->
+				<p class="mt-0.5 text-xxs text-text-secondary line-clamp-1 leading-relaxed">
 					{user.note || '在附近发现精彩生活'}
 				</p>
 			</div>

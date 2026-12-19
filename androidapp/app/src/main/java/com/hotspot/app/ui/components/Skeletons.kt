@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.ui.theme.AppShapes
+import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.MotionSpec
 import com.hotspot.app.ui.theme.Spacing
@@ -104,7 +105,8 @@ private fun CardSkeleton(pulse: Float, key: Int) {
                 SkeletonBlock(width = 32.dp, height = 10.dp, shape = AppShapes.pill, color = blockColor)
             }
             Spacer(Modifier.height(Spacing.md2))
-            SkeletonBlock(width = 56.dp, height = 56.dp, shape = CircleShape, color = blockColor)
+            // C80：头像块 48（与 NearbyUserCard 头像 48 同构）
+            SkeletonBlock(width = Dimens.avatarMd, height = Dimens.avatarMd, shape = CircleShape, color = blockColor)
             Spacer(Modifier.height(Spacing.sm))
             SkeletonBlock(width = 96.dp, height = 16.dp, shape = AppShapes.compact, color = blockColor)
             Spacer(Modifier.height(6.dp))

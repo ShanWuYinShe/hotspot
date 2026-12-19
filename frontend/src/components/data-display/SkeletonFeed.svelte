@@ -51,7 +51,7 @@
 				</div>
 			</article>
 		{:else if variant === 'namecard'}
-			<!-- 名片卡（UserCard 同构）：顶栏徽章 + 距离 → 头像 56 + 两行文字 → 底栏标签 + 关注胶囊 28 -->
+			<!-- 名片卡（UserCard 同构）：顶栏徽章 + 距离 → 头像 48 + 两行文字（昵称 12 / 副标题 10）→ 底栏标签 + 关注胶囊 28 -->
 			<article
 				data-skeleton-card
 				class={cn('skeleton-block relative flex h-full w-full flex-col justify-between overflow-hidden rounded-lg bg-surface-island p-4', cardClass)}
@@ -62,10 +62,12 @@
 					<div class="h-2.5 w-5 rounded-sm bg-surface-primary/55"></div>
 				</div>
 				<div class="flex items-center gap-3.5">
-					<div class="size-14 shrink-0 rounded-full bg-surface-primary/60"></div>
+					<!-- C80：头像 48（size-12），与 UserCard 头像 48 同构（C79 门禁同步） -->
+					<div class="size-12 shrink-0 rounded-full bg-surface-primary/60"></div>
 					<div class="flex min-w-0 flex-1 flex-col gap-1.5">
-						<div class="h-4 w-[55%] rounded-sm bg-surface-primary/70"></div>
-						<div class="h-3 w-[35%] rounded-sm bg-surface-primary/55"></div>
+						<!-- C80：昵称条 12 高 · 副标题条 10 高（对齐 UserCard 12 / 10） -->
+						<div class="h-3 w-[55%] rounded-sm bg-surface-primary/70"></div>
+						<div class="h-2.5 w-[35%] rounded-sm bg-surface-primary/55"></div>
 					</div>
 				</div>
 				<div class="flex items-center justify-between gap-2">

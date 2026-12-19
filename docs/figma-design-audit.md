@@ -1423,6 +1423,20 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **Figma 同步结论**：画布**无骨架屏组件** → 不改稿、不新增画布门禁（37 条基线不变）；Figma 仅作为「真实卡」的对照来源（卡 `1299:3188` / 头像 `1299:3196`），其与三端实现的差异登记为待收敛项。
 - **验证**：`bun run check` exit 0（35 条 / 413 文件）；定向 vitest `SkeletonFeed.test.ts` 4/4；`check-cross-platform-colors` exit 0；`check-component-consistency` 绿 + 探针 1 处；证据：合成示意 `c79-card-skeleton-before-after.png`（Web 合成非浏览器实拍；Figma 画布无改动）。
 
+### 4.75 附近的人名片卡几何对齐 Figma（头像 48 · 昵称 12 Bold · 副标题 10）+ 骨架同步 + 新增第 36 条门禁 C80 user-card-geometry · 2026-12-19 23:05
+
+- **问题**：Figma 附近的人卡（画板「附近的人 · /nearby/people」、卡 `1299:3188`、头像圆 `1299:3196`）三端一致为**竖排**：头像 48×48 · 昵称 12px Bold(700)/行高 17（`1299:3200`）· 副标题 10px Regular(400)/行高 15（`1299:3201`）· 标签胶囊 62×20（文字 10px）· 距离文字 10px · 关注胶囊 70×32（文字 11px）。三端实现与之不一致：Web `UserCard` 1x1 档头像 56 / 昵称 16 / 副标题 11（`text-xs` = 11px，非 12）、Android `NearbyUserCard` 头像 56 / 昵称 14 / 副标题 11 / 标签·距离 11、鸿蒙仅昵称字重 600（应 700）。骨架同步落后：Web namecard 骨架头像块 56、昵称条 16 高，Android `CardSkeleton` 头像块 56dp。
+- **修复**：
+  - Web `UserCard.svelte` 1x1 档（仅 2 处消费：`nearby/people`、`nearby/shared/NearbyHubSections`）：头像 `size={56}` → `size={48}`；昵称 `text-base` → `text-sm`(12) + `font-bold`；副标题 `text-xs`(11) → `text-xxs`(10)。
+  - Android `NearbyCards.kt` `NearbyUserCard`：头像 `size = 56.dp` → `Dimens.avatarMd`(48)；昵称 → `TextStyle(12.sp, lineHeight 17.sp, Bold)`；副标题 → `TextStyle(10.sp, lineHeight 15.sp, Regular)`；标签胶囊文字与距离 → 10sp/15 Regular；补 `Tokens` / `TextStyle` / `sp` import。
+  - 鸿蒙 `UserCard.ets`：昵称 `SEMIBOLD`(600) → `BOLD`(700)；头像 48 / 副标题 10 已一致。
+  - 骨架同步（C79 门禁字面量随之更新）：Web `SkeletonFeed` namecard 头像块 `size-14` → `size-12`、昵称条 `h-4` → `h-3`、副标题条 `h-3` → `h-2.5`；Android `CardSkeleton` 头像块 56dp → `Dimens.avatarMd`(48)；补 `Dimens` import。
+- **门禁**：前端新增第 36 条 `user-card-geometry`（锁 Web 1x1 头像 48 / 昵称 12 Bold / 副标题 10，禁回退 56 / 16 / 11；红 1 → 0，探针把头像改回 56 命中 1 处）；C79 的 `card-skeleton-geometry` 与跨端 C79 断言同步为 48/12/10；跨端 C80 断言锁定三端头像 48 + 昵称 12 Bold + 副标题 10。
+- **仍待收敛**：Web 名片卡为**横向**排布（头像左 + 文字右）而 Figma 与端上为竖排；卡内距 Web 16 vs Figma/端上 12；关注胶囊三端 28 高 vs Figma 32 —— Web `FollowButton` **已有 32 高档位**（`wide`：px-4 py-2 text-xs = 8+8+16），但契约上归属「详情页宽胶囊」，名片卡当前用 `pill`(28)；另轮把名片卡改用 32 高胶囊并把 Android/鸿蒙 28 → 32。**本轮不宣称四端对齐**，仅对齐几何数值与字重。
+- **规范落位**：`docs/design-system.md` 新增 §20.18（并更正 §20.17 中「Web 副标题 12」为 11px 的记数误差）；`docs/ui-components.md` 规则表新增 `user-card-geometry` 并同步 `card-skeleton-geometry` 字面量；`docs/figma-change-log.md`。
+- **Figma 同步结论**：画布**不改稿**（稿即 canonical：48 / 12 Bold / 10 Regular / 标签 20 / 关注 70×32），三端实现向稿收敛；Figma 无骨架屏组件，本轮不新增画布门禁（37 条基线不变、未重跑）。
+- **验证**：`bun run check` exit 0（36 条 / 413 文件）；定向 vitest `SkeletonFeed.test.ts` 4/4（同步 48 断言）；`check-cross-platform-colors` exit 0；Android `assembleDebug` BUILD SUCCESSFUL；鸿蒙 hvigor `assembleApp` BUILD SUCCESSFUL；证据：合成示意 `c80-user-card-geometry-before-after.png`（Web 合成非浏览器实拍；本地 Web 栈 `/healthz` = 503 未做浏览器实拍；无端上设备：`adb devices` 无设备、`hdc list targets` `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

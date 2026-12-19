@@ -242,7 +242,8 @@ export struct UserCard {
       Text(this.getNickname())
         .fontSize(DesignConstants.FONT.SIZE.MD)
         .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.MD))
-        .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+        // C80：昵称 Bold 700（对齐 Figma 1299:3200：12 / 700）
+        .fontWeight(DesignConstants.FONT.WEIGHT.BOLD)
         .fontColor(this.getPalette().textPrimary)
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })

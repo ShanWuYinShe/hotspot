@@ -63,7 +63,8 @@ const RULES = {
 	'tab-count-badge-geometry': '筛选 tab 计数胶囊（C75 防漂移）：TabBar text 变体计数 span 为 h-4 / min-w-6 / px-2 / text-[10px] / leading-4 / font-normal（10px Regular 400）/ rounded-full / bg-accent-default / text-text-on-accent 居中；禁止回退 px-1.5（横 6）或缺 font-normal',
 	'action-icon-badge-anchor': '页头/导航图标按钮未读徽标（C76 防漂移）：ActionIconButton badge>0 时右上角悬挂 UnreadBadge（20 高/min20/横8/10px Semibold 600）并锚定 absolute -right-1 -top-1 z-1（外扩 4）；禁止改用 8px 纯色圆点或改锚点档',
 	'online-dot-scale': '在线状态点档位（C77 防漂移）：OnlineDot sizeMap 固定三档 sm 8 / md 10 / lg 12，会话页头用 sm、身份卡用 lg + 内缩 4（bottom-1 right-1）；禁止按头像尺寸自适应（如 avatarSize*0.28）',
-	'card-skeleton-geometry': '卡墙骨架与内容同构（C79 防漂移）：SkeletonFeed namecard 变体为 UserCard 同构（头像 size-14(56) / 昵称 h-4 w-[55%] / 副标题 h-3 w-[35%] / 关注胶囊 h-7(28) / 顶栏 h-5 徽章）；「附近的人」须用 variant=namecard，禁止用 portrait 整卡图片位'
+	'card-skeleton-geometry': '卡墙骨架与内容同构（C79 防漂移 · C80 同步）：SkeletonFeed namecard 变体为 UserCard 同构（头像 size-12(48) / 昵称 h-3 w-[55%] / 副标题 h-2.5 w-[35%] / 关注胶囊 h-7(28) / 顶栏 h-5 徽章）；「附近的人」须用 variant=namecard，禁止用 portrait 整卡图片位',
+	'user-card-geometry': '名片卡 UserCard 几何（C80 防漂移，对齐 Figma 附近的人卡 1299:3188）：1x1 档头像 48（size={48}）/ 昵称 12px Bold（text-sm font-bold）/ 副标题 10px（text-xxs）/ 顶栏徽章 sm 20 高 / 距离 text-xxs 10；禁止回退头像 56、昵称 text-base(16)、副标题 text-xs(11)'
 };
 
 function loadAllowlist() {
@@ -488,9 +489,9 @@ for (const abs of files) {
 		// R34 卡墙骨架与内容同构：namecard 变体几何 + 页面调用点（C79 防漂移锁）
 		if (file === 'src/components/data-display/SkeletonFeed.svelte' && !isAllowed('card-skeleton-geometry', file)) {
 			const requiredInMarkup = [
-				['size-14 shrink-0 rounded-full', 'namecard 骨架头像块需 56（size-14），与 UserCard 头像 56 同构'],
-				['h-4 w-[55%]', 'namecard 骨架昵称条需 16 高（h-4）· 55% 宽'],
-				['h-3 w-[35%]', 'namecard 骨架副标题条需 12 高（h-3）· 35% 宽'],
+				['size-12 shrink-0 rounded-full', 'namecard 骨架头像块需 48（size-12），与 UserCard 头像 48 同构（C80）'],
+				['h-3 w-[55%]', 'namecard 骨架昵称条需 12 高（h-3）· 55% 宽（C80）'],
+				['h-2.5 w-[35%]', 'namecard 骨架副标题条需 10 高（h-2.5）· 35% 宽（C80）'],
 				['h-7 w-14', 'namecard 骨架关注胶囊需 28 高（h-7），与 UserCard 关注钮 28 同构'],
 				['h-5 w-11', 'namecard 骨架顶栏徽章条需 20 高（h-5）']
 			];
@@ -499,6 +500,22 @@ for (const abs of files) {
 		if (file === 'src/routes/(app)/nearby/people/+page.svelte' && !isAllowed('card-skeleton-geometry', file)) {
 			if (!markup.includes('variant="namecard"')) report('card-skeleton-geometry', file, 1, '「附近的人」骨架须用 namecard（与 UserCard 同构）');
 			if (markup.includes('variant="portrait"')) report('card-skeleton-geometry', file, lineOf(markup, markup.indexOf('variant="portrait"')), '「附近的人」骨架禁止用 portrait 整卡图片位（与内容不同构，加载完成跳变）');
+		}
+
+		// R35 名片卡 UserCard 1x1 几何：头像 48 / 昵称 12 Bold / 副标题 10（C80 防漂移锁）
+		if (file === 'src/components/data-display/UserCard.svelte' && !isAllowed('user-card-geometry', file)) {
+			const requiredInMarkup = [
+				['size={48}', '名片卡 1x1 档头像需 48（对齐 Figma 1299:3196）'],
+				['truncate text-sm font-bold text-text-primary group-hover:text-accent-default transition-colors">', '名片卡 1x1 昵称需 12px Bold（对齐 Figma 1299:3200：12 / 700）'],
+				['mt-0.5 text-xxs text-text-secondary', '名片卡副标题需 10px（对齐 Figma 1299:3201：10 / 400）']
+			];
+			const forbiddenInMarkup = [
+				['size={56}', '禁止名片卡头像回退 56（保持 48）'],
+				['truncate text-base font-bold', '禁止昵称回退 16px（text-base），保持 12px（text-sm）'],
+				['mt-0.5 text-xs text-text-secondary', '禁止副标题回退 11px（text-xs），保持 10px（text-xxs）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('user-card-geometry', file, 1, msg);
+			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('user-card-geometry', file, lineOf(markup, markup.indexOf(needle)), msg);
 		}
 
 		// R33 在线状态点档位：固定三档 8/10/12，禁自适应（C77 防漂移锁）

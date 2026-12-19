@@ -46,9 +46,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
@@ -60,6 +62,7 @@ import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
+import com.hotspot.app.ui.theme.Tokens
 import com.hotspot.app.util.MediaUrls
 import java.time.Instant
 import java.time.ZoneId
@@ -358,7 +361,12 @@ fun NearbyUserCard(
                 ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelSmall,
+                        // C80：标签 10px Regular（对齐 Figma 1299:3191：10 / 400 / 行高 15）
+                        style = TextStyle(
+                            fontSize = Tokens.FontSize.xxs.sp,
+                            lineHeight = 15.sp,
+                            fontWeight = FontWeight.Normal,
+                        ),
                         color = colors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -372,7 +380,12 @@ fun NearbyUserCard(
                         Spacer(Modifier.width(Spacing.xs))
                         Text(
                             text = distance,
-                            style = MaterialTheme.typography.labelSmall,
+                            // C80：距离 10px Regular（对齐 Figma 1299:3192：10 / 400 / 行高 15）
+                            style = TextStyle(
+                                fontSize = Tokens.FontSize.xxs.sp,
+                                lineHeight = 15.sp,
+                                fontWeight = FontWeight.Normal,
+                            ),
                             color = colors.textSecondary,
                         )
                     }
@@ -382,13 +395,18 @@ fun NearbyUserCard(
             Avatar(
                 name = user.user.nickname,
                 imageUrl = user.user.avatarUrl,
-                size = 56.dp,
+                // C80：头像 48（对齐 Figma 1299:3196）
+                size = Dimens.avatarMd,
             )
             Spacer(Modifier.height(Spacing.sm))
             Text(
                 text = user.user.nickname.ifBlank { "匿名用户" },
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                // C80：昵称 12px Bold / 行高 17（对齐 Figma 1299:3200：12 / 700 / 17.1）
+                style = TextStyle(
+                    fontSize = Tokens.FontSize.sm.sp,
+                    lineHeight = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
                 color = colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -396,7 +414,12 @@ fun NearbyUserCard(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = user.bio?.takeIf { it.isNotBlank() } ?: "热点邻居",
-                style = MaterialTheme.typography.labelSmall,
+                // C80：副标题 10px Regular / 行高 15（对齐 Figma 1299:3201：10 / 400 / 15）
+                style = TextStyle(
+                    fontSize = Tokens.FontSize.xxs.sp,
+                    lineHeight = 15.sp,
+                    fontWeight = FontWeight.Normal,
+                ),
                 color = colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
