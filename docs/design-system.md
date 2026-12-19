@@ -1040,6 +1040,14 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **可滚动区域**：可滚动且非键盘可达的容器（如 admin config 的 `pre`）加 `tabindex=0` + `role=region` + `aria-label`。
 - **图片**：装饰图 `alt=""` + `aria-hidden`；内容图 alt 提供信息，避免与相邻文本重复（image-redundant-alt）。
 
+### 20.6 按钮尺寸与形状口径（C68，首次显式登记跨端口径）
+
+- **SystemButton 三档几何（canonical = 鸿蒙 `SystemButton.ets` / Android `Dimens`）**：**SM 32 / MD 42 / LG 48；文字 SM 12、MD 与 LG 14 Medium；横向内距 12 / 16 / 20；形状全胶囊（r = 高 / 2）**。
+  - Web `frontend/src/components/ui/button.svelte`：`SIZES` 由 `sm: 'h-8 px-3 text-sm'` / `md: 'h-10 px-4 text-sm'` / `lg: 'h-11 px-5 text-sm'`（32/40/44 全 12 字号）改为 `sm: 'h-8 px-3 text-sm'`（32/12）、`md: 'h-10.5 px-4 text-md'`（42/14）、`lg: 'h-12 px-5 text-md'`（48/14）；**Web 保留「按钮语言两派」`shape` API**（`rect` 16 页面动作默认 / `pill` 行内 chip `rounded-full` + `text-xs`，`SHAPES[shape]` 排在 `SIZES[size]` 后仍压过尺寸档字号），与 SystemButton 胶囊为登记平台差异，不改默认 shape；由第 25 条规则 `button-size-geometry` 锁定（红基线 4 → 0）。
+  - Android `SystemButton.kt`：高度/字号/内距已对（`ButtonSize` SM 32/12、MD 42/14、LG 48/14；`Dimens.buttonSm = 32.dp` / `buttonMd = 42.dp` / `buttonLg = 48.dp`），形状由 `AppShapes.compact`（16 圆角，与文档口径不符）改为 `AppShapes.pill`（`.clip` / `.background` / secondary `.border` 全部胶囊），focus ring `hotSpotFocusRing(cornerRadius = (height ?: size.height) / 2)`；由 `checkCrossPlatformControlSurfaces()` 断言锁定（红基线 5 → 0）。
+  - Figma 15 个 Button 组件（`Button/{primary,secondary,soft,ghost,danger}/{SM,MD,LG}`）：130×32/42/48、底矩形圆角 ≥ 高/2（胶囊）、文案字号 12/14/14 Medium、水平垂直居中；原 5 个 MD 组件文案字号 13（越级档）改为 14 并重新居中，由第 32 条门禁 `button-geometry-bindings` 锁定（红基线 5 → 0）；旧插件 `figma-runtime.js` 同步 `sizes` 为 `[['SM',32,12],['MD',42,14],['LG',48,14]]` 并重建 `code.js`。
+  - **范围**：只锁 SystemButton/Button 的尺寸/字号/内距/胶囊形状与居中；Web 两派 `shape`（`rect`/`pill`）与 secondary 投影、Android 无投影等既有登记差异不在本轮内，不宣称四端按钮完全同形；117 屏按钮为扁平节点，不改屏内实例。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有
@@ -1532,7 +1540,7 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
 
 | 原语 | 规格（对齐设计规范页 `421:8`） |
 |---|---|
-| `SystemButton` | primary/secondary/soft/ghost/danger × SM 32 / MD 42 / LG 48，按下缩放 + 状态色，热区 ≥44dp。外形规范为全圆角胶囊（Figma 组件库 / Web / 鸿蒙同此）；**当前实现为 16 圆角 `AppShapes.compact`，与规范不一致，待对齐** |
+| `SystemButton` | primary/secondary/soft/ghost/danger × SM 32 / MD 42 / LG 48，文字 12/14/14 Medium，内距 12/16/20，按下缩放 + 状态色，热区 ≥44dp。外形为全圆角胶囊（Figma 组件库 / Android `AppShapes.pill` / 鸿蒙 `RADIUS.FULL` 同此；Web `button.svelte` 保留两派 `shape` 为登记平台差异，见 §20.6）；Android 已于 C68 由 `AppShapes.compact`（16 圆角）改为 `AppShapes.pill`，`Dimens.buttonSm/Md/Lg` = 32/42/48 与 focus ring `(height ?: size.height) / 2` 由 `checkCrossPlatformControlSurfaces()` 锁定 |
 | `SystemInput` | 43 高 / 圆角 16 / 字号 14 / 三态边框（默认 1dp `fieldBorder`，聚焦或错误加粗到 2dp 单层 `fieldBorderFocus` / `danger`，无柔光环），支持前置图标槽；禁用态底切 `inputBackgroundDisabled`（= `field-bg-disabled` = surface-subtle）、文字不叠 opacity（C52） |
 | `SystemTextArea` | 多行输入（公告正文等）：与 `SystemInput` 同表面（fieldBg / 16 圆角 / 焦点 2dp accent / 错误 danger / disabled 弱底），最小 3 行、默认最高 215dp（超出后内部滚动） |
 | `SearchInput` | 39 高 / 全圆角胶囊（搜索派唯一壳）：左搜索图标 16 + 14 字号（`bodyLarge`）+ 横向内距 12，聚焦 2dp 单层边；表单输入仍走 `SystemInput`，两派不在页面内互换 |

@@ -85,10 +85,10 @@ utilities.css 的全局规则会给**无 `bg-*` 且无 `hover:*` 类**的 `<butt
 
 动作按钮只有两种允许形态，**按场景分派、同页同场景不得混用**，全部经由 `ui/button` 原语（含派生 `ui/FollowButton`），禁止绕过原语手写描边/实底动作钮：
 
-- **派 A 页面级动作（默认）**：`rounded-md`(16) + `text-sm`，高度档 sm 32 / md 40 / lg 44（表单提交、弹层确认、详情动作区、移动动作条、错误页动作）。
+- **派 A 页面级动作（默认）**：`rounded-md`(16) + 字号 sm 12 / md·lg 14（`text-sm` / `text-md`），高度档 sm 32 / md 42 / lg 48（`h-8 / h-10.5 / h-12`），内距 12 / 16 / 20（C68 对齐端上 SystemButton 尺寸档；表单提交、弹层确认、详情动作区、移动动作条、错误页动作）。
 - **派 B 行内关系 chip**：`rounded-full` + `text-xs`，`px-3.5 py-1.5`（行内）/`px-4 py-2`（详情宽位）（关注/加入/接受/私聊入口等嵌在内容里的小动作）。
 - 圆角禁档：动作按钮禁 `rounded-sm`(12)/`rounded-lg`(20)/`rounded-xl`(24)；圆形图标钮走 `ActionIconButton`/`size-* rounded-full`；导航项/菜单行/Toast/图片格等非动作控件按各自组件语言，不套本契约。
-- **按钮圆角只由 `shape` 表达**：派 A 用默认 `shape="rect"`（rounded-md），派 B/C 用 `shape="pill"`（rounded-full + text-xs）；**禁止在 `<Button class>` 里写 `rounded-*`**（检查器 `button-radius-override` 拦截）。手写 accent 实底胶囊 CTA 必须改 `<Button variant="primary">`（`handwritten-cta`）。
+- **按钮圆角只由 `shape` 表达**：派 A 用默认 `shape="rect"`（rounded-md），派 B/C 用 `shape="pill"`（rounded-full + text-xs）；**禁止在 `<Button class>` 里写 `rounded-*`**（检查器 `button-radius-override` 拦截）。**尺寸档（C68）**：A 派 sm 32（`h-8` + 12 字号）/ md 42（`h-10.5` + 14）/ lg 48（`h-12` + 14），内距 12 / 16 / 20；B/C `pill` 仍 `text-xs`（`SHAPES` 后置压过尺寸档字号），由 `button-size-geometry` 锁定；Web 两派形状与 Figma/Android/鸿蒙 SystemButton 胶囊（C68：Android `AppShapes.pill`）为登记平台差异（design-system §20.6）。手写 accent 实底胶囊 CTA 必须改 `<Button variant="primary">`（`handwritten-cta`）。
 - **徽章/标签唯一原语**：非压图 `data-display/Badge`（`size="sm"` 20px / `"md"` 24px / `"status"` 20px 状态药丸 11px（举报状态/类型专用）/ `"author"` 28×16 评论作者微徽章 r4 10px），`tone` 走语义 token；压图 `.media-badge`；未读 `shared/UnreadBadge`（accent/inverse）。禁止手写 h-5/h-6 胶囊或旧 `.badge`（`raw-badge`）；同页同类徽章必须同 size/tone 语义。
 - **底部浮层两档**：标准 bottom sheet = `Dialog.Content side="bottom"`（rounded-t-sheet 28 贴底全宽）；浮层卡片 sheet（成员操作/邀请/更多/分享等操作面板）= `side="bottom" floating`（`rounded-xl` + inset + max-w-md + shadow-modal 唯一实现）。调用方只传内距与内容，**禁止自拼定位/圆角/阴影**（`sheet-radius-override`）。
 - **未注册圆角档**：只允许 design-system 登记档（4 档 + full + sheet）；`rounded-2xl/3xl` 等禁止（`untiered-radius`）。

@@ -44,7 +44,7 @@ import com.hotspot.app.ui.theme.Tokens
 /** 按钮变体（Figma 组件库 421:8：primary / secondary / soft / ghost / danger）。 */
 enum class ButtonVariant { PRIMARY, SECONDARY, SOFT, GHOST, DANGER }
 
-/** 按钮尺寸档：SM 32 / MD 42 / LG 48。 */
+/** 按钮尺寸档：SM 32 / MD 42 / LG 48；形状统一全胶囊 `AppShapes.pill`（C68 对齐 Figma/鸿蒙）。 */
 enum class ButtonSize(val height: Dp, val horizontalPadding: Dp) {
     SM(Dimens.buttonSm, Spacing.md),
     MD(Dimens.buttonMd, Spacing.lg),
@@ -120,18 +120,18 @@ fun SystemButton(
                 enabled = interactive,
                 onClick = onClick,
             )
-            .hotSpotFocusRing(cornerRadius = 16.dp),
+            .hotSpotFocusRing(cornerRadius = (height ?: size.height) / 2),
         contentAlignment = Alignment.Center,
     ) {
         Row(
             modifier = Modifier
                 .then(if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier)
                 .height(height ?: size.height)
-                .clip(AppShapes.compact)
-                .background(animatedBackground, AppShapes.compact)
+                .clip(AppShapes.pill)
+                .background(animatedBackground, AppShapes.pill)
                 .then(
                     if (variant == ButtonVariant.SECONDARY) {
-                        Modifier.border(1.dp, colors.border, AppShapes.compact)
+                        Modifier.border(1.dp, colors.border, AppShapes.pill)
                     } else {
                         Modifier
                     },

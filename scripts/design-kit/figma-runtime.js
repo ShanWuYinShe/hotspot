@@ -3371,7 +3371,7 @@ async function buildComponents(page, startY) {
     ['ghost', null, 'text-primary', null],
     ['danger', 'status-danger', 'text-on-accent', null]
   ];
-  var sizes = [['SM', 32, 12], ['MD', 42, 13], ['LG', 48, 14]];
+  var sizes = [['SM', 32, 12], ['MD', 42, 14], ['LG', 48, 14]];
   for (var ti = 0; ti < tones.length; ti++) {
     for (var sz = 0; sz < sizes.length; sz++) {
       var t = tones[ti], s = sizes[sz];

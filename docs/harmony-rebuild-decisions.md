@@ -33,7 +33,7 @@
 |---|---|---|---|
 | 页头 `SystemPageHeader` | 行高 52；返回钮 42 实底圆 + 投影、无描边，热区 44，图标 20；图标钮 36 视觉圆 + 24 图标 + 44 热区；二级页标题 20 / 行高 28 semibold，顶级 Tab 页 24 | Android 与 Figma「顶部导航栏」一致，取 Android（不画 1px 内描边）。Figma 标题用 Medium 是设计稿对加权标题的表达（Noto Sans SC 无 SemiBold 档），Web / Android / 鸿蒙代码均为 semibold，不改稿 | `SystemPageHeader.ets`（`LAYOUT.PAGE_HEADER_ROW_HEIGHT` / `BACK_BUTTON_SIZE` / `ICON_BUTTON_SIZE`） |
 | 页头贴窗口两缘 | 页头宽 ≈ 窗口宽时整行自带 16 页边距；在容器 gutter 内的页面不叠加 | 真机走查发现返回钮离屏幕左缘仅 1vp。按宽度而不是按坐标判定，避免转场结束瞬间跳动 | `SystemPageHeader` 的 `edgeToEdge` |
-| 按钮 `SystemButton` | SM 32 / MD 42 / LG 48；文字 SM 12、MD 与 LG 14 medium；内距 12 / 16 / 20；**外形保持全圆角胶囊** | 档位与文字跟 Android。形状取 Figma / Web / 鸿蒙现状：Figma 组件库 15 个按钮全是胶囊，Web 与鸿蒙同此，只有 Android 代码是 16 圆角（与它自己的文档口径不符），属 Android 一侧的偏差，不在鸿蒙批次内改 | `SystemButton.ets` |
+| 按钮 `SystemButton` | SM 32 / MD 42 / LG 48；文字 SM 12、MD 与 LG 14 medium；内距 12 / 16 / 20；**外形保持全圆角胶囊** | 档位与文字跟 Android。形状取 Figma / 鸿蒙现状：Figma 组件库 15 个按钮全是胶囊，鸿蒙同此；Android 代码曾为 16 圆角（与它自己的文档口径不符），已于 C68 改为 `AppShapes.pill` 全胶囊对齐（由 `checkCrossPlatformControlSurfaces()` 断言锁定）；Web `button.svelte` 保留「按钮语言两派」`shape`（`rect` 16 页面动作 / `pill` 行内 chip），Web 按钮形状为登记平台差异（design-system §20.6） | `SystemButton.ets` |
 | 输入 `SystemInput` | 43 高 / 圆角 16 / 字号 14 / 横向内距 12；聚焦或错误 2vp 单层边，默认发丝边，无柔光环 | Android 与 Figma Input 一致；去掉此前的柔光环 | `SystemInput.ets`、`AppThemeVisuals.resolveInputBorder` |
 | 搜索输入 `SearchInput` | 胶囊 39 / 图标 16 / 间距 10 / 内距 12 / 字号 14 | Android 与 Figma 一致。原 `SearchPageHeader` 全仓无引用，已删；页头搜索框迁到 `SearchInput` | `components/SearchInput.ets` |
 | 多行输入 `SystemTextArea` | 最小 129（43 × 3）、最大 215；内距横 12 纵 6；字号 14 | Android | `SystemTextArea.ets` |

@@ -856,6 +856,21 @@ function checkCrossPlatformControlSurfaces() {
 	const androidButton = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/SystemButton.kt'), 'utf8');
 	mustInclude('Android SystemButton.kt danger 文字色', androidButton, 'ButtonVariant.PRIMARY, ButtonVariant.DANGER -> colors.textOnAccent');
 	mustExclude('Android SystemButton.kt', androidButton, 'ButtonVariant.DANGER -> Color.White');
+	// C68：Button 尺寸/字号/胶囊形状四端对齐（SM 32/12 · MD 42/14 · LG 48/14 · 胶囊 FULL）
+	mustInclude('Android SystemButton.kt 胶囊形状（clip）', androidButton, '.clip(AppShapes.pill)');
+	mustInclude('Android SystemButton.kt 胶囊形状（背景）', androidButton, '.background(animatedBackground, AppShapes.pill)');
+	mustInclude('Android SystemButton.kt secondary 描边胶囊', androidButton, 'Modifier.border(1.dp, colors.border, AppShapes.pill)');
+	mustExclude('Android SystemButton.kt', androidButton, 'AppShapes.compact');
+	mustInclude('Android SystemButton.kt focus ring 胶囊圆角', androidButton, 'hotSpotFocusRing(cornerRadius = (height ?: size.height) / 2)');
+	const androidDimens = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/theme/Dimens.kt'), 'utf8');
+	mustInclude('Android Dimens 按钮 SM 32', androidDimens, 'val buttonSm = 32.dp');
+	mustInclude('Android Dimens 按钮 MD 42', androidDimens, 'val buttonMd = 42.dp');
+	mustInclude('Android Dimens 按钮 LG 48', androidDimens, 'val buttonLg = 48.dp');
+	const harmonyConstants = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/constants/DesignConstants.ets'), 'utf8');
+	mustInclude('鸿蒙按钮 MD 42', harmonyConstants, 'BUTTON_HEIGHT: 42,');
+	mustInclude('鸿蒙按钮 SM 32', harmonyConstants, 'BUTTON_HEIGHT_SM: 32,');
+	mustInclude('鸿蒙按钮 LG 48', harmonyConstants, 'BUTTON_HEIGHT_LG: 48,');
+	mustInclude('鸿蒙按钮胶囊形状 SHAPE.BUTTON FULL', harmonyConstants, 'BUTTON: RADIUS.FULL,');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
