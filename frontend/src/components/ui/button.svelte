@@ -8,7 +8,8 @@
 	//          outline（透明描边）/ ghost（透明）/ danger（状态色实底）/
 	//          surface-accent（accent 淡底 Tonal：
 	//          列表次级动作，实体蓝让位全局主流程——对齐鸿蒙 surface-accent 同名变体）。
-	// size：sm=32 / md=40 / lg=44 高度，字号与内边距对齐既有页面按钮。
+	// size：sm=32 / md=42 / lg=48 高度（C68 对齐端上 SystemButton），字号 sm 12 / md&lg 14 Medium，内边距 12 / 16 / 20。
+	// 形状：Web 保留按钮语言两派（rect 16 页面动作 / pill 行内 chip），与系统按钮胶囊（Figma/Android/鸿蒙）为登记平台差异。
 	// loading：显示统一 spinner + aria-busy，并阻止重复提交。
 	// 焦点环由 focus-ring 统一提供；hover/tap 由 hover-btn 承载。
 	// 圆角由 shape 表达（rect=派 A 页面动作 rounded-md；pill=派 B 行内关系 chip rounded-full + text-xs），
@@ -65,8 +66,8 @@
 
 	const SIZES: Record<ButtonSize, string> = {
 		sm: 'h-8 px-3 text-sm',
-		md: 'h-10 px-4 text-sm',
-		lg: 'h-11 px-5 text-sm'
+		md: 'h-10.5 px-4 text-md',
+		lg: 'h-12 px-5 text-md'
 	};
 
 	let {

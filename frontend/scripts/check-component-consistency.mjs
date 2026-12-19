@@ -52,7 +52,8 @@ const RULES = {
 	'load-error-state': 'LoadError 必须独立对齐 ErrorState（64px 危险软底砖 + 32px 警示图标 + 标题/描述/重试），禁止回退 EmptyState bare',
 	'list-end-spacing': 'ListEnd 收尾提示：11px text-xs + text-secondary 居中，上下留白 16（py-4），禁止旧 py-6（上下 24）',
 	'inline-loading-pagination': '分页行内加载 InlineLoading inline 变体：横向 16 环 + 11 文案 + gap 8 + 上下 16（总高 48）；「加载更多…」「加载更早消息…」调用必须带 inline 且无 py-* 覆盖',
-	'inline-loading-page': '页面级加载默认档 InlineLoading：24 环（spinner size-6）+ 11 文案（text-xs）+ gap 12（gap-3）+ py-20（Web 平台呼吸约定）；禁止旧 28 环 size-7 / 12 文案 text-sm'
+	'inline-loading-page': '页面级加载默认档 InlineLoading：24 环（spinner size-6）+ 11 文案（text-xs）+ gap 12（gap-3）+ py-20（Web 平台呼吸约定）；禁止旧 28 环 size-7 / 12 文案 text-sm',
+	'button-size-geometry': 'Button 尺寸档对齐端上 SystemButton：SM 32/12、MD 42/14、LG 48/14（h-8/h-10.5/h-12 + text-sm/text-md），禁止旧 md h-10/lg h-11 与 12 字号'
 };
 
 function loadAllowlist() {
@@ -426,6 +427,25 @@ for (const abs of files) {
 						);
 					}
 				}
+			}
+		}
+
+		// R24 Button 尺寸档对齐端上 SystemButton：SM 32/12、MD 42/14、LG 48/14（C68）
+		if (file === 'src/components/ui/button.svelte' && !isAllowed('button-size-geometry', file)) {
+			const requiredInSource = [
+				["sm: 'h-8 px-3 text-sm'", 'SM 需 h-8 px-3 text-sm（32 高 / 12 字号）'],
+				["md: 'h-10.5 px-4 text-md'", 'MD 需 h-10.5 px-4 text-md（42 高 / 14 字号）'],
+				["lg: 'h-12 px-5 text-md'", 'LG 需 h-12 px-5 text-md（48 高 / 14 字号）']
+			];
+			const forbiddenInSource = [
+				["md: 'h-10 px-4 text-sm'", '禁止旧 MD 档 h-10（40）+ text-sm（12），对齐 42 / 14'],
+				["lg: 'h-11 px-5 text-sm'", '禁止旧 LG 档 h-11（44）+ text-sm（12），对齐 48 / 14']
+			];
+			for (const [needle, msg] of requiredInSource) {
+				if (!text.includes(needle)) report('button-size-geometry', file, 1, msg);
+			}
+			for (const [needle, msg] of forbiddenInSource) {
+				if (text.includes(needle)) report('button-size-geometry', file, lineOf(text, text.indexOf(needle)), msg);
 			}
 		}
 

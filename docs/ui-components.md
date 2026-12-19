@@ -43,7 +43,7 @@
 ### 按钮 / 输入 / 导航 / 弹层 / 反馈
 | 原语 | 职责 |
 |---|---|
-| `ui/button` | 全部动作按钮的唯一壳（表单/CTA/弹层确认/详情动作区；`ui/FollowButton` 等复合钮经它派生）。**`variant="soft"`**：中性软填底（`bg-surface-subtle/60`）+ 无描边 + hover 全量，是「安静次级动作」的唯一形态（与派 C 同源，替代各页手写的软填/描边变体）。**`shape`**：`"rect"`（默认，派 A `rounded-md`）/`"pill"`（派 B/C，`rounded-full` + `text-xs`）；调用方禁止再用 class 覆盖 `rounded-*`。**新增 `variant="danger-soft"`**：危险动作的安静档（style skill §19.4）——danger 软填底（`bg-danger-bg`）+ on-soft 危险字（`text-text-status-danger-on-soft`）+ hover 描边加深（`border-status-danger-border`），用于「注销账号 / 退出群聊」等破坏性但不做主 CTA 的动作；页面不得再用 `outline` + class 覆写模拟危险态 |
+| `ui/button` | 全部动作按钮的唯一壳（表单/CTA/弹层确认/详情动作区；`ui/FollowButton` 等复合钮经它派生）。**`variant="soft"`**：中性软填底（`bg-surface-subtle/60`）+ 无描边 + hover 全量，是「安静次级动作」的唯一形态（与派 C 同源，替代各页手写的软填/描边变体）。**`shape`**：`"rect"`（默认，派 A `rounded-md`）/`"pill"`（派 B/C，`rounded-full` + `text-xs`）；调用方禁止再用 class 覆盖 `rounded-*`。**尺寸档（C68，对齐端上 SystemButton）**：`sm` 32（`h-8 px-3 text-sm`）/ `md` 42（`h-10.5 px-4 text-md`）/ `lg` 48（`h-12 px-5 text-md`），字号 sm 12 / md·lg 14 Medium、内距 12/16/20；派 B/C `pill` 的 `text-xs` 仍压过尺寸档字号（两派形状保留为登记平台差异，见 design-system §20.6）。**新增 `variant="danger-soft"`**：危险动作的安静档（style skill §19.4）——danger 软填底（`bg-danger-bg`）+ on-soft 危险字（`text-text-status-danger-on-soft`）+ hover 描边加深（`border-status-danger-border`），用于「注销账号 / 退出群聊」等破坏性但不做主 CTA 的动作；页面不得再用 `outline` + class 覆写模拟危险态 |
 | `navigation/ActionIconButton` | 图标按钮（ghost/outline） |
 | `hover-btn` / `scale-btn`（utilities） | 行内文字/图标动作的 hover/tap CSS 语言 |
 | `hit-slop` / `hit-slop-y`（utilities） | 紧凑控件的触控热区扩展（视觉尺寸不变）。`hit-slop` 四周各 6px，用于图标按钮等**孤立**控件；`hit-slop-y` 只扩纵向，用于**横向相邻**的紧凑控件（筛选胶囊、分段控制器）——前者的水平 6px 会与相邻项重叠，命中落到 DOM 靠后那颗。注意：两者都靠 `::before` 绝对定位，**会被祖先的 `overflow` 裁剪**，横滚容器需留出纵向 padding（TabBar 的 `py-1` 即为此） |
@@ -83,10 +83,11 @@
 
 | 派别 | 形态 | 适用场景 | 例 |
 |---|---|---|---|
-| A 页面级动作（默认） | `shape="rect"`（`rounded-md` 16px）+ `text-sm`，高度档 sm 32 / md 40 / lg 44 | 表单提交、弹层确认、详情页动作区、移动端动作条、错误页动作 | 登录/保存/举报提交/屏蔽/加入群组/私信动作条 |
+| A 页面级动作（默认） | `shape="rect"`（`rounded-md` 16px）+ 字号 sm 12 / md·lg 14（`text-sm` / `text-md`），高度档 sm 32 / md 42 / lg 48（`h-8 / h-10.5 / h-12`），内距 12 / 16 / 20（C68 对齐端上 SystemButton 尺寸档） | 表单提交、弹层确认、详情页动作区、移动端动作条、错误页动作 | 登录/保存/举报提交/屏蔽/加入群组/私信动作条 |
 | B 行内关系 chip | `shape="pill"`（`rounded-full` + `text-xs`），`px-3.5 py-1.5`（行内）/ `px-4 py-2`（详情宽位） | 卡片/列表行内的关系与轻量动作（嵌在内容里的小动作） | 关注/加入/接受/拒绝/私聊入口 chip |
 | C 安静动作 | `shape="pill"` + `bg-surface-subtle/60` 软填底、**无描边**、`text-text-primary`；hover → `bg-surface-subtle` 全量 | 设置/关系/通知等次级页面的行内或分组动作（不抢内容） | 编辑资料/设置、发消息、拒绝、已读、会话操作 |
 
+- **尺寸档对齐端上 SystemButton（C68）**：`sm 32 / md 42 / lg 48`、文字 `12 / 14 / 14 Medium`、内距 `12 / 16 / 20`；派 B/C `pill` 保持 `rounded-full` + `text-xs`；Web 两派形状与 Figma/Android/鸿蒙的 SystemButton 胶囊为登记平台差异（不宣称四端按钮同形，见 design-system §20.6）。由第 25 条规则 `button-size-geometry` 锁定。
 - **同级动作不得混用「描边胶囊」与「软填胶囊」**（同级动作视觉一致性要求）；内容单元功能边界（输入框、主题 swatch）不属动作按钮、保留。
 - **圆角只由 `shape` 表达**：A 用默认 `rect`，B/C 用 `shape="pill"`；**调用方禁止再用 class 传 `rounded-*`**（`button-radius-override` 检查器拦截）。动作按钮禁 `rounded-sm`(12)/`rounded-lg`(20)/`rounded-xl`(24)；
   圆形图标钮走 `ActionIconButton`/`size-* rounded-full`。导航项、菜单行、Toast、
@@ -246,7 +247,7 @@
 
 **原则：一种语义（搜索/单行/多行/下拉/复选/文件/Tab/按钮/卡片/列表行/空态…）在全部页面只允许一种实现路径**。同类型组件在所有地方的视觉（几何/字号/圆角/状态）与行为（交互/可访问性）必须一致；上下文差异只能通过原语的**登记变体**（如 Input `density`、Select `field|ghost`）表达，**禁止页内近似实现**（手写 input/select/textarea/checkbox、复制粘贴的卡片样式、自绘 Tab、给原语传几何覆盖类）。
 
-已强制覆盖的原语族（源码级检查器 `scripts/check-component-consistency.mjs` + 24 条规则）：
+已强制覆盖的原语族（源码级检查器 `scripts/check-component-consistency.mjs` + 25 条规则）：
 
 | 规则 | 强制内容 |
 |---|---|
@@ -274,6 +275,7 @@
 | `list-end-spacing` | ListEnd.svelte 收尾提示（C65）：标记层必须含 `py-4`（上下留白 16，对齐 Android/鸿蒙）、`text-center`、`text-xs`（11px）、`text-text-secondary`，源码默认文案「没有更多了」；禁止旧 `py-6`（上下 24） |
 | `inline-loading-pagination` | InlineLoading.svelte 分页行内档（C66）：源码含 `inline = false` / `inline?: boolean`，标记层含 `flex items-center justify-center`、`flex-row gap-2 py-4`、`flex-col gap-2 py-6`、`flex-col gap-3 py-20`、`spinner size-4/5`、`role="status"`、`aria-label={label}`；所有「加载更多… / 加载更早消息…」`<InlineLoading>` 调用必须传 `inline` 且不得用 `py-*` 覆盖 |
 | `inline-loading-page` | InlineLoading.svelte 页面级默认档（C67）：标记层含 `flex-col gap-3 py-20`、`spinner size-6`（24px）、`text-text-secondary text-xs`（11px 文案）；禁止旧 `spinner size-7`（28px）与 `text-sm`（12px） |
+| `button-size-geometry` | Button.svelte 尺寸档对齐端上 SystemButton（C68）：`SIZES` 必须含 `sm: 'h-8 px-3 text-sm'`（32/12）、`md: 'h-10.5 px-4 text-md'`（42/14）、`lg: 'h-12 px-5 text-md'`（48/14）；禁止旧 `md: 'h-10 px-4 text-sm'`（40/12）与 `lg: 'h-11 px-5 text-sm'`（44/12） |
 
 - **执行**：`bun run check:ui-consistency`（已挂入 `bun run check`，CI frontend job 漂移即拦截）。
 - **例外**：只能登记 `frontend/scripts/ui-consistency-allowlist.json`（`rule + file + reason`），并在 `docs/frontend-ui-audit.md` 记录理由；禁止用 ignore 注释绕过。
@@ -339,7 +341,7 @@ System Settings 等）的模式对表后再动手。
 | 胶囊 chip | 紧凑 `20`（badge）/ 标准 `24`（标签）/ 筛选 `24~28`（TagPill sm/md）/ **行内动作 `28`（`h-7`）** | — |
 | 列表行 | **`58`（单行无头像）/ `62`（单行带头像）/ `68`（双行）/ `74`（带控件设置行）** | — |
 | 图标按钮 | `36`（header 动作）/ `44`（触控下限） | 卡片内操作 `28~32` |
-| 按钮（Button 原语）| `sm h-8` / `md h-10` | — |
+| 按钮（Button 原语）| `sm 32`（`h-8`）/ `md 42`（`h-10.5`）/ `lg 48`（`h-12`），字号 12 / 14 / 14 Medium，内距 12 / 16 / 20（对齐 SystemButton；形状两派见「按钮语言两派契约」） | — |
 | 区块标题 | 14px / semibold（`SectionHead`） | — |
 
 ### 3. 基准收敛口径（强制）
