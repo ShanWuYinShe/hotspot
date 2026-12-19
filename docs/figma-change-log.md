@@ -3771,3 +3771,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复**：Web py-6→py-4（总高 47），保留 text-center text-xs text-text-secondary 与 listitem 包裹；Figma 17 屏节点 h47 / lineHeight 15 / alignV CENTER（x/y/宽/字号 11/字重 400/填充不动），新增 01 规范页 List End（2017:2，x560 y5150，240×47；内文 2017:3 192×15 @(24,16) 11/15 Regular text-secondary 居中；240×47 首次登记新规格）；旧插件 figma-runtime.js 同步并重建 code.js（bytes 2125491 / screens 108 / variables 137，verify exit 0 components 33）。
 - **门禁**：前端第 22 条 list-end-spacing（红 2 → 0，22 条 / 413 文件；探针回退 py-6 命中 2 处）；Figma 第 31 条 list-end-bindings（红 components:0 specTexts:0 screenTexts:17 screens:17 violations:18 reasons:52 → 绿 components:1 specTexts:1 screenTexts:17 screens:17 violations:0 reasons:0 pass:true；旧口径探针 pass:false violations:18；suite 30→31 条；另补 audit-design-consistency.js C14 LINE_HEIGHT_KNOWN[11] 登记 15（依据 Android bodySmall/鸿蒙 11→15；首轮 consistency 命中 line-height-off-scale 17 处 → 单跑 0 违规，31 条全绿））。
 - **验证**：bun run check exit 0；定向 vitest（ListEnd 2 + LoadError 3 + EmptyState 9）14/14；31 条画布门禁 suite EXIT:0；Figma 实拍裁剪改前/改后 + 规范组件截图；Web 本地栈 503 / Docker daemon 不可用未做浏览器实拍（合成示意标注非实拍）；Android/鸿蒙无代码改动（已 canonical）。
+
+## Web InlineLoading 分页行内档对齐 Android/鸿蒙（16 环 + 11 文 + gap 8 + 上下 16，总高 48）+ 新增第 23 条规则 C66 inline-loading-pagination · 2026-12-19 14:43
+
+- **问题**：Android States.kt InlineLoading（16dp 环 + Spacing.sm 8 + bodySmall 11/15 + 上下 Spacing.lg 16）与鸿蒙 LoadingMoreIndicator（ICON_SIZE_XS 16 + SPACING.SM 8 + XS 11/15 + 上下 SPACING.LG 16）已 canonical；Web InlineLoading 无分页行内档，4 处分页调用（nearby moments/groups/people 加载更多… 默认纵向 28 环 + 12 文案 + py-20；ChatMessageList 加载更早消息… class=py-3 仍纵向）与端上不一致；Figma 01 规范页 33 组件无 Inline Loading、117 屏仅 1299:4408「加载更多」为管理后台-审计操作文案（非加载态）。
+- **修复**：InlineLoading.svelte 新增向后兼容 inline 布尔 prop（flex-row gap-2 py-4 + spinner size-4 + text-text-secondary text-xs，总高 48；默认页级/compact 弹层档保留）；迁移 4 处分页调用（ChatMessageList 去掉 py-3 覆盖）；新增 InlineLoading.test.ts 3 条；Android/鸿蒙与其余 29 处调用不改。
+- **门禁**：前端第 23 条 inline-loading-pagination（R22，锁组件 inline 几何 + 多行标签解析「加载更多…/加载更早消息…」必须 inline 且无 py-* 覆盖）；红 12 → 0（23 条 / 413 文件）；探针去掉 inline 命中 1 处。
+- **Figma 同步结论**：只读探针 01 规范页无 Inline Loading 组件、117 屏仅 1299:4408 操作文案（未发现行内加载态文案实例），不改稿；画布门禁仍 31 条（未重跑）。
+- **验证**：bun run check exit 0；定向 vitest（InlineLoading 3 + ListEnd 2 + LoadError 3 + EmptyState 9）17/17；node 门禁红→绿与探针；Web 本地栈 503 / Docker daemon 不可用未做浏览器实拍（合成示意标注非实拍）；Android/鸿蒙无代码改动（无设备，未走查）。

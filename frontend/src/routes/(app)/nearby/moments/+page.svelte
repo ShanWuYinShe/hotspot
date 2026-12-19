@@ -140,7 +140,7 @@
 			{#if data.feedHasMore}
 				<div class="flex justify-center px-4 py-6">
 					<InfiniteSentinel hasMore={data.feedHasMore} loading={data.loadingMore} onLoadMore={data.handleLoadMore} />
-					<InlineLoading label="加载更多…" />
+					<InlineLoading inline label="加载更多…" />
 				</div>
 			{/if}
 

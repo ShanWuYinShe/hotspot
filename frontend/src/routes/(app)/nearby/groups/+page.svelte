@@ -152,7 +152,7 @@
 			{#if data.hasMoreVisible}
 				<div class="flex justify-center px-4 py-6">
 					<InfiniteSentinel hasMore={data.hasMoreVisible} loading={false} onLoadMore={data.revealMore} />
-					<InlineLoading label="加载更多…" />
+					<InlineLoading inline label="加载更多…" />
 				</div>
 			{:else}
 				<ListEnd />
