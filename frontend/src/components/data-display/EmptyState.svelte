@@ -6,10 +6,10 @@
 
 	// EmptyState — 空列表唯一状态原语。bare / 非 bare 两态契约保持不变。
 	//
-	// R13 视觉升级（契约不变）：
-	// - 非 bare：图标砖改为 72px 圆形软底（accent 淡底 + accent 图标），标题升为 14px semibold，
-	//   描述 12px 次级、限宽可读，动作按钮与上方内容建立 4px 级差，整块 py-20 保持页面级呼吸；
-	//   观感从「线框圆圈 + 灰字」提升为「有重心的空态」，不再像加载失败。
+	// 视觉契约（C60 对齐三端 / design-system §21.7）：
+	// - 非 bare：64px 图标砖（neutral = surface-subtle 20px 圆角软底 / accent = accent-soft 圆形软底），
+	//   默认 32px Inbox 线框图标；标题 14px semibold、描述 12px 次级、限宽可读；
+	//   动作按钮与上方内容按 gap 排布，整块 py-20 保持页面级呼吸。
 	// - bare：列表内嵌空态保持纯图标 + 文案，标题提升到 text-primary 以脱离"灰字失效感"。
 	// - 新增 extra snippet（标题/描述之后、动作之前）：承载价值点列表、建议 chips 等内容。
 	// - spotlight：超大空态（整页/整块内容区、访客引导）可选装饰层——中心光晕 +
@@ -51,8 +51,8 @@
 
 	const iconTileCls = $derived(
 		iconTone === 'accent'
-			? 'bg-accent-soft text-text-accent-on-soft'
-			: 'bg-surface-subtle text-text-secondary'
+			? 'rounded-full bg-accent-soft text-text-accent-on-soft'
+			: 'rounded-lg bg-surface-subtle text-text-secondary'
 	);
 </script>
 
@@ -83,7 +83,7 @@
 		{/if}
 	{:else}
 		<div
-			class={cn('flex items-center justify-center rounded-full shadow-raised-sm', iconTileCls)}
+			class={cn('flex items-center justify-center shadow-raised-sm', iconTileCls)}
 			style="width:{iconSize / 16}rem;height:{iconSize / 16}rem;"
 		>
 			{#if icon}
@@ -91,7 +91,7 @@
 			{:else}
 				<!-- 默认图标：多数调用方只传标题，此前会退化成纯文字空态；
 				     有图标的空态更容易被识别为"这里本来就没有内容"而不是"加载失败"。 -->
-				<Inbox class="size-7" strokeWidth={1.5} />
+				<Inbox class="size-8" strokeWidth={1.5} />
 			{/if}
 		</div>
 		<p class="text-md font-semibold text-text-primary">{title}</p>
