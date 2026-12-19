@@ -9,8 +9,9 @@
 //       宽 = (轨道宽 - 4×(n-1))/n，n=3 → 97.33）；选中项 accent 实底 + text-on-accent +
 //       ✓ 图标（14×14，位于文字右侧 gap 4，stroke text-on-accent 2.5 round）+ semibold 近似档；
 //       未选中项 text-secondary + Regular(400)。
-//   - 117 屏内 7 处 segmented（首页信息流×3、设置×4）：选中块填满轨道高；选中项文字
-//       text-on-accent（weight 500）且 ✓ 位于文字右侧；未选中 text-secondary weight 400。
+//   - 117 屏内 7 处 segmented（首页信息流×3、设置×4）：选中块填满轨道高（宽 = (轨道宽 − 4×(n−1))/n，n 等分 gap 4）；
+//       选中项文字 text-on-accent（weight 500）且 ✓ 位于文字右侧；未选中 text-secondary weight 400；
+//   - C74 扩展：✓ 图标框 14×14、文字与 ✓ 间距 4 ±1.5（规范组件 + 7 屏统一，轨道选项间距 4）。
 //
 // 实测基线（2026-12-19）：C58 修复前 1 规范组件 + 7 屏 = 8 违规 → 修复后 0（tracks 7）。
 // ============================================================================
@@ -34,6 +35,9 @@ const bb = (n) => n.absoluteBoundingBox;
 const cx = (b) => b.x + b.width / 2;
 const cy = (b) => b.y + b.height / 2;
 
+const TRACK_GAP = 4;
+const CHECK_FRAME = 14;
+const CHECK_GAP = 4;
 const violations = [];
 let reasonsCount = 0;
 let specComponents = 0;
@@ -86,11 +90,11 @@ if (!specPage) {
       } else {
         const pb = bb(pill);
         const n = texts.length;
-        const expectedW = n >= 2 ? (tb.width - 4 * (n - 1)) / n : tb.width;
+        const expectedW = n >= 2 ? (tb.width - TRACK_GAP * (n - 1)) / n : tb.width;
         if (Math.abs(pb.height - tb.height) > 0.6) reasons.push('选中块高 ' + Math.round(pb.height * 10) / 10 + ' ≠ 轨道高 ' + Math.round(tb.height * 10) / 10 + '（须填满轨道高）');
         if (Math.abs(pb.y - tb.y) > 0.8) reasons.push('选中块顶部相对轨道偏移 ' + Math.round((pb.y - tb.y) * 10) / 10 + 'px（应为 0）');
         if (Math.abs(pb.x - tb.x) > 0.8) reasons.push('选中块左侧相对轨道偏移 ' + Math.round((pb.x - tb.x) * 10) / 10 + 'px（应为 0）');
-        if (Math.abs(pb.width - expectedW) > 1.5) reasons.push('选中块宽 ' + Math.round(pb.width * 10) / 10 + ' ≠ 期望 ' + Math.round(expectedW * 10) / 10 + '（' + n + ' 等分 gap 4）');
+        if (Math.abs(pb.width - expectedW) > 0.8) reasons.push('选中块宽 ' + Math.round(pb.width * 10) / 10 + ' ≠ 期望 ' + Math.round(expectedW * 10) / 10 + '（' + n + ' 等分 gap ' + TRACK_GAP + '）');
         if (!(typeof pill.cornerRadius === 'number' && pill.cornerRadius >= tb.height / 2 - 0.8)) reasons.push('选中块圆角 ' + pill.cornerRadius + '（应 ≥ ' + tb.height / 2 + '）');
         const activeTexts = texts.filter((t) => firstSolidVar(t) === 'text-on-accent');
         const inactiveTexts = texts.filter((t) => firstSolidVar(t) === 'text-secondary');
@@ -112,7 +116,12 @@ if (!specPage) {
           const pframe = v.parent;
           if (pframe && pframe.type === 'FRAME' && bb(pframe)) {
             const fb = bb(pframe);
-            if (fb.width < 12 || fb.width > 16 || fb.height < 12 || fb.height > 16) reasons.push('✓ 图标框尺寸异常 ' + Math.round(fb.width) + '×' + Math.round(fb.height));
+            if (Math.abs(fb.width - CHECK_FRAME) > 0.6 || Math.abs(fb.height - CHECK_FRAME) > 0.6) reasons.push('✓ 图标框尺寸 ' + Math.round(fb.width * 10) / 10 + '×' + Math.round(fb.height * 10) / 10 + '（应为 ' + CHECK_FRAME + '×' + CHECK_FRAME + '）');
+            if (activeText) {
+              const atb = bb(activeText);
+              const gap = Math.round((fb.x - (atb.x + atb.width)) * 10) / 10;
+              if (Math.abs(gap - CHECK_GAP) > 1.5) reasons.push('✓ 与选中文字间距 ' + gap + '（应为 ' + CHECK_GAP + ' ±1.5）');
+            }
           }
         }
       }
@@ -156,6 +165,9 @@ for (const page of pages) {
         if (Math.abs(pill.h - tr.h) > 0.6) reasons.push('选中块高 ' + Math.round(pill.h * 10) / 10 + ' ≠ 轨道高 ' + Math.round(tr.h * 10) / 10 + '（须填满轨道高）');
         if (Math.abs(pill.b.y - tr.b.y) > 1) reasons.push('选中块顶部相对轨道偏移 ' + Math.round((pill.b.y - tr.b.y) * 10) / 10 + 'px');
         const texts = nodes.filter((n) => isVisible(n) && n.type === 'TEXT' && bb(n) && cx(bb(n)) >= tr.b.x - 1 && cx(bb(n)) <= tr.b.x + tr.w + 1 && cy(bb(n)) >= tr.b.y - 1 && cy(bb(n)) <= tr.b.y + tr.h + 1);
+        const nT = texts.length;
+        const expW = nT >= 2 ? (tr.w - TRACK_GAP * (nT - 1)) / nT : tr.w;
+        if (Math.abs(pill.w - expW) > 0.8) reasons.push('选中块宽 ' + Math.round(pill.w * 10) / 10 + ' ≠ 期望 ' + Math.round(expW * 10) / 10 + '（' + nT + ' 等分 gap ' + TRACK_GAP + '）');
         const activeTexts = texts.filter((t) => firstSolidVar(t) === 'text-on-accent');
         const inactiveTexts = texts.filter((t) => firstSolidVar(t) === 'text-secondary');
         if (activeTexts.length !== 1) reasons.push('选中文字数 ' + activeTexts.length + ' ≠ 1（text-on-accent）');
