@@ -56,7 +56,8 @@ const RULES = {
 	'button-size-geometry': 'Button 尺寸档对齐端上 SystemButton：SM 32/12、MD 42/14、LG 48/14（h-8/h-10.5/h-12 + text-sm/text-md），禁止旧 md h-10/lg h-11 与 12 字号',
 	'input-field-geometry': 'Input 族内距/字号对齐端上 SystemInput：表单 43 高 14 字号横 12（Input/Select 默认 px-3 py-2.5）、Textarea 内距 12/6（px-3 py-1.5）、SearchInput 胶囊横 14（px-3.5 py-2）；禁止旧 px-4 py-2.5 / px-3.5 py-3',
 	'toggle-thumb-geometry': 'Toggle 滑块内距对齐鸿蒙 SystemToggle：50×28 轨道 + 22 滑块 + 边距 3 对称（on 左 25 / off 左 3；compact 48×28 → 23 / 3），禁止旧 on 23 / off 2（0.125rem）',
-	'badge-status-geometry': 'Badge 尺寸档/状态药丸（C71 防漂移）：sm 20/10/8、md 24/11/10、status 20/11/10（胶囊 + 11 Medium + leading-none 水平垂直居中）、author 28×16；禁止 status 回退 10 字号 / 横 8'
+	'badge-status-geometry': 'Badge 尺寸档/状态药丸（C71 防漂移）：sm 20/10/8、md 24/11/10、status 20/11/10（胶囊 + 11 Medium + leading-none 水平垂直居中）、author 28×16；禁止 status 回退 10 字号 / 横 8',
+	'skeleton-list-geometry': '列表骨架 SkeletonList 几何同源（C72）：文本列条间距 8（gap-2）、主条 14·55%、次条 11·35%、条圆角 12（rounded-sm）、前导圆 36/40/44/48（默认 40）；禁止条间距回退 4（gap-1）'
 };
 
 function loadAllowlist() {
@@ -450,6 +451,26 @@ for (const abs of files) {
 			for (const [needle, msg] of forbiddenInSource) {
 				if (text.includes(needle)) report('button-size-geometry', file, lineOf(text, text.indexOf(needle)), msg);
 			}
+		}
+
+		// R28 列表骨架 SkeletonList 几何同源：条间距 8（gap-2）/ 主条 14·55% / 次条 11·35% / 圆角 12 / 前导 36/40/44/48（C72 防漂移锁）
+		if (file === 'src/components/data-display/SkeletonList.svelte' && !isAllowed('skeleton-list-geometry', file)) {
+			const requiredInSource = [
+				['leading?: 36 | 40 | 44 | 48', '前导圆档位需 36/40/44/48（对齐端上 AVATAR_SIZE 档）'],
+				['leading = 40', '默认前导圆 40（对齐鸿蒙 AVATAR_SIZE.SMALL）']
+			];
+			const requiredInMarkup = [
+				['flex min-w-0 flex-1 flex-col gap-2', '文本列条间距需 8（gap-2，对齐鸿蒙 ListSkeleton 条间距 8）'],
+				['style="height: 0.875rem; width: 55%;"', '主条需高 14（0.875rem）/ 宽 55%'],
+				['style="height: 0.6875rem; width: 35%;"', '次条需高 11（0.6875rem）/ 宽 35%（对齐文档 14·55% + 11·35%）'],
+				['rounded-sm', '条圆角 12（rounded-sm = RADIUS.SM）']
+			];
+			const forbiddenInMarkup = [
+				['gap-1', '禁止文本列条间距回退 4（gap-1），对齐 8']
+			];
+			for (const [needle, msg] of requiredInSource) if (!text.includes(needle)) report('skeleton-list-geometry', file, 1, msg);
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('skeleton-list-geometry', file, 1, msg);
+			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('skeleton-list-geometry', file, lineOf(markup, markup.indexOf(needle)), msg);
 		}
 
 		// R27 Badge 尺寸档/状态药丸：sm 20/10/8、md 24/11/10、status 20/11/10（胶囊 + 11 Medium）、author 28×16（C71 防漂移锁）
