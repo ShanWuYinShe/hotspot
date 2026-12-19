@@ -3779,3 +3779,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：前端第 23 条 inline-loading-pagination（R22，锁组件 inline 几何 + 多行标签解析「加载更多…/加载更早消息…」必须 inline 且无 py-* 覆盖）；红 12 → 0（23 条 / 413 文件）；探针去掉 inline 命中 1 处。
 - **Figma 同步结论**：只读探针 01 规范页无 Inline Loading 组件、117 屏仅 1299:4408 操作文案（未发现行内加载态文案实例），不改稿；画布门禁仍 31 条（未重跑）。
 - **验证**：bun run check exit 0；定向 vitest（InlineLoading 3 + ListEnd 2 + LoadError 3 + EmptyState 9）17/17；node 门禁红→绿与探针；Web 本地栈 503 / Docker daemon 不可用未做浏览器实拍（合成示意标注非实拍）；Android/鸿蒙无代码改动（无设备，未走查）。
+
+## Web InlineLoading 页面级默认档对齐 Android LoadingState / 鸿蒙 SystemLoadingView（24 环 + 11 文 + gap 12）+ 新增第 24 条规则 C67 inline-loading-page · 2026-12-19 15:06
+
+- **问题**：Android States.kt LoadingState（Dimens.iconMd 24 + Spacing.md 12 + bodySmall 11/15 + 上下 Spacing.xxl 32）与鸿蒙 SystemLoadingView（LOADING_GLYPH_SIZE 24 + SPACING.MD 12 + XS 11/15 + 上下 SPACING.XXL 32）已 canonical；Web InlineLoading 默认档仍为 28 环 + 12 文案 + gap 12 + py-20，28 处默认档调用（页面级/弹层/搜索）环形尺寸与文案字号不一致；Figma 01 规范页 33 组件无 Inline Loading、117 屏仅 1299:4408 操作文案（非加载态）。
+- **修复**：InlineLoading.svelte 默认档 spinner size-7→size-6（24px），三档文案统一 text-text-secondary text-xs（11px，去 text-sm），gap-3（12）与 py-20（Web 平台呼吸）保留；inline/compact 不变；28 处默认调用源不变自动生效，4 inline + 1 compact 零改动；InlineLoading.test.ts 默认档断言更新。
+- **门禁**：第 23 条 inline-loading-pagination 调整（移除旧 size-7 要求）；新增第 24 条 inline-loading-page（R23，锁 flex-col gap-3 py-20 + spinner size-6 + text-text-secondary text-xs，禁止 size-7/text-sm）；红 3 → 0（24 条 / 413 文件）；探针同时回退 size-7/text-sm 命中 4 处。
+- **Figma 同步结论**：只读探针 01 规范页无 Inline Loading 组件、117 屏仅 1299:4408 操作文案（未发现加载态文案实例），不改稿；画布门禁仍 31 条（未重跑）。
+- **验证**：bun run check exit 0；定向 vitest（InlineLoading 3 + ListEnd 2 + LoadError 3 + EmptyState 9）17/17；门禁红→绿与探针；Web 本地栈 503 / Docker daemon 不可用未做浏览器实拍（合成示意标注非实拍）；Android/鸿蒙无代码改动（无设备，未走查）。
