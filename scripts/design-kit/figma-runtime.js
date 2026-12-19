@@ -3368,7 +3368,7 @@ async function buildComponents(page, startY) {
     ['primary', 'accent-default', 'text-on-accent', null],
     ['secondary', 'surface-primary', 'text-primary', 'border-default'],
     ['soft', 'surface-subtle', 'text-primary', null],
-    ['ghost', null, 'text-secondary', null],
+    ['ghost', null, 'text-primary', null],
     ['danger', 'status-danger', 'text-on-accent', null]
   ];
   var sizes = [['SM', 32, 12], ['MD', 42, 13], ['LG', 48, 14]];
