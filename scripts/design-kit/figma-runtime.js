@@ -3422,7 +3422,7 @@ async function buildComponents(page, startY) {
   await addText(row, { x: 64, y: 32, w: 240, h: 18, text: '云龙湖东岸 · 2 周前', size: 11, weight: 400, color: 'text-secondary' });
   y += 90;
   var card = await makeComponent(page, 'Card/Feed', 240, 300, 0, y);
-  simpleRect(card, 0, 0, 240, 300, 'surface-primary', 20);
+  simpleRect(card, 0, 0, 240, 300, 'surface-island', 20);
   simpleRect(card, 0, 0, 240, 220, 'surface-subtle', 20);
   await addText(card, { x: 14, y: 232, w: 210, h: 20, text: '云龙湖的落日把水面染成金色', size: 14, weight: 600, color: 'text-primary' });
   await addText(card, { x: 14, y: 260, w: 210, h: 18, text: '#云龙湖 · 云龙湖东岸', size: 11, weight: 400, color: 'text-secondary' });
