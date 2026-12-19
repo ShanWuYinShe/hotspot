@@ -18,6 +18,7 @@ import { PageNames } from '../../../constants/AppConstants';
 import { interactionEventHub } from '../../../core/state/InteractionStateStore';
 import { MomentItem, SearchMomentsRequest, FetchFollowingMomentsRequest } from '../../../core/types/api';
 import { SurfaceIconButton } from '../../../components/SurfaceIconButton';
+import { SystemBadge } from '../../../components/SystemBadge';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
 import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';
 import { MotionUtil } from '../../../core/accessibility/MotionUtil';
@@ -608,18 +609,13 @@ export struct HomePage {
             onPress: () => AppStorage.setOrCreate<boolean>('openNotificationCenter', true)
           })
 
-          // 未读角标（对齐 Web HomeMobile 铃铛 badge：accent 实心圆 + 白字，最多显示 99+）
+          // C76：通知铃铛未读数字徽标复用 SystemBadge（C73 canonical：20 高 / min 20 / 横 8 / 10fp Semibold 600 / 99+），
+          // 右上角外扩 4 对齐 Web ActionIconButton（absolute -right-1 -top-1）与 Figma 页头徽标
           if (this.unreadCount.total_unread_count > 0) {
-            Text(this.unreadCount.total_unread_count > 99 ? '99+' : `${this.unreadCount.total_unread_count}`)
-              .fontSize(DesignConstants.FONT.SIZE.XS2)
-              .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
-              .fontColor(this.getPalette().accentText)
-              .textAlign(TextAlign.Center)
-              .constraintSize({ minWidth: 16, minHeight: 16 })
-              .padding({ left: 4, right: 4 })
-              .borderRadius(DesignConstants.RADIUS.FULL)
-              .backgroundColor(this.getPalette().accentBackground)
-              .offset({ x: 2, y: -2 })
+            Row() {
+              SystemBadge({ count: this.unreadCount.total_unread_count })
+            }
+            .offset({ x: 4, y: -4 })
           }
         }
       }

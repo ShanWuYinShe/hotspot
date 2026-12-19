@@ -60,7 +60,8 @@ const RULES = {
 	'skeleton-list-geometry': '列表骨架 SkeletonList 几何同源（C72）：文本列条间距 8（gap-2）、主条 14·55%、次条 11·35%、条圆角 12（rounded-sm）、前导圆 36/40/44/48（默认 40）；禁止条间距回退 4（gap-1）',
 	'unread-badge-geometry': '未读数字徽章 UnreadBadge（C73 防漂移）：h-5 / min-w-5 / px-2 / text-xxs（10）/ font-semibold（600）/ rounded-full / leading-none / tabular-nums，max=99 截断；禁止回退 font-medium / min-w-4 / px-1.5',
 	'segmented-tab-geometry': '分段控制器 SegmentedTabs 几何（C74 防漂移）：TabBar segmented 容器 grid h-[34px] grid-flow-col auto-cols-fr gap-1（选项间距 4）+ h 34 胶囊轨道；✓ 图标 size-3.5（14×14）至少 14px；禁止间距回退 gap-0.5 与 ✓ 缩到 size-3',
-	'tab-count-badge-geometry': '筛选 tab 计数胶囊（C75 防漂移）：TabBar text 变体计数 span 为 h-4 / min-w-6 / px-2 / text-[10px] / leading-4 / font-normal（10px Regular 400）/ rounded-full / bg-accent-default / text-text-on-accent 居中；禁止回退 px-1.5（横 6）或缺 font-normal'
+	'tab-count-badge-geometry': '筛选 tab 计数胶囊（C75 防漂移）：TabBar text 变体计数 span 为 h-4 / min-w-6 / px-2 / text-[10px] / leading-4 / font-normal（10px Regular 400）/ rounded-full / bg-accent-default / text-text-on-accent 居中；禁止回退 px-1.5（横 6）或缺 font-normal',
+	'action-icon-badge-anchor': '页头/导航图标按钮未读徽标（C76 防漂移）：ActionIconButton badge>0 时右上角悬挂 UnreadBadge（20 高/min20/横8/10px Semibold 600）并锚定 absolute -right-1 -top-1 z-1（外扩 4）；禁止改用 8px 纯色圆点或改锚点档'
 };
 
 function loadAllowlist() {
@@ -480,6 +481,20 @@ for (const abs of files) {
 			];
 			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('tab-count-badge-geometry', file, 1, msg);
 			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('tab-count-badge-geometry', file, lineOf(markup, markup.indexOf(needle)), msg);
+		}
+
+		// R32 页头/导航图标按钮未读徽标：UnreadBadge + 右上角外扩 4（absolute -right-1 -top-1 z-1）（C76 防漂移锁）
+		if (file === 'src/components/navigation/ActionIconButton.svelte' && !isAllowed('action-icon-badge-anchor', file)) {
+			const requiredInMarkup = [
+				['absolute -right-1 -top-1 z-1', '未读徽标锚点需右上角外扩 4（absolute -right-1 -top-1 z-1，对齐 Figma 页头铃铛徽标）'],
+				['<UnreadBadge count={badge} />', '未读徽标必须复用 shared/UnreadBadge（20 高/min 20/横 8/10px Semibold 600）']
+			];
+			const forbiddenInMarkup = [
+				['absolute -right-0.5 -top-0.5', '禁止锚点回退外扩 2（-right-0.5 -top-0.5），保持外扩 4'],
+				['size-2 rounded-full bg-danger', '禁止未读徽标改用 8px 纯色圆点（UnreadBadge 数字徽章才是规范）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('action-icon-badge-anchor', file, 1, msg);
+			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('action-icon-badge-anchor', file, lineOf(markup, markup.indexOf(needle)), msg);
 		}
 
 		// R29 未读数字徽章 UnreadBadge：20 高 / min 20 / 横 8 / 10px Semibold 600 / 胶囊 / leading-none / tabular-nums（C73 防漂移锁）
