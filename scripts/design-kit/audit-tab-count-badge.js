@@ -3,11 +3,11 @@
 //
 // 规则 tab-count-badge-geometry（C75）：
 //   对齐 Web TabBar text 变体 ↔ Android NotifyScreen ↔ 鸿蒙 TabsPillGroup text：
-//   - Figma 117 屏（含 3 深色对照稿）通知中心筛选行「全部」计数徽章 6 个：
+//   - Figma 108 屏通知中心筛选行「全部」计数徽章 3 个（C78 删除深色对照稿克隆后）：
 //     23.5×16（≈24×16）胶囊 r≥10，accent-default 实底 + text-on-accent 字，
 //     10px Regular 400 / 行高 16、水平内距 8±1.5 居中、垂直居中 ±1.5；
 //     与左侧标签字形（12px × 字数）间距 4±1.5 且不得压字。
-//   实测基线（2026-12-19）：画布已 canonical，6/6 违规 0；本门禁防回归。
+//   实测基线（2026-12-19）：画布已 canonical，违规 0；C78 删除深色克隆后 6 → 3；本门禁防回归。
 // ============================================================================
 const colorVars = await figma.variables.getLocalVariablesAsync('COLOR');
 const varNameById = {};
@@ -109,7 +109,8 @@ for (const page of pages) {
     }
   }
 }
-if (pills !== 6) addViolation({ where: '117 屏' }, ['识别筛选 tab 计数胶囊数 ' + pills + ' ≠ 6（检查颜色/高度规则是否过期）']);
+// C78：删除 9 个深色对照稿克隆后 108 屏，通知中心筛选 tab 计数胶囊 3（原 6 含 3 深色克隆）
+if (pills !== 3) addViolation({ where: '108 屏' }, ['识别筛选 tab 计数胶囊数 ' + pills + ' ≠ 3（检查颜色/高度规则是否过期）']);
 return {
   pass: violations.length === 0,
   summary: { pills, violations: violations.length, reasons: reasonsCount, pass: violations.length === 0 },

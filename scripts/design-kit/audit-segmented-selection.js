@@ -9,11 +9,11 @@
 //       宽 = (轨道宽 - 4×(n-1))/n，n=3 → 97.33）；选中项 accent 实底 + text-on-accent +
 //       ✓ 图标（14×14，位于文字右侧 gap 4，stroke text-on-accent 2.5 round）+ semibold 近似档；
 //       未选中项 text-secondary + Regular(400)。
-//   - 117 屏内 7 处 segmented（首页信息流×3、设置×4）：选中块填满轨道高（宽 = (轨道宽 − 4×(n−1))/n，n 等分 gap 4）；
+//   - 108 屏内 5 处 segmented（首页信息流×2、设置×3）：选中块填满轨道高（宽 = (轨道宽 − 4×(n−1))/n，n 等分 gap 4）；
 //       选中项文字 text-on-accent（weight 500）且 ✓ 位于文字右侧；未选中 text-secondary weight 400；
 //   - C74 扩展：✓ 图标框 14×14、文字与 ✓ 间距 4 ±1.5（规范组件 + 7 屏统一，轨道选项间距 4）。
 //
-// 实测基线（2026-12-19）：C58 修复前 1 规范组件 + 7 屏 = 8 违规 → 修复后 0（tracks 7）。
+// 实测基线（2026-12-19）：C58 修复前 1 规范组件 + 7 屏 = 8 违规 → 修复后 0；C78 删除 9 个深色对照稿克隆后 tracks 7 → 5。
 // ============================================================================
 const colorVars = await figma.variables.getLocalVariablesAsync('COLOR');
 const varNameById = {};
@@ -130,7 +130,7 @@ if (!specPage) {
   }
 }
 
-// ── 117 屏内 segmented ──
+// ── 108 屏内 segmented ──
 for (const page of pages) {
   const pname = String(page.name || '');
   if (pname.indexOf('01 ') === 0) continue;
@@ -190,7 +190,8 @@ for (const page of pages) {
   }
 }
 
-if (screenTracks < 7) addViolation({ where: '117 屏' }, ['识别到的屏内分段控件轨道数 ' + screenTracks + ' < 7（检查几何规则是否过期）']);
+// C78：删除 9 个深色对照稿克隆后 108 屏，屏内分段轨道 5（首页信息流 ×2：移动/桌面 + 设置 ×3）
+if (screenTracks < 5) addViolation({ where: '108 屏' }, ['识别到的屏内分段控件轨道数 ' + screenTracks + ' < 5（检查几何规则是否过期）']);
 if (specComponents !== 1) addViolation({ where: '01 规范页 Tabs/Pills' }, ['规范组件数 ' + specComponents + ' ≠ 1']);
 
 return {

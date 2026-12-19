@@ -1105,6 +1105,14 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **不变**：Web `OnlineDot.svelte` 组件实现不改（已 canonical，仅补测试与门禁）；在线点底色仍为 `status-online`、2px 描边环仍为表面色；6×6 内联状态点（我的群组 / 关系 / 附近群组的在线·分组小圆点，`INDICATOR_DOT_SIZE`）与头像角标不是同一元素，不在本规则范围。
 - **范围**：只锁在线状态点的**尺寸档位**（8/10/12）与**身份卡内缩 4**；Android 客户端未渲染头像在线点（数据层已有 `presence_status`，UI 无在线点原语）登记为平台差异，不在本轮新增；不改在线点底色/描边环；不改 6×6 内联状态点；不改 Web 组件实现。Android/Harmony 由跨端 `checkCrossPlatformControlSurfaces()` C77 断言锁定（红 8 → 0）；Web 由第 34 条规则 `online-dot-scale` 防漂移锁；Figma 由第 36 条画布门禁 `online-dot-geometry` 锁定（25 个角标点仅 10 / 12 两档且不压字；探针期望档改 9 → 命中 12 违规）。
 
+### 20.16 Figma 画布「一屏一稿」与深色验证方式（C78，删除深色对照稿克隆）
+
+- **一屏一稿**：02/03/04 三端页面在 Figma 里**每个路由只保留一张画板**（共 108 屏）。深色渲染通过切换 `HotSpot Tokens` 变量集合的 6 个模式（vibrant-light/dark、forest-light/dark、inkwash-light/dark）实现，不再另存「同路由的深色克隆画板」——克隆是 Figma 唯一能做同屏并排对照的机制，但会与浅色稿分叉（改一处漏一处），且把深色覆盖锁死在少数几屏。删除后的深色验证由三条替代路径承担：画布内逐模式复核（108 屏 × 6 模式）、代码侧主题矩阵（前端 `check:theme` + Android 跨端 token 校验 + 鸿蒙 `checkHarmonySemanticSurfaces()`）、画布门禁的逐模式对比度与变量一致性（`audit-accent-tint-contrast` 72 项 / `audit-status-tint-contrast` 72 项 / `audit-token-variable-parity` 816 项）。
+- **可逆性**：需要并排对照时，跑 `scripts/design-kit/restore-dark-reference-frames.js`（幂等）即可从浅色原屏重建 9 个深色克隆（首页信息流 / 瞬间详情 / 通知中心 × 移动 / 平板 / 桌面，模式 `inkwash-dark`）；实测重建与原克隆逐节点一致、整屏渲染像素差 1/347,490。
+- **门禁**：新增第 37 条画布门禁 `screen-duplication`（`audit-screen-duplication.js`）：02/03/04 页内不得出现名字含 dark 的画板、同页同路由不得有第二个画板（01 规范页 `mode/*-dark` 模式卡是内容，豁免）；108 屏 0 违规。
+- **基线刷新**：删除 9 个克隆后 117 → 108 屏，5 条门禁的硬编码基线随之过期并已刷新（分段轨道 7→5、软底徽章 170→169、收尾文案 17→15、未读数字徽章 79→69、筛选 tab 计数胶囊 6→3），其余各门禁的统计量同步刷新（见 `docs/figma-design-audit.md` §七/§八）。
+- **范围**：只动画布结构与门禁基线，**不改任何节点的填充/描边/文字/几何，三端代码零改动**；深色稿历史上用于「浅色看不见」的缺陷发现（如「无图降级卡浅底浅字 1.19:1」），该职责改由切模式复核 + 代码侧主题矩阵承担。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有
