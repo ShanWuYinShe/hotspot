@@ -47,7 +47,8 @@ const RULES = {
 	'sheet-radius-override': 'Dialog 圆角由组件档位决定（浮层卡片用 floating，禁止调用方覆盖 rounded-*）',
 	'page-title-size': '页头标题走默认档 xl(20px，三端统一)；页面级禁止再传 titleSize="2xl"(24px)',
 	'empty-state-icon-size': 'EmptyState 自定义图标：非 bare 32px（size-8）/ bare 24px（size-6），与默认 Inbox/鸿蒙 ICON_SIZE_MD=24 对齐',
-	'empty-state-icon-tone': 'EmptyState bare 自定义图标必须 text-text-secondary + opacity-50（对齐鸿蒙 textSecondary / OPACITY.MUTED=0.5）'
+	'empty-state-icon-tone': 'EmptyState bare 自定义图标必须 text-text-secondary + opacity-50（对齐鸿蒙 textSecondary / OPACITY.MUTED=0.5）',
+	'empty-state-spacing': 'EmptyState 非 bare 纵向节奏：砖→标题 12 / 标题→描述 4 / 描述→extra 12 / 底部 action 16；bare 保留 gap-3'
 };
 
 function loadAllowlist() {
@@ -421,6 +422,23 @@ for (const abs of files) {
 						);
 					}
 				}
+			}
+		}
+
+		// R19 EmptyState 非 bare 纵向节奏：砖→标题 12 / 标题→描述 4 / 描述→extra 12 / 底部 action 16；bare 保留 gap-3（C63）
+		if (file === 'src/components/data-display/EmptyState.svelte' && !isAllowed('empty-state-spacing', file)) {
+			if (text.includes('class="flex w-full flex-col items-center gap-3"')) {
+				report('empty-state-spacing', file, lineOf(text, text.indexOf('class="flex w-full flex-col items-center gap-3"')), '内层容器仍统一 gap-3，非 bare 纵向节奏会被叠加');
+			}
+			const required = [
+				["bare && 'gap-3'", '内层容器仅 bare 保留 gap-3（非 bare 用显式节奏）'],
+				['mt-3 text-md font-semibold text-text-primary', '非 bare 标题需 mt-3（砖→标题 12px）'],
+				['mt-1 max-w-xs text-center text-sm leading-relaxed text-text-secondary', '非 bare 描述需 mt-1（标题→描述 4px）'],
+				['mt-3 flex w-full flex-col items-center gap-3 empty:hidden', '非 bare extra 槽需 mt-3（描述→extra 12px）'],
+				['mt-4 flex w-full flex-col items-center gap-3 empty:hidden', '非 bare action 槽需 mt-4（底部 action 16px）']
+			];
+			for (const [needle, msg] of required) {
+				if (!text.includes(needle)) report('empty-state-spacing', file, 1, msg);
 			}
 		}
 
