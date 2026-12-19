@@ -65,7 +65,8 @@ const RULES = {
 	'online-dot-scale': '在线状态点档位（C77 防漂移）：OnlineDot sizeMap 固定三档 sm 8 / md 10 / lg 12，会话页头用 sm、身份卡用 lg + 内缩 4（bottom-1 right-1）；禁止按头像尺寸自适应（如 avatarSize*0.28）',
 	'card-skeleton-geometry': '卡墙骨架与内容同构（C79 防漂移 · C80/C81 同步）：SkeletonFeed namecard 变体为 UserCard 同构（头像 size-12(48) / 昵称 h-3 w-[55%] / 副标题 h-2.5 w-[35%] / 关注胶囊 h-8(32) / 顶栏 h-5 徽章）；「附近的人」须用 variant=namecard，禁止用 portrait 整卡图片位',
 	'user-card-geometry': '名片卡 UserCard 几何（C80 防漂移，对齐 Figma 附近的人卡 1299:3188）：1x1 档头像 48（size={48}）/ 昵称 12px Bold（text-sm font-bold）/ 副标题 10px（text-xxs）/ 顶栏徽章 sm 20 高 / 距离 text-xxs 10；禁止回退头像 56、昵称 text-base(16)、副标题 text-xs(11)',
-	'follow-pill-height': '关注胶囊 32 高（C81 防漂移，对齐 Figma 人卡 70×32 / 群组卡 48×32 / 关系行 81×32）：Web FollowButton pill 档高度由 Button sm 的 h-8 承担（禁改 pill 的 px-3.5 py-1.5 使高度漂移），骨架胶囊条 h-8 w-14；Android Dimens.followPill=32.dp；鸿蒙 COMPONENT.FOLLOW_PILL_HEIGHT=32'
+	'follow-pill-height': '关注胶囊 32 高（C81 防漂移，对齐 Figma 人卡 70×32 / 群组卡 48×32 / 关系行 81×32）：Web FollowButton pill 档高度由 Button sm 的 h-8 承担（禁改 pill 的 px-3.5 py-1.5 使高度漂移），骨架胶囊条 h-8 w-14；Android Dimens.followPill=32.dp；鸿蒙 COMPONENT.FOLLOW_PILL_HEIGHT=32',
+	'join-pill-height': '加入胶囊 32 高（C83 防漂移，对齐 Figma 群组卡加入钮 48×32）：Web JoinButton 须走 Button size="sm"（h-8 = 32）+ shape="pill"，禁改 h-7/h-9 覆盖；Android Dimens.joinPill=32.dp 且群组卡加入钮用之；鸿蒙加入 pill 高度由 COMPONENT.BUTTON_HEIGHT_SM(32) 承担'
 };
 
 function loadAllowlist() {
@@ -517,6 +518,20 @@ for (const abs of files) {
 			];
 			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('user-card-geometry', file, 1, msg);
 			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('user-card-geometry', file, lineOf(markup, markup.indexOf(needle)), msg);
+		}
+
+		// R37 加入胶囊 32 高：JoinButton 走 Button sm + shape=pill（C83 防漂移锁）
+		if (file === 'src/components/ui/JoinButton.svelte' && !isAllowed('join-pill-height', file)) {
+			const requiredInMarkup = [
+				['size="sm"', 'JoinButton 须走 Button size="sm"（h-8 = 32 高，对齐 Figma 群组卡加入钮 48×32）'],
+				['shape="pill"', 'JoinButton 须为胶囊形（shape="pill"）']
+			];
+			const forbiddenInMarkup = [
+				['h-7', '禁止 JoinButton 把高度压回 28（h-7），保持 32（Button sm h-8）'],
+				['h-9', '禁止 JoinButton 把高度抬到 36（h-9），保持 32（Button sm h-8）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('join-pill-height', file, 1, msg);
+			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('join-pill-height', file, lineOf(markup, markup.indexOf(needle)), msg);
 		}
 
 		// R36 关注胶囊 32 高：FollowButton pill 契约 + 骨架胶囊条（C81 防漂移锁）

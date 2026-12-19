@@ -3893,3 +3893,12 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复**：新增只读门禁 scripts/design-kit/audit-nearby-card-geometry.js（nearby-card-geometry，挂入 suite）：以「32 高关注钮 + 11px『关注』文案」为卡锚点，向上取最近头像圆 / 12px 昵称 / 10px 副标题 / 20 高标签胶囊，断言 关注胶囊 70×32（文字 11px/500）· 头像 48×48 · 昵称 12px/700 · 副标题 10px/400 · 标签胶囊 62×20；每端至少识别 4 张卡（实测 移动 6 / 平板 15 / 桌面 6 = 27），识别逻辑失效即判违规（防空扫描通过）。绿 cards:27 violations:0 pass:true（锁稿型，不计红基线）。文档更正 §20.18 / §4.75 的档位记述并新增 §20.20。
 - **门禁**：画布门禁 37 → 38 条；本轮无三端代码改动（代码侧已在 C80/C81 对齐）。
 - **验证**：新门禁单跑绿；38 条 suite EXIT:0；bun run check exit 0（37 条/413 文件）；Android / 鸿蒙无代码改动未重跑构建；证据：合成示意 c82-nearby-card-gate-before-after.png（画布结构示意，非实拍；本地 Web 栈 503、远程栈不可达，未做浏览器实拍；无端上设备）。
+
+## 群组卡「加入」胶囊 32 高 + 分类胶囊 20 高 + 新增第 39 条画布门禁 C83 group-card-geometry · 2026-12-20 07:50
+
+- **问题**：Figma 三端「附近的群组」画板（02 移动 `1299:2850` / 03 平板 `1302:8335` / 04 桌面 `1303:16748`）的群组卡是三端 canonical（加入钮 48×32、文字 11·500；分类胶囊 40×20、文字 10·500；首字圆 64×64 r9999；群名 14·500；meta 11·400），但画布侧无门禁锁住；代码侧 Android 群组卡加入钮由 padding 驱动（= 2×4dp + labelMedium 17 行高 = **25dp**）、分类胶囊 padding 驱动（= 2×2dp + labelSmall 15 行高 = **19dp**、11sp 文字）；鸿蒙注释记「视觉 36vp」与实现（BUTTON_HEIGHT_SM = 32）不符。
+- **修复**：Android 新增 `Dimens.joinPill = 32.dp`（不复用 `ACTION_BUTTON_HEIGHT`）、群组卡加入钮改 `.height(Dimens.joinPill)`、分类胶囊固定 20 高 + 文字 10px·Medium（10sp/15sp）；鸿蒙实现本就是 32，仅更正注释（「视觉 36vp」→「视觉 32vp = COMPONENT.BUTTON_HEIGHT_SM」）；Web `JoinButton` 本已走 `Button size="sm"` + `shape="pill"`（32 高），本轮锁住。
+- **门禁**：画布第 39 条 `group-card-geometry`（新增 `audit-group-card-geometry.js`，挂入 suite；锁稿型，12 卡 0 违规，每端 ≥4 卡防空扫描通过）；前端第 38 条 `join-pill-height`（锁 `JoinButton` 的 `size="sm"` + `shape="pill"`，禁 `h-7`/`h-9`）；跨端 `checkCrossPlatformControlSurfaces()` C83 断言锁定三端 32 高与 Android 分类胶囊 20/10，端上按**函数块**限定（Android `NearbyGroupCard` / 鸿蒙 `buildJoinPill`·`buildCategoryChip`），三重探针实测：块内改值 → 红；块外埋同名串且块内破坏 → 仍红。
+- **红基线**：跨端门禁实测 **红 4 → 绿 0**（仅撤端上代码、保留门禁脚本 → 红 4 条断言**全为 Android**：joinPill 档 / 加入钮 `.height(Dimens.joinPill)` / 分类胶囊 `.height(20.dp)` / 分类胶囊文字 `Tokens.FontSize.xxs`）；鸿蒙与 Web 实现本就合规 → **锁稿型**，不计入红基线；前端第 38 条亦为锁稿型（main 即绿）。断言只锁代码、不锁注释字面量。
+- **登记不锁**：加入钮文字三端 12px vs Figma 11·500（受 `button-size-geometry` 约束）；鸿蒙群名 14/600 vs 14/500；Android 群组卡 96 高封面图块 vs 64×64 首字圆；Web 群组卡为封面媒体卡 vs 竖排名片卡。
+- **验证**：`bun run check` exit 0（38 条 / 413 文件）；`JoinButton.test.ts` + `FollowButton.test.ts` 4/4；`check-cross-platform-colors` exit 0；Android `assembleDebug` BUILD SUCCESSFUL；鸿蒙 `assembleApp` BUILD SUCCESSFUL；证据：合成示意 `c83-group-card-geometry-before-after.png`（Web 合成非浏览器实拍；本地 Web 栈 `/healthz` 503、远程栈不可达；无端上设备）。

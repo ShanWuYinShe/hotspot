@@ -521,18 +521,26 @@ fun NearbyGroupCard(
                     )
                 }
                 // 分类胶囊（深色，对齐设计稿左上的「摄影/户外/其他」徽章）
+                // C83：胶囊高 20 / 文字 10px（对齐 Figma 群组卡分类胶囊 40×20、文字 10px）
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(Spacing.sm)
+                        .height(20.dp)
                         .clip(AppShapes.pill)
                         .background(colors.textPrimary)
-                        .padding(horizontal = Spacing.sm2, vertical = 2.dp),
+                        .padding(horizontal = Spacing.sm2),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = group.tags.firstOrNull() ?: "其他",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = TextStyle(
+                            fontSize = Tokens.FontSize.xxs.sp,
+                            lineHeight = 15.sp,
+                            fontWeight = FontWeight.Medium,
+                        ),
                         color = colors.island,
+                        maxLines = 1,
                     )
                 }
                 // 加入状态点（设计稿右上圆点：已加入 = online 实心）
@@ -581,9 +589,11 @@ fun NearbyGroupCard(
                     }
                 }
                 Spacer(Modifier.height(Spacing.sm))
+                // C83：加入胶囊固定高 32（对齐 Figma 群组卡加入钮 48×32；原为 padding 驱动 ≈25）
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .height(Dimens.joinPill)
                         .clip(AppShapes.pill)
                         .background(
                             when {
@@ -591,8 +601,7 @@ fun NearbyGroupCard(
                                 else -> colors.accentSoftBg
                             },
                         )
-                        .clickable(enabled = !joined && !pending && !busy, onClick = onJoin)
-                        .padding(vertical = Spacing.xs),
+                        .clickable(enabled = !joined && !pending && !busy, onClick = onJoin),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(

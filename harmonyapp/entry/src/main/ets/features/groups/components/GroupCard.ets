@@ -19,7 +19,8 @@ import { SystemDialog } from '../../../components/SystemDialog';
  * 群组卡（附近域） — 两种形态，均对齐 web 移动端：
  * - card（默认）：白底名片卡，对齐 web /nearby/groups 双列卡。20 圆角白卡 + ring 描边 +
  *   shadow-xs；左上分类 chip（深色强遮罩白字）、右上私密锁圆；居中字母圆（accent-soft 底）
- *   + 群名 14/600 + 成员/距离 meta 行 + 底部「加入」pill（视觉 36vp、热区 44vp）。
+ *   + 群名 14/600 + 成员/距离 meta 行 + 底部「加入」pill（视觉 32vp = COMPONENT.BUTTON_HEIGHT_SM，热区 44vp；
+ *   C83 更正：此前注释记「视觉 36vp」与实现不符，实际高度由 BUTTON_HEIGHT_SM(32) 承担，已对齐 Figma 群组卡加入钮 48×32）。
  *   不再整卡铺封面图（web 该卡的无图形态，避免 3:4 图片卡与名片卡两种语言并存）。
  * - carousel：附近枢纽「附近群组」横滑卡（对齐 web GroupCarousel 140×140 方形图卡）：
  *   封面铺满 + 底部姓名/成员/距离托盘 + 右上隐私圆徽章。
@@ -213,7 +214,7 @@ export struct GroupCard {
       .alignItems(VerticalAlign.Center)
       .scale({ x: MotionUtil.popScale(this.joinPopped), y: MotionUtil.popScale(this.joinPopped) })
       .accessibilityText(this.hasJoined() ? `退出群组 ${this.getGroupName()}` : `加入群组 ${this.getGroupName()}`)
-      // 触控热区：视觉 36vp，responseRegion 纵向外扩到 MIN_HIT_TARGET(44)（不占布局）
+      // 触控热区：视觉 32vp，responseRegion 纵向外扩到 MIN_HIT_TARGET(44)（不占布局）
       .responseRegion({
         x: 0,
         y: -(DesignConstants.LAYOUT.MIN_HIT_TARGET - DesignConstants.COMPONENT.BUTTON_HEIGHT_SM) / 2,

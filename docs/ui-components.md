@@ -289,6 +289,7 @@
 | `card-skeleton-geometry` | 卡墙骨架与内容同构（C79 防漂移 · C80 同步）：`SkeletonFeed.svelte` 的 `namecard` 变体必须含 `size-12 shrink-0 rounded-full`（头像 48）、`h-3 w-[55%]`（昵称 12 高 · 55%）、`h-2.5 w-[35%]`（副标题 10 高 · 35%）、`h-8 w-14`（关注胶囊 32）、`h-5 w-11`（顶栏徽章 20 高）；`nearby/people` 页必须用 `variant="namecard"`，禁止 `variant="portrait"`（整卡图片位与名片卡内容不同构，加载完成跳变） |
 | `user-card-geometry` | 名片卡 UserCard 1x1 档几何（C80 防漂移，对齐 Figma 附近的人卡 `1299:3188`）：头像 `size={48}`、昵称 `truncate text-sm font-bold`（12px Bold）、副标题 `mt-0.5 text-xxs text-text-secondary`（10px）；禁止回退 `size={56}` / `truncate text-base font-bold`（16px） / `mt-0.5 text-xs text-text-secondary`（11px） |
 | `follow-pill-height` | 关注胶囊 32 高（C81 防漂移，对齐 Figma 人卡 70×32 / 群组卡 48×32 / 关系行 81×32）：`FollowButton.svelte` 的 `pill` 档须保留 `px-3.5 py-1.5 text-xs`（高度由 `Button size="sm"` 的 `h-8` = 32 承担）与非 block 档走 `sm`；`SkeletonFeed` namecard 胶囊条须为 `h-8 w-14` |
+| `join-pill-height` | 加入胶囊 32 高（C83 防漂移，对齐 Figma 群组卡加入钮 48×32）：`JoinButton.svelte` 须走 `Button size="sm"`（h-8 = 32 高）+ `shape="pill"`（rounded-full），不自管高度；禁止 `h-7`（压回 28）/ `h-9`（抬到 36）覆盖。渲染级断言见 `src/components/ui/__tests__/JoinButton.test.ts` |
 
 - **执行**：`bun run check:ui-consistency`（已挂入 `bun run check`，CI frontend job 漂移即拦截）。
 - **例外**：只能登记 `frontend/scripts/ui-consistency-allowlist.json`（`rule + file + reason`），并在 `docs/frontend-ui-audit.md` 记录理由；禁止用 ignore 注释绕过。
