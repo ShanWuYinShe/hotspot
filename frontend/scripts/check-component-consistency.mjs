@@ -45,7 +45,8 @@ const RULES = {
 	'handwritten-cta': '实底 accent 胶囊 CTA 必须用 Button（禁止手写 <button> 拼语言）',
 	'raw-avatar-img': '头像必须使用 shared/Avatar（裸 <img rounded-full> 会丢占位/兜底/渐显）',
 	'sheet-radius-override': 'Dialog 圆角由组件档位决定（浮层卡片用 floating，禁止调用方覆盖 rounded-*）',
-	'page-title-size': '页头标题走默认档 xl(20px，三端统一)；页面级禁止再传 titleSize="2xl"(24px)'
+	'page-title-size': '页头标题走默认档 xl(20px，三端统一)；页面级禁止再传 titleSize="2xl"(24px)',
+	'empty-state-icon-size': 'EmptyState 非 bare 自定义图标必须 32px（size-8），与 64px 图标砖/默认 Inbox 对齐'
 };
 
 function loadAllowlist() {
@@ -119,6 +120,50 @@ function classTokens(tag) {
 	if (!m) return [];
 	const raw = m[1] ?? m[2] ?? m[3] ?? '';
 	return raw.split(/\s+/).filter(Boolean);
+}
+
+/** 常见 HTML/SVG 标签：EmptyState 非 bare icon snippet 内只校验组件图标标签。 */
+const HTML_TAGS = new Set([
+	'a', 'abbr', 'article', 'aside', 'b', 'blockquote', 'br', 'button', 'canvas', 'circle', 'code',
+	'defs', 'div', 'em', 'footer', 'form', 'g', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr',
+	'i', 'img', 'input', 'label', 'li', 'line', 'main', 'nav', 'ol', 'p', 'path', 'polygon',
+	'polyline', 'pre', 'rect', 'section', 'small', 'span', 'strong', 'svg', 'table', 'tbody', 'td',
+	'text', 'th', 'thead', 'tr', 'ul', 'use'
+]);
+
+/** 去掉标签里的引号字符串，避免属性值中的词干扰布尔属性判定。 */
+function stripQuotedValues(tag) {
+	return tag.replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/'(?:[^'\\]|\\.)*'/g, "''");
+}
+
+/** 标签是否带某布尔/赋值属性（支持 bare / bare={...}，忽略引号内文本与 bare={false}）。 */
+function hasProp(tag, name) {
+	const stripped = stripQuotedValues(tag);
+	if (!new RegExp('\\s' + name + '(?=\\s|=|/?>)').test(stripped)) return false;
+	if (new RegExp('\\s' + name + '\\s*=\\s*\\{\\s*false\\s*\\}').test(stripped)) return false;
+	return true;
+}
+
+/** 取 <EmptyState> 的 icon snippet 内容与在 markup 中的绝对起点。 */
+function readIconSnippet(markup, afterOpenTag) {
+	if (markup.slice(afterOpenTag - 2, afterOpenTag) === '/>') return null;
+	const close = markup.indexOf('</EmptyState>', afterOpenTag);
+	if (close === -1) return null;
+	const block = markup.slice(afterOpenTag, close);
+	const open = /\{#snippet\s+icon\s*\([^)]*\)\s*\}/.exec(block);
+	if (!open) return null;
+	const bodyStart = open.index + open[0].length;
+	const tokenRe = /\{(\/?)snippet\b/g;
+	tokenRe.lastIndex = bodyStart;
+	let depth = 1;
+	let token;
+	while ((token = tokenRe.exec(block))) {
+		depth += token[1] === '/' ? -1 : 1;
+		if (depth === 0) {
+			return { body: block.slice(bodyStart, token.index), offset: afterOpenTag + bodyStart };
+		}
+	}
+	return null;
 }
 
 function lineOf(text, index) {
@@ -327,6 +372,43 @@ for (const abs of files) {
 				const tag = readTag(markup, m.index);
 				const overridden = classTokens(tag).some((t) => /^rounded-(sm|md|lg|xl|2xl)$/.test(t));
 				if (overridden) report('sheet-radius-override', file, lineOf(markup, m.index), tag.replace(/\s+/g, ' ').slice(0, 120));
+			}
+		}
+
+		// R17 EmptyState 非 bare 自定义图标必须 32px（size-8），与 64px 图标砖/默认 Inbox 对齐（C61）
+		if (!isAllowed('empty-state-icon-size', file)) {
+			const re = /<EmptyState\b/g;
+			let m;
+			while ((m = re.exec(markup))) {
+				const tag = readTag(markup, m.index);
+				if (hasProp(tag, 'bare')) continue;
+				const snippet = readIconSnippet(markup, m.index + tag.length);
+				if (!snippet) continue;
+				if (/<svelte:component\b|\{@render\b/.test(snippet.body)) {
+					report(
+						'empty-state-icon-size',
+						file,
+						lineOf(markup, snippet.offset),
+						'非 bare EmptyState 图标 snippet 不支持动态组件/@render，请直接内联图标组件并传 class="size-8"'
+					);
+					continue;
+				}
+				const iconRe = /<([A-Za-z][A-Za-z0-9_.:-]*)\b/g;
+				let im;
+				while ((im = iconRe.exec(snippet.body))) {
+					const name = im[1];
+					if (HTML_TAGS.has(name.toLowerCase()) || name.includes(':')) continue;
+					const iconTag = readTag(snippet.body, im.index);
+					const tokens = classTokens(iconTag);
+					if (!tokens.includes('size-8') || /\ssize\s*=/.test(iconTag)) {
+						report(
+							'empty-state-icon-size',
+							file,
+							lineOf(markup, snippet.offset + im.index),
+							'非 bare EmptyState 图标必须仅用 class="size-8"（32px）：' + iconTag.replace(/\s+/g, ' ').slice(0, 120)
+						);
+					}
+				}
 			}
 		}
 	}

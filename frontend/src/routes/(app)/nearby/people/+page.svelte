@@ -117,7 +117,7 @@
 					description={data.anchor ? '正在按你设置的浏览位置筛选 5km 范围。' : undefined}
 				>
 					{#snippet icon()}
-						<Users class="size-7" strokeWidth={1.5} />
+						<Users class="size-8" strokeWidth={1.5} />
 					{/snippet}
 					{#snippet action()}
 						{#if data.anchor}

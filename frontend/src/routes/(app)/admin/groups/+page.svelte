@@ -59,7 +59,7 @@
 
 {#if !canRead}
 	<EmptyState pageCentered title="无访问权限" description="需要 admin.groups.read 权限" iconTone="accent">
-		{#snippet icon()}<UsersRound class="size-7" strokeWidth={1.5} />{/snippet}
+		{#snippet icon()}<UsersRound class="size-8" strokeWidth={1.5} />{/snippet}
 	</EmptyState>
 {:else}
 	<div class="flex flex-col gap-4">

@@ -304,7 +304,7 @@
 
 {#if !canRead}
 	<EmptyState pageCentered title="无访问权限" description="需要 admin.stats.read 权限" iconTone="accent">
-		{#snippet icon()}<TrendingUp class="size-7" strokeWidth={1.5} />{/snippet}
+		{#snippet icon()}<TrendingUp class="size-8" strokeWidth={1.5} />{/snippet}
 	</EmptyState>
 {:else}
 	<!-- 根容器直接承载多个带标题分区：区块间 24（layout skill 登记的根容器例外） -->
@@ -427,7 +427,7 @@
 				/>
 				{#if data.regions.length === 0}
 					<EmptyState title="暂无地理数据" description="当前筛选条件下没有带位置的数据" iconTone="neutral">
-						{#snippet icon()}<MapIcon class="size-7" strokeWidth={1.5} />{/snippet}
+						{#snippet icon()}<MapIcon class="size-8" strokeWidth={1.5} />{/snippet}
 					</EmptyState>
 				{:else}
 					<div class={TABLE_WRAP} use:scrollFade>
@@ -510,7 +510,7 @@
 								<LoadError message={drillSearchError} onRetry={() => drillSearchReloadKey++} />
 							{:else if drillSearchItems.length === 0}
 								<EmptyState title="没有匹配的明细" description="换个标题/对象 ID/位置关键词试试，或清空搜索词。" iconTone="neutral">
-									{#snippet icon()}<MapPin class="size-7" strokeWidth={1.5} />{/snippet}
+									{#snippet icon()}<MapPin class="size-8" strokeWidth={1.5} />{/snippet}
 								</EmptyState>
 							{:else}
 								<div class="flex flex-col">
@@ -534,7 +534,7 @@
 							<LoadError message={drillError} onRetry={() => void loadDrill(false)} />
 						{:else if drillItems.length === 0}
 							<EmptyState title="该网格暂无此类数据" description="换个类型或时间范围再看看。" iconTone="neutral">
-								{#snippet icon()}<MapPin class="size-7" strokeWidth={1.5} />{/snippet}
+								{#snippet icon()}<MapPin class="size-8" strokeWidth={1.5} />{/snippet}
 							</EmptyState>
 						{:else}
 							<div class="flex flex-col">
@@ -568,7 +568,7 @@
 				<SectionHead title="热门地点" subtitle="按地点名聚合" icon={MapPin} />
 				{#if data.places.length === 0}
 					<EmptyState title="暂无地点数据" description="当前筛选条件下没有非空地点名" iconTone="neutral">
-						{#snippet icon()}<MapPin class="size-7" strokeWidth={1.5} />{/snippet}
+						{#snippet icon()}<MapPin class="size-8" strokeWidth={1.5} />{/snippet}
 					</EmptyState>
 				{:else}
 					<div class={TABLE_WRAP} use:scrollFade>

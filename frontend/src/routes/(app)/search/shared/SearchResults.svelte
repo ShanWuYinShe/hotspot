@@ -144,7 +144,7 @@
 					: '换个关键词再试试。'}
 		>
 			{#snippet icon()}
-				<SearchIcon class="size-7" strokeWidth={1.5} />
+				<SearchIcon class="size-8" strokeWidth={1.5} />
 			{/snippet}
 			{#snippet extra()}
 				{#if chipTopics.length > 0}

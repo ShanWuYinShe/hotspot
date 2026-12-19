@@ -166,7 +166,7 @@
 				description="换个分类看看，或去全景地图发现身边的圈子。"
 			>
 				{#snippet icon()}
-					<Users class="size-7" strokeWidth={1.5} />
+					<Users class="size-8" strokeWidth={1.5} />
 				{/snippet}
 			</EmptyState>
 		{/if}

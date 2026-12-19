@@ -77,7 +77,7 @@
 			description="换个关键词试试，或者去附近群组发现新的小圈子。"
 		>
 			{#snippet icon()}
-				<Users class="size-7" strokeWidth={1.5} />
+				<Users class="size-8" strokeWidth={1.5} />
 			{/snippet}
 		</EmptyState>
 	{:else}
@@ -89,7 +89,7 @@
 			description="去附近群组发现感兴趣的小组，加入后就能在这里快速进入。"
 		>
 			{#snippet icon()}
-				<Users class="size-7" strokeWidth={1.5} />
+				<Users class="size-8" strokeWidth={1.5} />
 			{/snippet}
 		</EmptyState>
 	{/if}

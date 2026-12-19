@@ -156,7 +156,7 @@
 				description={data.activeTag ? '换个标签看看，或去附近发现更多生活记录。' : '去全景地图看看身边正在发生什么，或者发布属于你的第一条瞬间。'}
 			>
 				{#snippet icon()}
-					<Sparkles class="size-7" strokeWidth={1.5} />
+					<Sparkles class="size-8" strokeWidth={1.5} />
 				{/snippet}
 				{#snippet action()}
 					{#if !data.activeTag}

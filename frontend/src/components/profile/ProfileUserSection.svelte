@@ -124,7 +124,7 @@ import SkeletonList from '@/components/data-display/SkeletonList.svelte';
 		{:else if items.length === 0}
 			<EmptyState pageCentered spotlight iconTone="accent" title={emptyTitle} description={emptyDescription}>
 				{#snippet icon()}
-					<emptyIcon size={28} strokeWidth={1.5}></emptyIcon>
+					<emptyIcon class="size-8" strokeWidth={1.5}></emptyIcon>
 				{/snippet}
 			</EmptyState>
 		{:else}

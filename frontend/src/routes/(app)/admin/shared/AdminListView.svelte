@@ -52,7 +52,7 @@
 		<EmptyState title={emptyTitle} description={emptyDescription} iconTone="neutral">
 			{#snippet icon()}
 				{#if EmptyIcon}
-					<EmptyIcon class="size-7" strokeWidth={1.5} />
+					<EmptyIcon class="size-8" strokeWidth={1.5} />
 				{/if}
 			{/snippet}
 			{#snippet action()}
