@@ -1413,6 +1413,16 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **Figma 同步结论**：画布实改——删除 9 个重复稿（保留 3 张规范模式卡），108 屏 0 违规；新增第 37 条 `screen-duplication` 门禁锁定「一屏一稿」；既有 36 条门禁基线随删除刷新后全绿（suite 37 条 EXIT:0）。
 - **验证**：删除后复跑 37 条画布门禁，5 条基线过期门禁红 → 刷新基线后全绿（`suite-final-37.log`）；重建脚本保真度实测 1/347,490 像素差；删除前后截图对照（`figma-delete.json`、`figma-dark-map-before.json`、`figma-count-impact-before.json`、`figma-dark-detail-before.json`）；三端代码零改动（`bun run check` exit 0）。
 
+### 4.74 「附近的人」卡墙骨架与内容同构（Web namecard 变体）+ 三端「骨架头像 == 真实卡头像」不变量 + 新增第 35 条门禁 C79 card-skeleton-geometry · 2026-12-19 22:40
+
+- **问题**：Web「附近的人」加载态用 `SkeletonFeed variant="portrait"`（整卡图片位 + 底部两行文字条），加载后却是 `UserCard`（顶栏徽章 + 头像 + 昵称 + 副标题 + 底栏关注钮）——**骨架与内容不同构**，加载完成整卡从「图片位」跳变为「头像 + 文字 + 按钮」。三端各自的骨架与内容已同构（Android `CardGridSkeleton` 头像块 56dp ↔ `NearbyUserCard` 头像 56dp；鸿蒙 `CardGridSkeleton` 头像块 `AVATAR_SIZE.MEDIUM` 48 ↔ `UserCard.ets` 头像 48），但「骨架头像块尺寸 == 真实卡头像尺寸」这条不变量此前无门禁锁定。
+- **修复**：Web `SkeletonFeed.svelte` 新增 `namecard` 变体（与 `UserCard` 同构：卡壳 `rounded-lg bg-surface-island p-4`；顶栏徽章条 `h-5 w-11`(20 高) + 距离条 `h-2.5 w-5`；头像 `size-14`(56) + 昵称条 `h-4 w-[55%]`(16 高) + 副标题条 `h-3 w-[35%]`(12 高)；底栏标签条 `h-5 w-7` + 关注胶囊 `h-7 w-14`(28 高)）；`nearby/people/+page.svelte` 改用 `variant="namecard"`（全站仅此一处用 portrait；附近群组 `card` 变体与 `GroupCard` 同构，不改）。`SkeletonFeed.test.ts` 新增 1 条 namecard 契约断言（共 4 条）。Android / 鸿蒙实现不改（已与各自卡片同构）。
+- **门禁**：前端新增第 35 条 `card-skeleton-geometry`（锁 namecard 变体几何 + 「附近的人」必须用 namecard、禁 portrait；红 1 → 0；探针把头像块改回 `size-12` 命中 1 处）；跨端 `checkCrossPlatformControlSurfaces()` C79 断言锁定三端「骨架头像块尺寸 == 真实卡头像尺寸」。
+- **卡片层面待收敛（只登记不改）**：Figma 附近的人卡（画板「附近的人 · /nearby/people」、卡 `1299:3188`、头像圆 `1299:3196`）为**竖排**：卡内距 12 / 头像 48×48 / 昵称 12px / 副标题 10px / 关注胶囊 70×32；Web `UserCard` 为**横向**（卡内距 16 / 头像 56 / 昵称 16 / 副标题 12 / 关注钮 ≈28）、Android 竖排（56 / 14 / 11 / 28）、鸿蒙竖排（48 / 12 / 10 / 28）。头像尺寸、字号档、关注钮高（28 vs 32）、Web 横排 vs 竖排属**卡片**层面的收敛项，需逐项对齐（涉及重排与视觉取舍），与本轮骨架同构修复分开推进。
+- **规范落位**：`docs/design-system.md` 新增 §20.17；`docs/ui-components.md` 规则表新增 `card-skeleton-geometry`；`.agents/skills/hotspot-frontend-style/SKILL.md` 骨架段新增「卡墙骨架必须与内容同构（C79）」；`docs/figma-change-log.md`。
+- **Figma 同步结论**：画布**无骨架屏组件** → 不改稿、不新增画布门禁（37 条基线不变）；Figma 仅作为「真实卡」的对照来源（卡 `1299:3188` / 头像 `1299:3196`），其与三端实现的差异登记为待收敛项。
+- **验证**：`bun run check` exit 0（35 条 / 413 文件）；定向 vitest `SkeletonFeed.test.ts` 4/4；`check-cross-platform-colors` exit 0；`check-component-consistency` 绿 + 探针 1 处；证据：合成示意 `c79-card-skeleton-before-after.png`（Web 合成非浏览器实拍；Figma 画布无改动）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

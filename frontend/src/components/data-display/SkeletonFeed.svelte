@@ -16,7 +16,7 @@
 		class: className = '',
 		cardClass = ''
 	}: {
-		variant?: 'feed' | 'card' | 'portrait';
+		variant?: 'feed' | 'card' | 'portrait' | 'namecard';
 		count?: number;
 		/** card 形态：移动端横排卡（图片左 40% + 信息右）。 */
 		horizontal?: boolean;
@@ -48,6 +48,29 @@
 				<div class="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4">
 					<div class="h-4 w-4/5 rounded-sm bg-surface-primary/75"></div>
 					<div class="h-3 w-1/3 rounded-sm bg-surface-primary/60"></div>
+				</div>
+			</article>
+		{:else if variant === 'namecard'}
+			<!-- 名片卡（UserCard 同构）：顶栏徽章 + 距离 → 头像 56 + 两行文字 → 底栏标签 + 关注胶囊 28 -->
+			<article
+				data-skeleton-card
+				class={cn('skeleton-block relative flex h-full w-full flex-col justify-between overflow-hidden rounded-lg bg-surface-island p-4', cardClass)}
+				aria-hidden="true"
+			>
+				<div class="flex items-center justify-between gap-2">
+					<div class="h-5 w-11 rounded-full bg-surface-primary/60"></div>
+					<div class="h-2.5 w-5 rounded-sm bg-surface-primary/55"></div>
+				</div>
+				<div class="flex items-center gap-3.5">
+					<div class="size-14 shrink-0 rounded-full bg-surface-primary/60"></div>
+					<div class="flex min-w-0 flex-1 flex-col gap-1.5">
+						<div class="h-4 w-[55%] rounded-sm bg-surface-primary/70"></div>
+						<div class="h-3 w-[35%] rounded-sm bg-surface-primary/55"></div>
+					</div>
+				</div>
+				<div class="flex items-center justify-between gap-2">
+					<div class="h-5 w-7 rounded-full bg-surface-primary/55"></div>
+					<div class="h-7 w-14 rounded-full bg-surface-primary/60"></div>
 				</div>
 			</article>
 		{:else if variant === 'card' && horizontal}

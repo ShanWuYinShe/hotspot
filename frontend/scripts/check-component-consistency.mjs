@@ -62,7 +62,8 @@ const RULES = {
 	'segmented-tab-geometry': '分段控制器 SegmentedTabs 几何（C74 防漂移）：TabBar segmented 容器 grid h-[34px] grid-flow-col auto-cols-fr gap-1（选项间距 4）+ h 34 胶囊轨道；✓ 图标 size-3.5（14×14）至少 14px；禁止间距回退 gap-0.5 与 ✓ 缩到 size-3',
 	'tab-count-badge-geometry': '筛选 tab 计数胶囊（C75 防漂移）：TabBar text 变体计数 span 为 h-4 / min-w-6 / px-2 / text-[10px] / leading-4 / font-normal（10px Regular 400）/ rounded-full / bg-accent-default / text-text-on-accent 居中；禁止回退 px-1.5（横 6）或缺 font-normal',
 	'action-icon-badge-anchor': '页头/导航图标按钮未读徽标（C76 防漂移）：ActionIconButton badge>0 时右上角悬挂 UnreadBadge（20 高/min20/横8/10px Semibold 600）并锚定 absolute -right-1 -top-1 z-1（外扩 4）；禁止改用 8px 纯色圆点或改锚点档',
-	'online-dot-scale': '在线状态点档位（C77 防漂移）：OnlineDot sizeMap 固定三档 sm 8 / md 10 / lg 12，会话页头用 sm、身份卡用 lg + 内缩 4（bottom-1 right-1）；禁止按头像尺寸自适应（如 avatarSize*0.28）'
+	'online-dot-scale': '在线状态点档位（C77 防漂移）：OnlineDot sizeMap 固定三档 sm 8 / md 10 / lg 12，会话页头用 sm、身份卡用 lg + 内缩 4（bottom-1 right-1）；禁止按头像尺寸自适应（如 avatarSize*0.28）',
+	'card-skeleton-geometry': '卡墙骨架与内容同构（C79 防漂移）：SkeletonFeed namecard 变体为 UserCard 同构（头像 size-14(56) / 昵称 h-4 w-[55%] / 副标题 h-3 w-[35%] / 关注胶囊 h-7(28) / 顶栏 h-5 徽章）；「附近的人」须用 variant=namecard，禁止用 portrait 整卡图片位'
 };
 
 function loadAllowlist() {
@@ -482,6 +483,22 @@ for (const abs of files) {
 			];
 			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('tab-count-badge-geometry', file, 1, msg);
 			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('tab-count-badge-geometry', file, lineOf(markup, markup.indexOf(needle)), msg);
+		}
+
+		// R34 卡墙骨架与内容同构：namecard 变体几何 + 页面调用点（C79 防漂移锁）
+		if (file === 'src/components/data-display/SkeletonFeed.svelte' && !isAllowed('card-skeleton-geometry', file)) {
+			const requiredInMarkup = [
+				['size-14 shrink-0 rounded-full', 'namecard 骨架头像块需 56（size-14），与 UserCard 头像 56 同构'],
+				['h-4 w-[55%]', 'namecard 骨架昵称条需 16 高（h-4）· 55% 宽'],
+				['h-3 w-[35%]', 'namecard 骨架副标题条需 12 高（h-3）· 35% 宽'],
+				['h-7 w-14', 'namecard 骨架关注胶囊需 28 高（h-7），与 UserCard 关注钮 28 同构'],
+				['h-5 w-11', 'namecard 骨架顶栏徽章条需 20 高（h-5）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('card-skeleton-geometry', file, 1, msg);
+		}
+		if (file === 'src/routes/(app)/nearby/people/+page.svelte' && !isAllowed('card-skeleton-geometry', file)) {
+			if (!markup.includes('variant="namecard"')) report('card-skeleton-geometry', file, 1, '「附近的人」骨架须用 namecard（与 UserCard 同构）');
+			if (markup.includes('variant="portrait"')) report('card-skeleton-geometry', file, lineOf(markup, markup.indexOf('variant="portrait"')), '「附近的人」骨架禁止用 portrait 整卡图片位（与内容不同构，加载完成跳变）');
 		}
 
 		// R33 在线状态点档位：固定三档 8/10/12，禁自适应（C77 防漂移锁）
