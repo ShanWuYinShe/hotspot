@@ -166,7 +166,8 @@ export struct TabsPillGroup {
     // ForEach key 不含 activeIndex（保位移动画），复用项只有自身状态依赖变化才会刷新，
     // 按值传参会让高亮冻结在首帧（实测设置页明暗三档切换高亮不动，须重进页面才更新）
     Column() {
-      Row({ space: this.isSegmented() ? DesignConstants.SPACING.XS : DesignConstants.SPACING.SM2 }) {
+      // C75：text 变体标签与计数胶囊间距 4（对齐 Figma 6 屏 gap 4 / Web gap-1 / Android spacedBy(XS)）
+      Row({ space: this.isSegmented() || this.isText() ? DesignConstants.SPACING.XS : DesignConstants.SPACING.SM2 }) {
         if (tab.icon) {
           LucideIcon({
             icon: tab.icon,
@@ -191,12 +192,18 @@ export struct TabsPillGroup {
 
         if (tab.count !== undefined && tab.count > 0) {
           if (this.isText()) {
+            // C75：筛选 tab 计数胶囊对齐 Figma 6 个 BadgeBg（24×16 / 胶囊 / accent 实底 / 10fp Regular 400 行高 16 / 横 8 居中）
             Text(`${tab.count}`)
               .fontSize(DesignConstants.FONT.SIZE.XS2)
+              .lineHeight(16)
+              .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)
               .fontColor(this.getPalette().accentText)
               .backgroundColor(this.getPalette().accentBackground)
               .borderRadius(DesignConstants.RADIUS.FULL)
-              .padding({ left: 5, right: 5, top: 1, bottom: 1 })
+              .height(16)
+              .constraintSize({ minWidth: 24 })
+              .padding({ left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM })
+              .textAlign(TextAlign.Center)
           } else {
             Text(`${tab.count}`)
               .fontSize(DesignConstants.FONT.SIZE.XS2)

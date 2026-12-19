@@ -85,3 +85,15 @@ describe('TabBar 横向滚动渐隐提示', () => {
 		expect(el.className).not.toContain('scroll-fade-left');
 	});
 });
+
+// C75：通知中心筛选 tab（text 变体）计数胶囊对齐 Figma 6 个 BadgeBg 与端上。
+describe('TabBar 筛选 tab 计数胶囊', () => {
+	it('text 变体计数胶囊为 24×16 / 横 8 / 10px Regular 400，且与标签间距 4', () => {
+		render(TabBar, { props: { items, value: 'moments', onChange: () => {}, variant: 'text' } });
+		const count = screen.getByText('3');
+		expect(count.className).toContain(
+			'inline-flex h-4 min-w-6 items-center justify-center rounded-full bg-accent-default px-2 text-[10px] leading-4 font-normal text-text-on-accent'
+		);
+		expect(count.closest('button')?.className).toContain('gap-1');
+	});
+});
