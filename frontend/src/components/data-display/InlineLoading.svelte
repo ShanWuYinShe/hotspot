@@ -5,8 +5,10 @@
 	// 保留在内层），裸用（网格/独立内容区）不包裹。
 	// inline 分页行内档（C66）：横向 16px 环 + 11px/≈14.7 次要文案 + gap 8 + 上下留白 16
 	// （总高 48），对齐 Android States.kt InlineLoading 与鸿蒙 EmptyState.ets LoadingMoreIndicator；
-	// 仅用于分页「加载更多… / 加载更早消息…」；页面级默认（28 环 + 12 文案 + py-20）与
-	// compact 弹层档（20 环 + 11 文案 + py-6）保留不变。
+	// 仅用于分页「加载更多… / 加载更早消息…」。
+	// 默认页面级档（C67）：24px 环 + 11px 文案 + gap 12（gap-3）+ py-20，对齐 Android
+	// LoadingState / 鸿蒙 SystemLoadingView 的 24 环 + 11 文 + gap 12（Web 保留页面级呼吸 py-20）；
+	// compact 弹层档（20 环 + 11 文案 + py-6）保留不变。三档文案统一 11px text-xs text-text-secondary。
 	import { cn } from '@/lib/utils';
 	import { isInListContext } from '@/components/list/context';
 	let {
@@ -44,7 +46,7 @@
 		role="status"
 		aria-label={label}
 	>
-		<div class={inline ? 'spinner size-4' : compact ? 'spinner size-5' : 'spinner size-7'}></div>
-		<p class={inline || compact ? 'text-text-secondary text-xs' : 'text-text-secondary text-sm'}>{label}</p>
+		<div class={inline ? 'spinner size-4' : compact ? 'spinner size-5' : 'spinner size-6'}></div>
+		<p class="text-text-secondary text-xs">{label}</p>
 	</div>
 {/snippet}

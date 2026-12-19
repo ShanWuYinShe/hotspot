@@ -51,7 +51,8 @@ const RULES = {
 	'empty-state-spacing': 'EmptyState 非 bare 纵向节奏：砖→标题 12 / 标题→描述 4 / 描述→extra 12 / 底部 action 16；bare 保留 gap-3',
 	'load-error-state': 'LoadError 必须独立对齐 ErrorState（64px 危险软底砖 + 32px 警示图标 + 标题/描述/重试），禁止回退 EmptyState bare',
 	'list-end-spacing': 'ListEnd 收尾提示：11px text-xs + text-secondary 居中，上下留白 16（py-4），禁止旧 py-6（上下 24）',
-	'inline-loading-pagination': '分页行内加载 InlineLoading inline 变体：横向 16 环 + 11 文案 + gap 8 + 上下 16（总高 48）；「加载更多…」「加载更早消息…」调用必须带 inline 且无 py-* 覆盖'
+	'inline-loading-pagination': '分页行内加载 InlineLoading inline 变体：横向 16 环 + 11 文案 + gap 8 + 上下 16（总高 48）；「加载更多…」「加载更早消息…」调用必须带 inline 且无 py-* 覆盖',
+	'inline-loading-page': '页面级加载默认档 InlineLoading：24 环（spinner size-6）+ 11 文案（text-xs）+ gap 12（gap-3）+ py-20（Web 平台呼吸约定）；禁止旧 28 环 size-7 / 12 文案 text-sm'
 };
 
 function loadAllowlist() {
@@ -442,7 +443,6 @@ for (const abs of files) {
 					['flex-col gap-3 py-20', '页面级默认档需保留 flex-col gap-3 py-20'],
 					['spinner size-4', 'inline 需 16px 旋转环（spinner size-4）'],
 					['spinner size-5', 'compact 需保留 20px 旋转环（spinner size-5）'],
-					['spinner size-7', '默认需保留 28px 旋转环（spinner size-7）'],
 					['role="status"', '需保留 role=status 播报语义'],
 					['aria-label={label}', '需保留 aria-label={label}']
 				];
@@ -466,6 +466,24 @@ for (const abs of files) {
 						report('inline-loading-pagination', file, line, '分页 InlineLoading 不得用 py-* 覆盖上下 16 留白');
 					}
 				}
+			}
+		}
+
+		// R23 页面级加载默认档 InlineLoading：24 环（size-6）+ 11 文案（text-xs）+ gap 12（gap-3）+ py-20（Web 平台约定），禁止旧 28 环 / 12 文案（C67）
+		if (file === 'src/components/data-display/InlineLoading.svelte' && !isAllowed('inline-loading-page', file)) {
+			const requiredInMarkup = [
+				['flex-col gap-3 py-20', '默认档需保留 flex-col gap-3 py-20（Web 页面级呼吸约定）'],
+				['spinner size-6', '默认档需 24px 旋转环（spinner size-6，对齐 Android LoadingState / 鸿蒙 SystemLoadingView）'],
+				['text-text-secondary text-xs', '所有档位文案统一 11px text-xs text-text-secondary']
+			];
+			for (const [needle, msg] of requiredInMarkup) {
+				if (!markup.includes(needle)) report('inline-loading-page', file, 1, msg);
+			}
+			if (/\bspinner size-7\b/.test(markup)) {
+				report('inline-loading-page', file, lineOf(markup, markup.indexOf('spinner size-7')), '禁止保留旧 28px 旋转环（spinner size-7），对齐 24px');
+			}
+			if (/\btext-sm\b/.test(markup)) {
+				report('inline-loading-page', file, lineOf(markup, markup.indexOf('text-sm')), '禁止保留旧 12px 文案（text-sm），统一 11px text-xs');
 			}
 		}
 
