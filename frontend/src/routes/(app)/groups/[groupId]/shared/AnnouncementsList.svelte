@@ -50,7 +50,7 @@
 			class="mt-3"
 		>
 			{#snippet icon()}
-				<Megaphone class="size-7" strokeWidth={1.5} />
+				<Megaphone class="size-6 text-text-secondary opacity-50" strokeWidth={1.5} />
 			{/snippet}
 		</EmptyState>
 	{:else}

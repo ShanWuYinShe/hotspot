@@ -25,7 +25,7 @@
 {#if invites.length === 0}
 	<EmptyState bare title="暂无待处理的邀请" description="你发出的邀请会出现在这里，可随时撤销。" class="mt-6">
 		{#snippet icon()}
-			<Send class="size-7" strokeWidth={1.5} />
+			<Send class="size-6 text-text-secondary opacity-50" strokeWidth={1.5} />
 		{/snippet}
 	</EmptyState>
 {:else}

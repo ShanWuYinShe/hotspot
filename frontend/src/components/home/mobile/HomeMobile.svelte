@@ -161,7 +161,7 @@
 				spotlight
 			>
 				{#snippet icon()}
-					<Sparkles class="size-6 opacity-subtle text-text-secondary" strokeWidth={1.5} />
+					<Sparkles class="size-6 text-text-secondary opacity-50" strokeWidth={1.5} />
 				{/snippet}
 			</EmptyState>
 

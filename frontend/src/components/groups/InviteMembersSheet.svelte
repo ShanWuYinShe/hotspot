@@ -143,7 +143,7 @@
 					class="py-6"
 				>
 					{#snippet icon()}
-						<Search size={22} class="text-text-secondary" strokeWidth={1.5} />
+						<Search class="size-6 text-text-secondary opacity-50" strokeWidth={1.5} />
 					{/snippet}
 				</EmptyState>
 			{:else}
