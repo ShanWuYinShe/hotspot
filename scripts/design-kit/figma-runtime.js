@@ -3491,6 +3491,29 @@ async function buildComponents(page, startY) {
   } catch (e) {}
   await addText(empty, { x: 24, y: 108, w: 192, h: 21, text: '暂无内容', size: 14, weight: 600, align: 'center', color: 'text-primary', lineHeight: 21 });
   await addText(empty, { x: 24, y: 133, w: 192, h: 17, text: '换个筛选条件试试', size: 12, weight: 400, align: 'center', color: 'text-secondary', lineHeight: 17 });
+  // C64：Error State 240×226（左 24 / 右 24 / 上 32 / 下 32）：64 r20 status-danger-bg 砖 + 32 警示线框（text-status-danger-on-soft 1.5 ROUND）+ 12/17 标题 + 12/17 描述 + 130×32 次按钮
+  var errorState = await makeComponent(page, 'Error State', 240, 226, 280, y);
+  var errorTile = figma.createFrame(); errorState.appendChild(errorTile);
+  errorTile.name = 'ErrorTile'; errorTile.x = 88; errorTile.y = 32; errorTile.resize(64, 64);
+  errorTile.cornerRadius = 20; errorTile.clipsContent = false;
+  errorTile.fills = [solidPaint('status-danger-bg', 1)]; errorTile.strokes = [];
+  try {
+    var errorIcon = figma.createNodeFromSvg('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>');
+    errorTile.appendChild(errorIcon);
+    errorIcon.name = 'ErrorIcon'; errorIcon.x = 16; errorIcon.y = 16; errorIcon.resize(32, 32); errorIcon.fills = [];
+    var errorVecs = errorIcon.children || [];
+    for (var evi = 0; evi < errorVecs.length; evi++) {
+      if (errorVecs[evi].type !== 'VECTOR') continue;
+      errorVecs[evi].strokes = [solidPaint('text-status-danger-on-soft', 1)];
+      errorVecs[evi].strokeWeight = 1.5;
+      errorVecs[evi].strokeCap = 'ROUND';
+      errorVecs[evi].strokeJoin = 'ROUND';
+    }
+  } catch (e) {}
+  await addText(errorState, { x: 24, y: 108, w: 192, h: 17, text: '加载失败', size: 12, weight: 500, align: 'center', color: 'text-primary', lineHeight: 17 });
+  await addText(errorState, { x: 24, y: 129, w: 192, h: 17, text: '请检查网络后重试', size: 12, weight: 400, align: 'center', color: 'text-secondary', lineHeight: 17 });
+  simpleRect(errorState, 55, 162, 130, 32, 'surface-primary', 999, 'border-default');
+  await addText(errorState, { x: 55, y: 171, w: 130, h: 14, text: '重试', size: 12, weight: 500, align: 'center', color: 'text-primary', lineHeight: 14 });
 }
 
 // ---------- 入口 ----------

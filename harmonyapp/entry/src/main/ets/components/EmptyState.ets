@@ -178,7 +178,7 @@ export struct ErrorState {
           LucideIcon({
             icon: AppIcon.WARNING,
             iconSize: DesignConstants.COMPONENT.ICON_SIZE_LG,
-            color: this.getPalette().error
+            color: this.getPalette().textStatusDangerOnSoft
           })
         }
         .width(DesignConstants.COMPONENT.EMPTY_ICON_SIZE)

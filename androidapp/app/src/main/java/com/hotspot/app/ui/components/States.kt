@@ -209,7 +209,7 @@ fun ErrorState(
                 imageVector = Icons.Filled.Warning,
                 contentDescription = null,
                 modifier = Modifier.size(Dimens.iconLg),
-                tint = colors.danger,
+                tint = colors.textDangerOnSoft,
             )
         }
         Spacer(Modifier.height(Spacing.md))

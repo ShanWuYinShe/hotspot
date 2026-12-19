@@ -48,7 +48,8 @@ const RULES = {
 	'page-title-size': '页头标题走默认档 xl(20px，三端统一)；页面级禁止再传 titleSize="2xl"(24px)',
 	'empty-state-icon-size': 'EmptyState 自定义图标：非 bare 32px（size-8）/ bare 24px（size-6），与默认 Inbox/鸿蒙 ICON_SIZE_MD=24 对齐',
 	'empty-state-icon-tone': 'EmptyState bare 自定义图标必须 text-text-secondary + opacity-50（对齐鸿蒙 textSecondary / OPACITY.MUTED=0.5）',
-	'empty-state-spacing': 'EmptyState 非 bare 纵向节奏：砖→标题 12 / 标题→描述 4 / 描述→extra 12 / 底部 action 16；bare 保留 gap-3'
+	'empty-state-spacing': 'EmptyState 非 bare 纵向节奏：砖→标题 12 / 标题→描述 4 / 描述→extra 12 / 底部 action 16；bare 保留 gap-3',
+	'load-error-state': 'LoadError 必须独立对齐 ErrorState（64px 危险软底砖 + 32px 警示图标 + 标题/描述/重试），禁止回退 EmptyState bare'
 };
 
 function loadAllowlist() {
@@ -422,6 +423,36 @@ for (const abs of files) {
 						);
 					}
 				}
+			}
+		}
+
+		// R20 LoadError 独立对齐 ErrorState：64px r20 危险软底砖 bg-danger-bg + 32px TriangleAlert text-text-status-danger-on-soft（淡底 on-soft 档）+ 标题/描述/重试，禁止回退 EmptyState bare（C64）
+		if (file === 'src/components/data-display/LoadError.svelte' && !isAllowed('load-error-state', file)) {
+			const requiredInSource = [
+				["import { TriangleAlert } from '@lucide/svelte'", '需引入 TriangleAlert 警示图标'],
+				['onRetry', '需保留 onRetry 回调']
+			];
+			const requiredInMarkup = [
+				['size-16', '需 64px 危险软底砖（size-16）'],
+				['rounded-lg', '需 20px 圆角（rounded-lg）'],
+				['bg-danger-bg', '需危险色软底 token bg-danger-bg'],
+				['text-text-status-danger-on-soft', '需危险色图标 on-soft 档 text-text-status-danger-on-soft（淡底对比度门禁）'],
+				['size-8', '需 32px 警示图标（size-8）'],
+				['mt-3 text-sm font-medium text-text-primary', '标题需 mt-3（砖→标题 12）'],
+				['mt-1 max-w-xs text-center text-sm leading-relaxed text-text-secondary', '描述需 mt-1（标题→描述 4）'],
+				['mt-4 hit-slop', '重试按钮需 mt-4 hit-slop（动作 16）'],
+				['加载失败', '需固定标题「加载失败」'],
+				['重试', '需重试按钮文案']
+			];
+			for (const [needle, msg] of requiredInSource) {
+				if (!text.includes(needle)) report('load-error-state', file, 1, msg);
+			}
+			for (const [needle, msg] of requiredInMarkup) {
+				// 标记层检查（屏蔽注释/script）：注释里提到类名不能替代实现，回退旧类必须命中
+				if (!markup.includes(needle)) report('load-error-state', file, 1, msg);
+			}
+			if (/\bEmptyState\b/.test(markup)) {
+				report('load-error-state', file, lineOf(markup, Math.max(0, markup.indexOf('EmptyState'))), 'LoadError 不得回退 EmptyState bare（失败态独立 ErrorState 形态）');
 			}
 		}
 
