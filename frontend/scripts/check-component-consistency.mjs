@@ -58,7 +58,8 @@ const RULES = {
 	'toggle-thumb-geometry': 'Toggle 滑块内距对齐鸿蒙 SystemToggle：50×28 轨道 + 22 滑块 + 边距 3 对称（on 左 25 / off 左 3；compact 48×28 → 23 / 3），禁止旧 on 23 / off 2（0.125rem）',
 	'badge-status-geometry': 'Badge 尺寸档/状态药丸（C71 防漂移）：sm 20/10/8、md 24/11/10、status 20/11/10（胶囊 + 11 Medium + leading-none 水平垂直居中）、author 28×16；禁止 status 回退 10 字号 / 横 8',
 	'skeleton-list-geometry': '列表骨架 SkeletonList 几何同源（C72）：文本列条间距 8（gap-2）、主条 14·55%、次条 11·35%、条圆角 12（rounded-sm）、前导圆 36/40/44/48（默认 40）；禁止条间距回退 4（gap-1）',
-	'unread-badge-geometry': '未读数字徽章 UnreadBadge（C73 防漂移）：h-5 / min-w-5 / px-2 / text-xxs（10）/ font-semibold（600）/ rounded-full / leading-none / tabular-nums，max=99 截断；禁止回退 font-medium / min-w-4 / px-1.5'
+	'unread-badge-geometry': '未读数字徽章 UnreadBadge（C73 防漂移）：h-5 / min-w-5 / px-2 / text-xxs（10）/ font-semibold（600）/ rounded-full / leading-none / tabular-nums，max=99 截断；禁止回退 font-medium / min-w-4 / px-1.5',
+	'segmented-tab-geometry': '分段控制器 SegmentedTabs 几何（C74 防漂移）：TabBar segmented 容器 grid h-[34px] grid-flow-col auto-cols-fr gap-1（选项间距 4）+ h 34 胶囊轨道；✓ 图标 size-3.5（14×14）至少 14px；禁止间距回退 gap-0.5 与 ✓ 缩到 size-3'
 };
 
 function loadAllowlist() {
@@ -452,6 +453,20 @@ for (const abs of files) {
 			for (const [needle, msg] of forbiddenInSource) {
 				if (text.includes(needle)) report('button-size-geometry', file, lineOf(text, text.indexOf(needle)), msg);
 			}
+		}
+
+		// R30 分段控制器 SegmentedTabs：轨道选项间距 4（gap-1）/ ✓ 14×14（size-3.5）/ 轨道 34（C74 防漂移锁）
+		if (file === 'src/components/navigation/TabBar.svelte' && !isAllowed('segmented-tab-geometry', file)) {
+			const requiredInMarkup = [
+				['grid h-[34px] grid-flow-col auto-cols-fr gap-1 rounded-full bg-surface-subtle ring-1 ring-border-default/70', 'segmented 轨道需 h 34 + 选项间距 4（gap-1，对齐 Figma 7 屏 / Android / 鸿蒙）'],
+				['absolute right-3 top-1/2 size-3.5 -translate-y-1/2', 'segmented ✓ 图标需 size-3.5（14×14，对齐 Figma 14×14 / Android Dimens.icon2xs / 鸿蒙 ICON_SIZE_2XS）']
+			];
+			const forbiddenInMarkup = [
+				['grid-flow-col auto-cols-fr gap-0.5', '禁止 segmented 选项间距回退 2（gap-0.5），保持 gap-1 4'],
+				['top-1/2 size-3 -translate-y-1/2', '禁止 segmented ✓ 缩到 12（size-3），保持 14（size-3.5）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('segmented-tab-geometry', file, 1, msg);
+			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('segmented-tab-geometry', file, lineOf(markup, markup.indexOf(needle)), msg);
 		}
 
 		// R29 未读数字徽章 UnreadBadge：20 高 / min 20 / 横 8 / 10px Semibold 600 / 胶囊 / leading-none / tabular-nums（C73 防漂移锁）

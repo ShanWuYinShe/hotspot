@@ -166,7 +166,7 @@ export struct TabsPillGroup {
     // ForEach key 不含 activeIndex（保位移动画），复用项只有自身状态依赖变化才会刷新，
     // 按值传参会让高亮冻结在首帧（实测设置页明暗三档切换高亮不动，须重进页面才更新）
     Column() {
-      Row({ space: DesignConstants.SPACING.SM2 }) {
+      Row({ space: this.isSegmented() ? DesignConstants.SPACING.XS : DesignConstants.SPACING.SM2 }) {
         if (tab.icon) {
           LucideIcon({
             icon: tab.icon,
@@ -295,7 +295,8 @@ export struct TabsPillGroup {
     //   纵向外扩到 44。否则外壳高 44 会把页面里所有 `padding: 12/8` 的间距顶出 7vp，
     //   实测附近页「排序行→分隔线」比前端多出约 14vp，页头整体偏高。
     // Flex 无 space，换行模式用外边距补胶囊间距
-    .margin(this.wrap ? { right: this.gap, bottom: this.gap } : {})
+    // C74：segmented 选项间距 4（对齐 Web TabBar gap-1 / Android spacedBy(4dp) / Figma 7 屏 gap 4）；pills/换行保持既有 gap
+    .margin(this.wrap ? { right: this.gap, bottom: this.gap } : (this.isSegmented() && index < this.tabs.length - 1 ? { right: DesignConstants.SPACING.XS } : {}))
     .constraintSize({ minHeight: this.freeWidth || this.isSegmented() ? undefined : DesignConstants.LAYOUT.MIN_HIT_TARGET })
     .responseRegion(this.freeWidth || this.isSegmented() ? {
       x: 0,

@@ -1079,6 +1079,14 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - 鸿蒙 `SystemBadge.ets`（Dock / 侧栏 / 桌面导航）由 `Text`（10fp **Medium 500** / 横 `SM2` 6 / 上下 1 ≈ 12 高）改为 `Row`（`Text` 10fp Semibold 600 / lineHeight 10 / `minFontScale 0.8`；`Row` `minWidth`/`height` 20 `LAYOUT.UNREAD_BADGE_SIZE` / 横 `SPACING.SM` 8 / `RADIUS.FULL` / `justifyContent/alignItems Center` / accentBackground 底 + accentText 字）；`MessagePage.ets` 会话行未读徽章字号 **11 → 10**（`FONT.SIZE.XS` → `XS2`，lineHeight 同步 10），其余（20 高 / min 20 / 横 8 / Semibold 600）已一致；`dotOnly` 8×8 纯红点分支保留。
 - **范围**：只锁未读数字徽章几何/字号/字重（20 高 / min-w 20 / 横 8 / 10px Semibold 600 / 胶囊 / 居中 / tabular-nums / 99+ 截断）；Figma 屏内固定宽 23.5（左右内距 8.3–9.3）vs Web 内容自适应 `min-w 20 + px-2`（"1" ≈21 / "6" ≈23）登记为写法差异；不改 Figma 通知中心筛选 tab 16 高计数胶囊（24×16，属 TabBar 计数 chip 非 UnreadBadge）与 24 个空文本纯点（16/18 圆点，dot 语义）；不改 Android 页头通知红点（8dp dot）/ 鸿蒙 `dotOnly` 纯红点；不改 `Badge` 尺寸档（C59/C71）。Android 由跨端 `checkCrossPlatformControlSurfaces()` C73 断言锁定（红 13 → 0）；Web 由第 30 条规则 `unread-badge-geometry` 防漂移锁（探针 4）；Figma 由第 34 条门禁 `unread-badge-geometry` 锁定（79 个，红 79 → 0）。
 
+### 20.12 分段控制器 SegmentedTabs 几何口径（C74，首次显式登记跨端选项间距与 ✓ 几何）
+
+- **轨道 34 高 / 选中块填满轨道高 / 选项间距 4 / ✓ 14×14 居中于轨道 / 文字与 ✓ 间距 4**（n 等分选中块宽 = (轨道宽 − 4×(n−1)) / n）：canonical = Figma 01 规范页 `Tabs/Pills`（300×34、97.33×34 选中块 gap 4、✓ 14×14 与文字间距 4）+ 117 屏 7 处 segmented（首页信息流 ×4 移动/桌面/水墨 220/384 轨、设置 ×3 310/320 轨，全部 gap 4、✓ 14×14、文字→✓ gap 4）+ Web `TabBar.svelte` segmented（`grid h-[34px] grid-flow-col auto-cols-fr gap-1` 4px、✓ `size-3.5` 14px 绝对定位 `right-3`——绝对定位布局为 C58 登记平台差异）。
+- Android `Tabs.kt` `SegmentedTabs`：`Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs))` 选项间距 0 → 4；`Check` 图标 `Modifier.size(12.dp)` → `Modifier.size(Dimens.icon2xs)`（14）；`Spacer(Spacing.xs)` 4 已一致。
+- 鸿蒙 `TabsPillGroup.ets`：segmented 非末项 Column `.margin({ right: SPACING.XS })`（0 → 4）；Tab 内 `Row({ space })` segmented 用 `SPACING.XS` 4（原 `SM2` 6；pills/换行保持 6）；✓ `ICON_SIZE_2XS` 14 已一致。
+- **不变**：文案字号不统一锁定 —— Web `TabBar` `size="sm"` 11 / `size="md"` 12、Figma 移动 11 / 平板·桌面·设置 12、Android/Harmony 恒 12，登记为既有平台/断点差异；Web ✓ `absolute right-3` vs 端上/Figma 行内 gap 4（C58 登记）；不改 `pills` / `underline` / `text` 变体间距与 ✓ 显示规则；不改轨道配色/字重（C58）。
+- **范围**：只锁 segmented 选项间距 4、✓ 14×14、文字与 ✓ 间距 4（Figma 规范组件 + 7 屏）；Android/Harmony 由跨端 `checkCrossPlatformControlSurfaces()` C74 断言锁定（红 7 → 0）；Web 由第 31 条规则 `segmented-tab-geometry` 防漂移锁（探针 4）；Figma 由第 27 条画布门禁 `segmented-selection`（C58 扩展）锁定（选中块宽容差 1.5→0.8、✓ 框 14、文字→✓ gap 4；探针 TRACK_GAP 6 / CHECK_GAP 8 → 8 违规 / 9 条）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

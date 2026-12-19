@@ -940,6 +940,19 @@ function checkCrossPlatformControlSurfaces() {
 	const harmonyMessage = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/messages/pages/MessagePage.ets'), 'utf8');
 	mustInclude('鸿蒙 MessagePage 未读徽章 10 字号', harmonyMessage, '.fontSize(DesignConstants.FONT.SIZE.XS2) // 10 对齐前端 text-xxs');
 	mustExclude('鸿蒙 MessagePage', harmonyMessage, '.fontSize(DesignConstants.FONT.SIZE.XS) // 11 对齐前端 text-xs');
+	// C74：分段控制器 SegmentedTabs 轨道选项间距 4 + ✓ 14×14 + 文字与 ✓ 间距 4 四端对齐
+	const webTabBar = readFileSync(join(repoRoot, 'frontend/src/components/navigation/TabBar.svelte'), 'utf8');
+	mustInclude('Web TabBar segmented 轨道间距 4', webTabBar, 'grid h-[34px] grid-flow-col auto-cols-fr gap-1 rounded-full bg-surface-subtle ring-1 ring-border-default/70');
+	mustInclude('Web TabBar segmented ✓ 14×14', webTabBar, 'absolute right-3 top-1/2 size-3.5 -translate-y-1/2');
+	const androidTabs = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Tabs.kt'), 'utf8');
+	mustInclude('Android SegmentedTabs 选项间距 4', androidTabs, 'horizontalArrangement = Arrangement.spacedBy(Spacing.xs)');
+	mustInclude('Android SegmentedTabs ✓ 14', androidTabs, 'Modifier.size(Dimens.icon2xs)');
+	mustExclude('Android SegmentedTabs', androidTabs, 'Modifier.size(12.dp)');
+	const harmonyTabs = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/TabsPillGroup.ets'), 'utf8');
+	mustInclude('鸿蒙 segmented 选项间距 4', harmonyTabs, 'this.isSegmented() && index < this.tabs.length - 1');
+	mustInclude('鸿蒙 segmented 选项间距右距 4', harmonyTabs, '{ right: DesignConstants.SPACING.XS }');
+	mustInclude('鸿蒙 segmented 文字与 ✓ 间距 4', harmonyTabs, 'Row({ space: this.isSegmented() ? DesignConstants.SPACING.XS : DesignConstants.SPACING.SM2 })');
+	mustExclude('鸿蒙 TabsPillGroup', harmonyTabs, 'Row({ space: DesignConstants.SPACING.SM2 })');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
@@ -954,5 +967,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ 分段控制器几何（轨道选项间距 4 / ✓ 14 / 文字与 ✓ 间距 4：Web TabBar ↔ Android SegmentedTabs ↔ 鸿蒙 TabsPillGroup）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

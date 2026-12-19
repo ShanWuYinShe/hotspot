@@ -59,6 +59,8 @@ fun SegmentedTabs(
             .height(Dimens.tabBar)
             // 轨道不加 clip：clip 会连带裁掉溢出轨道的触控热区；轨道形状由 background(shape) 绘制
             .background(colors.subtle, trackShape),
+        // C74：选项间距 4（对齐 Web TabBar gap-1 / 鸿蒙 SPACING.XS / Figma 7 屏 gap 4）
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         options.forEachIndexed { index, label ->
@@ -99,7 +101,8 @@ fun SegmentedTabs(
                             Icon(
                                 imageVector = Icons.Filled.Check,
                                 contentDescription = null,
-                                modifier = Modifier.size(12.dp),
+                                // C74：✓ 14×14（对齐 Web size-3.5 / 鸿蒙 ICON_SIZE_2XS / Figma 14×14）
+                                modifier = Modifier.size(Dimens.icon2xs),
                                 tint = colors.textOnAccent,
                             )
                         }
