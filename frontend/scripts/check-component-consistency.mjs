@@ -54,7 +54,8 @@ const RULES = {
 	'inline-loading-pagination': '分页行内加载 InlineLoading inline 变体：横向 16 环 + 11 文案 + gap 8 + 上下 16（总高 48）；「加载更多…」「加载更早消息…」调用必须带 inline 且无 py-* 覆盖',
 	'inline-loading-page': '页面级加载默认档 InlineLoading：24 环（spinner size-6）+ 11 文案（text-xs）+ gap 12（gap-3）+ py-20（Web 平台呼吸约定）；禁止旧 28 环 size-7 / 12 文案 text-sm',
 	'button-size-geometry': 'Button 尺寸档对齐端上 SystemButton：SM 32/12、MD 42/14、LG 48/14（h-8/h-10.5/h-12 + text-sm/text-md），禁止旧 md h-10/lg h-11 与 12 字号',
-	'input-field-geometry': 'Input 族内距/字号对齐端上 SystemInput：表单 43 高 14 字号横 12（Input/Select 默认 px-3 py-2.5）、Textarea 内距 12/6（px-3 py-1.5）、SearchInput 胶囊横 14（px-3.5 py-2）；禁止旧 px-4 py-2.5 / px-3.5 py-3'
+	'input-field-geometry': 'Input 族内距/字号对齐端上 SystemInput：表单 43 高 14 字号横 12（Input/Select 默认 px-3 py-2.5）、Textarea 内距 12/6（px-3 py-1.5）、SearchInput 胶囊横 14（px-3.5 py-2）；禁止旧 px-4 py-2.5 / px-3.5 py-3',
+	'toggle-thumb-geometry': 'Toggle 滑块内距对齐鸿蒙 SystemToggle：50×28 轨道 + 22 滑块 + 边距 3 对称（on 左 25 / off 左 3；compact 48×28 → 23 / 3），禁止旧 on 23 / off 2（0.125rem）'
 };
 
 function loadAllowlist() {
@@ -447,6 +448,22 @@ for (const abs of files) {
 			}
 			for (const [needle, msg] of forbiddenInSource) {
 				if (text.includes(needle)) report('button-size-geometry', file, lineOf(text, text.indexOf(needle)), msg);
+			}
+		}
+
+		// R26 Toggle 滑块内距对齐鸿蒙 SystemToggle：轨道 50×28（compact 48×28）+ 滑块 22 + 边距 3 对称（C70）
+		if (file === 'src/components/forms/Toggle.svelte' && !isAllowed('toggle-thumb-geometry', file)) {
+			if (!text.includes('const thumbOffset = $derived(compact ? 23 : 25);')) {
+				report('toggle-thumb-geometry', file, 1, '滑块 on 态左距需 width - 22 - 3（normal 50→25 / compact 48→23，右侧留 3 对称）');
+			}
+			if (!text.includes('left:{on ? thumbOffset / 16 : 0.1875}rem')) {
+				report('toggle-thumb-geometry', file, 1, 'off 态左距需 3px（0.1875rem，与上下 3px 对称）');
+			}
+			if (text.includes('0.125}rem')) {
+				report('toggle-thumb-geometry', file, lineOf(text, text.indexOf('0.125}rem')), '禁止旧 off 左距 0.125rem（2px），对齐 3px');
+			}
+			if (text.includes('compact ? 22 : 23')) {
+				report('toggle-thumb-geometry', file, lineOf(text, text.indexOf('compact ? 22 : 23')), '禁止旧紧凑档 22 / 标准档 23（on 右距 5/4 不对称）');
 			}
 		}
 

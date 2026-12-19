@@ -105,6 +105,7 @@ utilities.css 的全局规则会给**无 `bg-*` 且无 `hover:*` 类**的 `<butt
 |---|---|---|
 | 页面级返回键 | 42px + `hit-slop`（`ActionIconButton` 承载；标准页隐藏、详情页显示） | 两端一致：鸿蒙 `DesignConstants.LAYOUT.BACK_BUTTON_SIZE = 42` |
 | 分区标题 | 14px semibold（`text-md` 档）；`eyebrow` 仅限微型分组标（11px uppercase + tracking） | 14px = 既有 `text-md` ↔ 鸿蒙 `FONT.SIZE.MD=14` |
+| 开关 Toggle | 50×28 轨道 + 22 滑块 + 边距 3px 对称（on 左 25 / off 左 3；`compact` 48×28 → on 23 / off 3） | 鸿蒙 `SystemToggle` 同值（50/28/22/3）；Android 用 M3 `Switch`（几何平台差异）；Figma 117 屏 20 开关已对齐（C70）；由 `toggle-thumb-geometry` 锁定 |
 | bare 空态源图标 | 24px（Web `class="size-6 text-text-secondary opacity-50"`）；非 bare 圆形容器默认 64（`NeedsAuth` 64 容器为登记例外） | 图标规格两端一致：鸿蒙 `EmptyState` 用 `ICON_SIZE_MD=24` + `textSecondary` + `OPACITY.MUTED=0.5` / `EMPTY_ICON_SIZE=64`；Web 由 `empty-state-icon-size` + `empty-state-icon-tone` 锁定（仅图标规格，标题/间距各端实现不同） |
 | 横屏壳一级导航 | 固定 5 slot：首页 / 附近 / 发布(FAB) / 消息 / 我的 | Web 壳契约（鸿蒙端布局独立，不套用） |
 | admin 表格移动端列裁剪 | 低优先级列 `max-sm:hidden`（600px = platform 移动/平板阈值），只留主体/关键状态/操作三类列；共享常量 `admin/shared/table.ts` 的 `TH_SECONDARY`/`TD_SECONDARY` | Web admin 专属模式（鸿蒙 admin 为卡片页） |

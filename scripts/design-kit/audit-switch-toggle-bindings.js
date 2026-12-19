@@ -9,7 +9,9 @@
 //   - 117 屏内扁平化开关（50×28 轨道 + 22×22 滑块）：on 轨道 accent-default、
 //     off 轨道 surface-toggle-off、滑块统一 surface-toggle-thumb，且滑块水平位置与状态一致；
 //   - 01 规范页动效示意 Toggle（52×32 轨道 + 24×24 滑块）同口径；
-//   - 识别为「胶囊轨道（w44–60/h26–36/圆角≥半高）+ 轨道内圆形滑块（w18–28）」。
+//   - 识别为「胶囊轨道（w44–60/h26–36/圆角≥半高）+ 轨道内圆形滑块（w18–28）」；
+//   - C70 扩展：滑块内距对称 —— 上下内距与 on 右内距 / off 左内距均 = (轨道高 − 滑块高) / 2
+//     （117 屏 50×28/22 → 3；01 规范页 52×32/24 → 4），禁止 on 右距 5 / off 左距 2。
 //
 // 实测基线（2026-12-19）：C57 修复前 22 个开关中 22 个违规（23 条原因：20 屏内滑块 +
 // 规范页 2 滑块 + 1 轨道填 surface-subtle）→ 修复后 0。
@@ -80,6 +82,21 @@ const checkGroup = (pageName, label, nodes, isSpec) => {
     }
     if (trackVar === 'accent-default' && th.cx <= tcx) reasons.push('on 态滑块应位于轨道右侧（中心 x=' + Math.round(th.cx) + ' ≤ ' + Math.round(tcx) + '）');
     if (trackVar === 'surface-toggle-off' && th.cx >= tcx) reasons.push('off 态滑块应位于轨道左侧（中心 x=' + Math.round(th.cx) + ' ≥ ' + Math.round(tcx) + '）');
+    // C70：滑块内距对称（= (轨道高 − 滑块高) / 2）：上下均等 + on 右距 / off 左距
+    const insetTop = Math.round((th.b.y - tr.b.y) * 10) / 10;
+    const insetBottom = Math.round(((tr.b.y + tr.h) - (th.b.y + th.h)) * 10) / 10;
+    const insetLeft = Math.round((th.b.x - tr.b.x) * 10) / 10;
+    const insetRight = Math.round(((tr.b.x + tr.w) - (th.b.x + th.w)) * 10) / 10;
+    const expectedInset = Math.round(((tr.h - th.h) / 2) * 10) / 10;
+    if (Math.abs(insetTop - expectedInset) > 0.6 || Math.abs(insetBottom - expectedInset) > 0.6) {
+      reasons.push('滑块上下内距 ' + insetTop + '/' + insetBottom + '（应均为 ' + expectedInset + '）');
+    }
+    if (trackVar === 'accent-default' && Math.abs(insetRight - expectedInset) > 0.6) {
+      reasons.push('on 态滑块右内距 ' + insetRight + '（应为 ' + expectedInset + '，与上下对称）');
+    }
+    if (trackVar === 'surface-toggle-off' && Math.abs(insetLeft - expectedInset) > 0.6) {
+      reasons.push('off 态滑块左内距 ' + insetLeft + '（应为 ' + expectedInset + '，与上下对称）');
+    }
     if (reasons.length) {
       violations.push({
         rule: 'switch-toggle-bindings',

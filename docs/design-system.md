@@ -1054,6 +1054,11 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **搜索输入 SearchInput**：胶囊 39 高横向内距 **14**（Web `px-3.5 py-2`、Android `SearchInput.kt` `Spacing.md3`、鸿蒙 `SystemInput pill` `SPACING.MD3`，三端代码一致；旧文档「横向内距 12」更正为 14；表单输入仍 12，两派不互换）。
 - **范围**：只锁 Input 族内距/字号与 Figma 4 组件排版几何；不改表面/描边状态（C52）、不改圆角/高度档、不改 SearchInput 胶囊 39 高与 Web 专有 compact 档、不改 Textarea 高度策略；117 屏内扁平输入节点未改。Web 由第 26 条规则 `input-field-geometry` 锁定（红 6 → 0），跨端 `checkCrossPlatformControlSurfaces()` 扩展断言（Web 3 项 + Android/鸿蒙 canonical，红 3 → 0），Figma 由第 33 条 `input-geometry-bindings` 锁定。
 
+### 20.8 开关 Toggle 滑块几何口径（C70，首次显式登记跨端几何）
+
+- **轨道 50×28 + 滑块 22 + 边距 3px 对称**：上下边距 = on 右距 = off 左距 = (轨道高 − 滑块高) / 2 = **3**（01 规范页动效示意 52×32 + 24 滑块同公式 = 4，已对称）。Web `forms/Toggle.svelte` 默认 `width 50` / `thumbOffset 25`（on `left: 1.5625rem` 右距 3；off `left: 0.1875rem` 左距 3，`top: 0.1875rem`），原 on 23（右距 5）/ off 2（`0.125rem`）不对称已修；`compact` Web 专有 48×28 档 `thumbOffset 23`（on `1.4375rem`，右距 3）/ off 3 同规则（仅 `CreateGroupSheet` / `GroupSettingsSheet` 4 处使用，端上无 compact 变体，登记平台差异）；鸿蒙 `SystemToggle.ets` `TRACK_WIDTH 50` / `TRACK_HEIGHT 28` / `THUMB_SIZE 22` / `THUMB_MARGIN 3`（on `50 - 22 - 3 = 25` / off 3）已 canonical；Android 使用 M3 `Switch`（`hotSpotSwitchColors()` 由跨端门禁锁定配色，几何为 Material 平台组件，登记平台差异）；Figma 117 屏 4 屏 20 个屏幕开关（管理后台-配置 12 + 设置 8：19 on + 1 off）修正为对称边距 3（on 左 23→25 / 右 5→3；off 左 2→3 / 右 26→25），01 规范页 2 个动效示意已对称不改。
+- **范围**：只锁 Toggle 滑块对称内距（纵向 + 状态侧边距）；不改配色绑定（C57）、不改轨道/滑块尺寸档、不改 Web compact 48×28 档、不改 Android M3 Switch 几何。Web 由第 27 条规则 `toggle-thumb-geometry` 锁定（红 4 → 0；探针 2）；Figma 由第 29 条门禁 `switch-toggle-bindings` 扩展内距断言（红 20 开关 / 20 条 → 0；22 开关 0 违规）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

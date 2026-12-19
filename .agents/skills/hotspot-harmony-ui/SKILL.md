@@ -74,7 +74,7 @@ description: hotspot 鸿蒙端 UI/UX 与组件原语契约：设计 token 强制
   | `EmptyState` / `ErrorState` / `LoadingMoreIndicator`（同在 `components/EmptyState.ets`） | 三态唯一实现。空态 = 64 软底圆角砖 + 32 图标 + 14 semibold 标题 + 12 描述 + 次级小号动作钮（`bare` 是无砖的紧凑变体：图标 + 12 medium 次要色文案；`iconTone` 选中性砖 / accent 圆）；失败态 = `ErrorState`（危险色软底砖 + 警示图标 + 重试），**禁止用空态或静默代替失败**；行内加载 = 16 环 + 11 文。`fillMode` 撑满并垂直居中。**放在 Scroll / List 等高度无界的滚动内容里、且上方还有其它内容时必须传 `wrapContent: true`**——默认根节点 `height('100%')` 在无界父容器里会被解析成视口高度，内容被垂直居中后落到屏幕外或离标题半屏远 |
   | `SystemLoadingView` | 整页 / 面板加载态：24 旋转环（不确定进度）或 2vp 环形进度（确定进度）+ 11 文，撑满父容器并居中 |
   | `ListEnd` | 分页到底提示「没有更多了」：11 / 行高 15 次要色，上下 16 留白；分页列表内容耗尽必须渲染 |
-  | `SystemToggle` | 开关；视觉 50×28 固定，外层透明容器扩热区到 `MIN_HIT_TARGET` |
+  | `SystemToggle` | 开关；视觉 50×28 固定 + 滑块 22 + 边距 3px 对称（on 左 25 / off 左 3，C70 Web/Figma 对齐基准），外层透明容器扩热区到 `MIN_HIT_TARGET` |
   | `SystemBadge` | 计数/状态徽章（含未读角标） |
   | `SurfaceIconButton` | 纯图标按钮；视觉尺寸可小，**热区必须 `max(视觉, MIN_HIT_TARGET)`**，且**必传 `accessibilityLabel`** |
   | `Pressable` | 通用可按压容器（统一 spring 按压反馈 + 缩放 token） |

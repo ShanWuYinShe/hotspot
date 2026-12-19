@@ -23,7 +23,9 @@
 	} = $props();
 
 	const width = $derived(compact ? 48 : 50);
-	const thumbOffset = $derived(compact ? 22 : 23);
+	// 滑块内距 3px 对称（on 右距 3 / off 左距 3；对齐鸿蒙 SystemToggle THUMB_MARGIN 3，C70）：
+	// normal 50×28 → on 左 25（25/16rem）、compact 48×28 → on 左 23（23/16rem）；off 恒 3px（0.1875rem）。
+	const thumbOffset = $derived(compact ? 23 : 25);
 </script>
 
 <Switch.Root
@@ -47,7 +49,7 @@
 			class="absolute rounded-full bg-surface-toggle-thumb shadow-toggle-thumb
 				transition-[left,transform] duration-standard ease-bounce
 				group-active:scale-90 {on ? '' : 'group-hover:scale-110'}"
-			style="top:0.1875rem;width:1.375rem;height:1.375rem;left:{on ? thumbOffset / 16 : 0.125}rem;"
+			style="top:0.1875rem;width:1.375rem;height:1.375rem;left:{on ? thumbOffset / 16 : 0.1875}rem;"
 		></span>
 	</span>
 </Switch.Root>
