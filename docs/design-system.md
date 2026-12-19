@@ -1100,6 +1100,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 
 - 页面级空态：新版 EmptyState（64px 软底图标砖 + 14 semibold 标题 + 12 描述 + 动作），
   超大空态开 `spotlight`；小面板不开。
+- **图标砖口径（C60）**：64px 中性 `surface-subtle` 20px 圆角砖（accent tone 为 `accent-soft` 圆形软底）+ 32px 线框图标（默认 Lucide Inbox，stroke `text-secondary`）；14 Medium 标题（行高 21）+ 12 Regular 描述（行高 17）；Web 保留 `shadow-raised-sm`（§8.4 静态空态卡 surfaceShadow 语言），Android/鸿蒙无投影。Figma 规范页 `Empty State`（240×182）与旧插件同步，由第 29 条门禁 `empty-state-bindings` 锁定。
 - 访客态整页/整块：`NeedsAuthNotice` 面板（spotlight + 3 条价值点 + 主/次 CTA），
   页面按语境传 highlights（如消息：私聊与群聊会话 / 在线好友与群组 / 消息实时同步）。
 - **桌面端页面级空态整页居中（强制）**：页面级空态的水平中心对齐**整页（视口）中心**，与页面锚点岛同轴

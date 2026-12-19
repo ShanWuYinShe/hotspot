@@ -3470,12 +3470,27 @@ async function buildComponents(page, startY) {
   simpleRect(toast, 0, 0, 320, 48, 'surface-panel', 16, 'border-default');
   await addText(toast, { x: 16, y: 14, w: 288, h: 20, text: '「用户管理」请在 Web 管理后台完成', size: 12, weight: 400, color: 'text-primary' });
   y += 80;
-  var empty = await makeComponent(page, 'Empty State', 240, 140, 0, y);
-  var circle = figma.createEllipse(); empty.appendChild(circle);
-  circle.x = 90; circle.y = 8; circle.resize(60, 60);
-  circle.fills = [solidPaint('accent-soft', 1)];
-  await addText(empty, { x: 0, y: 78, w: 240, h: 20, text: '暂无内容', size: 14, weight: 600, align: 'center', color: 'text-primary' });
-  await addText(empty, { x: 0, y: 102, w: 240, h: 18, text: '换个筛选条件试试', size: 11, weight: 400, align: 'center', color: 'text-secondary' });
+  // C60：Empty State 240×182（内边距横 24 / 纵 32，间距 12/4）：64 r20 软底砖 + 32 Inbox 线框图标 + 14/12 文案
+  var empty = await makeComponent(page, 'Empty State', 240, 182, 0, y);
+  var emptyTile = figma.createFrame(); empty.appendChild(emptyTile);
+  emptyTile.name = 'EmptyTile'; emptyTile.x = 88; emptyTile.y = 32; emptyTile.resize(64, 64);
+  emptyTile.cornerRadius = 20; emptyTile.clipsContent = false;
+  emptyTile.fills = [solidPaint('surface-subtle', 1)]; emptyTile.strokes = [];
+  try {
+    var emptyIcon = figma.createNodeFromSvg('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>');
+    emptyTile.appendChild(emptyIcon);
+    emptyIcon.name = 'EmptyIcon'; emptyIcon.x = 16; emptyIcon.y = 16; emptyIcon.resize(32, 32); emptyIcon.fills = [];
+    var emptyVecs = emptyIcon.children || [];
+    for (var evi = 0; evi < emptyVecs.length; evi++) {
+      if (emptyVecs[evi].type !== 'VECTOR') continue;
+      emptyVecs[evi].strokes = [solidPaint('text-secondary', 1)];
+      emptyVecs[evi].strokeWeight = 1.5;
+      emptyVecs[evi].strokeCap = 'ROUND';
+      emptyVecs[evi].strokeJoin = 'ROUND';
+    }
+  } catch (e) {}
+  await addText(empty, { x: 24, y: 108, w: 192, h: 21, text: '暂无内容', size: 14, weight: 600, align: 'center', color: 'text-primary', lineHeight: 21 });
+  await addText(empty, { x: 24, y: 133, w: 192, h: 17, text: '换个筛选条件试试', size: 12, weight: 400, align: 'center', color: 'text-secondary', lineHeight: 17 });
 }
 
 // ---------- 入口 ----------

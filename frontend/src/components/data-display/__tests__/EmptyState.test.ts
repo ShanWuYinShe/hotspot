@@ -10,16 +10,26 @@ describe('EmptyState', () => {
 		expect(screen.getByText('去打个招呼吧')).toBeTruthy();
 	});
 
-	it('未传 icon 时也渲染默认图标圆形容器', () => {
+	it('未传 icon 时渲染 20 圆角中性图标砖与默认 32px Inbox 图标（C60）', () => {
 		const { container } = render(EmptyState, { props: { title: '暂无内容' } });
-		expect(container.querySelector('.rounded-full')).not.toBeNull();
+		expect(container.querySelector('.rounded-lg')).not.toBeNull();
+		expect(container.querySelector('.rounded-full')).toBeNull();
 		expect(container.querySelector('.lucide-inbox')).not.toBeNull();
 	});
 
-	it('bare 模式无图标圆形容器', () => {
+	it('accent 色调图标砖保持圆形软底（C60）', () => {
+		const { container } = render(EmptyState, {
+			props: { title: '暂无内容', iconTone: 'accent' }
+		});
+		expect(container.querySelector('.rounded-full')).not.toBeNull();
+		expect(container.querySelector('.rounded-lg')).toBeNull();
+	});
+
+	it('bare 模式无图标砖容器', () => {
 		const { container } = render(EmptyState, {
 			props: { title: '空', bare: true, iconSize: 72 }
 		});
+		expect(container.querySelector('.rounded-lg')).toBeNull();
 		expect(container.querySelector('.rounded-full')).toBeNull();
 	});
 
