@@ -116,9 +116,9 @@ export struct ChatPageHeader {
               avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL,
               // 群聊头像圆角方（web shape="rounded"）；私聊保持圆形
               shape: this.isGroup ? 'squircle' : 'circle',
-              // 私聊头像右下角在线点（web OnlineDot sm）；群聊该位置让给类型角标
+              // 私聊头像右下角在线点（web OnlineDot sm = 8）；群聊该位置让给类型角标
               isOnline: !this.isGroup && this.presenceOnline,
-              onlineDotSize: DesignConstants.COMPONENT.ONLINE_DOT_MD
+              onlineDotSize: DesignConstants.COMPONENT.ONLINE_DOT_SM
             })
           }
           if (this.isGroup) {

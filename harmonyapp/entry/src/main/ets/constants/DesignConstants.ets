@@ -306,7 +306,8 @@ export interface ComponentConstants {
   INPUT_HEIGHT: number;
   /** 搜索输入框高度（39；对齐前端 SearchInput：2026-10-29 输入族重构后 = py-2(8) + text-md 行高 21 + border 2） */
   SEARCH_INPUT_HEIGHT: number;
-  /** 在线角标固定档（对齐前端 OnlineDot sizeMap：sm 8 / md 10 / lg 12） */
+  /** 在线角标固定档（对齐前端 OnlineDot sizeMap：sm 8 / md 10 / lg 12；C77 起三档齐备，禁止再按头像尺寸自适应） */
+  ONLINE_DOT_SM: number;
   ONLINE_DOT_MD: number;
   ONLINE_DOT_LG: number;
   /** 紧凑操作按钮（通知操作/角标按钮 28） */
@@ -756,7 +757,8 @@ const COMPONENT: ComponentConstants = {
   BUTTON_HEIGHT: 42,
   INPUT_HEIGHT: 43,
   SEARCH_INPUT_HEIGHT: 39,
-  // 对齐前端 OnlineDot sizeMap（含 2vp 描边在内：md 10 / lg 12）
+  // 对齐前端 OnlineDot sizeMap（sm 8 / md 10 / lg 12；C77 补齐 sm 档并取消头像尺寸自适应）
+  ONLINE_DOT_SM: 8,
   ONLINE_DOT_MD: 10,
   ONLINE_DOT_LG: 12,
   ACTION_BUTTON_HEIGHT: 28,

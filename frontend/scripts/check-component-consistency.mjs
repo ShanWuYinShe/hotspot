@@ -61,7 +61,8 @@ const RULES = {
 	'unread-badge-geometry': '未读数字徽章 UnreadBadge（C73 防漂移）：h-5 / min-w-5 / px-2 / text-xxs（10）/ font-semibold（600）/ rounded-full / leading-none / tabular-nums，max=99 截断；禁止回退 font-medium / min-w-4 / px-1.5',
 	'segmented-tab-geometry': '分段控制器 SegmentedTabs 几何（C74 防漂移）：TabBar segmented 容器 grid h-[34px] grid-flow-col auto-cols-fr gap-1（选项间距 4）+ h 34 胶囊轨道；✓ 图标 size-3.5（14×14）至少 14px；禁止间距回退 gap-0.5 与 ✓ 缩到 size-3',
 	'tab-count-badge-geometry': '筛选 tab 计数胶囊（C75 防漂移）：TabBar text 变体计数 span 为 h-4 / min-w-6 / px-2 / text-[10px] / leading-4 / font-normal（10px Regular 400）/ rounded-full / bg-accent-default / text-text-on-accent 居中；禁止回退 px-1.5（横 6）或缺 font-normal',
-	'action-icon-badge-anchor': '页头/导航图标按钮未读徽标（C76 防漂移）：ActionIconButton badge>0 时右上角悬挂 UnreadBadge（20 高/min20/横8/10px Semibold 600）并锚定 absolute -right-1 -top-1 z-1（外扩 4）；禁止改用 8px 纯色圆点或改锚点档'
+	'action-icon-badge-anchor': '页头/导航图标按钮未读徽标（C76 防漂移）：ActionIconButton badge>0 时右上角悬挂 UnreadBadge（20 高/min20/横8/10px Semibold 600）并锚定 absolute -right-1 -top-1 z-1（外扩 4）；禁止改用 8px 纯色圆点或改锚点档',
+	'online-dot-scale': '在线状态点档位（C77 防漂移）：OnlineDot sizeMap 固定三档 sm 8 / md 10 / lg 12，会话页头用 sm、身份卡用 lg + 内缩 4（bottom-1 right-1）；禁止按头像尺寸自适应（如 avatarSize*0.28）'
 };
 
 function loadAllowlist() {
@@ -481,6 +482,18 @@ for (const abs of files) {
 			];
 			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('tab-count-badge-geometry', file, 1, msg);
 			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('tab-count-badge-geometry', file, lineOf(markup, markup.indexOf(needle)), msg);
+		}
+
+		// R33 在线状态点档位：固定三档 8/10/12，禁自适应（C77 防漂移锁）
+		if (file === 'src/components/data-display/OnlineDot.svelte' && !isAllowed('online-dot-scale', file)) {
+			const requiredInSource = [
+				['const sizeMap = { sm: 8, md: 10, lg: 12 } as const;', '在线点档位必须固定三档 sm 8 / md 10 / lg 12（对齐端上 ONLINE_DOT_SM/MD/LG）']
+			];
+			const forbiddenInSource = [
+				['* 0.28', '禁止按头像尺寸自适应在线点（引入未登记的第四档，对齐端上固定档）']
+			];
+			for (const [needle, msg] of requiredInSource) if (!text.includes(needle)) report('online-dot-scale', file, 1, msg);
+			for (const [needle, msg] of forbiddenInSource) if (text.includes(needle)) report('online-dot-scale', file, lineOf(text, text.indexOf(needle)), msg);
 		}
 
 		// R32 页头/导航图标按钮未读徽标：UnreadBadge + 右上角外扩 4（absolute -right-1 -top-1 z-1）（C76 防漂移锁）
