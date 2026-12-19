@@ -218,7 +218,7 @@
 						<button type="button" class="link-btn" onclick={() => void chat.loadMore()}>重试</button>
 					</div>
 				{:else if chat.loadingMore}
-					<InlineLoading label="加载更早消息…" class="py-3" />
+					<InlineLoading inline label="加载更早消息…" />
 				{:else if !chat.hasMore && everPaginated}
 					<!-- 历史耗尽：ListEnd 收尾（layout 第 6 条），区分「已到顶」与「卡住」 -->
 					<ListEnd />

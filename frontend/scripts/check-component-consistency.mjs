@@ -50,7 +50,8 @@ const RULES = {
 	'empty-state-icon-tone': 'EmptyState bare 自定义图标必须 text-text-secondary + opacity-50（对齐鸿蒙 textSecondary / OPACITY.MUTED=0.5）',
 	'empty-state-spacing': 'EmptyState 非 bare 纵向节奏：砖→标题 12 / 标题→描述 4 / 描述→extra 12 / 底部 action 16；bare 保留 gap-3',
 	'load-error-state': 'LoadError 必须独立对齐 ErrorState（64px 危险软底砖 + 32px 警示图标 + 标题/描述/重试），禁止回退 EmptyState bare',
-	'list-end-spacing': 'ListEnd 收尾提示：11px text-xs + text-secondary 居中，上下留白 16（py-4），禁止旧 py-6（上下 24）'
+	'list-end-spacing': 'ListEnd 收尾提示：11px text-xs + text-secondary 居中，上下留白 16（py-4），禁止旧 py-6（上下 24）',
+	'inline-loading-pagination': '分页行内加载 InlineLoading inline 变体：横向 16 环 + 11 文案 + gap 8 + 上下 16（总高 48）；「加载更多…」「加载更早消息…」调用必须带 inline 且无 py-* 覆盖'
 };
 
 function loadAllowlist() {
@@ -422,6 +423,47 @@ for (const abs of files) {
 							lineOf(markup, snippet.offset + im.index),
 							branch + ' EmptyState 图标必须仅用 class="' + sizeClass + '"（' + (bare ? '24px' : '32px') + '）：' + iconTag.replace(/\s+/g, ' ').slice(0, 120)
 						);
+					}
+				}
+			}
+		}
+
+		// R22 分页行内加载 InlineLoading inline 变体：横向 16 环 + 11 文案 + gap 8 + 上下 16（总高 48），对齐 Android InlineLoading / 鸿蒙 LoadingMoreIndicator（C66）
+		if (!isAllowed('inline-loading-pagination', file)) {
+			if (file === 'src/components/data-display/InlineLoading.svelte') {
+				const requiredInSource = [
+					['inline = false', '需保留 inline 布尔 prop（默认 false，向后兼容页面级/弹层用法）'],
+					['inline?: boolean', '需声明 inline?: boolean 类型']
+				];
+				const requiredInMarkup = [
+					['flex items-center justify-center', '根需 flex 居中横向/纵向共用壳'],
+					['flex-row gap-2 py-4', 'inline 需横向 gap 8 + 上下留白 16（flex-row gap-2 py-4）'],
+					['flex-col gap-2 py-6', 'compact 弹层档需保留 flex-col gap-2 py-6'],
+					['flex-col gap-3 py-20', '页面级默认档需保留 flex-col gap-3 py-20'],
+					['spinner size-4', 'inline 需 16px 旋转环（spinner size-4）'],
+					['spinner size-5', 'compact 需保留 20px 旋转环（spinner size-5）'],
+					['spinner size-7', '默认需保留 28px 旋转环（spinner size-7）'],
+					['role="status"', '需保留 role=status 播报语义'],
+					['aria-label={label}', '需保留 aria-label={label}']
+				];
+				for (const [needle, msg] of requiredInSource) {
+					if (!text.includes(needle)) report('inline-loading-pagination', file, 1, msg);
+				}
+				for (const [needle, msg] of requiredInMarkup) {
+					if (!markup.includes(needle)) report('inline-loading-pagination', file, 1, msg);
+				}
+			} else if (file.endsWith('.svelte')) {
+				const re = /<InlineLoading\b/g;
+				let m;
+				while ((m = re.exec(markup))) {
+					const tag = readTag(markup, m.index);
+					if (!/加载更多…|加载更早消息…/.test(tag)) continue;
+					const line = lineOf(markup, m.index);
+					if (!hasProp(tag, 'inline')) {
+						report('inline-loading-pagination', file, line, '分页加载（加载更多…/加载更早消息…）必须传 inline（对齐 Android/鸿蒙 16 环 + 11 文 + 上下 16）');
+					}
+					if (/\bpy-[0-9]/.test(tag)) {
+						report('inline-loading-pagination', file, line, '分页 InlineLoading 不得用 py-* 覆盖上下 16 留白');
 					}
 				}
 			}
