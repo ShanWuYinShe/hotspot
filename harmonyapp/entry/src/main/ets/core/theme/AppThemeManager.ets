@@ -100,6 +100,7 @@ function buildPalette(
     surfaceToggleOff: colors.surfaceToggleOff,
     surfaceToggleThumb: colors.surfaceToggleThumb,
     borderColor: colors.borderColor,
+    borderStrongColor: colors.borderStrongColor,
     floatingBorderColor: colors.floatingBorderColor,
     sheetBackground: colors.sheetBackground,
     accentBackground: colors.accentBackground,

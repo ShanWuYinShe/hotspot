@@ -13,6 +13,8 @@ export interface ColorConfig {
   surfaceSubtle: string;
   surfaceElevated: string;
   borderColor: string;
+  /** 强描边（对齐 Web --cst-border-strong / Figma border-strong，hover 描边加深，C56；ArkTS #AARRGGBB） */
+  borderStrongColor: string;
   floatingBorderColor: string;
   sheetBackground: string;
   accentBackground: string;
@@ -275,6 +277,7 @@ export class ThemeConstants {
     surfaceSubtle: '#E4E6E2',
     surfaceElevated: '#F6F7F3',
     borderColor: '#3D2A4934',
+    borderStrongColor: '#612A4934',
     floatingBorderColor: '#142A4934',
     sheetBackground: '#F6F7F3',
     accentBackground: '#39714F',
@@ -336,6 +339,7 @@ export class ThemeConstants {
     surfaceSubtle: '#272B27',
     surfaceElevated: '#333834',
     borderColor: '#2EA9C7B2',
+    borderStrongColor: '#4DA9C7B2',
     floatingBorderColor: '#14A9C7B2',
     sheetBackground: '#2B302B',
     accentBackground: '#52B878',
@@ -401,6 +405,7 @@ export class ThemeConstants {
     surfaceSubtle: '#ECEDEF',
     surfaceElevated: '#FFFFFF',
     borderColor: '#2E2B5EB2',
+    borderStrongColor: '#522B5EB2',
     floatingBorderColor: '#142B5EB2',
     sheetBackground: '#FFFFFF',
     accentBackground: '#2B5EB2',
@@ -463,6 +468,7 @@ export class ThemeConstants {
     surfaceSubtle: '#242833',
     surfaceElevated: '#313540',
     borderColor: '#1CA0B9DC',
+    borderStrongColor: '#38A0B9DC',
     floatingBorderColor: '#14A0B9DC',
     sheetBackground: '#282C38',
     accentBackground: '#5B9CF6',
@@ -520,6 +526,7 @@ export class ThemeConstants {
     surfaceElevated: '#FBF9F3',
     // borderColor = CSS rgba(43,42,38,0.20)，ArkTS #AARRGGBB alpha 前置（跨端校验直比）
     borderColor: '#332B2A26',
+    borderStrongColor: '#522B2A26',
     floatingBorderColor: '#142B2A26',
     sheetBackground: '#FBF9F3',
     accentBackground: '#A63A2E',
@@ -581,6 +588,7 @@ export class ThemeConstants {
     surfaceElevated: '#3D3F3F',
     // borderColor = CSS rgba(234,230,218,0.16)，ArkTS #AARRGGBB alpha 前置（跨端校验直比）
     borderColor: '#29EAE6DA',
+    borderStrongColor: '#47EAE6DA',
     floatingBorderColor: '#14EAE6DA',
     sheetBackground: '#353738',
     accentBackground: '#E8967F',

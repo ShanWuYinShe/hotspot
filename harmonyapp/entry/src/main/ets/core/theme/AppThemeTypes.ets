@@ -88,6 +88,7 @@ export interface AppThemePalette {
   surfaceToggleOff: string;
   surfaceToggleThumb: string;
   borderColor: string;
+  borderStrongColor: string;
   floatingBorderColor: string;
   sheetBackground: string;
   accentBackground: string;
