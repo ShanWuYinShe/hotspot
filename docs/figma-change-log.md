@@ -3886,3 +3886,10 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **修复**：Android 新增 Dimens.followPill = 32.dp，NearbyFollowButton 高度 28 → 32（三处调用点在 Figma 均为 32 高，全局改动有稿支撑）；鸿蒙新增 COMPONENT.FOLLOW_PILL_HEIGHT = 32（不动 ACTION_BUTTON_HEIGHT 28，它驱动 SystemButton compact 与旧骨架胶囊块），UserCard.buildFollowPill 28 → 32、CardGridSkeleton 胶囊块同步 32；Web SkeletonFeed namecard 胶囊条 h-7 → h-8，测试断言同步。
 - **门禁**：前端第 37 条 follow-pill-height（锁 FollowButton pill 内距契约与非 block 档走 Button sm；C79 的 card-skeleton-geometry 与跨端 C79 断言同步 h-8 w-14）；跨端 C81 断言锁定三端 32 高；探针把 followPill 改回 28 命中 1 处。只锁高度不锁宽度（Figma 70/48/81 随内容变化，登记为差异）。
 - **验证**：bun run check exit 0（37 条/413 文件）；SkeletonFeed.test.ts 4/4；check-cross-platform-colors exit 0；Android assembleDebug BUILD SUCCESSFUL；鸿蒙 assembleApp BUILD SUCCESSFUL；证据：合成示意 c81-follow-pill-height-before-after.png（Web 合成非浏览器实拍；本地 Web 栈 503；无端上设备）。
+
+## 「附近的人」名片卡画布几何门禁（新增第 38 条 C82 nearby-card-geometry）+ 更正 C80 档位记述 · 2026-12-20 03:10
+
+- **问题**：Figma 三端「附近的人」画板 27 张名片卡是 C80（头像 48 / 昵称 12 Bold / 副标题 10）与 C81（关注胶囊 32 高）代码侧收敛的 canonical，但画布侧此前没有任何门禁锁住这张卡 —— 稿漂移不会被发现；另 §20.18 / §4.75 把 C80 改动的 Web 档位记为「1x1 档」，实际是 UserCard.svelte 的 isHorizontal（2x1 宽卡）档（默认 1x1 档本就是 48/12/10）。
+- **修复**：新增只读门禁 scripts/design-kit/audit-nearby-card-geometry.js（nearby-card-geometry，挂入 suite）：以「32 高关注钮 + 11px『关注』文案」为卡锚点，向上取最近头像圆 / 12px 昵称 / 10px 副标题 / 20 高标签胶囊，断言 关注胶囊 70×32（文字 11px/500）· 头像 48×48 · 昵称 12px/700 · 副标题 10px/400 · 标签胶囊 62×20；每端至少识别 4 张卡（实测 移动 6 / 平板 15 / 桌面 6 = 27），识别逻辑失效即判违规（防空扫描通过）。绿 cards:27 violations:0 pass:true（锁稿型，不计红基线）。文档更正 §20.18 / §4.75 的档位记述并新增 §20.20。
+- **门禁**：画布门禁 37 → 38 条；本轮无三端代码改动（代码侧已在 C80/C81 对齐）。
+- **验证**：新门禁单跑绿；38 条 suite EXIT:0；bun run check exit 0（37 条/413 文件）；Android / 鸿蒙无代码改动未重跑构建；证据：合成示意 c82-nearby-card-gate-before-after.png（画布结构示意，非实拍；本地 Web 栈 503、远程栈不可达，未做浏览器实拍；无端上设备）。

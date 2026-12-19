@@ -1122,12 +1122,12 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 ### 20.18 附近的人名片卡几何对齐 Figma（C80，头像 48 · 昵称 12 Bold · 副标题 10）
 
 - **canonical（Figma 附近的人卡 `1299:3188`）**：头像 **48×48**（`1299:3196`）· 昵称 **12px Bold 700 / 行高 17**（`1299:3200`）· 副标题 **10px Regular 400 / 行高 15**（`1299:3201`）· 标签胶囊 **62×20**（文字 10px，`1299:3190`）· 距离文字 10px（`1299:3192`）· 关注胶囊 **70×32**（文字 11px，`1299:3202`）。
-- **Web**（`components/data-display/UserCard.svelte` 1x1 档，仅 2 处消费：`nearby/people` 与 `nearby/shared/NearbyHubSections`）：头像 `size={56}` → **`size={48}`**（与同文件 2x1 档的 48 一致）；昵称 `text-base`(16) → **`text-sm`**(12) + `font-bold``；副标题 `text-xs`(**11**) → **`text-xxs`(10)**；顶栏徽章 sm(20 高) 与距离 `text-xxs`(10) 已一致。
+- **Web**（`components/data-display/UserCard.svelte`，仅 2 处消费：`nearby/people` 与 `nearby/shared/NearbyHubSections`）：**`isHorizontal`（2x1 宽卡）档**头像 `size={56}` → **`size={48}`**、昵称 `text-base`(16) → **`text-sm`**(12) + `font-bold``、副标题 `text-xs`(**11**) → **`text-xxs`**(10)；**默认 1x1 档本已是 48 / 12 / 10**（此前 §20.18 记为「1x1 档」有误，C82 更正）；顶栏徽章 sm(20 高) 与距离 `text-xxs`(10) 已一致。
 - **Android**（`NearbyCards.kt` `NearbyUserCard`）：头像 `size = 56.dp` → **`Dimens.avatarMd`(48)**；昵称 `bodyLarge`(14) + SemiBold → **12sp / 行高 17 / Bold**；副标题 `labelSmall`(11) → **10sp / 行高 15 / Regular**；标签胶囊文字与距离 `labelSmall`(11) → **10sp / 行高 15 / Regular**。
 - **鸿蒙**（`nearby/components/UserCard.ets`）：头像 `AVATAR_SIZE.MEDIUM`(48) 与副标题 `XS2`(10) 已一致；昵称由 `SEMIBOLD`(600) → **`BOLD`(700)**（对齐 Figma 700）；标签/距离 `XS2`(10) 已一致。
 - **骨架同步**（C79 门禁字面量随之更新）：Web `SkeletonFeed` namecard 头像块 `size-14`(56) → **`size-12`(48)**、昵称条 `h-4`(16) → **`h-3`(12)**、副标题条 `h-3`(12) → **`h-2.5`(10)**；Android `CardSkeleton` 头像块 56dp → **`Dimens.avatarMd`(48)**。
 - **仍待收敛**：Web 名片卡为**横向**排布（头像左 + 文字右）而 Figma 与端上为**竖排**；卡内距 Web 16 vs Figma/端上 12；关注胶囊**宽度**差异（Figma 人卡 70 / 群组卡 48 / 关系行 81 vs Web 约 50 / Android 约 66）属内容驱动（标签长度 + 是否带加号图标），登记不锁；高度已由 C81 统一为 32。
-- **门禁**：前端新增第 36 条 `user-card-geometry`（锁 Web 1x1 档头像 48 / 昵称 12 Bold / 副标题 10，并禁回退 56 / 16 / 11）；跨端 `checkCrossPlatformControlSurfaces()` C80 断言锁定三端头像 48 与昵称/副标题档位；C79 的 `card-skeleton-geometry` 与跨端 C79 断言同步为 48/12/10。Figma 画布不改（稿即 canonical，37 条门禁基线不变）。
+- **门禁**：前端新增第 36 条 `user-card-geometry`（锁 Web 名片卡头像 48 / 昵称 12 Bold / 副标题 10，并禁回退 56 / 16 / 11）；跨端 `checkCrossPlatformControlSurfaces()` C80 断言锁定三端头像 48 与昵称/副标题档位；C79 的 `card-skeleton-geometry` 与跨端 C79 断言同步为 48/12/10。Figma 画布不改（稿即 canonical，37 条门禁基线不变）。
 
 ### 20.19 关注胶囊高度口径（C81，32 高）
 
@@ -1139,6 +1139,14 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **只锁高度不锁宽度**：Figma 两处关注/加入胶囊宽度（70 / 48）随标签长度与是否带加号图标变化，属内容驱动，登记为差异，不进门禁。
 - **门禁**：前端新增第 37 条 `follow-pill-height`（锁 `FollowButton` 的 `pill` 内距契约与非 block 档走 Button sm；并与 C79 的 `card-skeleton-geometry` 同步 `h-8 w-14`）；跨端 `checkCrossPlatformControlSurfaces()` C81 断言锁定三端 32 高（Web `h-8 w-14` + Button sm / Android `Dimens.followPill` / 鸿蒙 `FOLLOW_PILL_HEIGHT`）。Figma 画布不改（稿即 canonical，37 条门禁基线不变）。
 - **门禁**：前端新增第 35 条 `card-skeleton-geometry`（锁 namecard 变体几何 + 「附近的人」必须用 namecard、禁 portrait）；跨端 `checkCrossPlatformControlSurfaces()` C79 断言锁定三端「骨架头像块 == 真实卡头像」不变量。Figma 画布无骨架屏组件，本轮不改稿、不新增画布门禁（37 条门禁基线不变）。
+
+### 20.20 「附近的人」名片卡画布门禁（C78 新增，锁 Figma canonical）
+
+- **Figma 三端「附近的人」画板**（02 移动 / 03 平板 / 04 桌面）里的名片卡是三端实现的 canonical：C80（头像 48 / 昵称 12 Bold / 副标题 10）与 C81（关注胶囊 32 高）已按此收敛代码侧，但**画布侧此前没有任何门禁锁住这张卡**——稿漂移不会被发现。本轮补上第 38 条画布门禁 `nearby-card-geometry`。
+- **锁定项**：关注胶囊 **70×32**（文案 11px / 500）· 头像圆 **48×48** · 昵称 **12px / 700 / 行高 17** · 副标题 **10px / 400 / 行高 15** · 顶栏标签胶囊 **62×20**（文案 10px / 500）。识别方式：以「32 高圆角胶囊 + 内含『关注』11px 文案」为卡锚点，向上取最近的头像圆 / 12px 昵称 / 10px 副标题 / 20 高标签胶囊。
+- **防「空扫描通过」**：每端至少须识别到 4 张卡（实测移动 6 / 平板 15 / 桌面 6，合计 27），识别逻辑失效会直接判违规。
+- **实测基线（2026-12-20）**：三端 27 张卡全部符合，**0 违规**；本门禁为**锁稿型**（画布本已 canonical，不计红基线）。
+- **范围**：只读巡检、不改画布；不改三端代码（本轮 C82 无代码改动）；画布门禁总数 37 → **38**。
 
 ## 21. 视觉语言：锚点、同轴与安静动作
 
