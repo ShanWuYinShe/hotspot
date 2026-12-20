@@ -80,5 +80,7 @@ object Dimens {
     val avatarXs = 32.dp
     val avatarSm = 40.dp
     val avatarMd = 48.dp
+    /** 附近枢纽「附近的人」行式条头像 44（C85：对齐 Figma 移动端枢纽行式条 44×44；名片卡仍用 avatarMd 48） */
+    val avatarRow = 44.dp
     val avatarLg = 80.dp
 }

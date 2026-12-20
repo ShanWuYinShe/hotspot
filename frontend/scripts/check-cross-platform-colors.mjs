@@ -1083,6 +1083,32 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙 日期胶囊按状态分档（压图 20 / 描边 21）', harmonyMomentWallCard, 'this.mediaActive ? DesignConstants.COMPONENT.MEDIA_BADGE_HEIGHT : DesignConstants.COMPONENT.OUTLINE_CHIP_HEIGHT');
 	const androidBadgeC84 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Badge.kt'), 'utf8');
 	mustInclude('Android MediaBadge 压图角标 20 高', androidBadgeC84, '.height(20.dp)');
+	// C85：附近枢纽「附近的人」行式条三端档位
+	// —— canonical = Figma 移动端枢纽行式条（1299:3390 内 4 行）：头像 44×44（带 1px 描边）·
+	//    昵称 12px/500 · 距离 11px/400 · 关注胶囊 70×32（文字 11px/500）
+	//    （平板/桌面枢纽是另一种版式：完整名片卡 48 头像 / 12·700 昵称 / 70×32 胶囊，不在本条范围）
+	const androidDimensC85 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/theme/Dimens.kt'), 'utf8');
+	mustInclude('Android 行式条头像档 44', androidDimensC85, 'val avatarRow = 44.dp');
+	const androidHubRowBlock = extractFnBlock(androidNearbyCards, 'fun NearbyUserRow(');
+	mustInclude('Android 行式条头像用 avatarRow（44）', androidHubRowBlock, 'size = Dimens.avatarRow');
+	mustInclude('Android 行式条昵称 12sp', androidHubRowBlock, 'fontSize = Tokens.FontSize.sm.sp');
+	mustInclude('Android 行式条距离 11sp', androidHubRowBlock, 'fontSize = Tokens.FontSize.xs.sp');
+	mustInclude('Android 行式条距离字重 Normal（400）', androidHubRowBlock, 'fontWeight = FontWeight.Normal');
+	const harmonyUserCardC85 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/nearby/components/UserCard.ets'), 'utf8');
+	const harmonyHubRowBlock = extractFnBlock(harmonyUserCardC85, 'private buildRow()');
+	// 昵称断言必须与「SM + MEDIUM 字重」成对出现：buildRow 内的副行也是 SM，
+	// 只查 SM 会被子行满足 → 断言看似在锁昵称、实际没锁。
+	mustInclude('鸿蒙 行式条昵称 12·500（FONT.SIZE.SM + MEDIUM）', harmonyHubRowBlock,
+		'.fontSize(DesignConstants.FONT.SIZE.SM)\n            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)');
+	mustInclude('鸿蒙 行式条副行 11（FONT.SIZE.XS）', harmonyHubRowBlock, '.fontSize(DesignConstants.FONT.SIZE.XS)');
+	mustInclude('鸿蒙 行式条副行字重 REGULAR（400）', harmonyHubRowBlock, '.fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)');
+	// Web 现状（锁稿型：现状已对齐 canonical，本轮零代码改动）
+	const webHubSectionsC85 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/nearby/shared/NearbyHubSections.svelte'), 'utf8');
+	mustInclude('Web 枢纽移动端走行式条（useRows）', webHubSectionsC85, "devicePlatform === 'mobile'");
+	const webNearbyUserRowsC85 = readFileSync(join(repoRoot, 'frontend/src/components/home/NearbyUserRows.svelte'), 'utf8');
+	mustInclude('Web 行式条副行 11px（text-xs）', webNearbyUserRowsC85, 'text-xs');
+	const webEntityRowC85 = readFileSync(join(repoRoot, 'frontend/src/components/list/EntityRow.svelte'), 'utf8');
+	mustInclude('Web 行式条头像档 44（非 card）', webEntityRowC85, "size={tone === 'card' ? 48 : 44}");
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
