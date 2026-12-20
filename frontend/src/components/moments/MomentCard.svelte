@@ -121,14 +121,14 @@
 >
 	<!-- Tag chip：左上角类别/标签 -->
 	{#if item.tag}
-		<span class="pointer-events-none {hasCover ? 'media-badge' : 'rounded-full px-2 py-0.5 text-xxs font-medium bg-surface-subtle text-text-secondary border border-border-default/60'} absolute top-2.5 left-2.5 z-[2]">
+		<span class="pointer-events-none {hasCover ? 'media-badge' : 'chip-outline bg-surface-subtle text-text-secondary border border-border-default/60'} absolute top-2.5 left-2.5 z-[2]">
 			{item.tag}
 		</span>
 	{/if}
 
 	<!-- 时间徽章：右上角轻量显示，与左上角标签平衡且不占用底部操作行空间 -->
 	{#if item.time}
-		<span class="pointer-events-none {hasCover ? 'media-badge' : 'rounded-full px-2 py-0.5 text-xxs tabular-nums font-medium bg-surface-subtle text-text-secondary border border-border-default/60'} absolute top-2.5 right-2.5 z-[2]">
+		<span class="pointer-events-none {hasCover ? 'media-badge' : 'chip-outline tabular-nums bg-surface-subtle text-text-secondary border border-border-default/60'} absolute top-2.5 right-2.5 z-[2]">
 			{item.time}
 		</span>
 	{/if}

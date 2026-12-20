@@ -329,6 +329,10 @@ export interface ComponentConstants {
   BUTTON_HEIGHT_SM: number;
   /** 筛选 chip 高度（30） */
   FILTER_CHIP_HEIGHT: number;
+  /** 压图角标高度 20（C84：对齐 Web .media-badge 20px ↔ Android MediaBadge 20dp；画布压图日期/分类胶囊实测 20 高） */
+  MEDIA_BADGE_HEIGHT: number;
+  /** 描边 chip 高度 21（C84：对齐 Figma 描边日期/分类胶囊实测 21 高 = 3 + 15 行高 + 3；Web .chip-outline 同值） */
+  OUTLINE_CHIP_HEIGHT: number;
   /** 分段控件（segmented）轨道高度（34，对齐 Android Dimens.tabBar 与 Figma 组件库 TabBar 规格）；
    *  选中按钮填满轨道内高（胶囊高 = 该值，外框只隔一层发丝描边），触控热区由 responseRegion 外扩到 MIN_HIT_TARGET */
   SEGMENTED_TRACK_HEIGHT: number;
@@ -772,6 +776,8 @@ const COMPONENT: ComponentConstants = {
   BUTTON_HEIGHT_LG: 48,
   BUTTON_HEIGHT_SM: 32,
   FILTER_CHIP_HEIGHT: 30,
+  MEDIA_BADGE_HEIGHT: 20,
+  OUTLINE_CHIP_HEIGHT: 21,
   SEGMENTED_TRACK_HEIGHT: 34,
   MOMENT_COVER_HEIGHT: 220,
   STATUS_ICON_SIZE: 28,

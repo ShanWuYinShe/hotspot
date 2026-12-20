@@ -3902,3 +3902,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **红基线**：跨端门禁实测 **红 4 → 绿 0**（仅撤端上代码、保留门禁脚本 → 红 4 条断言**全为 Android**：joinPill 档 / 加入钮 `.height(Dimens.joinPill)` / 分类胶囊 `.height(20.dp)` / 分类胶囊文字 `Tokens.FontSize.xxs`）；鸿蒙与 Web 实现本就合规 → **锁稿型**，不计入红基线；前端第 38 条亦为锁稿型（main 即绿）。断言只锁代码、不锁注释字面量。
 - **登记不锁**：加入钮文字三端 12px vs Figma 11·500（受 `button-size-geometry` 约束）；鸿蒙群名 14/600 vs 14/500；Android 群组卡 96 高封面图块 vs 64×64 首字圆；Web 群组卡为封面媒体卡 vs 竖排名片卡。
 - **验证**：`bun run check` exit 0（38 条 / 413 文件）；`JoinButton.test.ts` + `FollowButton.test.ts` 4/4；`check-cross-platform-colors` exit 0；Android `assembleDebug` BUILD SUCCESSFUL；鸿蒙 `assembleApp` BUILD SUCCESSFUL；证据：合成示意 `c83-group-card-geometry-before-after.png`（Web 合成非浏览器实拍；本地 Web 栈 `/healthz` 503、远程栈不可达；无端上设备）。
+## 瞬间卡角标胶囊「状态双轨」收敛（压图 20 高 / 描边 21 高）+ 新增第 40 条画布门禁 C84 moment-chip-geometry · 2026-12-20 08:30
+
+- **问题**：Figma 同一画板内两类日期/分类角标并存 —— **压图档 20 高无描边**（`1299:3138`，strokes=[]）与 **描边档 21 高带 1px 描边**（`1299:3142`「10月3日」、`1299:3146`「夜色」，strokeWeight=1），文字均 10px·500。此前把 21 高批次误判为孤例；实际离群者在三端：鸿蒙压图档也是 21（共用 3/3 padding），Web 文字卡形态 `px-2 py-0.5 text-xxs` **高度随继承行高漂移**。01 规范页无 chip master 可继承。
+- **修复（不改画布）**：鸿蒙新增 `COMPONENT.MEDIA_BADGE_HEIGHT = 20` / `COMPONENT.OUTLINE_CHIP_HEIGHT = 21`，`MomentWallCard.buildDatePill` 改为 Row + 按状态分档固定高 + 垂直居中；Web 新增命名类 `.chip-outline`（固定 21 高，只管高与排版，底色/描边仍走 Tailwind 语义类），`MomentCard` 文字卡形态改走该类（压图仍走 `.media-badge` 20 高）；Android `MediaBadge` 已 20dp ✓，文字卡无日期角标 → 登记端上差异。
+- **门禁**：画布第 40 条 `moment-chip-geometry`（按有无描边分轨断言 20/21 + 文字 10·500；**容差 ±0.5**，不能用 ±1.2 否则 21 会被判成 20 通过；每端 ≥8 个胶囊防空扫描；实测 40 个胶囊 0 违规，锁稿型不计红基线）；前端第 39 条 `moment-chip-height`（**实测红 2 → 绿 0**：撤 frontend/src 后红 2 处 → 恢复绿；探针「去 chip-outline + 高改 20px」→ 红 1 处 → 恢复绿）；跨端 C84 断言（**红 5 → 绿 0** 实测：Web 2 条 + 鸿蒙 3 条）；渲染断言 `MomentCard.test.ts` 新增 2 例。鸿蒙行高核对：`textLineHeight(FONT.SIZE.XS2)` = 15、`FONT.SIZE.XS2` = 10 → 3+15+3 = 21 成立。
+- **登记（不静默丢弃）**：附近枢纽头像圆移动 44 / 平板·桌面 48 的端间差异 → backlog；Android 文字卡无日期角标 → 端上差异。
+- **验证**：40 条画布门禁 suite EXIT:0；`bun run check` exit 0（39 条 / 413 文件）；`MomentCard.test.ts` 8/8；鸿蒙 `assembleApp` BUILD SUCCESSFUL；Android 本轮无代码改动未重跑构建。证据：合成示意 `c84-moment-chip-dual-track-before-after.png`（Web 合成非浏览器实拍；本地 Web 栈 503、远程栈不可达；无端上设备）。
+

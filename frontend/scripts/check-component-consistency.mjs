@@ -66,7 +66,8 @@ const RULES = {
 	'card-skeleton-geometry': '卡墙骨架与内容同构（C79 防漂移 · C80/C81 同步）：SkeletonFeed namecard 变体为 UserCard 同构（头像 size-12(48) / 昵称 h-3 w-[55%] / 副标题 h-2.5 w-[35%] / 关注胶囊 h-8(32) / 顶栏 h-5 徽章）；「附近的人」须用 variant=namecard，禁止用 portrait 整卡图片位',
 	'user-card-geometry': '名片卡 UserCard 几何（C80 防漂移，对齐 Figma 附近的人卡 1299:3188）：1x1 档头像 48（size={48}）/ 昵称 12px Bold（text-sm font-bold）/ 副标题 10px（text-xxs）/ 顶栏徽章 sm 20 高 / 距离 text-xxs 10；禁止回退头像 56、昵称 text-base(16)、副标题 text-xs(11)',
 	'follow-pill-height': '关注胶囊 32 高（C81 防漂移，对齐 Figma 人卡 70×32 / 群组卡 48×32 / 关系行 81×32）：Web FollowButton pill 档高度由 Button sm 的 h-8 承担（禁改 pill 的 px-3.5 py-1.5 使高度漂移），骨架胶囊条 h-8 w-14；Android Dimens.followPill=32.dp；鸿蒙 COMPONENT.FOLLOW_PILL_HEIGHT=32',
-	'join-pill-height': '加入胶囊 32 高（C83 防漂移，对齐 Figma 群组卡加入钮 48×32）：Web JoinButton 须走 Button size="sm"（h-8 = 32）+ shape="pill"，禁改 h-7/h-9 覆盖；Android Dimens.joinPill=32.dp 且群组卡加入钮用之；鸿蒙加入 pill 高度由 COMPONENT.BUTTON_HEIGHT_SM(32) 承担'
+	'join-pill-height': '加入胶囊 32 高（C83 防漂移，对齐 Figma 群组卡加入钮 48×32）：Web JoinButton 须走 Button size="sm"（h-8 = 32）+ shape="pill"，禁改 h-7/h-9 覆盖；Android Dimens.joinPill=32.dp 且群组卡加入钮用之；鸿蒙加入 pill 高度由 COMPONENT.BUTTON_HEIGHT_SM(32) 承担',
+	'moment-chip-height': '瞬间卡角标胶囊状态双轨（C84 防漂移，对齐 Figma 实测 20/21）：压图形态走 .media-badge（固定 20 高、无描边）；文字卡形态走 .chip-outline（固定 21 高 = 3+15+3、带 1px 描边）；禁止 MomentCard 用 py-0.5 自适应高度（会随继承行高漂移）'
 };
 
 function loadAllowlist() {
@@ -532,6 +533,30 @@ for (const abs of files) {
 			];
 			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('join-pill-height', file, 1, msg);
 			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('join-pill-height', file, lineOf(markup, markup.indexOf(needle)), msg);
+		}
+
+		// R38 瞬间卡角标胶囊状态双轨：压图 .media-badge(20) / 文字卡 .chip-outline(21)（C84 防漂移锁）
+		if (file === 'src/components/moments/MomentCard.svelte' && !isAllowed('moment-chip-height', file)) {
+			const requiredInMarkup = [
+				['media-badge', '压图形态须走 .media-badge（固定 20 高）'],
+				['chip-outline', '文字卡形态须走 .chip-outline（固定 21 高）']
+			];
+			const forbiddenInMarkup = [
+				['py-0.5', '禁止用 py-0.5 自适应角标高度（随继承行高漂移，须走 .chip-outline 固定高）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('moment-chip-height', file, 1, msg);
+			for (const [needle, msg] of forbiddenInMarkup) if (markup.includes(needle)) report('moment-chip-height', file, lineOf(markup, markup.indexOf(needle)), msg);
+		}
+
+		// R39 角标胶囊双轨的固定高落在 CSS 类上：.media-badge 20 高 / .chip-outline 21 高
+		if (file === 'src/styles/theme/utilities.css' && !isAllowed('moment-chip-height', file)) {
+			const css = markup;
+			const mediaBadge = /\.media-badge\s*\{([\s\S]*?)\}/.exec(css);
+			if (!mediaBadge) report('moment-chip-height', file, 1, '未找到 .media-badge 定义（压图角标 20 高）');
+			else if (!/height:\s*20px/.test(mediaBadge[1])) report('moment-chip-height', file, 1, '.media-badge 高度须固定 20px');
+			const chipOutline = /\.chip-outline\s*\{([\s\S]*?)\}/.exec(css);
+			if (!chipOutline) report('moment-chip-height', file, 1, '未找到 .chip-outline 定义（文字卡角标 21 高）');
+			else if (!/height:\s*21px/.test(chipOutline[1])) report('moment-chip-height', file, 1, '.chip-outline 高度须固定 21px');
 		}
 
 		// R36 关注胶囊 32 高：FollowButton pill 契约 + 骨架胶囊条（C81 防漂移锁）

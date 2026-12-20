@@ -114,3 +114,45 @@ describe('MomentCard 关注 chip（2026-10-29 卡片交互契约）', () => {
 		expect(screen.queryByRole('button', { name: /关注 鹿鸣/ })).toBeNull();
 	});
 });
+
+describe('MomentCard 角标胶囊双轨（C84）', () => {
+	const chipItem = (extra: Record<string, unknown>) =>
+		({
+			id: 'm1',
+			tag: '摄影',
+			user: '鹿鸣',
+			avatar: '',
+			location: '回龙窝',
+			content: '城市里那些安静的角落',
+			image: '',
+			images: [],
+			likes: 0,
+			comments: 0,
+			time: '10月3日',
+			...extra
+		}) as never;
+
+	it('无封面时日期/分类角标走 .chip-outline（固定 21 高），不再用 py-0.5 自适应', () => {
+		const { container } = render(MomentCard, {
+			props: { item: chipItem({}), liked: false, saved: false, onLike: () => {}, onSave: () => {} }
+		});
+		const spans = Array.from(container.querySelectorAll('span'));
+		const timeChip = spans.find((s) => (s.textContent || '').includes('10月3日'));
+		expect(timeChip).toBeTruthy();
+		expect(timeChip?.className).toContain('chip-outline');
+		expect(timeChip?.className).not.toContain('py-0.5');
+		const tagChip = spans.find((s) => (s.textContent || '').includes('摄影'));
+		expect(tagChip?.className).toContain('chip-outline');
+		expect(tagChip?.className).not.toContain('py-0.5');
+	});
+
+	it('有封面时角标走 .media-badge（压图 20 高档），与文字卡形态不混用', () => {
+		const { container } = render(MomentCard, {
+			props: { item: chipItem({ image: 'https://example.com/a.jpg' }), liked: false, saved: false, onLike: () => {}, onSave: () => {} }
+		});
+		const spans = Array.from(container.querySelectorAll('span'));
+		const timeChip = spans.find((s) => (s.textContent || '').includes('10月3日'));
+		expect(timeChip?.className).toContain('media-badge');
+		expect(timeChip?.className).not.toContain('chip-outline');
+	});
+});
