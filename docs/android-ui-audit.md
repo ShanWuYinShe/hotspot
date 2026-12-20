@@ -127,3 +127,60 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 
 - 改为内联 `CommentBubbleIcon`（Material chat bubble 路径），不新增依赖；
 - 真机 WQCDU20414003234 深色主题改前/改后截图；点赞/评论计数与布局不变。
+
+
+## C86 登记：Android `typography.labelSmall`（11sp/500）次要文字字重系统性 backlog
+
+- **事实**：Android `Type.kt:46` 定义 `labelSmall = style(fs.xs, 15f, FontWeight.Medium)` → **11sp / 行高 15 / 字重 500**；
+  而 Figma 的次要文字档位是 **11px / 400**（会话行时间、枢纽行距离等）。Android 端凡是直接用 `typography.labelSmall`
+  的次要文字，字重都比稿重一档（500 vs 400）。
+- **已修（2 处，均在会话/行式条这类高频行）**：
+  - `screens/MessagesScreen.kt` 会话行时间（11·500 → **11·400**，C86）
+  - `components/NearbyCards.kt` `NearbyUserRow` 距离（11·500 → **11·400**，C85）
+- **未修 backlog**：全仓 **167 处 / 41 个文件**仍用 `typography.labelSmall`（下表）——按域**逐批**收敛，
+  不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
+- **建议处理顺序**：① 高频列表行（消息/通知/关系/附近）→ ② 详情页 meta 行 → ③ 管理后台表格 → ④ 设置页说明。
+
+| 文件 | `typography.labelSmall` 用法数 |
+|---|---|
+| `screens/SettingsScreen.kt` | 20 |
+| `components/NearbyCards.kt` | 16 |
+| `screens/AdminAuditScreen.kt` | 11 |
+| `screens/AdminStatsScreen.kt` | 11 |
+| `screens/UserProfileScreen.kt` | 10 |
+| `components/MomentCard.kt` | 7 |
+| `screens/AdminRbacScreen.kt` | 7 |
+| `screens/EditProfileScreen.kt` | 6 |
+| `screens/MeScreen.kt` | 6 |
+| `screens/PublishScreen.kt` | 6 |
+| `screens/RelationshipsScreen.kt` | 5 |
+| `screens/ReportsScreen.kt` | 5 |
+| `screens/AdminReportsScreen.kt` | 4 |
+| `screens/CreateGroupScreen.kt` | 4 |
+| `screens/MomentDetailScreen.kt` | 4 |
+| `screens/NotifyScreen.kt` | 4 |
+| `screens/AdminAnnouncementsScreen.kt` | 3 |
+| `screens/AdminGroupDetailScreen.kt` | 3 |
+| `screens/GroupChatScreen.kt` | 3 |
+| `screens/MySharesScreen.kt` | 3 |
+| `screens/SessionManagementScreen.kt` | 3 |
+| `components/ChatVideoBubble.kt` | 2 |
+| `components/GroupInfoEditorDialog.kt` | 2 |
+| `components/ReportDialog.kt` | 2 |
+| `screens/AdminTagsScreen.kt` | 2 |
+| `screens/BlockedUsersScreen.kt` | 2 |
+| `screens/MessagesScreen.kt` | 2 |
+| `components/BottomNav.kt` | 1 |
+| `components/ChatImageBubble.kt` | 1 |
+| `components/FullscreenImageViewer.kt` | 1 |
+| `components/GroupSentInvitesDialog.kt` | 1 |
+| `components/GroupSettingsDialog.kt` | 1 |
+| `components/MessageReactionBadge.kt` | 1 |
+| `components/MoodChips.kt` | 1 |
+| `screens/AdminHomeScreen.kt` | 1 |
+| `screens/AdminUserDetailScreen.kt` | 1 |
+| `screens/AdminUsersScreen.kt` | 1 |
+| `screens/ChatScreen.kt` | 1 |
+| `screens/NearbyGroupsScreen.kt` | 1 |
+| `screens/NearbyPeopleScreen.kt` | 1 |
+| `screens/SearchScreen.kt` | 1 |

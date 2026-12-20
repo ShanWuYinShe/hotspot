@@ -1109,6 +1109,23 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Web 行式条副行 11px（text-xs）', webNearbyUserRowsC85, 'text-xs');
 	const webEntityRowC85 = readFileSync(join(repoRoot, 'frontend/src/components/list/EntityRow.svelte'), 'utf8');
 	mustInclude('Web 行式条头像档 44（非 card）', webEntityRowC85, "size={tone === 'card' ? 48 : 44}");
+	// C86：消息列表会话行字重三端对齐（Figma 会话行 canonical：昵称 14px/500 · 时间 11px/400 · 末条 12px/400）
+	// —— 本轮修的是**确定偏差**：Android 未读昵称 700 → 600（对齐 Web / 鸿蒙）、Android 时间 11·500 → 400、
+	//    鸿蒙时间显式锁 REGULAR（防默认值漂移）；Web 现状已对齐（锁稿型，零改动）。
+	const androidMessagesC86 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MessagesScreen.kt'), 'utf8');
+	const androidConversationRowBlock = extractFnBlock(androidMessagesC86, 'private fun ConversationRow(');
+	mustInclude('Android 会话行未读昵称 600（SemiBold）', androidConversationRowBlock, 'FontWeight.SemiBold');
+	mustInclude('Android 会话行时间 11sp', androidConversationRowBlock, 'fontSize = Tokens.FontSize.xs.sp');
+	mustInclude('Android 会话行时间字重 Normal（400）', androidConversationRowBlock, 'fontWeight = FontWeight.Normal');
+	const harmonyMessagePageC86 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/messages/pages/MessagePage.ets'), 'utf8');
+	mustInclude('鸿蒙 会话行时间 11 档 + 显式 REGULAR（400）', harmonyMessagePageC86,
+		'.lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n            .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)');
+	// Web 现状（锁稿型：ChatListItem 已是 44/14/11/12，本轮零改动）
+	const webChatListItemC86 = readFileSync(join(repoRoot, 'frontend/src/components/messages/ChatListItem.svelte'), 'utf8');
+	mustInclude('Web 会话行头像档（compact 40 / 常规 44）', webChatListItemC86, 'size={compact ? 40 : 44}');
+	mustInclude('Web 会话行昵称 14（text-md）', webChatListItemC86, 'text-md');
+	mustInclude('Web 会话行时间 11（text-xs）', webChatListItemC86, 'text-xs');
+	mustInclude('Web 会话行末条 12（text-sm）', webChatListItemC86, 'text-sm');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
