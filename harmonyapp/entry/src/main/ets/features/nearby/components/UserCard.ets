@@ -318,8 +318,9 @@ export struct UserCard {
 
         Column() {
           Text(this.getNickname())
-            .fontSize(DesignConstants.FONT.SIZE.MD)
-            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.MD))
+            // C85：行式条昵称 12·500（原 FONT.SIZE.MD 14px；对齐 Figma 移动端枢纽行式条 12px/500）
+            .fontSize(DesignConstants.FONT.SIZE.SM)
+            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
             .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
             .fontColor(this.getPalette().textPrimary)
             .maxLines(1)
@@ -328,23 +329,27 @@ export struct UserCard {
           Row({ space: DesignConstants.SPACING.SM2 }) {
             if (this.getPrimaryTag().length > 0) {
               Text(`#${this.getPrimaryTag()}`)
-                .fontSize(DesignConstants.FONT.SIZE.SM)
-                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+                // C85：副行 11px（对齐 Figma 行式条距离 11px/400）
+                .fontSize(DesignConstants.FONT.SIZE.XS)
+                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+                .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)
                 .fontColor(this.getPalette().accentBackground)
                 .maxLines(1)
             }
             if (this.getPrimaryTag().length > 0 && this.showDistance && this.getDistanceText().length > 0) {
               Text('·')
-                .fontSize(DesignConstants.FONT.SIZE.SM)
-                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+                .fontSize(DesignConstants.FONT.SIZE.XS)
+                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+                .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)
                 .fontColor(this.getPalette().textSecondary)
                 .opacity(DesignConstants.OPACITY.MUTED)
                 .maxLines(1)
             }
             if (this.showDistance && this.getDistanceText().length > 0) {
               Text(this.getDistanceText())
-                .fontSize(DesignConstants.FONT.SIZE.SM)
-                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+                .fontSize(DesignConstants.FONT.SIZE.XS)
+                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+                .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)
                 .fontColor(this.getPalette().textSecondary)
                 .maxLines(1)
             }

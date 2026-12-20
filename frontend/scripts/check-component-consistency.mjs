@@ -67,7 +67,8 @@ const RULES = {
 	'user-card-geometry': '名片卡 UserCard 几何（C80 防漂移，对齐 Figma 附近的人卡 1299:3188）：1x1 档头像 48（size={48}）/ 昵称 12px Bold（text-sm font-bold）/ 副标题 10px（text-xxs）/ 顶栏徽章 sm 20 高 / 距离 text-xxs 10；禁止回退头像 56、昵称 text-base(16)、副标题 text-xs(11)',
 	'follow-pill-height': '关注胶囊 32 高（C81 防漂移，对齐 Figma 人卡 70×32 / 群组卡 48×32 / 关系行 81×32）：Web FollowButton pill 档高度由 Button sm 的 h-8 承担（禁改 pill 的 px-3.5 py-1.5 使高度漂移），骨架胶囊条 h-8 w-14；Android Dimens.followPill=32.dp；鸿蒙 COMPONENT.FOLLOW_PILL_HEIGHT=32',
 	'join-pill-height': '加入胶囊 32 高（C83 防漂移，对齐 Figma 群组卡加入钮 48×32）：Web JoinButton 须走 Button size="sm"（h-8 = 32）+ shape="pill"，禁改 h-7/h-9 覆盖；Android Dimens.joinPill=32.dp 且群组卡加入钮用之；鸿蒙加入 pill 高度由 COMPONENT.BUTTON_HEIGHT_SM(32) 承担',
-	'moment-chip-height': '瞬间卡角标胶囊状态双轨（C84 防漂移，对齐 Figma 实测 20/21）：压图形态走 .media-badge（固定 20 高、无描边）；文字卡形态走 .chip-outline（固定 21 高 = 3+15+3、带 1px 描边）；禁止 MomentCard 用 py-0.5 自适应高度（会随继承行高漂移）'
+	'moment-chip-height': '瞬间卡角标胶囊状态双轨（C84 防漂移，对齐 Figma 实测 20/21）：压图形态走 .media-badge（固定 20 高、无描边）；文字卡形态走 .chip-outline（固定 21 高 = 3+15+3、带 1px 描边）；禁止 MomentCard 用 py-0.5 自适应高度（会随继承行高漂移）',
+	'hub-row-geometry': '附近枢纽「附近的人」行式条（C85 防漂移 · Web 侧为锁稿型：现状已对齐 Figma 移动端行式条 44 头像 / 12·500 昵称 / 11px 副行 / 70×32 关注胶囊）：移动端必须走 NearbyHubSections 的 rows 分支（useRows）且 EntityRow 用非 card 档（头像 44）；禁止把枢纽预览改成 columns=2 双列卡片（头像会变 48）'
 };
 
 function loadAllowlist() {
@@ -557,6 +558,28 @@ for (const abs of files) {
 			const chipOutline = /\.chip-outline\s*\{([\s\S]*?)\}/.exec(css);
 			if (!chipOutline) report('moment-chip-height', file, 1, '未找到 .chip-outline 定义（文字卡角标 21 高）');
 			else if (!/height:\s*21px/.test(chipOutline[1])) report('moment-chip-height', file, 1, '.chip-outline 高度须固定 21px');
+		}
+
+		// R39 附近枢纽「附近的人」行式条（Web 锁稿型 · C85 防漂移锁）
+		if (file === 'src/routes/(app)/nearby/shared/NearbyHubSections.svelte' && !isAllowed('hub-row-geometry', file)) {
+			// 注意：.svelte 的 <script> 块会被 maskForMarkup 整块掩码 → 只断言模板区可见的标记。
+			const requiredInMarkup = [
+				['NearbyUserRows', '移动端枢纽「附近的人」必须走 NearbyUserRows 行式条（头像 44 档）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('hub-row-geometry', file, 1, msg);
+		}
+		if (file === 'src/components/home/NearbyUserRows.svelte' && !isAllowed('hub-row-geometry', file)) {
+			const requiredInMarkup = [
+				['text-xs', '行式条副行（#标签 · 距离）须 11px（text-xs，对齐 Figma 11px/400）'],
+				['EntityRow', '行式条须走 EntityRow（非 card 档 → 头像 44）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('hub-row-geometry', file, 1, msg);
+		}
+		if (file === 'src/components/list/EntityRow.svelte' && !isAllowed('hub-row-geometry', file)) {
+			const requiredInMarkup = [
+				["size={tone === 'card' ? 48 : 44}", 'EntityRow 头像档须保留（card 48 / 非 card 44，行式条走 44）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('hub-row-geometry', file, 1, msg);
 		}
 
 		// R36 关注胶囊 32 高：FollowButton pill 契约 + 骨架胶囊条（C81 防漂移锁）

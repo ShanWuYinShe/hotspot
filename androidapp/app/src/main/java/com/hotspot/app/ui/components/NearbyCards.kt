@@ -452,14 +452,19 @@ fun NearbyUserRow(
         Avatar(
             name = user.user.nickname,
             imageUrl = user.user.avatarUrl,
-            size = Dimens.avatarMd,
+            // C85：枢纽行式条头像 44（Figma 移动端枢纽行式条 44×44；名片卡仍用 avatarMd 48）
+            size = Dimens.avatarRow,
         )
         Spacer(Modifier.width(Spacing.md))
         Column(Modifier.weight(1f)) {
             Text(
                 text = user.user.nickname.ifBlank { "匿名用户" },
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                // C85：昵称 12·500（原 bodyLarge 14px；对齐 Figma 行式条 12px/500）
+                style = TextStyle(
+                    fontSize = Tokens.FontSize.sm.sp,
+                    lineHeight = 17.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
                 color = colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -468,7 +473,12 @@ fun NearbyUserRow(
             if (distance != null) {
                 Text(
                     text = distance,
-                    style = MaterialTheme.typography.labelSmall,
+                    // C85：距离 11·400（原 labelSmall 11·500；Figma 行式条距离为 11px/400）
+                    style = TextStyle(
+                        fontSize = Tokens.FontSize.xs.sp,
+                        lineHeight = 15.sp,
+                        fontWeight = FontWeight.Normal,
+                    ),
                     color = colors.textSecondary,
                 )
             }

@@ -3907,6 +3907,15 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **问题**：Figma 同一画板内两类日期/分类角标并存 —— **压图档 20 高无描边**（`1299:3138`，strokes=[]）与 **描边档 21 高带 1px 描边**（`1299:3142`「10月3日」、`1299:3146`「夜色」，strokeWeight=1），文字均 10px·500。此前把 21 高批次误判为孤例；实际离群者在三端：鸿蒙压图档也是 21（共用 3/3 padding），Web 文字卡形态 `px-2 py-0.5 text-xxs` **高度随继承行高漂移**。01 规范页无 chip master 可继承。
 - **修复（不改画布）**：鸿蒙新增 `COMPONENT.MEDIA_BADGE_HEIGHT = 20` / `COMPONENT.OUTLINE_CHIP_HEIGHT = 21`，`MomentWallCard.buildDatePill` 改为 Row + 按状态分档固定高 + 垂直居中；Web 新增命名类 `.chip-outline`（固定 21 高，只管高与排版，底色/描边仍走 Tailwind 语义类），`MomentCard` 文字卡形态改走该类（压图仍走 `.media-badge` 20 高）；Android `MediaBadge` 已 20dp ✓，文字卡无日期角标 → 登记端上差异。
 - **门禁**：画布第 40 条 `moment-chip-geometry`（按有无描边分轨断言 20/21 + 文字 10·500；**容差 ±0.5**，不能用 ±1.2 否则 21 会被判成 20 通过；每端 ≥8 个胶囊防空扫描；实测 40 个胶囊 0 违规，锁稿型不计红基线）；前端第 39 条 `moment-chip-height`（**实测红 2 → 绿 0**：撤 frontend/src 后红 2 处 → 恢复绿；探针「去 chip-outline + 高改 20px」→ 红 1 处 → 恢复绿）；跨端 C84 断言（**红 5 → 绿 0** 实测：Web 2 条 + 鸿蒙 3 条）；渲染断言 `MomentCard.test.ts` 新增 2 例。鸿蒙行高核对：`textLineHeight(FONT.SIZE.XS2)` = 15、`FONT.SIZE.XS2` = 10 → 3+15+3 = 21 成立。
-- **登记（不静默丢弃）**：附近枢纽头像圆移动 44 / 平板·桌面 48 的端间差异 → backlog；Android 文字卡无日期角标 → 端上差异。
+- **登记（不静默丢弃）**：附近枢纽头像圆移动 44 / 平板·桌面 48 的端间差异 → backlog；Android 文字卡无日期角标 → 端上差异。**（C85 更正：44/48 不是端间漂移，而是「移动端横滑行式条 vs 大屏完整名片卡」的版式差异 —— 三端均已按此分轨。）**
 - **验证**：40 条画布门禁 suite EXIT:0；`bun run check` exit 0（39 条 / 413 文件）；`MomentCard.test.ts` 8/8；鸿蒙 `assembleApp` BUILD SUCCESSFUL；Android 本轮无代码改动未重跑构建。证据：合成示意 `c84-moment-chip-dual-track-before-after.png`（Web 合成非浏览器实拍；本地 Web 栈 503、远程栈不可达；无端上设备）。
 
+
+## 附近枢纽「附近的人」行式条档位收敛（Android 44/12·500/11·400 + 鸿蒙 12/11）+ 新增第 41 条画布门禁 C85 hub-row-geometry · 2026-12-20 09:10
+
+- **问题**：Figma「附近枢纽」画板的「附近的人」预览有**两种版式**（移动端横滑行式条 / 平板桌面完整名片卡），此前把「移动 44 / 平板桌面 48」记成端间不一致（backlog）。全后代重扫（154 节点，不截断）确认：**移动端行式条内就有 70×32 关注胶囊**（此前误判为「文字链」，因结构 dump 被 slice(0,26) 截断漏看），两版式并存属设计意图。三端行式条实测：Web 已对齐（44 头像 / 12·500 昵称 / 11px 副行 / 32 胶囊）；**Android 离群**（48 头像 + bodyLarge 14px 昵称 + labelSmall 11·500 距离）；**鸿蒙离群**（FONT.SIZE.MD 14px 昵称 + FONT.SIZE.SM 12px 副行、字重未锁）。
+- **修复（不改画布）**：Android 新增语义档 `Dimens.avatarRow = 44.dp`（不动共享 avatarMd 48，它服务 C80 的 1×1 名片卡）、`NearbyUserRow` 头像改 avatarRow、昵称改 12sp·500（lh 17）、距离改 11sp·400（lh 15 Normal）；鸿蒙 `UserCard.buildRow` 昵称 MD(14)→SM(12)、副行 SM(12)→XS(11) + 显式 WEIGHT.REGULAR；Web 零代码改动（现状已对齐）。
+- **门禁**：画布第 41 条 `hub-row-geometry`（以 70×32 胶囊为锚点，按同排头像直径分轨：44 → 行式条轨（头像左侧同排）/ 48 → 名片卡轨（头像上方同列）；头像只取 RECTANGLE（行式条里 44 的 RECTANGLE 与首字 FRAME 同位置重叠，取 FRAME 会双计）；容差 ±0.5；每端每轨 ≥4 个防空扫描；实测 行式条 4 + 名片卡 10（平板 4 / 桌面 6）0 违规，锁稿型）；前端第 40 条 `hub-row-geometry`（Web 锁稿型，main 即绿）；跨端 C85 断言（**红 8 → 绿 0** 实测：Android 5 + 鸿蒙 3）。
+- **更正**：C84 §4.79 / change-log 把「枢纽 44/48」登记为端间不一致的记述 → 更正为**版式差异**。
+- **登记（不静默丢弃）**：① 行式条是否展示 `#标签`（Figma 无、Web/鸿蒙有、Android 无）→ 数据/实现差异，不改；② 行式条头像描边（Figma 1px、Web Avatar ring 有、鸿蒙 SystemAvatar 无）→ 待对齐。
+- **验证**：新门禁单跑绿（行式条 4 + 名片卡 10，0 违规）；41 条画布门禁 suite EXIT:0；跨端红基线 红 8 → 绿 0；前端第 40 条锁稿型（main 即绿）；`bun run check` exit 0（40 条 / 413 文件）；Android assembleDebug 与鸿蒙 assembleApp 均 BUILD SUCCESSFUL。证据：合成示意 `c85-hub-row-geometry-before-after.png` + Figma 画板实拍（Web 合成非浏览器实拍；本地 Web 栈 503、远程栈不可达；无端上设备）。
