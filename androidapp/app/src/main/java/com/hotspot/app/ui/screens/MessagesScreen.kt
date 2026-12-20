@@ -41,9 +41,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import android.widget.Toast
 import androidx.compose.ui.window.Dialog
 import com.hotspot.app.AppContainer
@@ -72,6 +74,7 @@ import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
+import com.hotspot.app.ui.theme.Tokens
 import com.hotspot.app.util.ChatDrafts
 import com.hotspot.app.util.TimeFormat
 import kotlinx.coroutines.delay
@@ -477,7 +480,8 @@ private fun ConversationRow(
                     Text(
                         text = entry.name.ifBlank { "匿名用户" },
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (entry.unread > 0) FontWeight.Bold else FontWeight.Medium,
+                        // C86：未读昵称字重 700 → 600（对齐 Web / 鸿蒙 的 SEMIBOLD；Figma 稿未展示未读态，登记）
+                        fontWeight = if (entry.unread > 0) FontWeight.SemiBold else FontWeight.Medium,
                         color = colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -504,7 +508,12 @@ private fun ConversationRow(
                 }
                 Text(
                     text = entry.timeLabel,
-                    style = MaterialTheme.typography.labelSmall,
+                    // C86：时间 11·400（labelSmall 是 11·500，与 Figma / Web / 鸿蒙的 400 不符）
+                    style = TextStyle(
+                        fontSize = Tokens.FontSize.xs.sp,
+                        lineHeight = 15.sp,
+                        fontWeight = FontWeight.Normal,
+                    ),
                     color = colors.textSecondary,
                 )
             }

@@ -1116,6 +1116,7 @@ export struct MessagePage {
           Text(this.formatTime(item.lastTime))
             .fontSize(DesignConstants.FONT.SIZE.XS) // 11 对齐前端 text-caption
             .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+            .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR) // C86：显式锁 400（ArkUI 默认即 Regular，但会话行时间字重属 canonical 档位，不留给默认值漂移）
             .fontColor(this.getCurrentThemePalette().textSecondary)
             .margin({ left: DesignConstants.SPACING.SM })
         }

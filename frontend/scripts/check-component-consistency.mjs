@@ -68,7 +68,8 @@ const RULES = {
 	'follow-pill-height': '关注胶囊 32 高（C81 防漂移，对齐 Figma 人卡 70×32 / 群组卡 48×32 / 关系行 81×32）：Web FollowButton pill 档高度由 Button sm 的 h-8 承担（禁改 pill 的 px-3.5 py-1.5 使高度漂移），骨架胶囊条 h-8 w-14；Android Dimens.followPill=32.dp；鸿蒙 COMPONENT.FOLLOW_PILL_HEIGHT=32',
 	'join-pill-height': '加入胶囊 32 高（C83 防漂移，对齐 Figma 群组卡加入钮 48×32）：Web JoinButton 须走 Button size="sm"（h-8 = 32）+ shape="pill"，禁改 h-7/h-9 覆盖；Android Dimens.joinPill=32.dp 且群组卡加入钮用之；鸿蒙加入 pill 高度由 COMPONENT.BUTTON_HEIGHT_SM(32) 承担',
 	'moment-chip-height': '瞬间卡角标胶囊状态双轨（C84 防漂移，对齐 Figma 实测 20/21）：压图形态走 .media-badge（固定 20 高、无描边）；文字卡形态走 .chip-outline（固定 21 高 = 3+15+3、带 1px 描边）；禁止 MomentCard 用 py-0.5 自适应高度（会随继承行高漂移）',
-	'hub-row-geometry': '附近枢纽「附近的人」行式条（C85 防漂移 · Web 侧为锁稿型：现状已对齐 Figma 移动端行式条 44 头像 / 12·500 昵称 / 11px 副行 / 70×32 关注胶囊）：移动端必须走 NearbyHubSections 的 rows 分支（useRows）且 EntityRow 用非 card 档（头像 44）；禁止把枢纽预览改成 columns=2 双列卡片（头像会变 48）'
+	'hub-row-geometry': '附近枢纽「附近的人」行式条（C85 防漂移 · Web 侧为锁稿型：现状已对齐 Figma 移动端行式条 44 头像 / 12·500 昵称 / 11px 副行 / 70×32 关注胶囊）：移动端必须走 NearbyHubSections 的 rows 分支（useRows）且 EntityRow 用非 card 档（头像 44）；禁止把枢纽预览改成 columns=2 双列卡片（头像会变 48）',
+	'conversation-row-type': '消息列表会话行字重档位（C86 防漂移 · Web 侧锁稿型：ChatListItem 现状已对齐 Figma 会话行 canonical 昵称 14px / 时间 11px / 末条 12px）：ChatListItem 须保留 size={compact ? 40 : 44}、昵称 text-md、时间 text-xs、末条 text-sm；Android 会话行未读昵称 600（SemiBold）/ 时间 11sp Normal；鸿蒙会话行时间显式 WEIGHT.REGULAR'
 };
 
 function loadAllowlist() {
@@ -580,6 +581,17 @@ for (const abs of files) {
 				["size={tone === 'card' ? 48 : 44}", 'EntityRow 头像档须保留（card 48 / 非 card 44，行式条走 44）']
 			];
 			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('hub-row-geometry', file, 1, msg);
+		}
+
+		// R40 消息列表会话行字重档位（Web 锁稿型 · C86 防漂移锁）
+		if (file === 'src/components/messages/ChatListItem.svelte' && !isAllowed('conversation-row-type', file)) {
+			const requiredInMarkup = [
+				['size={compact ? 40 : 44}', '会话行头像档须保留（常规 44 / 桌面分栏 compact 40）'],
+				['text-md', '会话行昵称须 14px（text-md）'],
+				['text-xs', '会话行时间须 11px（text-xs）'],
+				['text-sm', '会话行末条须 12px（text-sm）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('conversation-row-type', file, 1, msg);
 		}
 
 		// R36 关注胶囊 32 高：FollowButton pill 契约 + 骨架胶囊条（C81 防漂移锁）

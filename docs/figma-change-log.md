@@ -3919,3 +3919,12 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **更正**：C84 §4.79 / change-log 把「枢纽 44/48」登记为端间不一致的记述 → 更正为**版式差异**。
 - **登记（不静默丢弃）**：① 行式条是否展示 `#标签`（Figma 无、Web/鸿蒙有、Android 无）→ 数据/实现差异，不改；② 行式条头像描边（Figma 1px、Web Avatar ring 有、鸿蒙 SystemAvatar 无）→ 待对齐。
 - **验证**：新门禁单跑绿（行式条 4 + 名片卡 10，0 违规）；41 条画布门禁 suite EXIT:0；跨端红基线 红 8 → 绿 0；前端第 40 条锁稿型（main 即绿）；`bun run check` exit 0（40 条 / 413 文件）；Android assembleDebug 与鸿蒙 assembleApp 均 BUILD SUCCESSFUL。证据：合成示意 `c85-hub-row-geometry-before-after.png` + Figma 画板实拍（Web 合成非浏览器实拍；本地 Web 栈 503、远程栈不可达；无端上设备）。
+
+## 消息列表会话行字重收敛（Android 未读昵称 700→600 + 时间 11·500→400；鸿蒙时间显式 REGULAR）+ 新增第 42 条画布门禁 C86 conversation-row-geometry · 2026-12-20 09:45
+
+- **问题**：Figma 消息列表画板（移动 1299:2636 / 平板 1302:8122 / 桌面 1303:16314）的会话行 canonical = 昵称 14px/500 · 时间 11px/400 · 末条 12px/400 · 头像 44（私聊）/ 40（群聊）。三端核对：Web `ChatListItem` 现状已对齐；**Android 离群**（未读昵称 700 vs Web/鸿蒙 600；时间 `labelSmall` 11·**500** vs 稿 400）；**鸿蒙**时间字重靠 ArkUI 默认值（未显式锁定）。
+- **取证要点**：桌面画板那个 40 圆**不是漂移** —— 是**群聊行**（昵称「回龙窝胶片会」+ 右下 12×12 群聊徽标 + 首字 16·500），与 44 私聊行并存，属**按行类型分档**的设计意图；移动端 6 个 44 圆全为私聊行。
+- **修复（不改画布）**：Android `MessagesScreen.kt`（`ConversationRow`）未读昵称 `Bold`(700) → `SemiBold`(600)、时间改显式 11sp / 行高 15 / `FontWeight.Normal`（补 `TextStyle`/`sp`/`Tokens` import）；鸿蒙 `MessagePage.ets` 会话行时间**显式** `.fontWeight(WEIGHT.REGULAR)`；Web 零改动。
+- **门禁**：画布第 42 条 `conversation-row-geometry`（新增 `audit-conversation-row-geometry.js` 并挂入 suite；以 11px/400 时间文本为行锚点，同行取 14·500 昵称 + 可选 12·400 末条 + 40/44 头像；末条可选（空会话行无该文本），存在时必须 12·400；容差 ±0.5，每端 ≥3 行防空扫描；实测三端各 3 行、9 行 0 违规，锁稿型）；前端第 41 条 `conversation-row-type`（Web 锁稿型，main 即绿）；跨端 C86 断言（**红 4 → 绿 0** 实测：Android 3 + 鸿蒙 1）。
+- **登记（不静默丢弃）**：① Android `typography.labelSmall` = 11sp/**500** 系统性 backlog：全仓 **167 处 / 41 个文件**（清单与处理顺序见 `docs/android-ui-audit.md`），本轮只修 2 处高频行，其余逐域收敛；② 会话行头像 40/44 分型（Android 统一 40 / 鸿蒙统一 44 / Web 桌面 compact 40）→ 登记下一轮。
+- **验证**：42 条画布门禁 suite EXIT:0；跨端红基线 红 4 → 绿 0；前端第 41 条锁稿型（main 即绿）；`bun run check` exit 0（41 条 / 413 文件）；Android assembleDebug 与鸿蒙 assembleApp 均 BUILD SUCCESSFUL。证据：合成示意 `c86-conversation-row-type-before-after.png` + Figma 画板实拍（Web 合成非浏览器实拍；本地 Web 栈 503、远程栈不可达；无端上设备）。
