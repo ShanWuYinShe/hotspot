@@ -1067,6 +1067,22 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙 群组卡加入 pill 高 32（BUTTON_HEIGHT_SM）', harmonyJoinPillBlock, '.height(DesignConstants.COMPONENT.BUTTON_HEIGHT_SM)');
 	const harmonyCategoryChipBlock = extractFnBlock(harmonyGroupCard, 'private buildCategoryChip()');
 	mustInclude('鸿蒙 群组卡分类 chip 高 20', harmonyCategoryChipBlock, '.height(DesignConstants.SPACING.LG2)');
+	// C84：瞬间卡角标胶囊**状态双轨**（压图 20 高无描边 / 文字卡 21 高带 1px 描边）
+	// —— Figma 实测同一画板内两类并存（1299:3138 压图 20 高 strokes=[]；1299:3142/3146 描边 21 高 strokeWeight=1），
+	//    故不是「统一成 21」，而是按状态分档：三端压图侧收敛到 20（鸿蒙此前离群为 21）。
+	const webMomentCard = readFileSync(join(repoRoot, 'frontend/src/components/moments/MomentCard.svelte'), 'utf8');
+	mustInclude('Web 压图角标走 .media-badge（固定 20 高）', webMomentCard, 'media-badge');
+	mustInclude('Web 文字卡角标走 .chip-outline（固定 21 高）', webMomentCard, 'chip-outline');
+	const webUtilitiesC84 = readFileSync(join(repoRoot, 'frontend/src/styles/theme/utilities.css'), 'utf8');
+	mustInclude('Web .media-badge 固定高 20px', webUtilitiesC84, 'height: 20px');
+	mustInclude('Web .chip-outline 固定高 21px', webUtilitiesC84, 'height: 21px');
+	const harmonyDesignConstantsC84 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/constants/DesignConstants.ets'), 'utf8');
+	mustInclude('鸿蒙 压图角标档 20', harmonyDesignConstantsC84, 'MEDIA_BADGE_HEIGHT: 20');
+	mustInclude('鸿蒙 描边 chip 档 21', harmonyDesignConstantsC84, 'OUTLINE_CHIP_HEIGHT: 21');
+	const harmonyMomentWallCard = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/moments/components/MomentWallCard.ets'), 'utf8');
+	mustInclude('鸿蒙 日期胶囊按状态分档（压图 20 / 描边 21）', harmonyMomentWallCard, 'this.mediaActive ? DesignConstants.COMPONENT.MEDIA_BADGE_HEIGHT : DesignConstants.COMPONENT.OUTLINE_CHIP_HEIGHT');
+	const androidBadgeC84 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Badge.kt'), 'utf8');
+	mustInclude('Android MediaBadge 压图角标 20 高', androidBadgeC84, '.height(20.dp)');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

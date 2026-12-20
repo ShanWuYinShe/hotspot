@@ -159,21 +159,29 @@ export struct MomentWallCard {
       .borderRadius(DesignConstants.RADIUS.FULL)
   }
 
-  /** 日期胶囊：图上为深色遮罩反白，文字卡为浅色 */
+  /** 日期胶囊：图上为深色遮罩反白，文字卡为浅色
+   *  C84 双轨口径：压图态 = 20 高（COMPONENT.MEDIA_BADGE_HEIGHT，对齐 Web .media-badge 20px ↔
+   *  Android MediaBadge 20dp，画布压图日期/分类胶囊实测 20 高）；描边态 = 21 高
+   *  （COMPONENT.OUTLINE_CHIP_HEIGHT = 3 + 15 行高 + 3，对齐 Figma 描边日期/分类胶囊实测 21 高）。
+   *  此前两种形态共用同一套 3/3 padding → 压图态也是 21 高（离群），本轮按状态拆档。 */
   @Builder
   private buildDatePill() {
-    Text(this.getDateLabel())
-      .fontSize(DesignConstants.FONT.SIZE.XS2)
-      .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
-      .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))
-      .fontColor(this.mediaActive ? DesignConstants.COLOR.WHITE : this.getPalette().textSecondary)
-      .maxLines(1)
-      .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG, top: DesignConstants.SPACING.THREE, bottom: DesignConstants.SPACING.THREE })
-      .backgroundColor(this.mediaActive ? DesignConstants.COLOR.MEDIA_SCRIM_STRONG : this.getPalette().surfaceSubtle)
-      .border(this.mediaActive ? { width: 0 } : { width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getPalette().borderColor })
-      .borderRadius(DesignConstants.RADIUS.FULL)
-      .hitTestBehavior(HitTestMode.None)
-      .accessibilityLevel('no')
+    Row({ space: 0 }) {
+      Text(this.getDateLabel())
+        .fontSize(DesignConstants.FONT.SIZE.XS2)
+        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))
+        .fontColor(this.mediaActive ? DesignConstants.COLOR.WHITE : this.getPalette().textSecondary)
+        .maxLines(1)
+    }
+    .height(this.mediaActive ? DesignConstants.COMPONENT.MEDIA_BADGE_HEIGHT : DesignConstants.COMPONENT.OUTLINE_CHIP_HEIGHT)
+    .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG })
+    .alignItems(VerticalAlign.Center)
+    .backgroundColor(this.mediaActive ? DesignConstants.COLOR.MEDIA_SCRIM_STRONG : this.getPalette().surfaceSubtle)
+    .border(this.mediaActive ? { width: 0 } : { width: DesignConstants.BORDER_WIDTH.HAIRLINE, color: this.getPalette().borderColor })
+    .borderRadius(DesignConstants.RADIUS.FULL)
+    .hitTestBehavior(HitTestMode.None)
+    .accessibilityLevel('no')
   }
 
   /** 点赞钮：图标 16 + 计数 11 medium；视觉高 20，命中区纵向外扩到 44 */

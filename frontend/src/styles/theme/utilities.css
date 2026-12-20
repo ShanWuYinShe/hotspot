@@ -1282,6 +1282,22 @@
   background-color: var(--cst-surface-media-scrim-strong);
   pointer-events: none;
 }
+/* 描边 chip（文字卡内的日期/分类角标）：固定 21 高 = 3 + 15 行高 + 3，
+   对齐 Figma 描边日期/分类胶囊实测 21 高 ↔ 鸿蒙 COMPONENT.OUTLINE_CHIP_HEIGHT(21)。
+   压图形态用 .media-badge（20 高）—— 两者是**状态双轨**（压图 20 / 描边 21），不要混用。
+   本类只负责固定高与排版；底色/描边色仍走 Tailwind 语义类（bg-/text-/border-）。 */
+.chip-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  font-size: var(--text-xxs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
 .media-badge--icon {
   width: 20px;
   padding: 0;
