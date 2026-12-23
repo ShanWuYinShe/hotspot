@@ -141,14 +141,17 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `screens/MessagesScreen.kt` 2→**0**：未读/已读 meta → `caption`；「最近」→ `micro.copy(letterSpacing = 1.4.sp)`（Web `.eyebrow` / 鸿蒙 `XS2 + EYEBROW`）
   - `screens/NotifyScreen.kt` 4→**2**：通知行时间 → `caption`（Figma 通知时间 11/400）；公告时间 → `micro`（Web `text-xxs` / 鸿蒙 `XS2`）；分组计数 2 处保留 `labelSmall`（Figma/SectionHead count 11/500）；分组标题 2 处（`NotifyGroupHeader`「新消息」+「平台公告」）`titleSmall` 12/600 主色 → `eyebrow` 10/500 次色 + 图标次色（Figma 10/500 次色；Web `SectionHead eyebrow` / 鸿蒙 `buildGroupHeader`）
   - `screens/RelationshipsScreen.kt` 5→**0**：tab 计数 → `micro`（Figma 10/400）；屏蔽说明 / 屏蔽行 meta / 关系副文 / 在线离线 → `caption`（Figma 11/400；Web `text-xs`）
-- **未修 backlog**：全仓 **158 处 / 39 个文件**仍用 `typography.labelSmall`（下表；C91 已移除清零的 `MessagesScreen` / `RelationshipsScreen` 两行）——按域**逐批**收敛，
+- **C92 已收敛（批 2：附近模块，8 处 + 距离色）**：
+  - `components/NearbyCards.kt` 16→**8**：`NearbyLocationChip` 文本 / `NearbyStatsCard` 副标 → `caption`（11/400；Figma 附近各页副标 11/400）；`NearbyGroupCard` / `NearbyGroupListCard` 成员 → `caption`、距离 → `caption` + **accent**（图标同步 accent；Figma 群组卡距离 11/400 accent / Web `GroupCard` `text-accent-default`）；`NearbyGroupListCard` 分类胶囊 + `NearbyMomentCard` 日期角标 → `micro.copy(fontWeight = Medium)`（10/500，Figma 10/500）。
+  - 保留 8 处 `labelSmall`（Figma 11/500：`NearbyStatItem` 统计标签 / `NearbySectionHead` 计数与「查看全部」/ `NearbyFilterChips`（显式字重）/ `NearbyFollowButton` / `NearbyMomentCard` 作者与赞评计数）；`NearbyPeopleScreen`「排序」、`NearbyGroupsScreen`「人在线」保留（Figma 11/500）。
+- **未修 backlog**：全仓 **150 处 / 39 个文件**仍用 `typography.labelSmall`（下表；C92 `NearbyCards` 16→8）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行（消息/通知/关系已办，**附近**待续）→ ② 详情页 meta 行 → ③ 管理后台表格 → ④ 设置页说明。
+- **建议处理顺序**：① 高频列表行（消息/通知/关系/附近 `NearbyCards` 已办，下一批 ② 详情页 meta 行 → ③ 管理后台表格 → ④ 设置页说明）。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
 | `screens/SettingsScreen.kt` | 20 |
-| `components/NearbyCards.kt` | 16 |
+| `components/NearbyCards.kt` | 8 |
 | `screens/AdminAuditScreen.kt` | 11 |
 | `screens/AdminStatsScreen.kt` | 11 |
 | `screens/UserProfileScreen.kt` | 10 |

@@ -3976,3 +3976,12 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：跨端 C91 断言（**红 12 → 绿 0** 实测；补锁通知分组标题后二次红 **2 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条。
 - **登记**：① Web `.eyebrow` 无显式字重（400）vs Figma 通知中心分组小标 10/500、鸿蒙分组小标 MEDIUM 500；② backlog 167/41 → **158 处 / 39 文件**（MessagesScreen、RelationshipsScreen 清零）。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；证据：Figma 文本实测 JSON + 门禁红绿 + 构建输出，无端上/浏览器实拍。
+
+## Android 次要文字 labelSmall 逐域收敛 批 2：附近模块 + 群组卡距离 accent（C92）· 2026-12-24 02:50
+
+- **问题**：Android `labelSmall`（11sp/500）在附近模块（`NearbyCards.kt` 16 处）多处偏离 Figma 实测；群组卡距离色 Figma 与 Web 为 accent、Android 原为 secondary。
+- **Figma 实测（移动 02）**：附近枢纽 `1299:3348` 副标 11/400、统计标签 11/500；附近群组 `1299:2850` 筛选选中 11/500/未选中 11/400、分类胶囊 10/500、成员 11/400 次色、距离 11/400 accent；附近瞬间 `1299:3028` 日期角标 10/500、作者/赞评 11/500；附近的人 `1299:3170` 副标 11/400。
+- **修复（Android only）**：`NearbyCards.kt` `NearbyLocationChip`/`NearbyStatsCard` 副标 → `caption`；`NearbyGroupCard`/`NearbyGroupListCard` 成员 → `caption`、距离 → `caption` + accent（图标同步）；`NearbyGroupListCard` 分类胶囊 + `NearbyMomentCard` 日期角标 → `micro.copy(fontWeight = Medium)`（10/500）；保留 8 处 `labelSmall`（Figma 11/500）及 `NearbyPeopleScreen`/`NearbyGroupsScreen` 各 1。Web/鸿蒙/Figma 零改动。
+- **门禁**：跨端 C92 断言（**红 19 → 绿 0** 实测）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① 精选胶囊选中字重：Figma 11/500 vs Web `TabBar` pills 600、鸿蒙 `TabsPillGroup` 新口径 600 / legacy 500、Android `NearbyFilterChips`/`RelationshipsScreen` tab 600 → 另立 backlog；② backlog 158/39 → **150 处 / 39 文件**（`NearbyCards` 16→8）。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；证据：Figma 文本实测 JSON + 门禁红绿 + 构建输出，无端上/浏览器实拍。

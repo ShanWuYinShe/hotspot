@@ -1209,6 +1209,41 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Android RelationshipsScreen labelSmall 归零（C91）', androidRelC91, 'typography.labelSmall', 0);
 	expectOccurrences('Android RelationshipsScreen 次要文字走 HotSpotTextStyles.caption（4 处）', androidRelC91, 'style = HotSpotTextStyles.caption,', 4);
 	expectOccurrences('Android RelationshipsScreen tab 计数走 HotSpotTextStyles.micro（1 处）', androidRelC91, 'style = HotSpotTextStyles.micro,', 1);
+	// C92：Android labelSmall 逐域收敛 批 2 —— 附近模块（NearbyCards 16→8；群组卡距离补 accent）
+	const androidNearbyCardsC92 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/NearbyCards.kt'), 'utf8');
+	mustInclude('Android NearbyCards 导入 HotSpotTextStyles', androidNearbyCardsC92, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	expectOccurrences('Android NearbyCards labelSmall 保留 8（均 Figma 11/500）', androidNearbyCardsC92, 'typography.labelSmall', 8);
+	expectOccurrences('Android NearbyCards caption 6 处（位置胶囊/统计卡副标 + 群组卡成员/距离 ×2）', androidNearbyCardsC92, 'style = HotSpotTextStyles.caption,', 6);
+	expectOccurrences('Android NearbyCards micro.copy(Medium) 2 处（分类胶囊 + 瞬间日期角标，10/500）', androidNearbyCardsC92, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 2);
+	const nearbyBlocksC92 = [
+		['fun NearbyLocationChip(', 1, 0],
+		['fun NearbyStatsCard(', 1, 0],
+		['private fun NearbyStatItem(', 0, 1],
+		['fun NearbySectionHead(', 0, 2],
+		['fun NearbyFilterChips(', 0, 1],
+		['fun NearbyFollowButton(', 0, 1],
+		['fun NearbyGroupCard(', 2, 0],
+		['fun NearbyGroupListCard(', 2, 0],
+		['fun NearbyMomentCard(', 0, 3]
+	];
+	for (const [fn, capN, lsN] of nearbyBlocksC92) {
+		const blk = extractFnBlock(androidNearbyCardsC92, fn);
+		expectOccurrences(`Android ${fn} caption`, blk, 'style = HotSpotTextStyles.caption,', capN);
+		expectOccurrences(`Android ${fn} labelSmall`, blk, 'typography.labelSmall', lsN);
+	}
+	const groupCardC92 = extractFnBlock(androidNearbyCardsC92, 'fun NearbyGroupCard(');
+	expectOccurrences('Android NearbyGroupCard 距离图标 accent', groupCardC92, 'tint = colors.accent', 1);
+	expectOccurrences('Android NearbyGroupCard 距离文字 accent（含首字兜底共 2 处 accent 文色）', groupCardC92, 'color = colors.accent,', 2);
+	const groupListCardC92 = extractFnBlock(androidNearbyCardsC92, 'fun NearbyGroupListCard(');
+	expectOccurrences('Android NearbyGroupListCard 分类胶囊 10/500', groupListCardC92, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android NearbyGroupListCard 距离图标 accent', groupListCardC92, 'tint = colors.accent', 1);
+	expectOccurrences('Android NearbyGroupListCard 距离文字 accent（含首字兜底共 2 处 accent 文色）', groupListCardC92, 'color = colors.accent,', 2);
+	const nearbyMomentC92 = extractFnBlock(androidNearbyCardsC92, 'fun NearbyMomentCard(');
+	expectOccurrences('Android NearbyMomentCard 日期角标 10/500', nearbyMomentC92, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	const nearbyPeopleC92 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NearbyPeopleScreen.kt'), 'utf8');
+	const nearbyGroupsC92 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NearbyGroupsScreen.kt'), 'utf8');
+	expectOccurrences('Android NearbyPeopleScreen 排序 labelSmall 保留 1（Figma 11/500）', nearbyPeopleC92, 'typography.labelSmall', 1);
+	expectOccurrences('Android NearbyGroupsScreen 人在线 labelSmall 保留 1（Figma 11/500）', nearbyGroupsC92, 'typography.labelSmall', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

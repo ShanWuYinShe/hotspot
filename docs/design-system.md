@@ -1282,6 +1282,16 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① Web `.eyebrow` 未显式 `font-weight`（继承 400）而 Figma 通知中心分组小标为 10/500、鸿蒙分组小标 `WEIGHT.MEDIUM` 500（既有漂移，本轮不改 Web/鸿蒙）；② 其余 `labelSmall` 158 处 / 39 文件按域后续批次收敛（附近/瞬间/我的/设置/管理后台）。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）。无端上/浏览器实拍（环境限制），证据为 Figma 文本实测 JSON + 门禁红绿 + 构建输出。
 
+### 20.33 Android labelSmall 逐域收敛 批 2：附近模块（C92）
+
+- **问题**：Android `labelSmall`（11sp/500）在附近模块（`NearbyCards.kt` 16 处）多处偏离 Figma 实测；另群组卡距离色 Figma 与 Web 均为 accent、Android 原为 secondary。
+- **Figma 实测（移动 02 画板，2026-12-24）**：附近枢纽 `1299:3348`（副标 11/400；统计标签 人/瞬间/在线 11/500；查看全部/计数 11/500；行式条距离 11/400）；附近群组 `1299:2850`（副标 11/400；筛选选中 11/500 / 未选中 11/400；分类胶囊 10/500；成员 11/400 次色；**距离 11/400 accent**）；附近瞬间 `1299:3028`（日期角标 10/500；作者 11/500；赞评计数 11/500）；附近的人 `1299:3170`（副标 11/400）。
+- **修复（Android only，`NearbyCards.kt` 8 处替换 + 距离 accent ×2 卡片）**：`NearbyLocationChip` / `NearbyStatsCard` 副标 → `caption`(11/15/400)；`NearbyGroupCard` / `NearbyGroupListCard` 成员 → `caption`，距离 → `caption` + `accent`（图标 `tint = colors.accent` 同步，对齐 Figma accent / Web `GroupCard` `text-accent-default`）；`NearbyGroupListCard` 分类胶囊 + `NearbyMomentCard` 日期角标 → `micro.copy(fontWeight = FontWeight.Medium)`(10/15/500)。
+- **保留 8 处 `labelSmall`（Figma 11/500）**：`NearbyStatItem` 统计标签、`NearbySectionHead` 计数与「查看全部」、`NearbyFilterChips`（显式字重覆盖）、`NearbyFollowButton`、`NearbyMomentCard` 作者与赞/评计数；`NearbyPeopleScreen`「排序」、`NearbyGroupsScreen`「人在线」亦保留（Figma 11/500）。
+- **门禁**：跨端 `checkCrossPlatformControlSurfaces()` C92 断言（**改造前实测红 19 → 绿 0**：导入 1 + 文件级计数 3 + 函数块级 13 + 距离 accent/胶囊 2）；锁 `NearbyCards.kt` `labelSmall` 8、`caption` 6、`micro.copy` 2 与 9 个函数块计数、两张群组卡 `tint = colors.accent` 1 / `color = colors.accent,` 2；`NearbyPeopleScreen`/`NearbyGroupsScreen` 各 1。画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① 精选胶囊选中字重三端与 Figma 不一致 —— Figma 筛选胶囊（`1299:2850/3028/3170`）与关系 tab 选中 11/**500** vs Web `TabBar` pills `font-semibold`(600)、鸿蒙 `TabsPillGroup` 新口径 `SEMIBOLD`(600) / legacy MEDIUM(500)、Android `NearbyFilterChips` `SemiBold`(600) / `RelationshipsScreen` tab 选中 `SemiBold`(600) → 另立 backlog，不在本轮单端改；② 其余 `labelSmall` **150 处 / 39 文件**后续批次。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；无端上/浏览器实拍（设备/环境限制），证据为 Figma 文本实测 JSON + 门禁红绿 + 构建输出。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有
