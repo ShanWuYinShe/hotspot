@@ -47,6 +47,7 @@ import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.components.TabPills
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import java.time.Instant
@@ -246,11 +247,13 @@ private fun ShareCard(item: ShareListItem, onCopy: () -> Unit, onRevoke: () -> U
             color = colors.textPrimary,
         )
         item.preview?.subtitle?.takeIf { it.isNotBlank() }?.let { subtitle ->
-            Text(text = subtitle, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
+            // C101：副标 11/400（Figma 我的分享「瞬间 · 鹿鸣」11/400 / Web text-xs）
+            Text(text = subtitle, style = HotSpotTextStyles.caption, color = colors.textSecondary)
         }
         Text(
             text = "创建于 " + formatShareTime(item.createdAt),
-            style = MaterialTheme.typography.labelSmall,
+            // C101：创建时间 11/400（Figma 我的分享时间 11/400 / Web text-xs）；链接已失效保留 11/500 状态标签
+            style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
         )
         Spacer(Modifier.height(Spacing.sm))

@@ -1435,6 +1435,38 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Web 权限页 管理员用户 ID 11/400 mono', webAdminRbacC100, 'max-sm:hidden text-xs text-text-secondary font-mono', 1);
 	expectOccurrences('Web 权限页 权限描述 10/400', webAdminRbacC100, 'text-xxs text-text-secondary', 1);
 	expectOccurrences('Web 权限页 角色权限数 Badge（默认 sm 10/500）', webAdminRbacC100, '<Badge>{rolePermissions.length} 项</Badge>', 1);
+	// C101：Android labelSmall 批 10 —— 我的举报/我的分享/会话管理（Reports 5→1 / MyShares 3→1 / Session 3→0）+ 鸿蒙举报时间/会话 meta 11/400
+	const androidReportsC101 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/ReportsScreen.kt'), 'utf8');
+	const androidSharesC101 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MySharesScreen.kt'), 'utf8');
+	const androidSessionC101 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/SessionManagementScreen.kt'), 'utf8');
+	for (const [name, txt] of [['ReportsScreen', androidReportsC101], ['MySharesScreen', androidSharesC101], ['SessionManagementScreen', androidSessionC101]]) {
+		mustInclude(`Android ${name} 导入 HotSpotTextStyles（C101）`, txt, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	}
+	expectOccurrences('Android ReportsScreen labelSmall 保留 1（未构成违规动作标签 11/500）', androidReportsC101, 'typography.labelSmall', 1);
+	expectOccurrences('Android ReportsScreen caption 4 处（条目数/描述/时间/处理结果说明）', androidReportsC101, 'style = HotSpotTextStyles.caption,', 4);
+	const reportRowC101 = extractFnBlock(androidReportsC101, 'private fun ReportRow(');
+	expectOccurrences('Android Reports ReportRow caption 3 处', reportRowC101, 'style = HotSpotTextStyles.caption,', 3);
+	expectOccurrences('Android Reports ReportRow labelSmall 保留 1（动作标签 + Medium）', reportRowC101, 'typography.labelSmall', 1);
+	expectOccurrences('Android MySharesScreen labelSmall 保留 1（链接已失效状态 11/500）', androidSharesC101, 'typography.labelSmall', 1);
+	expectOccurrences('Android MySharesScreen caption 2 处（副标/创建时间）', androidSharesC101, 'style = HotSpotTextStyles.caption,', 2);
+	const shareCardC101 = extractFnBlock(androidSharesC101, 'private fun ShareCard(');
+	expectOccurrences('Android MyShares ShareCard caption 2 处', shareCardC101, 'style = HotSpotTextStyles.caption,', 2);
+	expectOccurrences('Android MyShares ShareCard labelSmall 保留 1（链接已失效）', shareCardC101, 'typography.labelSmall', 1);
+	expectOccurrences('Android SessionManagementScreen labelSmall 归零（3→0）', androidSessionC101, 'typography.labelSmall', 0);
+	expectOccurrences('Android SessionManagementScreen caption 3 处（提示/设备详情/最近活跃）', androidSessionC101, 'style = HotSpotTextStyles.caption,', 3);
+	const sessionCardC101 = extractFnBlock(androidSessionC101, 'private fun SessionCard(');
+	expectOccurrences('Android SessionCard caption 2 处', sessionCardC101, 'style = HotSpotTextStyles.caption,', 2);
+	const harmonyReportsC101 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/pages/MyReportsPage.ets'), 'utf8');
+	mustInclude('鸿蒙 MyReportsPage 时间 11/400（XS + textSecondary）', harmonyReportsC101, 'Text(formatDetailTime(item.created_at))\n        .fontSize(DesignConstants.FONT.SIZE.XS)\n        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n        .fontColor(this.getCurrentThemePalette().textSecondary)');
+	const harmonySettingsSupportC101 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/settings/pages/SettingsSupport.ets'), 'utf8');
+	mustInclude('鸿蒙 SettingsSupport 会话创建于 11/400', harmonySettingsSupportC101, 'Text(`创建于 ${formatDateTime(item.created_at)}`)\n                .fontSize(DesignConstants.FONT.SIZE.XS)\n                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n                .fontColor(this.getPalette().textSecondary)');
+	mustInclude('鸿蒙 SettingsSupport 会话最近活跃 11/400', harmonySettingsSupportC101, 'Text(`最近活跃 ${formatDateTime(item.last_active_at)}`)\n                .fontSize(DesignConstants.FONT.SIZE.XS)\n                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n                .fontColor(this.getPalette().textSecondary)');
+	const webReportsC101 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/me/reports/ReportsPage.svelte'), 'utf8');
+	expectOccurrences('Web 我的举报 条数统计 11/400', webReportsC101, 'text-text-secondary text-xs\" aria-live=\"polite\"', 1);
+	expectOccurrences('Web 我的举报 描述 11/400', webReportsC101, 'text-xs text-text-secondary line-clamp-2', 1);
+	expectOccurrences('Web 我的举报 处理结果 11/400', webReportsC101, 'text-xs leading-relaxed text-text-secondary', 1);
+	const webSharesC101 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/me/shares/SharesPage.svelte'), 'utf8');
+	expectOccurrences('Web 我的分享 副标/时间 11/400（2 处）', webSharesC101, '<p class=\"text-xs text-text-secondary\">', 2);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

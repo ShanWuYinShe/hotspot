@@ -174,9 +174,15 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `screens/AdminRbacScreen.kt` 7→**0**：已选/搜索中/candidate ID/最近授权/权限键列表 → `caption` 11/400；`permission.description` → `micro` 10/400（Web `text-xxs`）；`N 项权限` → `micro.copy(Medium)` 10/500（Figma 角色 `7 项` 徽标 10/500 / Web Badge sm）；补 `HotSpotTextStyles`/`FontWeight` 导入；登记已选 Android-only、candidate ID Web 等宽未沿用、最近授权/权限列表 Android 追加、角色名/管理员昵称 Figma 12/400 vs Android 14/400 未改。
   - `screens/AdminStatsScreen.kt` 3→**1**：`TrendChart` 数值/日期轴 → `micro` 10/400（关闭 C99 登记；Figma 趋势关无样本、Web 日期轴 `text-xxs` 10/400）；保留 `TotalCell` 统计卡标签 11/500。
   - 跨端 C100 断言 **红 15 → 绿 0**（同步更新 C99 统计断言）；`labelSmall` 82/32 → **73/31**（`AdminRbacScreen` 行移除、`AdminStatsScreen` 3→1；表 31 行合计 73）；Figma 画板实拍 `figma-admin-rbac-mobile.png`。
-- **未修 backlog**：全仓 **73 处 / 31 个文件**仍用 `typography.labelSmall`（下表；C100 权限 7→0 / 统计 3→1）——按域**逐批**收敛，
+- **C101 已收敛（批 10：我的举报 5→1 / 我的分享 3→1 / 会话管理 3→0 + 鸿蒙我的举报时间/会话 meta）**：
+  - `screens/ReportsScreen.kt` 5→**1**：条数/提交描述/时间/处理结果说明 → `caption` 11/400；动作标签「未构成违规」保留 `labelSmall` + Medium（11/500，Figma `/Web Badge status`）。
+  - `screens/MySharesScreen.kt` 3→**1**：副标/创建时间 → `caption` 11/400（Figma 11/400 / Web text-xs）；「链接已失效」保留 `labelSmall` 11/500（Figma `有效`/Web Badge status；纯文字无胶囊形态差登记）。
+  - `screens/SessionManagementScreen.kt` 3→**0**：提示/设备 meta/最近活跃 → `caption` 11/400（Web 设备行 text-xs；无 Figma 独立画板）。
+  - 鸿蒙 `MyReportsPage` 时间 XS2 10/textTertiary → XS 11/textSecondary（字号对齐 Figma 11/400；色对齐 Web/Android）；`SettingsSupport` 会话创建/最近活跃 SM 12 → XS 11；`MySharesPage` 富卡（副标 14/meta 12）差异登记不改。
+  - 跨端 C101 断言 **红 17 → 绿 0**；`labelSmall` 73/31 → **64/30**（表 30 行合计 64）；Figma 画板实拍 `figma-reports-mobile.png` / `figma-shares-mobile.png`。
+- **未修 backlog**：全仓 **64 处 / 30 个文件**仍用 `typography.labelSmall`（下表；C101 我的举报 5→1 / 我的分享 3→1 / 会话管理 3→0）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情/标签/用户、⑤ 管理后台审计/统计/权限已完成；下一批 ⑥ 表单/对话框与其余（发布、我的举报、群组创建、会话管理等）。
+- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情/标签/用户、⑤ 管理后台审计/统计/权限、⑥ 我的举报/我的分享/会话管理已完成；下一批 ⑦ 表单/对话框与其余（发布、群组创建、群聊等）。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
@@ -188,13 +194,12 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `screens/EditProfileScreen.kt` | 1 |
 | `screens/MeScreen.kt` | 2 |
 | `screens/PublishScreen.kt` | 6 |
-| `screens/ReportsScreen.kt` | 5 |
+| `screens/ReportsScreen.kt` | 1 |
 | `screens/CreateGroupScreen.kt` | 4 |
 | `screens/MomentDetailScreen.kt` | 1 |
 | `screens/NotifyScreen.kt` | 2 |
 | `screens/GroupChatScreen.kt` | 3 |
-| `screens/MySharesScreen.kt` | 3 |
-| `screens/SessionManagementScreen.kt` | 3 |
+| `screens/MySharesScreen.kt` | 1 |
 | `components/ChatVideoBubble.kt` | 2 |
 | `components/GroupInfoEditorDialog.kt` | 2 |
 | `components/ReportDialog.kt` | 2 |
