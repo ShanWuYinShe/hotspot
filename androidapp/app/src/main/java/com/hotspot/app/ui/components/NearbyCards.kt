@@ -816,9 +816,11 @@ fun NearbyMomentCard(
                             tint = colors.accent,
                         )
                         Spacer(Modifier.height(Spacing.sm2))
+                        // C94：文字卡正文 12/500（Figma 附近瞬间正文 12/500）
                         Text(
                             text = moment.description.ifBlank { "（无描述）" },
                             style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
                             color = colors.textPrimary,
                             maxLines = 6,
                             overflow = TextOverflow.Ellipsis,

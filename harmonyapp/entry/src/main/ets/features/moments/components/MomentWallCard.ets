@@ -260,6 +260,7 @@ export struct MomentWallCard {
         Text(this.getNickname())
           .fontSize(DesignConstants.FONT.SIZE.XS)
           .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
           .fontColor(this.mediaActive ? DesignConstants.COLOR.WHITE : this.getPalette().textPrimary)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -309,6 +310,7 @@ export struct MomentWallCard {
         Text(cleanPlainText(this.moment.description) || '（无描述）')
           .fontSize(DesignConstants.FONT.SIZE.SM)
           .lineHeight(lineHeightFor(DesignConstants.FONT.SIZE.SM, DesignConstants.FONT.LINE_RATIO.CARD))
+          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
           .fontColor(this.getPalette().textPrimary)
           .maxLines(3)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -368,8 +370,9 @@ export struct MomentWallCard {
             Column({ space: DesignConstants.SPACING.SM2 }) {
               if (this.moment.description) {
                 Text(cleanPlainText(this.moment.description))
-                  .fontSize(DesignConstants.FONT.SIZE.XS)
-                  .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+                  .fontSize(DesignConstants.FONT.SIZE.SM)
+                  .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+                  .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
                   .fontColor(this.mediaActive ? DesignConstants.COLOR.WHITE : this.getPalette().textPrimary)
                   .maxLines(2)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
