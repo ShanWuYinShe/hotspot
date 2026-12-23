@@ -1399,13 +1399,14 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Android AuditRow labelSmall 保留 2（目标 accent 标签 + operator·time）', auditRowBlockC99, 'typography.labelSmall', 2);
 	const detailLineC99 = extractFnBlock(androidAdminAuditC99, 'private fun DetailLine(');
 	expectOccurrences('Android DetailLine labelSmall 保留 1', detailLineC99, 'typography.labelSmall', 1);
-	expectOccurrences('Android AdminStatsScreen labelSmall 保留 3（TotalCell 标签 + TrendChart 数值/日期轴）', androidAdminStatsC99, 'typography.labelSmall', 3);
+	expectOccurrences('Android AdminStatsScreen labelSmall 保留 1（TotalCell 统计卡标签 11/500）', androidAdminStatsC99, 'typography.labelSmall', 1);
 	expectOccurrences('Android AdminStatsScreen caption 7 处', androidAdminStatsC99, 'style = HotSpotTextStyles.caption,', 7);
-	expectOccurrences('Android AdminStatsScreen micro 1 处（统计生成行 10/400）', androidAdminStatsC99, 'style = HotSpotTextStyles.micro,', 1);
+	expectOccurrences('Android AdminStatsScreen micro 3 处（统计生成行 + TrendChart 数值/日期轴 10/400）', androidAdminStatsC99, 'style = HotSpotTextStyles.micro,', 3);
 	const totalCellC99 = extractFnBlock(androidAdminStatsC99, 'private fun TotalCell(');
 	expectOccurrences('Android TotalCell labelSmall 保留 1（Figma 统计卡标签 11/500）', totalCellC99, 'typography.labelSmall', 1);
 	const trendChartC99 = extractFnBlock(androidAdminStatsC99, 'private fun TrendChart(');
-	expectOccurrences('Android TrendChart labelSmall 保留 2（无稿内样本登记）', trendChartC99, 'typography.labelSmall', 2);
+	expectOccurrences('Android TrendChart labelSmall 归零（C100：数值/日期轴 → micro 10/400）', trendChartC99, 'typography.labelSmall', 0);
+	expectOccurrences('Android TrendChart micro 2 处', trendChartC99, 'style = HotSpotTextStyles.micro,', 2);
 	const placeRowC99 = extractFnBlock(androidAdminStatsC99, 'private fun PlaceRow(');
 	expectOccurrences('Android PlaceRow caption 2 处（排名 + breakdown meta）', placeRowC99, 'style = HotSpotTextStyles.caption,', 2);
 	const regionRowC99 = extractFnBlock(androidAdminStatsC99, 'private fun RegionRow(');
@@ -1415,6 +1416,25 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Web 管理后台统计 明细汇总 11/400', webAdminStatsC99, 'text-xs text-text-secondary\">已加载', 1);
 	const webAdminAuditC99 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/admin/audit/+page.svelte'), 'utf8');
 	expectOccurrences('Web 管理后台审计 目标类型 text-xs 11/400', webAdminAuditC99, 'text-xs text-text-secondary\">{AUDIT_TARGET_LABELS', 1);
+	// C100：Android labelSmall 批 9 —— 管理后台权限 AdminRbac 7→0（caption 5 + micro 1 + micro.copy(Medium) 1）
+	const androidAdminRbacC100 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminRbacScreen.kt'), 'utf8');
+	mustInclude('Android AdminRbacScreen 导入 HotSpotTextStyles（C100）', androidAdminRbacC100, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	mustInclude('Android AdminRbacScreen 导入 FontWeight（C100）', androidAdminRbacC100, 'import androidx.compose.ui.text.font.FontWeight');
+	expectOccurrences('Android AdminRbacScreen labelSmall 归零（7→0）', androidAdminRbacC100, 'typography.labelSmall', 0);
+	expectOccurrences('Android AdminRbacScreen caption 5 处（已选/搜索中/candidate ID/最近授权/权限列表）', androidAdminRbacC100, 'style = HotSpotTextStyles.caption,', 5);
+	expectOccurrences('Android AdminRbacScreen micro 1 处（权限描述 10/400，Web text-xxs）', androidAdminRbacC100, 'style = HotSpotTextStyles.micro,', 1);
+	expectOccurrences('Android AdminRbacScreen N 项权限 10/500（micro+Medium，对齐 Figma 7 项徽标 / Web Badge sm）', androidAdminRbacC100, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	const adminRowC100 = extractFnBlock(androidAdminRbacC100, 'private fun AdminRow(');
+	expectOccurrences('Android AdminRbac AdminRow caption 1（最近授权 meta）', adminRowC100, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android AdminRbac AdminRow labelSmall 0', adminRowC100, 'typography.labelSmall', 0);
+	const roleRowC100 = extractFnBlock(androidAdminRbacC100, 'private fun RoleRow(');
+	expectOccurrences('Android AdminRbac RoleRow caption 1（权限列表）', roleRowC100, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android AdminRbac RoleRow micro.copy(Medium) 1（N 项权限 10/500）', roleRowC100, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android AdminRbac RoleRow labelSmall 0', roleRowC100, 'typography.labelSmall', 0);
+	const webAdminRbacC100 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/admin/rbac/+page.svelte'), 'utf8');
+	expectOccurrences('Web 权限页 管理员用户 ID 11/400 mono', webAdminRbacC100, 'max-sm:hidden text-xs text-text-secondary font-mono', 1);
+	expectOccurrences('Web 权限页 权限描述 10/400', webAdminRbacC100, 'text-xxs text-text-secondary', 1);
+	expectOccurrences('Web 权限页 角色权限数 Badge（默认 sm 10/500）', webAdminRbacC100, '<Badge>{rolePermissions.length} 项</Badge>', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

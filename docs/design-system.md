@@ -1378,6 +1378,17 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① 审计行 summary/日志 ID/目标/详情/网络为 Android 卡片/对话框附加（Figma 仅时间/操作者两列）；operator·time 混合行与目标 accent 标签、详情标题、复制按钮、DetailLine 标签保留 11/500；② 统计排名/breakdown 为 Android 卡片附加 meta（Web 表格分列 12/400 与手风琴式明细 `text-xs`），按平台 secondary 口径对齐；③ 统计 `TrendChart` 数值/日期轴保留 `labelSmall`（Figma 趋势关无样本，Web 日期轴 10/400）→ 后续批次；④ `labelSmall` backlog **95/32 → 82/32**（`AdminAuditScreen` 11→6、`AdminStatsScreen` 11→3；表 32 行合计 82）。
 - **验证**：跨端 C99 **红 11 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-audit-mobile.png` / `figma-admin-stats-mobile.png` + `probe_c99_admin_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 20.41 Android labelSmall 批 9：管理后台角色权限 + TrendChart（C100）
+
+- **Figma 实测与口径**：角色权限移动 `1297:104460`：角色卡权限数徽标 `7 项 / 8 项` **10/500**、`superadmin` 10/500、角色名 12/400、权限/编辑/删除/撤销 11/500；Web `admin/rbac`：权限描述 `text-xxs` **10/400**、候选用户 ID `text-xs` 11/400 mono、角色权限数 `<Badge>{n} 项</Badge>` 默认 `sm` 10/500、管理员授权时间/角色列在表格中 12/400。
+- **修复（Android 2 文件 9 处替换，labelSmall 82/32 → 73/31）**：
+  - `AdminRbacScreen.kt` **7→0**：① 授权对话框「已选：nickname（id）」→ `caption` 11/400（Android-only 对话框状态；Web 已选用 12/500 计数，登记口径差）；② `搜索中…` → `caption`；③ 候选用户 ID → `caption` 11/400（Web `text-xs` mono，Android 未用等宽登记）；④ `permission.description` → `micro` **10/400**（对齐 Web `text-xxs`）；⑤ `AdminRow`「最近授权 …」→ `caption` 11/400（Android 卡片附加 meta；Web 表格授权时间 12/400）；⑥ `RoleRow`「N 项权限」→ `micro.copy(fontWeight = FontWeight.Medium)` **10/500**（对齐 Figma 角色 `7 项` 徽标 10/500 / Web Badge 默认 `sm` 10/500）；⑦ `RoleRow` 权限键列表 → `caption` 11/400（Android 追加行，Web 列表无权限键列）。补 `HotSpotTextStyles` / `FontWeight` 导入。
+  - `AdminStatsScreen.kt` **3→1**：`TrendChart` 数值标签与日期轴 → `HotSpotTextStyles.micro` 10/400（关闭 C99 登记项；Figma 统计画板为「趋势关」无直接样本，日期轴对齐 Web `text-xxs` 10/400，数值按图表次级刻度 10/400；仅保留 `TotalCell` 统计卡标签 11/500）。
+  - **Web / 鸿蒙零改动**（Web 已对齐；鸿蒙无权限/统计页面）。
+- **Figma 同步与门禁**：画布**不改稿**（权限画板即 canonical；Android 卡片/对话框附加 meta 按 Web/platform 口径登记）；跨端 C100 断言（**改造前实测红 15 → 绿 0**，含同步更新 C99 `AdminStatsScreen` 计数断言）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① 授权对话框「已选」状态为 Android-only（Web 用 12/500 已选计数），candidate ID Web 用等宽 `font-mono`（Android 未加，登记）；② `最近授权`、权限键列表为 Android 卡片追加（Web 表格授权时间 12/400、无权限键列）；③ Figma 角色名/管理员昵称 12/400 vs Android `RoleRow` `role.name` / `AdminRow` 昵称 `bodyLarge` 14/400 差异本轮未改（登记）；④ `TrendChart` 数值/日期轴 Figma 趋势关无样本，按图表次级刻度/Web 日期轴 10/400 对齐；⑤ `labelSmall` backlog **82/32 → 73/31**（`AdminRbacScreen` 7→0 行移除、`AdminStatsScreen` 3→1；表 31 行合计 73）。
+- **验证**：跨端 C100 **红 15 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-rbac-mobile.png` + `probe_c100_admin_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

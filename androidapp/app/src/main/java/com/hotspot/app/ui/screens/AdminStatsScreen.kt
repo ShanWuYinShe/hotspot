@@ -467,7 +467,8 @@ private fun TrendChart(
                 ) {
                     Text(
                         text = value.toString(),
-                        style = MaterialTheme.typography.labelSmall,
+                        // C100：10/400（图表次级刻度；Figma 趋势关无样本，日期轴对齐 Web text-xxs）
+                        style = HotSpotTextStyles.micro,
                         color = colors.textSecondary,
                     )
                     Spacer(Modifier.height(2.dp))
@@ -480,7 +481,7 @@ private fun TrendChart(
                     Spacer(Modifier.height(Spacing.xs))
                     Text(
                         text = labels.getOrNull(index) ?: "",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = HotSpotTextStyles.micro,
                         color = colors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Visible,

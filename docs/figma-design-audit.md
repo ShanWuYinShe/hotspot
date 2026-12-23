@@ -1628,6 +1628,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：① 审计卡片附加 meta/dialog 按 Web `text-xs`/平台 secondary，operator·time 混合行、目标 accent 标签、详情标题、复制按钮、DetailLine 标签保留 11/500；② 统计排名/breakdown 为卡片适配（Web 表格 12/400/明细 text-xs）；③ TrendChart 数值/日期轴保留 `labelSmall`（Figma 趋势关无样本、Web 日期轴 10/400）→ 后续批次。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-audit-mobile.png` / `figma-admin-stats-mobile.png`（390×891）+ `probe_c99_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 4.94 管理后台角色权限 + TrendChart 次要文字收敛（Android labelSmall 批 9，C100）· 2026-12-24 06:20
+
+- **问题与证据**：权限画板 `1297:104460`：角色权限数徽标 `7 项 / 8 项` 10/500、superadmin 10/500、角色名 12/400，权限/编辑/删除/撤销 11/500；Web `admin/rbac` 权限描述 `text-xxs` 10/400、候选用户 ID `text-xs` 11/400 mono、权限数 Badge 默认 `sm` 10/500；统计 `TrendChart` 在 Figma 画板为「趋势关」无样本，Web 日期轴 `text-xxs` 10/400。Android `AdminRbacScreen` 7 处 `labelSmall`、`AdminStatsScreen` TrendChart 2 处 `labelSmall` 待收敛。
+- **修复**：`AdminRbacScreen.kt` 7→0：已选/搜索中/candidate ID/最近授权/权限键列表 → `caption` 11/400（5 处）；权限描述 → `micro` 10/400；`N 项权限` → `micro.copy(Medium)` 10/500；补 `HotSpotTextStyles`/`FontWeight` 导入。`AdminStatsScreen.kt` 3→1：`TrendChart` 数值/日期轴 → `micro` 10/400；保留 `TotalCell` 统计卡标签 11/500。Web/鸿蒙零改动。
+- **Figma 同步与门禁**：画布**不改稿**（权限画板即 canonical；Android 附加 meta 按 Web/platform 口径登记）；跨端 C100 断言（**红 15 → 绿 0** 实测，同步更新 C99 `AdminStats` 计数）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` **82/32 → 73/31**（表 31 行合计 73）。
+- **登记**：① 授权对话框已选状态 Android-only（Web 12/500 计数）；candidate ID Web 为等宽 11/400；② 最近授权/权限键列表为 Android 卡片附加（Web 表格 12/400/无权限键列）；③ 角色名/管理员昵称 Figma 12/400 vs Android `RoleRow` `role.name` / `AdminRow` 昵称 `bodyLarge` 14/400 未改；④ TrendChart 数值无稿内样本按图表次级刻度 10/400、日期轴对齐 Web 10/400。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-rbac-mobile.png`（390×891）+ `probe_c100_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
