@@ -437,7 +437,8 @@ private fun ConversationRow(
             Avatar(
                 name = entry.name,
                 imageUrl = entry.avatarUrl,
-                size = Dimens.avatarSm,
+                // C87：会话行头像 44（Figma 消息列表 canonical：私聊 44 圆 / 群聊 44 圆角方 r12 + 群聊徽标）
+                size = Dimens.avatarConversation,
                 // 群聊头像用圆角方（对齐 Web ChatListItem shape=rounded），与私聊圆形 + 在线点区分
                 shape = if (entry.kind == ConversationKind.GROUP) AppShapes.iconTile else CircleShape,
             )

@@ -2,7 +2,7 @@
 # ============================================================================
 # run-design-audit-suite.sh —— 设计稿门禁一键复跑（只读）
 #
-# 依次跑四十二条只读门禁并汇总结果；远程写通道按会话限次，脚本会先建新会话。
+# 依次跑四十三条只读门禁并汇总结果；远程写通道按会话限次，脚本会先建新会话。
 # 用法：bash scripts/design-kit/run-design-audit-suite.sh <fileKey>
 # 对照基线见 docs/figma-design-audit.md 「八、回归基线」。
 # ============================================================================
@@ -10,7 +10,7 @@ set -u
 KEY="${1:-}"
 if [ -z "$KEY" ]; then echo "用法: $0 <fileKey>"; exit 1; fi
 FMC="${FIGMA_MCP_BIN:-$HOME/.agents/bin/figma-mcp}"
-DESC='对 HotSpot 设计稿跑四十二条一致性/几何/文案/对比度/变量/控件门禁做回归复核（徽章压字、胶囊压正文、设计一致性、图层遮挡、压图实底贴合、QA 残留文案、列表孤立头像行、裁切文本残片、输入栏空白头像、文本墨迹重叠、文本墨迹紧贴、角标胶囊压字、吸底输入栏越界内容、accent 淡底 on-soft 合成底对比度、status 淡底 on-soft 合成底对比度、屏顶文字被后绘圆角实底贴靠覆盖、text-secondary 半透明信息文字对比度、同排标签/内联文字垂直基线、Figma 颜色变量与代码 token 全量一致性、纯色画笔未绑定变量、设置页主题预览胶囊口径、弹层/次级按钮/Toast/Dock 表面绑定、输入框四态表面/描边绑定、按钮族（primary/secondary/soft/ghost/danger）底色与文案绑定、Card/Feed 卡面与占位绑定、开关轨道/滑块绑定、分段控件选中态与轨道几何、状态徽章绑定与字重、空态规范组件绑定与几何、错误态规范组件绑定与几何、列表收尾绑定与几何、按钮尺寸/字号/胶囊几何、输入框字号/左内距/垂直居中几何、未读数字徽章几何、筛选 tab 计数胶囊几何、头像角标在线状态点几何、画板重复稿巡检、附近的人名片卡几何巡检、附近群组卡几何巡检、瞬间卡角标胶囊状态双轨巡检、附近枢纽「附近的人」预览几何巡检、消息列表会话行几何巡检），只读不改画布。产出面：终端报告。'
+DESC='对 HotSpot 设计稿跑四十三条一致性/几何/文案/对比度/变量/控件门禁做回归复核（徽章压字、胶囊压正文、设计一致性、图层遮挡、压图实底贴合、QA 残留文案、列表孤立头像行、裁切文本残片、输入栏空白头像、文本墨迹重叠、文本墨迹紧贴、角标胶囊压字、吸底输入栏越界内容、accent 淡底 on-soft 合成底对比度、status 淡底 on-soft 合成底对比度、屏顶文字被后绘圆角实底贴靠覆盖、text-secondary 半透明信息文字对比度、同排标签/内联文字垂直基线、Figma 颜色变量与代码 token 全量一致性、纯色画笔未绑定变量、设置页主题预览胶囊口径、弹层/次级按钮/Toast/Dock 表面绑定、输入框四态表面/描边绑定、按钮族（primary/secondary/soft/ghost/danger）底色与文案绑定、Card/Feed 卡面与占位绑定、开关轨道/滑块绑定、分段控件选中态与轨道几何、状态徽章绑定与字重、空态规范组件绑定与几何、错误态规范组件绑定与几何、列表收尾绑定与几何、按钮尺寸/字号/胶囊几何、输入框字号/左内距/垂直居中几何、未读数字徽章几何、筛选 tab 计数胶囊几何、头像角标在线状态点几何、画板重复稿巡检、附近的人名片卡几何巡检、附近群组卡几何巡检、瞬间卡角标胶囊状态双轨巡检、附近枢纽「附近的人」预览几何巡检、消息列表会话行几何巡检、消息列表会话行头像分轨巡检），只读不改画布。产出面：终端报告。'
 
 python3 -c "
 import json, sys
@@ -89,6 +89,7 @@ run groupcard   scripts/design-kit/audit-group-card-geometry.js
 run momentchip  scripts/design-kit/audit-moment-chip-geometry.js
 run hubrow      scripts/design-kit/audit-hub-row-geometry.js
 run convrow     scripts/design-kit/audit-conversation-row-geometry.js
+run convavatar  scripts/design-kit/audit-conversation-avatar-geometry.js
 
 echo
 if [ "$FAIL" -eq 0 ]; then echo "全部通过（新增违规应为 0）"; else echo "有 $FAIL 条门禁未通过"; fi
