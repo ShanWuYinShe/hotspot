@@ -1269,6 +1269,19 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Android MomentCard 块内 micro 2 处', momentCardBlockC93, 'style = HotSpotTextStyles.micro,', 2);
 	const actionCountBlockC93 = extractFnBlock(androidMomentCardC93, 'private fun ActionCount(');
 	expectOccurrences('Android ActionCount labelSmall 1 处（11/500）', actionCountBlockC93, 'typography.labelSmall', 1);
+	// C94：附近瞬间卡三端对齐 Figma「附近瞬间」（移动 1299:3028 / 平板 1302:8513 / 桌面 1303:17007）
+	const webMomentCardC94 = readFileSync(join(repoRoot, 'frontend/src/components/moments/MomentCard.svelte'), 'utf8');
+	expectOccurrences('Web MomentCard 图上正文 12/500（text-sm font-medium）', webMomentCardC94, "line-clamp-2 {isHorizontal || isHero ? 'line-clamp-3 sm:text-base' : ''} text-sm font-medium leading-snug", 1);
+	expectOccurrences('Web MomentCard 作者按钮 11/500', webMomentCardC94, 'min-h-[1.125rem] truncate text-left text-xs font-medium hit-slop-44 focus-ring', 1);
+	expectOccurrences('Web MomentCard 作者 span 11/500', webMomentCardC94, 'min-w-0 truncate text-xs font-medium', 1);
+	expectOccurrences('Web MomentCard 无图文字卡正文 500（保留 sm:text-base）', webMomentCardC94, 'line-clamp-3 text-sm font-medium leading-relaxed text-text-primary text-balance sm:line-clamp-5 sm:text-base', 1);
+	const harmonyMomentWallC94 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/moments/components/MomentWallCard.ets'), 'utf8');
+	expectOccurrences('鸿蒙 MomentWallCard 图上正文 12/500', harmonyMomentWallC94, "Text(cleanPlainText(this.moment.description))\n                  .fontSize(DesignConstants.FONT.SIZE.SM)\n                  .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n                  .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)", 1);
+	expectOccurrences('鸿蒙 MomentWallCard 文字卡正文 12/500', harmonyMomentWallC94, "Text(cleanPlainText(this.moment.description) || '（无描述）')\n          .fontSize(DesignConstants.FONT.SIZE.SM)\n          .lineHeight(lineHeightFor(DesignConstants.FONT.SIZE.SM, DesignConstants.FONT.LINE_RATIO.CARD))\n          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)", 1);
+	expectOccurrences('鸿蒙 MomentWallCard footer 作者 11/500', harmonyMomentWallC94, "Text(this.getNickname())\n          .fontSize(DesignConstants.FONT.SIZE.XS)\n          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)", 1);
+	const androidNearbyCardsC94 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/NearbyCards.kt'), 'utf8');
+	const nearbyMomentBlockC94 = extractFnBlock(androidNearbyCardsC94, 'fun NearbyMomentCard(');
+	expectOccurrences('Android NearbyMomentCard 文字卡正文 12/500', nearbyMomentBlockC94, 'style = MaterialTheme.typography.bodyMedium,\n                            fontWeight = FontWeight.Medium,', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
