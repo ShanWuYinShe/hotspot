@@ -72,16 +72,20 @@ import NeedsAuthNotice from '@/components/auth/NeedsAuthNotice.svelte';
 
 <div class={fill ? 'flex min-h-0 flex-1 flex-col' : ''} use:contentFade={loading}>
 {#if needsAuth}
-	<NeedsAuthNotice
-		spotlight
-		title="登录后查看消息"
-		description="登录后即可查看和发起会话"
-		highlights={[
-			{ icon: MessageCircle, text: '私聊与群聊会话' },
-			{ icon: Users, text: '在线好友与群组' },
-			{ icon: Zap, text: '消息实时同步' }
-		]}
-	/>
+	<!-- C88：未登录时这是全页唯一的一处登录提示 → 占满可用区域并居中（此前挤在 320px 列表列里，
+	     与右侧详情列的空白割裂；现在右列不渲染，空态独占画布）。 -->
+	<div class={fill ? 'flex flex-1 items-center justify-center px-6' : ''}>
+		<NeedsAuthNotice
+			spotlight
+			title="登录后查看消息"
+			description="登录后即可查看和发起会话"
+			highlights={[
+				{ icon: MessageCircle, text: '私聊与群聊会话' },
+				{ icon: Users, text: '在线好友与群组' },
+				{ icon: Zap, text: '消息实时同步' }
+			]}
+		/>
+	</div>
 {:else if loadError}
 	<div class={fill ? 'flex flex-1 flex-col items-center justify-center px-4 py-10' : ''}>
 		<LoadError message={loadError} {onRetry} />

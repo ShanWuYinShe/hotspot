@@ -69,7 +69,8 @@ const RULES = {
 	'join-pill-height': '加入胶囊 32 高（C83 防漂移，对齐 Figma 群组卡加入钮 48×32）：Web JoinButton 须走 Button size="sm"（h-8 = 32）+ shape="pill"，禁改 h-7/h-9 覆盖；Android Dimens.joinPill=32.dp 且群组卡加入钮用之；鸿蒙加入 pill 高度由 COMPONENT.BUTTON_HEIGHT_SM(32) 承担',
 	'moment-chip-height': '瞬间卡角标胶囊状态双轨（C84 防漂移，对齐 Figma 实测 20/21）：压图形态走 .media-badge（固定 20 高、无描边）；文字卡形态走 .chip-outline（固定 21 高 = 3+15+3、带 1px 描边）；禁止 MomentCard 用 py-0.5 自适应高度（会随继承行高漂移）',
 	'hub-row-geometry': '附近枢纽「附近的人」行式条（C85 防漂移 · Web 侧为锁稿型：现状已对齐 Figma 移动端行式条 44 头像 / 12·500 昵称 / 11px 副行 / 70×32 关注胶囊）：移动端必须走 NearbyHubSections 的 rows 分支（useRows）且 EntityRow 用非 card 档（头像 44）；禁止把枢纽预览改成 columns=2 双列卡片（头像会变 48）',
-	'conversation-row-type': '消息列表会话行字重档位（C86 防漂移 · Web 侧锁稿型：ChatListItem 现状已对齐 Figma 会话行 canonical 昵称 14px / 时间 11px / 末条 12px）：ChatListItem 须保留 size={compact ? 40 : 44}、昵称 text-md、时间 text-xs、末条 text-sm；Android 会话行未读昵称 600（SemiBold）/ 时间 11sp Normal；鸿蒙会话行时间显式 WEIGHT.REGULAR'
+	'conversation-row-type': '消息列表会话行字重档位（C86 防漂移 · Web 侧锁稿型：ChatListItem 现状已对齐 Figma 会话行 canonical 昵称 14px / 时间 11px / 末条 12px）：ChatListItem 须保留 size={compact ? 40 : 44}、昵称 text-md、时间 text-xs、末条 text-sm；Android 会话行未读昵称 600（SemiBold）/ 时间 11sp Normal；鸿蒙会话行时间显式 WEIGHT.REGULAR',
+	'messages-auth-single': '桌面消息页未登录态只保留一处登录提示（C88 防漂移）：未登录时右侧会话详情列不得渲染（MessagesDesktop 的会话列容器须位于 {#if !data.needsAuth} 守卫内），左列同时放开固定 320 宽独占画布；登录提示只在 ChatListBody 一处（title="登录后查看消息"），MessagesDesktop 不得再出现 NeedsAuthNotice'
 };
 
 function loadAllowlist() {
@@ -592,6 +593,26 @@ for (const abs of files) {
 				['text-sm', '会话行末条须 12px（text-sm）']
 			];
 			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('conversation-row-type', file, 1, msg);
+		}
+
+		// R42 桌面消息页未登录态只保留一处登录提示（C88 防漂移锁）
+		if (file === 'src/routes/(app)/messages/desktop/MessagesDesktop.svelte' && !isAllowed('messages-auth-single', file)) {
+			const rightCol = 'min-w-0 flex-1 overflow-hidden bg-surface-page/40';
+			if (!markup.includes(rightCol)) report('messages-auth-single', file, 1, '未找到会话详情列容器（会话列结构变了）');
+			else {
+				const rightIdx = markup.indexOf(rightCol);
+				const guardIdx = markup.lastIndexOf('{#if !data.needsAuth}', rightIdx);
+				// 邻近检查：守卫必须**紧邻**右列（中间不得夹别的内容块）——
+				// 只查「存在某个守卫」会被页面里更早的同名守卫（如「最近」小节）蒙混通过。
+				if (guardIdx < 0 || markup.slice(guardIdx, rightIdx).trim().length > 200) report('messages-auth-single', file, 1, '会话详情列未被紧邻的 {#if !data.needsAuth} 守卫 —— 未登录时会与列表列形成第二处空态');
+			}
+			if (markup.includes('NeedsAuthNotice')) report('messages-auth-single', file, 1, 'MessagesDesktop 不得再渲染登录提示（应只在 ChatListBody 一处）');
+		}
+		if (file === 'src/routes/(app)/messages/shared/ChatListBody.svelte' && !isAllowed('messages-auth-single', file)) {
+			if (!markup.includes('title="登录后查看消息"')) report('messages-auth-single', file, 1, '未登录提示标题缺失（唯一一处登录提示的锚点）');
+			// 用**独特类串**判定居中容器（'items-center justify-center px-6' 只可能出现在未登录空态容器里），
+			// 避免页面上别处的 'items-center justify-center' 把这条蒙混通过。
+			if (!markup.includes('items-center justify-center px-6')) report('messages-auth-single', file, 1, '未登录空态须独占画布并居中（缺 flex-1 items-center justify-center 容器）');
 		}
 
 		// R36 关注胶囊 32 高：FollowButton pill 契约 + 骨架胶囊条（C81 防漂移锁）
