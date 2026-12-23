@@ -60,6 +60,7 @@ import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
@@ -164,7 +165,8 @@ private fun RelationshipTabs(
                         Spacer(Modifier.width(Spacing.xs))
                         Text(
                             text = counts[index].toString(),
-                            style = MaterialTheme.typography.labelSmall,
+                            // C91：10/400（Figma 关系画板 tab 计数 10/400；Web TabBar count text-xxs / 鸿蒙 TabsPillGroup）
+                            style = HotSpotTextStyles.micro,
                             color = if (selected) colors.accent else colors.textSecondary,
                         )
                     }
@@ -424,7 +426,8 @@ private fun BlockedRelationshipsContent(
             item {
                 Text(
                     text = "解除屏蔽不会自动恢复关注关系，需要重新关注。",
-                    style = MaterialTheme.typography.labelSmall,
+                    // C91：11/400（角色对齐 Web ProfileUserSection 副标题 text-xs；Android-only 文案）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                     modifier = Modifier.padding(vertical = Spacing.sm, horizontal = Spacing.xs),
                 )
@@ -500,7 +503,8 @@ private fun BlockedRelationshipRow(
                     append(if (item.blockedAt.isNotBlank()) "屏蔽于 " + TimeFormat.relative(item.blockedAt) else "已屏蔽")
                     if (!item.reason.isNullOrBlank()) append(" · 原因：" + item.reason)
                 },
-                style = MaterialTheme.typography.labelSmall,
+                // C91：11/400（Web SectionBlocked meta text-xs）
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -548,7 +552,8 @@ private fun RelationshipRow(
             )
             Text(
                 text = item.remark?.takeIf { it.isNotBlank() } ?: user.bio?.takeIf { it.isNotBlank() } ?: "热点邻居",
-                style = MaterialTheme.typography.labelSmall,
+                // C91：11/400（Figma 关系画板 @handle 副行 11/400；Web SectionFollowing/Following desc text-xs）
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -556,7 +561,8 @@ private fun RelationshipRow(
         }
         Text(
             text = if (user.presenceStatus == "online") "在线" else "离线",
-            style = MaterialTheme.typography.labelSmall,
+            // C91：11/400（Figma 关系画板 在线/离线 11/400；Web SectionFriends text-xs）
+            style = HotSpotTextStyles.caption,
             color = if (user.presenceStatus == "online") colors.online else colors.textSecondary,
         )
         Spacer(Modifier.width(Spacing.sm))

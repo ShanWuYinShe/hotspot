@@ -74,6 +74,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import com.hotspot.app.R
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.ui.theme.Tokens
@@ -566,7 +567,8 @@ private fun NotificationRow(item: NotifyItem, onClick: () -> Unit) {
                 )
                 Text(
                     text = notifyTimeText(item.createdAt),
-                    style = MaterialTheme.typography.labelSmall,
+                    // C91：11/400（Figma 通知中心通知时间 11/400；Web NotifyRow text-xs）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
             }
@@ -644,15 +646,16 @@ private fun NotifyGroupHeader(title: String, count: Int, showBell: Boolean) {
                 imageVector = Icons.Filled.Notifications,
                 contentDescription = null,
                 modifier = Modifier.size(Dimens.iconXs),
-                tint = colors.textPrimary,
+                // C91：分组小标图标次色（对齐 Web SectionHead / 鸿蒙 buildGroupHeader textSecondary）
+                tint = colors.textSecondary,
             )
             Spacer(Modifier.width(Spacing.sm))
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.textPrimary,
+            // C91：10/500 + 1.4 字距（Figma 通知中心「新消息/入群邀请」10/500 次色；Web SectionHead eyebrow / 鸿蒙 buildGroupHeader）
+            style = HotSpotTextStyles.eyebrow,
+            color = colors.textSecondary,
         )
         Spacer(Modifier.width(Spacing.sm))
         Text(
@@ -671,14 +674,15 @@ private fun AnnouncementsSection(announcements: List<SystemAnnouncementItem>, sh
                 painter = painterResource(R.drawable.ic_megaphone),
                 contentDescription = null,
                 modifier = Modifier.size(Dimens.iconXs),
-                tint = HotSpotTheme.colors.textPrimary,
+                // C91：分组小标图标次色（对齐 Web SectionHead / 鸿蒙 buildGroupHeader textSecondary）
+                tint = HotSpotTheme.colors.textSecondary,
             )
             Spacer(Modifier.width(Spacing.sm))
             Text(
                 text = "平台公告",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = HotSpotTheme.colors.textPrimary,
+                // C91：10/500 + 1.4 字距（Web SectionHead variant=eyebrow / 鸿蒙 buildGroupHeader 分组小标，对齐通知分组口径）
+                style = HotSpotTextStyles.eyebrow,
+                color = HotSpotTheme.colors.textSecondary,
             )
             Spacer(Modifier.width(Spacing.sm))
             Text(
@@ -740,7 +744,8 @@ private fun AnnouncementCard(announcement: SystemAnnouncementItem) {
                 Spacer(Modifier.width(Spacing.sm))
                 Text(
                     text = time,
-                    style = MaterialTheme.typography.labelSmall,
+                    // C91：10/400（Web AnnouncementCards text-xxs / 鸿蒙 NotificationCenter XS2）
+                    style = HotSpotTextStyles.micro,
                     color = colors.textSecondary,
                     maxLines = 1,
                 )

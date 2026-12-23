@@ -1554,6 +1554,15 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **验证**：`bun run check` exit 0（44 条 / 413 文件）；`check-cross-platform-colors` exit 0；`vitest`（Avatar/EntityRow/SkeletonFeed）14 passed；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；画布第 41 条单跑 `pass:true`（row 4 / card 10 / violations 0）。
 - **无实现实拍原因**：本机 Docker 不可用 / 8888=503 / 远程 192.168.2.3 Host is down / 无 Android 与鸿蒙设备（`adb devices` 空、`hdc list targets` `[Empty]`、Pura 90 Pro 模拟器 panic）→ 无法浏览器或端上截图；按证据图纪律不附合成图，证据为门禁红绿 + 构建输出 + Figma 变量/节点实测 JSON。
 
+### 4.85 Android 次要文字 labelSmall 逐域收敛 批 1（消息 / 通知 / 关系，C91）· 2026-12-24 02:25
+
+- **问题**：Android `typography.labelSmall` = 11sp/500，而 Figma 关系/通知移动端画板次要文字主档为 11/400，且 Android 已有 `HotSpotTextStyles.caption/micro`（11/15、10/15 默认 400）；C86 已登记全仓 167 处 / 41 文件 backlog。
+- **Figma 实测**：02 关系画板 34 文本（11/400 ×13、11/500 ×6、10/400 ×3：tab 计数 10/400、在线离线 11/400、@handle 11/400、发消息按钮 11/500）；02 通知中心 40 文本（11/400 ×7、11/500 ×5、10/400 ×1、10/500 ×2：通知时间 11/400、分组小标 10/500、分组计数 11/500、未读胶囊 10/400）；02 消息列表 33 文本（「1 条未读」11/400、会话时间 11/400、「最近」10/400、新会话 12/500、在线条 10/400）。
+- **修复（仅 Android）**：`MessagesScreen.kt` 未读/已读 meta → `HotSpotTextStyles.caption`（Figma 11/400）；「最近」→ `micro.copy(letterSpacing = 1.4.sp)`（Figma 10/400 + Web/Harmony 1.4 字距）；`NotifyScreen.kt` 通知行时间 → `caption`、公告时间 → `micro`（分组计数保留 `labelSmall`）；**分组标题 2 处（`NotifyGroupHeader`「新消息」+「平台公告」）由 `titleSmall` 12/600 主色改为 `eyebrow`(10/500) 次色 + 图标次色**（Figma「入群邀请/新消息」10/500 次色；Web `SectionHead eyebrow` / 鸿蒙 `buildGroupHeader`）；`RelationshipsScreen.kt` tab 计数 → `micro`，屏蔽说明/屏蔽行 meta/关系副文/在线离线 → `caption`。Web / 鸿蒙 / Figma 零改动。
+- **门禁**：跨端 C91 断言（**红 12 → 绿 0** 实测：3 导入 + 9 计数契约；补锁分组标题后二次红 **2 → 绿 0**：`eyebrow` ×2 / `titleSmall` 保留 2）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① Web `.eyebrow` 无 font-weight（400）vs Figma 通知中心分组小标 10/500 / 鸿蒙 MEDIUM 500（既有漂移，本轮不改；消息列表「最近」Figma 为 10/400 与 Web/鸿蒙一致）；② backlog 167/41 → **158 处 / 39 文件**（MessagesScreen、RelationshipsScreen 清零），其余逐域后续批次。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）。证据：Figma 文本实测 JSON（`probe_c91_typo_out.json` / `probe_c91_typo_detail_out.json`） + 门禁红绿 + 构建输出；无端上/浏览器实拍。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
