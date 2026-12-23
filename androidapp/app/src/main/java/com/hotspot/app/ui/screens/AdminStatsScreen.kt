@@ -54,6 +54,7 @@ import com.hotspot.app.ui.components.SearchInput
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.ui.components.rememberBottomBandHeight
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
@@ -216,7 +217,8 @@ fun AdminStatsScreen(onBack: () -> Unit) {
                                 Text(
                                     text = "合计 " + data.totals.total + " · 统计于 " +
                                         TimeFormat.relative(data.generatedAt),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    // C99：10/400（对齐 Figma 统计生成于 10/400 / Web text-xxs）
+                                    style = HotSpotTextStyles.micro,
                                     color = colors.textSecondary,
                                 )
                             }
@@ -304,7 +306,7 @@ fun AdminStatsScreen(onBack: () -> Unit) {
                             if (drilldownTypeIndex != 2) {
                                 Text(
                                     text = "点击行查看" + if (drilldownTypeIndex == 0) "用户详情" else "群组详情",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = HotSpotTextStyles.caption,
                                     color = colors.textSecondary,
                                     modifier = Modifier.padding(top = Spacing.xs, start = Spacing.xs),
                                 )
@@ -336,7 +338,7 @@ fun AdminStatsScreen(onBack: () -> Unit) {
                                     Text(
                                         text = "共 " + drilldownItems.size + " 条" +
                                             if (drilldownQuery.isNotBlank()) " · 匹配 " + drilldownFiltered.size + " 条" else "",
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = HotSpotTextStyles.caption,
                                         color = colors.textSecondary,
                                         modifier = Modifier.padding(vertical = Spacing.sm, horizontal = Spacing.xs),
                                     )
@@ -368,7 +370,7 @@ fun AdminStatsScreen(onBack: () -> Unit) {
                                                         " · " + String.format("%.4f", item.latitude) + ", " +
                                                         String.format("%.4f", item.longitude) +
                                                         " · " + TimeFormat.relative(item.createdAt),
-                                                    style = MaterialTheme.typography.labelSmall,
+                                                    style = HotSpotTextStyles.caption,
                                                     color = colors.textSecondary,
                                                     maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis,
@@ -499,7 +501,7 @@ private fun PlaceRow(rank: Int, place: AdminPlaceRankItem) {
     ) {
         Text(
             text = rank.toString(),
-            style = MaterialTheme.typography.labelSmall,
+            style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
             modifier = Modifier.width(Spacing.lg),
         )
@@ -514,7 +516,7 @@ private fun PlaceRow(rank: Int, place: AdminPlaceRankItem) {
             Text(
                 text = "用户 " + place.breakdown.user + " · 群组 " + place.breakdown.group +
                     " · 瞬间 " + place.breakdown.moment,
-                style = MaterialTheme.typography.labelSmall,
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
             )
         }
@@ -542,7 +544,7 @@ private fun RegionRow(
     ) {
         Text(
             text = rank.toString(),
-            style = MaterialTheme.typography.labelSmall,
+            style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
             modifier = Modifier.width(Spacing.lg),
         )
@@ -559,7 +561,7 @@ private fun RegionRow(
                     String.format("%.4f", region.center.longitude) +
                     " · 用户 " + region.breakdown.user + " · 群组 " + region.breakdown.group +
                     " · 瞬间 " + region.breakdown.moment,
-                style = MaterialTheme.typography.labelSmall,
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

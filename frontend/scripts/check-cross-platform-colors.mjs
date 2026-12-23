@@ -1386,6 +1386,35 @@ function checkCrossPlatformControlSurfaces() {
 	const webAdminUsersC98 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/admin/users/+page.svelte'), 'utf8');
 	expectOccurrences('Web 管理后台用户 已封禁走 danger Badge（sm 10/500）', webAdminUsersC98, '<Badge tone="danger">已封禁</Badge>', 1);
 	expectOccurrences('Web 管理后台用户 正常走 online Badge（sm 10/500）', webAdminUsersC98, '<Badge tone="online">正常</Badge>', 1);
+	// C99：Android labelSmall 批 8 —— 管理后台审计/统计（AdminAudit 11→6 / AdminStats 11→3 → caption/micro）
+	const androidAdminAuditC99 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminAuditScreen.kt'), 'utf8');
+	const androidAdminStatsC99 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminStatsScreen.kt'), 'utf8');
+	for (const [name, txt] of [['AdminAuditScreen', androidAdminAuditC99], ['AdminStatsScreen', androidAdminStatsC99]]) {
+		mustInclude(`Android ${name} 导入 HotSpotTextStyles（C99）`, txt, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	}
+	expectOccurrences('Android AdminAuditScreen labelSmall 保留 6（时间筛选/详情标题/复制/DetailLine/目标标签/operator·time）', androidAdminAuditC99, 'typography.labelSmall', 6);
+	expectOccurrences('Android AdminAuditScreen caption 5 处（汇总/日志 ID/目标行/详情/网络 meta）', androidAdminAuditC99, 'style = HotSpotTextStyles.caption,', 5);
+	const auditRowBlockC99 = extractFnBlock(androidAdminAuditC99, 'private fun AuditRow(');
+	expectOccurrences('Android AuditRow caption 3 处（目标行/详情/网络）', auditRowBlockC99, 'style = HotSpotTextStyles.caption,', 3);
+	expectOccurrences('Android AuditRow labelSmall 保留 2（目标 accent 标签 + operator·time）', auditRowBlockC99, 'typography.labelSmall', 2);
+	const detailLineC99 = extractFnBlock(androidAdminAuditC99, 'private fun DetailLine(');
+	expectOccurrences('Android DetailLine labelSmall 保留 1', detailLineC99, 'typography.labelSmall', 1);
+	expectOccurrences('Android AdminStatsScreen labelSmall 保留 3（TotalCell 标签 + TrendChart 数值/日期轴）', androidAdminStatsC99, 'typography.labelSmall', 3);
+	expectOccurrences('Android AdminStatsScreen caption 7 处', androidAdminStatsC99, 'style = HotSpotTextStyles.caption,', 7);
+	expectOccurrences('Android AdminStatsScreen micro 1 处（统计生成行 10/400）', androidAdminStatsC99, 'style = HotSpotTextStyles.micro,', 1);
+	const totalCellC99 = extractFnBlock(androidAdminStatsC99, 'private fun TotalCell(');
+	expectOccurrences('Android TotalCell labelSmall 保留 1（Figma 统计卡标签 11/500）', totalCellC99, 'typography.labelSmall', 1);
+	const trendChartC99 = extractFnBlock(androidAdminStatsC99, 'private fun TrendChart(');
+	expectOccurrences('Android TrendChart labelSmall 保留 2（无稿内样本登记）', trendChartC99, 'typography.labelSmall', 2);
+	const placeRowC99 = extractFnBlock(androidAdminStatsC99, 'private fun PlaceRow(');
+	expectOccurrences('Android PlaceRow caption 2 处（排名 + breakdown meta）', placeRowC99, 'style = HotSpotTextStyles.caption,', 2);
+	const regionRowC99 = extractFnBlock(androidAdminStatsC99, 'private fun RegionRow(');
+	expectOccurrences('Android RegionRow caption 2 处（排名 + 坐标 breakdown meta）', regionRowC99, 'style = HotSpotTextStyles.caption,', 2);
+	const webAdminStatsC99 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/admin/stats/+page.svelte'), 'utf8');
+	expectOccurrences('Web 管理后台统计 生成时间 10/400', webAdminStatsC99, 'text-xxs text-text-secondary\">统计生成于', 1);
+	expectOccurrences('Web 管理后台统计 明细汇总 11/400', webAdminStatsC99, 'text-xs text-text-secondary\">已加载', 1);
+	const webAdminAuditC99 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/admin/audit/+page.svelte'), 'utf8');
+	expectOccurrences('Web 管理后台审计 目标类型 text-xs 11/400', webAdminAuditC99, 'text-xs text-text-secondary\">{AUDIT_TARGET_LABELS', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

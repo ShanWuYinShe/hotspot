@@ -1367,6 +1367,17 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① `AdminTagsScreen` `已屏蔽`/创建时间 meta 为 Android 卡片适配（Figma 标签帧无已屏蔽行/创建时间列；Web 表格分列 12/400 + Badge sm 10/500）；② Android 用户状态为纯文字无徽章胶囊底色/边框，且颜色用 textSecondary（正常）/ danger（已封禁），而 Figma 状态列与 Web Badge 为 online/danger 语义 on-soft 文字 + 淡底胶囊 → 形态与配色差登记（本轮仅对齐字号/字重）；③ 管理后台用户详情无 Figma 画板，Android-only 沿用状态 10/500 口径；④ 鸿蒙宽屏统计保留 accent/UpperCase/FIELD 字距/EMPHASIZED 既有宽屏样式，仅对齐字号/字重；⑤ `labelSmall` backlog **99/35 → 95/32**（3 行移除；表 32 行合计 95）。
 - **验证**：跨端 C98 **红 16 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-tags-mobile.png` / `figma-admin-users-mobile.png`（另取 `figma-admin-audit-mobile.png` / `figma-admin-stats-mobile.png` 核口径）+ `probe_c98_admin_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 20.40 Android labelSmall 逐域收敛 批 8：管理后台审计 / 统计（C99）
+
+- **Figma 实测与口径**：管理后台-审计移动 `1268:104223`：表格仅时间 12/400 与操作者 12/400/11/500 两列（表头 11/500）；管理后台-统计 `1297:104660`：统计卡标签 11/500、`统计生成于 …` **10/400**、`点击「明细」查看该网格` **11/400**、表头 `#/网格中心` 11/500、观测到排名行 `11/400`。鸿蒙 `features/admin` 仅有 `AdminOverviewPage`，无审计/统计同类页面。
+- **修复（Android 2 文件 13 处替换，labelSmall 95/32 → 82/32）**：
+  - `AdminAuditScreen.kt` **11→6**：搜索汇总（Android-only 动态）、对话框 `日志 ID` meta、`AuditRow` 目标行/详情/网络 meta → `caption` 11/400（Web 审计目标列 `text-xs` 11/400 为依据；其余按平台 secondary meta）；保留 6 处 `labelSmall`：时间筛选标签（Figma 11/500）、对话框「详情」标题、`复制` 按钮、`DetailLine` 字段标签、`AuditRow` 目标 accent 标签、operator·time 混合行（Figma 11/500 + 12/400 合一行，登记待拆）。
+  - `AdminStatsScreen.kt` **11→3**：统计生成行「合计 N · 统计于 …」→ `HotSpotTextStyles.micro`（10/400，对齐 Figma `统计生成于` / Web `text-xxs`）；点击行提示、明细汇总「共 N 条」、明细行位置/坐标/时间 meta、`PlaceRow` 排名+breakdown、`RegionRow` 排名+坐标 breakdown 共 7 处 → `caption` 11/400；保留 3 处 `labelSmall`：`TotalCell` 统计卡标签（Figma 11/500）、`TrendChart` 数值与日期轴 2 处（趋势图在 Figma「趋势关」无样本，Web 日期轴 `text-xxs` 10/400，保留并登记）。
+  - **Web 零改动**（核对 `admin/audit` 目标 `text-xs`、`admin/stats` 生成时间 `text-xxs`/明细 `text-xs` 已对齐）；**鸿蒙零改动**（无审计/统计页面）。
+- **Figma 同步与门禁**：画布**不改稿**（审计/统计帧即 canonical；Android 卡片附加 meta 按 Web/platform 口径登记）；跨端 C99 断言（**改造前实测红 11 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① 审计行 summary/日志 ID/目标/详情/网络为 Android 卡片/对话框附加（Figma 仅时间/操作者两列）；operator·time 混合行与目标 accent 标签、详情标题、复制按钮、DetailLine 标签保留 11/500；② 统计排名/breakdown 为 Android 卡片附加 meta（Web 表格分列 12/400 与手风琴式明细 `text-xs`），按平台 secondary 口径对齐；③ 统计 `TrendChart` 数值/日期轴保留 `labelSmall`（Figma 趋势关无样本，Web 日期轴 10/400）→ 后续批次；④ `labelSmall` backlog **95/32 → 82/32**（`AdminAuditScreen` 11→6、`AdminStatsScreen` 11→3；表 32 行合计 82）。
+- **验证**：跨端 C99 **红 11 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-audit-mobile.png` / `figma-admin-stats-mobile.png` + `probe_c99_admin_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

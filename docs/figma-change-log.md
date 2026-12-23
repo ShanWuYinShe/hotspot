@@ -4034,3 +4034,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **Figma 同步与门禁**：画布不改稿；跨端 C98 断言（**红 16 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **99/35 → 95/32**（表 32 行合计 95）。
 - **登记**：标签卡片已屏蔽/创建时间 meta 为 Android 适配；Android 用户状态纯文字无胶囊底色/边框且颜色 textSecondary/danger（Figma/Web 为 online/danger on-soft + 淡底胶囊）→ 形态与配色差；用户详情 Android-only 无 Figma 画板；鸿蒙宽屏统计保留 accent/大写/字距/opacity 仅对齐字号字重。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-admin-tags-mobile.png` / `figma-admin-users-mobile.png`（+ audit/stats 核口径）+ `probe_c98_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。
+
+## 管理后台审计/统计次要文字收敛（Android labelSmall 批 8，C99）
+
+- **Figma 实测**：审计 `1268:104223` 仅时间/操作者两列（表头 11/500、时间 12/400、操作者 12/400/11/500）；统计 `1297:104660` 统计卡标签 11/500、`统计生成于` 10/400、`点击「明细」查看该网格` 11/400、排名行观测 11/400。
+- **修复**：Android `AdminAuditScreen` 11→6（汇总/日志 ID/AuditRow 目标行·详情·网络 → `caption` 11/400；保留 6 处）；`AdminStatsScreen` 11→3（生成行 → `micro` 10/400；点击提示/明细汇总/明细 meta/PlaceRow·RegionRow 排名+breakdown 7 处 → `caption` 11/400；保留 TotalCell 标签 + TrendChart 数值/日期轴 3 处）；Web/鸿蒙零改动。
+- **Figma 同步与门禁**：画布不改稿；跨端 C99 断言（**红 11 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **95/32 → 82/32**（表 32 行合计 82）。
+- **登记**：审计卡片/dialog 附加 meta 按 Web `text-xs`/平台 secondary；operator·time 混合行/目标 accent 标签/详情标题/复制按钮/DetailLine 标签保留 11/500；统计排名/breakdown 为卡片适配（Web 表格 12/400）；TrendChart 数值/日期轴保留 `labelSmall`（Figma 趋势关无样本、Web 日期轴 10/400）后续批次。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-admin-audit-mobile.png` / `figma-admin-stats-mobile.png` + `probe_c99_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。
