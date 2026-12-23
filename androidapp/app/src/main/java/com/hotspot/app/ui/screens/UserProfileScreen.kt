@@ -81,6 +81,7 @@ import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.MediaUrls
@@ -506,7 +507,8 @@ fun UserProfileScreen(
                         Spacer(Modifier.height(Spacing.xs))
                         Text(
                             text = "关注对方后可设备注",
-                            style = MaterialTheme.typography.labelSmall,
+                            // C95：备注提示 11/400（对齐 Web UserOverlays text-xs / 鸿蒙 XS）
+                            style = HotSpotTextStyles.caption,
                             color = colors.textSecondary,
                         )
                     }
@@ -652,7 +654,8 @@ private fun ProfileCard(
                 }
                 Text(
                     text = "@" + handleOf(user.user.userId),
-                    style = MaterialTheme.typography.labelSmall,
+                    // C95：@句柄 11/400（Figma 他人主页 1299:4095 / 平板 1302:10045 / 桌面 1303:19111）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
             }
@@ -690,7 +693,8 @@ private fun ProfileCard(
                         Spacer(Modifier.width(2.dp))
                         Text(
                             text = locationName,
-                            style = MaterialTheme.typography.labelSmall,
+                            // C95：位置 11/400（Figma 他人主页 11/400）
+                            style = HotSpotTextStyles.caption,
                             color = colors.textSecondary,
                         )
                     }
@@ -755,7 +759,8 @@ private fun ProfileCard(
             Spacer(Modifier.height(Spacing.xs))
             Text(
                 text = "你已屏蔽此用户；关注和私信已停用。",
-                style = MaterialTheme.typography.labelSmall,
+                // C95：屏蔽提示 11/400（平台次级提示口径）
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
             )
         }
@@ -833,7 +838,8 @@ private fun GalleryEmpty() {
         Spacer(Modifier.height(Spacing.xs))
         Text(
             text = "带图瞬间会展示在这里；文字瞬间暂不计入画廊。",
-            style = MaterialTheme.typography.labelSmall,
+            // C95：空态说明 12/400（对齐 Web EmptyState text-sm / 鸿蒙 ExternalProfileView SM；Figma 无空态样本）
+            style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary,
             textAlign = TextAlign.Center,
         )

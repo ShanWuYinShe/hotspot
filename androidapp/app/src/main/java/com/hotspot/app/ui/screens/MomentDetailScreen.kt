@@ -70,7 +70,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -1027,10 +1030,16 @@ private fun MomentBody(
                     fontWeight = FontWeight.Medium,
                     color = colors.textPrimary,
                 )
+                val metaLocation = data.location?.locationName
                 Text(
-                    text = (data.location?.locationName?.let { it + " · " } ?: "") +
-                        TimeFormat.relative(data.createdAt),
-                    style = MaterialTheme.typography.labelSmall,
+                    text = buildAnnotatedString {
+                        if (metaLocation != null) {
+                            withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(metaLocation) }
+                            append(" · ")
+                        }
+                        append(TimeFormat.relative(data.createdAt))
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary,
                 )
             }
@@ -1333,7 +1342,8 @@ private fun DetailCount(
         Spacer(Modifier.width(Spacing.xs))
         Text(
             text = count.toString(),
-            style = MaterialTheme.typography.labelSmall,
+            // C95：12/500（Figma 瞬间详情动作计数 12/500；Web text-sm font-medium / 鸿蒙 SM+MEDIUM）
+            style = HotSpotTextStyles.numeric,
             color = if (active) colors.accent else colors.textSecondary,
         )
     }
@@ -1438,7 +1448,8 @@ private fun MomentEditDialog(
                     Spacer(Modifier.width(Spacing.sm))
                     Text(
                         text = selectedTags.size.toString() + "/" + maxTags,
-                        style = MaterialTheme.typography.labelSmall,
+                        // C95：11/400（表单计数对齐 EditProfile (3/5) 11/400）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                 }

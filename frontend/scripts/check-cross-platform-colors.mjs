@@ -1282,6 +1282,44 @@ function checkCrossPlatformControlSurfaces() {
 	const androidNearbyCardsC94 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/NearbyCards.kt'), 'utf8');
 	const nearbyMomentBlockC94 = extractFnBlock(androidNearbyCardsC94, 'fun NearbyMomentCard(');
 	expectOccurrences('Android NearbyMomentCard 文字卡正文 12/500', nearbyMomentBlockC94, 'style = MaterialTheme.typography.bodyMedium,\n                            fontWeight = FontWeight.Medium,', 1);
+	// C95：Android labelSmall 逐域收敛 批 4（瞬间详情/个人中心/他人主页/编辑资料）+ 鸿蒙瞬间详情作者次级行 12px
+	const androidMomentDetailC95 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MomentDetailScreen.kt'), 'utf8');
+	const androidMeC95 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MeScreen.kt'), 'utf8');
+	const androidUserProfileC95 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/UserProfileScreen.kt'), 'utf8');
+	const androidEditProfileC95 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/EditProfileScreen.kt'), 'utf8');
+	for (const [name, txt] of [['MomentDetailScreen', androidMomentDetailC95], ['MeScreen', androidMeC95], ['UserProfileScreen', androidUserProfileC95], ['EditProfileScreen', androidEditProfileC95]]) {
+		mustInclude(`Android ${name} 导入 HotSpotTextStyles（C95）`, txt, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	}
+	expectOccurrences('Android MomentDetailScreen labelSmall 保留 1（TopicTag #话题 11/500）', androidMomentDetailC95, 'typography.labelSmall', 1);
+	expectOccurrences('Android MomentDetailScreen 动作计数走 numeric 12/500', androidMomentDetailC95, 'style = HotSpotTextStyles.numeric,', 1);
+	expectOccurrences('Android MomentDetailScreen caption 3 处（既有 2 + 编辑标签计数 11/400）', androidMomentDetailC95, 'style = HotSpotTextStyles.caption,', 3);
+	const momentBodyC95 = extractFnBlock(androidMomentDetailC95, 'private fun MomentBody(');
+	mustInclude('Android MomentDetail 作者次级行 bodyMedium 12/400', momentBodyC95, 'style = MaterialTheme.typography.bodyMedium,');
+	mustInclude('Android MomentDetail 位置段 SpanStyle Medium（12/500）', momentBodyC95, 'withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(metaLocation) }');
+	const detailCountC95 = extractFnBlock(androidMomentDetailC95, 'private fun DetailCount(');
+	expectOccurrences('Android MomentDetail 动作计数 block numeric 1', detailCountC95, 'style = HotSpotTextStyles.numeric,', 1);
+	expectOccurrences('Android MomentDetail 动作计数 block labelSmall 0', detailCountC95, 'typography.labelSmall', 0);
+	const topicTagC95 = extractFnBlock(androidMomentDetailC95, 'private fun TopicTag(');
+	expectOccurrences('Android MomentDetail TopicTag labelSmall 保留 1', topicTagC95, 'typography.labelSmall', 1);
+	expectOccurrences('Android MeScreen labelSmall 保留 2（统计标签 + 菜单计数 11/500）', androidMeC95, 'typography.labelSmall', 2);
+	expectOccurrences('Android MeScreen caption 4 处（句柄/位置/分区说明/菜单副文 11/400）', androidMeC95, 'style = HotSpotTextStyles.caption,', 4);
+	expectOccurrences('Android UserProfileScreen labelSmall 保留 5（分区计数 ×3 + 标签 + 统计标签 11/500）', androidUserProfileC95, 'typography.labelSmall', 5);
+	expectOccurrences('Android UserProfileScreen caption 4 处（备注提示/句柄/位置/屏蔽提示 11/400）', androidUserProfileC95, 'style = HotSpotTextStyles.caption,', 4);
+	const galleryEmptyC95 = extractFnBlock(androidUserProfileC95, 'private fun GalleryEmpty(');
+	expectOccurrences('Android GalleryEmpty bodyMedium 2 处（标题既有 + 说明 12/400，对齐 Web EmptyState / 鸿蒙 SM）', galleryEmptyC95, 'style = MaterialTheme.typography.bodyMedium,', 2);
+	expectOccurrences('Android GalleryEmpty 说明不再用 labelSmall', galleryEmptyC95, 'typography.labelSmall', 0);
+	expectOccurrences('Android EditProfileScreen labelSmall 保留 1（标签胶囊）', androidEditProfileC95, 'typography.labelSmall', 1);
+	expectOccurrences('Android EditProfileScreen caption 5 处（句柄/说明/计数 ×2/分区说明 11/400）', androidEditProfileC95, 'style = HotSpotTextStyles.caption,', 5);
+	expectOccurrences('Android EditProfile 可点选胶囊选中字重 SemiBold 2 处（对齐 Web TagPill / 鸿蒙 ProfileEditPage 600）', androidEditProfileC95, 'FontWeight.SemiBold else FontWeight.Normal', 2);
+	expectOccurrences('Android EditProfile 选中字重不再用 Medium', androidEditProfileC95, 'FontWeight.Medium else FontWeight.Normal', 0);
+	const harmonyMomentDetailC95 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/moments/pages/MomentDetailPage.ets'), 'utf8');
+	mustInclude('鸿蒙 MomentDetail 位置 12/500', harmonyMomentDetailC95, "Text(moment.location.location_name)\n                  .fontSize(DesignConstants.FONT.SIZE.SM)\n                  .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n                  .fontColor(this.getCurrentThemePalette().accentBackground)\n                  .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)");
+	mustInclude('鸿蒙 MomentDetail 分隔点 12/400', harmonyMomentDetailC95, "Text('·')\n                  .fontSize(DesignConstants.FONT.SIZE.SM)\n                  .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n                  .fontColor(this.getCurrentThemePalette().textTertiary)");
+	mustInclude('鸿蒙 MomentDetail 时间 12/400', harmonyMomentDetailC95, "Text(this.formatTime(moment.created_at))\n                .fontSize(DesignConstants.FONT.SIZE.SM)\n                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n                .fontColor(this.getCurrentThemePalette().textSecondary)");
+	const webMomentPostBodyC95 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/moments/[momentId]/MomentPostBody.svelte'), 'utf8');
+	expectOccurrences('Web MomentPostBody 元信息行 12/400', webMomentPostBodyC95, 'mt-0.5 flex items-center gap-1.5 text-sm text-text-secondary', 1);
+	expectOccurrences('Web MomentPostBody 位置 12/500 accent', webMomentPostBodyC95, 'flex min-w-0 items-center gap-1 font-medium text-accent-default', 1);
+	expectOccurrences('Web MomentPostBody 计数 12/500（snippet + 点赞计数 2 处）', webMomentPostBodyC95, 'text-sm font-medium tabular-nums', 2);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

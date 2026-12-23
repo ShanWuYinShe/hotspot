@@ -1314,6 +1314,24 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① Figma 标签胶囊文字 11/400（移动）/12/400（平板/桌面）vs Web `.media-badge` 10/500（`utilities.css:1269`）/ 鸿蒙 `buildTagPill` `XS2` 10/500，且 Android `NearbyMomentCard` 无标签胶囊（缺元素，非本轮字重范围）→ 待核/后续对齐；② 图上正文布局差：Figma 三断点图上卡无压图正文，Web/鸿蒙保留图上正文；Web 横/巨幕卡 `sm+` 计算样式 16px/500（`sm:text-base`）；③ 无图文字卡 Web 平板/桌面 `sm:text-base` 16/500，Figma 平板/桌面无文字卡正文样本；④ Android 图片卡无压图正文（信息在图片下方）；⑤ 行高：Web 文字卡 `leading-relaxed` 计算 19.5 已对齐 Figma，图上 `leading-snug` 16.5；鸿蒙文字卡 `lineHeightFor(SM, CARD)`=20、图上 `textLineHeight(SM)`=17；Android `bodyMedium` lh 17 —— 均未端上验 8:9 压图 2 行换行/溢出；⑥ `labelSmall` 仍 146 处 / 39 文件；⑦ Web `MomentCard` 为共享原语（附近瞬间 + `ProfileMomentTile` 等），字重/字号改动同步生效。
 - **验证**：跨端 C94 **红 8 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；vitest 3 文件 26 passed；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**真实浏览器实拍**（本地 vite dev 5199 + 同源 mock 数据；agent-browser headless，light，2x）：`web-nearby-moments-mobile-light.png`（780×1782）/ `web-nearby-moments-desktop-light.png`（2880×1800），计算样式 `web-eval-mobile.json` / `web-eval-desktop.json`（文字卡 12/500 lh 19.5、作者 11/500；桌面横卡 16/500）；证据另含 `probe_c94_out.json` + `probe_c94_cards_out.json` + 门禁红绿日志 + 构建输出；无端上实拍（无 Android/鸿蒙设备）。
 
+### 20.36 Android labelSmall 逐域收敛 批 4：瞬间详情 / 个人中心 / 他人主页 / 编辑资料 + 鸿蒙瞬间详情元信息行（C95）
+
+- **Figma 实测（三断点）**：
+  - 瞬间详情（移动 `1299:2750` / 平板 `1302:8233` / 桌面 `1303:16508`）：位置 12/500、`·`/时间 12/400、动作计数 12/500、话题标签 11/500；评论时间 11/400、回复/计数 11/500；桌面侧栏「位置 · 时间」11/400。
+  - 个人中心（移动 `1299:2374` / 平板 `1302:7847` / 桌面 `1303:15630`）：@句柄 11/400、位置 11/400、分区/菜单副文 11/400；统计标签 11/500、菜单计数 11/500。
+  - 他人主页（移动 `1299:4095` / 平板 `1302:10045` / 桌面 `1303:19111`）：@句柄 11/400、位置 11/400、分区计数 11/500、标签 11/500、统计标签 11/500；群成员 11/400。
+  - 编辑资料（移动 `1299:1878` / 平板 `1302:7369` / 桌面 `1303:14594`）：@句柄/提示/字数计数 `6/150`/标签计数 `(3/5)`/分区说明 11/400；标签胶囊 11/500；保存按钮 12/500（平板）。
+- **修复（Android 4 文件 17 处替换 + 鸿蒙 1 文件）**：
+  - **`MomentDetailScreen.kt` 4→1**：作者次级行改 `bodyMedium` 12/400 + `buildAnnotatedString` 位置段 `SpanStyle(Medium)` 12/500（`·`/时间 12/400）；动作计数 `DetailCount` → `HotSpotTextStyles.numeric`（12/500）；编辑瞬间对话框标签计数 → `caption`（11/400）；`TopicTag` `labelSmall` 保留（11/500）。
+  - **`MeScreen.kt` 6→2**：@句柄、位置、分区说明「内容与关系资产」、菜单副文 → `caption`（11/400）；统计标签、菜单计数保留 `labelSmall`（11/500）。
+  - **`UserProfileScreen.kt` 10→5**：备注提示、@句柄、位置、屏蔽提示 → `caption`（11/400）；`GalleryEmpty` 说明 → `bodyMedium`（**字号/字重** 12/400 对齐 Web `EmptyState` `text-sm` / 鸿蒙 `ExternalProfileView` `SM`；行高差：Android `bodyMedium` lh 17 vs Web `leading-relaxed` ~19.5 / 鸿蒙默认行高，未端上验；Figma 无空态样本）；3 处分区计数、标签、统计标签保留 `labelSmall`（11/500）。
+  - **`EditProfileScreen.kt` 6→1**：@句柄、头像提示、字数计数、标签计数、分区说明 → `caption`（11/400）；标签胶囊保留 `labelSmall`（11/500）；`SelectablePill` 与 `TagFlow` 选中字重 `Medium`→`SemiBold`（600，对齐 Web `TagPill` `font-semibold` / 鸿蒙 `ProfileEditPage` `SEMIBOLD`；Figma 编辑资料标签全部 11/500 未按态分字重，三端交互态按既有约定选中 600 加权/未选 400）。
+  - **鸿蒙 `MomentDetailPage.ets`**：作者次级行位置（保持 `MEDIUM`）、分隔点、时间（保持 `REGULAR`）`FONT.SIZE.XS`(11)→`SM`(12) 且行高同步 `textLineHeight(SM)`（对齐 Figma 12/12/12）。
+  - **Web 零改动**（核对已对齐：`MomentPostBody` `text-sm` 12 + 位置 `font-medium accent` + 计数 `text-sm font-medium`；`IdentityHero` @句柄/位置 `text-xs`；`me/edit` 计数/提示 `text-xs`；`TagPill` 选中 `font-semibold`）。
+- **Figma 同步与门禁**：画布**不改稿**（三断点实测即 canonical）；跨端 `checkCrossPlatformControlSurfaces()` C95 断言（**改造前实测红 23 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① 鸿蒙 `ProfileHeaderAtoms.ets:106` 统计标签 `XS2`(10) vs Figma 个人中心/他人主页统计标签 11/500 → 下一批；鸿蒙 `ExternalProfileView.ets:282-285` @句柄 `XS2`(10) 为 320vp 窄屏兜底（文件注释：31 位 user_id 不截断），按既有取舍登记不改；② 鸿蒙 `ExternalProfileView` 空态说明 `SM`(12) 已与 Web/Android `bodyMedium` 对齐；③ 无直接稿内样本项：`MomentDetailScreen` 编辑对话框标签计数按编辑资料 `(3/5)` 11/400 口径；`UserProfileScreen` 备注/屏蔽提示按 Web `text-xs` 11/400、空态说明按 Web/Harmony EmptyState 口径（Figma 未给空态/备注弹窗）；④ Android `EditProfile` 标签交互态选中 600/未选 400 三端一致，Figma 全部 11/500 记录在案；⑤ 空态说明行高差（Android `bodyMedium` lh 17 vs Web `leading-relaxed` ~19.5 / 鸿蒙默认行高）未端上验，不改布局；⑥ `labelSmall` backlog **146/39 → 129/39**（MomentDetail 4→1 / Me 6→2 / UserProfile 10→5 / EditProfile 6→1；39 文件仍在）。
+- **验证**：跨端 C95 **红 23 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。无端上/浏览器实拍（无设备；Web 无改动），证据为 Figma 三断点探针 JSON（`probe_c95_profile_detail_out.json` / `probe_c95_td_out.json`）+ 门禁红绿 + 构建输出。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有
