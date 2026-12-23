@@ -460,9 +460,10 @@ export struct CreateGroupPage {
             Column() {
               Flex({ wrap: FlexWrap.Wrap }) {
                 ForEach(GROUP_CATEGORIES, (category: string) => {
+                  // C102：分类 chip 11/600（Web TagPill text-xs / §18 pills）
                   Text(category)
-                    .fontSize(DesignConstants.FONT.SIZE.SM)
-                    .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+                    .fontSize(DesignConstants.FONT.SIZE.XS)
+                    .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
                     .fontWeight(this.category === category ?
                       DesignConstants.FONT.WEIGHT.SEMIBOLD : DesignConstants.FONT.WEIGHT.REGULAR)
                     .fontColor(this.category === category ?

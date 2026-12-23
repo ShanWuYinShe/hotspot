@@ -421,8 +421,10 @@ export struct ChatMessageItem {
   build() {
     if (this.msg.isSystem) {
       Row() {
+        // C102：系统消息 14/400（Figma 群聊平板 14/400 / Web 气泡正文 14/400；保留 pill 形态）
         Text(this.msg.content)
-          .fontSize(DesignConstants.FONT.SIZE.SM)
+          .fontSize(DesignConstants.FONT.SIZE.MD)
+          .lineHeight(lineHeightFor(DesignConstants.FONT.SIZE.MD, DesignConstants.FONT.LINE_RATIO.CHAT))
           .fontColor(this.palette.textSecondary)
           .backgroundColor(this.chatTheme.bubbleSystem)
           .padding({

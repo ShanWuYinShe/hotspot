@@ -57,6 +57,7 @@ import com.hotspot.app.ui.components.SystemTextArea
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -177,7 +178,8 @@ fun CreateGroupScreen(
                     Spacer(Modifier.height(Spacing.xs))
                     Text(
                         text = "可选 · JPG/PNG/WebP ≤5MB",
-                        style = MaterialTheme.typography.labelSmall,
+                        // C102：封面提示 11/400（Web CreateGroupSheet text-xs）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                 }
@@ -185,7 +187,9 @@ fun CreateGroupScreen(
                     Spacer(Modifier.width(Spacing.sm))
                     Text(
                         text = "移除封面",
+                        // C102：Android-only 操作标签保留 11/500 动作档（Web 无移除封面入口）
                         style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
                         color = colors.accent,
                         modifier = Modifier
                             .clip(AppShapes.pill)
@@ -244,7 +248,8 @@ fun CreateGroupScreen(
                         Text(
                             text = tag,
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                            // C102：分类 chip 选中 600 / 未选 400（Web TagPill font-semibold / §18 pills）
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (selected) colors.textAccentOnSoft else colors.textSecondary,
                         )
                     }
@@ -305,7 +310,8 @@ fun CreateGroupScreen(
                     )
                     Text(
                         text = "群组位置使用当前浏览位置；定位不可用时无法创建",
-                        style = MaterialTheme.typography.labelSmall,
+                        // C102：位置说明 11/400（Web CreateGroupSheet text-xs）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                 }

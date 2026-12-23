@@ -827,7 +827,8 @@ fun GroupChatScreen(
                 ) {
                     Text(
                         text = ReplyPreviewRules.quoteLine(brief.sender.nickname, brief.type, brief.content),
-                        style = MaterialTheme.typography.labelSmall,
+                        // C102：回复条 11/400（Web ChatInputBar 回复条 text-xs）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -1176,7 +1177,8 @@ private fun GroupChatHeader(
         ) {
             Text(
                 text = name,
-                style = MaterialTheme.typography.titleMedium,
+                // C102：群名 20/600（Figma 群聊画板 20/500 加权映射 / Web text-xl font-semibold）
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.textPrimary,
                 maxLines = 1,
@@ -1184,7 +1186,8 @@ private fun GroupChatHeader(
             )
             Text(
                 text = if (typingHint.isNotBlank()) typingHint else "$membersCount 位成员",
-                style = MaterialTheme.typography.bodySmall,
+                // C102：成员数 11/400（Figma 群聊画板 11/400 / Web text-xs / 鸿蒙 XS）
+                style = HotSpotTextStyles.caption,
                 color = if (typingHint.isNotBlank()) colors.accent else colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1211,9 +1214,10 @@ private fun GroupMessageRow(
 ) {
     val colors = HotSpotTheme.colors
     if (message.type == "system") {
+        // C102：系统消息 14/400（Figma 群聊平板 14/400 / Web 气泡正文 14/400）
         Text(
             text = if (message.isRecalled) "该消息已撤回" else (message.content ?: ""),
-            style = MaterialTheme.typography.labelSmall,
+            style = HotSpotTextStyles.chat,
             color = colors.textSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier
@@ -1401,7 +1405,8 @@ private fun MentionCandidatePanel(
     ) {
         Text(
             text = "选择要 @ 的成员" + if (query.keyword.isBlank()) "" else "（" + query.keyword + "）",
-            style = MaterialTheme.typography.labelSmall,
+            // C102：Android-only 提及面板标题 11/400（对齐平台 helper；Web 提及浮层无标题行）
+            style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
             modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
         )

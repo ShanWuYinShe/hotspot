@@ -758,7 +758,8 @@ fun ChatScreen(
                 ) {
                     Text(
                         text = ReplyPreviewRules.quoteLine(brief.sender.nickname, brief.type, brief.content),
-                        style = MaterialTheme.typography.labelSmall,
+                        // C102：回复条 11/400（Web ChatInputBar 回复条 text-xs）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
