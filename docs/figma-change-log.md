@@ -4018,3 +4018,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **Figma 同步与门禁**：画布不改稿（三端探针即 canonical）；跨端 C96 断言（**红 7 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **129/39 → 109/38**（表 38 行合计 109）。
 - **登记**：① 平板/桌面选项标签 Figma 12/500 vs Android/鸿蒙固定 11/600（Web 12/600）→ 断点尺寸差；② 加载/保存/错误提示为动态状态无稿内样本，按 Web `text-xs` / 鸿蒙 `XS` 11/400 对齐。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-settings-mobile.png` + 三端探针 `probe_c96_settings_all_out.json` + 红绿日志 + 构建输出；无端上实拍（无设备，记录 `device-check.txt`）。
+
+## 管理后台公告/举报/群组详情次要文字收敛（Android labelSmall 批 6，C97）
+
+- **Figma 实测**：公告移动 `1268:104159` 无时间/发布人/阅读列；举报 `1297:104573` 举报人/时间/说明 11/400；概览 `1297:104953` 模块卡副文 11/500；群组 `1297:104362` 仅列表。
+- **修复**：Android `AdminAnnouncementsScreen` 3→0、`AdminReportsScreen` 4→0、`AdminGroupDetailScreen` 3→0（汇总/时间/发布人·阅读 meta/裁决提示/举报人 meta/群组与群主 ID/成员角色·加入时间 → `caption` 11/400）；`AdminHomeScreen` 保留 1 处（Android-only 提示无稿内样本）；Web/鸿蒙零改动。
+- **Figma 同步与门禁**：画布不改稿（公告/举报帧即 canonical；概览/群组列表核口径）；跨端 C97 断言（**红 11 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **109/38 → 99/35**（表 35 行合计 99）。
+- **登记**：公告卡片附加 meta 无 Figma 列（桌面 Web 12/400 且移动隐藏）；举报汇总/确认提示动态态无稿内样本按 Web `text-xs`/平台 helper 11/400；管理后台群组详情无 Figma/Web 路由按 secondary meta 11/400；`AdminHomeScreen` 概览说明保留 11/500。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-admin-announcements-mobile.png` / `figma-admin-reports-mobile.png`（+ groups/overview 核口径）+ `probe_c97_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。

@@ -48,6 +48,7 @@ import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotColors
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
@@ -208,7 +209,7 @@ fun AdminGroupDetailScreen(groupId: String, onBack: () -> Unit) {
                                             )
                                             Text(
                                                 text = data.group.groupId,
-                                                style = MaterialTheme.typography.labelSmall,
+                                                style = HotSpotTextStyles.caption,
                                                 color = colors.textSecondary,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
@@ -238,7 +239,7 @@ fun AdminGroupDetailScreen(groupId: String, onBack: () -> Unit) {
                                             )
                                             Text(
                                                 text = data.owner.userId.ifBlank { data.ownerId.orEmpty() },
-                                                style = MaterialTheme.typography.labelSmall,
+                                                style = HotSpotTextStyles.caption,
                                                 color = colors.textSecondary,
                                             )
                                         }
@@ -303,7 +304,7 @@ fun AdminGroupDetailScreen(groupId: String, onBack: () -> Unit) {
                                                     Text(
                                                         text = (groupRoleLabel(member.role) ?: "成员") +
                                                             " · 加入于 " + TimeFormat.relative(member.joinedAt),
-                                                        style = MaterialTheme.typography.labelSmall,
+                                                        style = HotSpotTextStyles.caption,
                                                         color = colors.textSecondary,
                                                     )
                                                 }

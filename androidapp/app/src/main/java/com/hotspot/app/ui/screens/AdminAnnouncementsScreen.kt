@@ -47,6 +47,7 @@ import com.hotspot.app.ui.components.SystemTextArea
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.ui.theme.hotSpotSwitchColors
@@ -249,7 +250,7 @@ fun AdminAnnouncementsScreen(onBack: () -> Unit) {
                 item {
                     Text(
                         text = "共 " + items.size + " 条" + if (query.isNotBlank()) " · 匹配 " + filteredItems.size + " 条" else "",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                         modifier = Modifier.padding(vertical = Spacing.sm, horizontal = Spacing.xs),
                     )
@@ -426,7 +427,7 @@ private fun AnnouncementRow(
             )
             Text(
                 text = TimeFormat.relative(item.createdAt),
-                style = MaterialTheme.typography.labelSmall,
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
             )
         }
@@ -444,7 +445,7 @@ private fun AnnouncementRow(
                 text = "发布人 " + item.createdBy.nickname.ifBlank { "管理员" } +
                     " · 阅读 " + item.viewCount +
                     if (item.pushSentAt != null) " · 已推送" else "",
-                style = MaterialTheme.typography.labelSmall,
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 modifier = Modifier.weight(1f),
             )
