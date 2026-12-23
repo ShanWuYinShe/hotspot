@@ -1126,6 +1126,17 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Web 会话行昵称 14（text-md）', webChatListItemC86, 'text-md');
 	mustInclude('Web 会话行时间 11（text-xs）', webChatListItemC86, 'text-xs');
 	mustInclude('Web 会话行末条 12（text-sm）', webChatListItemC86, 'text-sm');
+	// C87：会话行头像按**行类型**分轨（canonical = 移动/平板画板：私聊 44 圆 / 群聊 44 方形 r12 + 群聊徽标）
+	// —— Android 原用 avatarSm(40)，本轮改用新增语义档 avatarConversation(44)；Web 已合规（44 圆 / rounded 方形 + GroupChatBadge）。
+	//    鸿蒙群聊头像仍是 44 圆形且无群聊徽标（Figma 为方形 + 16 徽标）→ 登记为下一轮（需新增徽标 UI，无端上可验）。
+	const androidDimensC87 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/theme/Dimens.kt'), 'utf8');
+	mustInclude('Android 会话行头像档 44（avatarConversation）', androidDimensC87, 'val avatarConversation = 44.dp');
+	const androidConversationRowC87 = extractFnBlock(androidMessagesC86, 'private fun ConversationRow(');
+	mustInclude('Android 会话行头像用 avatarConversation（44）', androidConversationRowC87, 'size = Dimens.avatarConversation');
+	mustInclude('Android 群聊头像圆角方（iconTile r12）', androidConversationRowC87, 'AppShapes.iconTile');
+	mustInclude('Web 群聊头像方形（rounded）', webChatListItemC86, "shape={isGroup ? 'rounded' : 'circle'}");
+	mustInclude('Web 群聊徽标', webChatListItemC86, 'GroupChatBadge');
+	mustInclude('鸿蒙 会话行头像 44（现状锁，防漂移）', harmonyMessagePageC86, 'avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

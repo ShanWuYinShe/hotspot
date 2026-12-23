@@ -3926,7 +3926,7 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **取证要点**：桌面画板那个 40 圆**不是漂移** —— 是**群聊行**（昵称「回龙窝胶片会」+ 右下 12×12 群聊徽标 + 首字 16·500），与 44 私聊行并存，属**按行类型分档**的设计意图；移动端 6 个 44 圆全为私聊行。
 - **修复（不改画布）**：Android `MessagesScreen.kt`（`ConversationRow`）未读昵称 `Bold`(700) → `SemiBold`(600)、时间改显式 11sp / 行高 15 / `FontWeight.Normal`（补 `TextStyle`/`sp`/`Tokens` import）；鸿蒙 `MessagePage.ets` 会话行时间**显式** `.fontWeight(WEIGHT.REGULAR)`；Web 零改动。
 - **门禁**：画布第 42 条 `conversation-row-geometry`（新增 `audit-conversation-row-geometry.js` 并挂入 suite；以 11px/400 时间文本为行锚点，同行取 14·500 昵称 + 可选 12·400 末条 + 40/44 头像；末条可选（空会话行无该文本），存在时必须 12·400；容差 ±0.5，每端 ≥3 行防空扫描；实测三端各 3 行、9 行 0 违规，锁稿型）；前端第 41 条 `conversation-row-type`（Web 锁稿型，main 即绿）；跨端 C86 断言（**红 4 → 绿 0** 实测：Android 3 + 鸿蒙 1）。
-- **登记（不静默丢弃）**：① Android `typography.labelSmall` = 11sp/**500** 系统性 backlog：全仓 **167 处 / 41 个文件**（清单与处理顺序见 `docs/android-ui-audit.md`），本轮只修 2 处高频行，其余逐域收敛；② 会话行头像 40/44 分型（Android 统一 40 / 鸿蒙统一 44 / Web 桌面 compact 40）→ 登记下一轮。
+- **登记（不静默丢弃）**：① Android `typography.labelSmall` = 11sp/**500** 系统性 backlog：全仓 **167 处 / 41 个文件**（清单与处理顺序见 `docs/android-ui-audit.md`），本轮只修 2 处高频行，其余逐域收敛；② 会话行头像 40/44：C86 曾按「群聊=40 的版式分档」登记；**C87 更正** —— 移动/平板群聊行同为 44 方形，仅桌面群聊行 40（稿内不一致，详见 C87 条目）。
 - **验证**：42 条画布门禁 suite EXIT:0；跨端红基线 红 4 → 绿 0；前端第 41 条锁稿型（main 即绿）；`bun run check` exit 0（41 条 / 413 文件）；Android assembleDebug 与鸿蒙 assembleApp 均 BUILD SUCCESSFUL。证据：合成示意 `c86-conversation-row-type-before-after.png` + Figma 画板实拍（Web 合成非浏览器实拍；本地 Web 栈 503、远程栈不可达；无端上设备）。
 
 ## 桌面消息页未登录态只保留一处登录提示（消除双栏并列空态 + 空态居中）（C88）
@@ -3937,3 +3937,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **三端核对**：鸿蒙 MessagePage / Android MessagesScreen 的消息页只有单列，未登录走空列表 /「没有找到会话」，**无并列第二处空态** → 本轮不改。
 - **Figma 结论**：现有消息列表画板（移动 / 平板 / 桌面）均为已登录会话态，**无未登录画板** → 不改稿；视觉沿用既有 NeedsAuthNotice（EmptyState spotlight 语汇），不引入新视觉。
 - **环境限制**：远程开发栈（192.168.2.3）当前 Host is down、本机 8888 = 503，隧道无法建立 → 本轮**无法浏览器实拍**，证据为合成示意 + 渲染级断言。
+## 消息列表会话行头像按行类型分轨（Android 40→44）+ 新增第 43 条画布门禁 C87 conversation-avatar-geometry · 2026-12-23 21:55
+
+- **问题**：Figma 消息列表画板的会话行头像按行类型分两轨 —— 私聊 **44 圆形**、群聊 **44 圆角方（r=12）+ 16 群聊徽标 + 首字 18·500**（移动 1299:2636 / 平板 1302:8122 实测一致）。Android 会话行用 `Dimens.avatarSm`(40) → 私聊与群聊都偏小 4dp；Web `ChatListItem` 已合规（44 圆 / rounded 方形 + GroupChatBadge）；鸿蒙群聊仍是 44 圆形且无群聊徽标。
+- **取证要点（C86 旧记述被本轮更正）**：C86 把「移动 44 / 平板·桌面 40」记为「群聊=40 的版式分档」；本轮把**矩形头像也纳入统计**（此前只扫 ELLIPSE|FRAME，漏掉 RECTANGLE）后发现 —— 移动（1299:2694）与平板（1302:8179）的群聊行同样是 **44 方形**，**只有桌面端群聊行是 40**（1303:16426 RECTANGLE 40 r12 + 首字 16·500 + 徽标相对 +26）→ 属**稿内不一致（桌面孤例）**，不是分型。C86 据此写下的记述已在 §4.81 / §20.27 / 本文件更正。
+- **改稿尝试与结论（诚实记录）**：桌面群聊行 40→44 需同时改首字字号（16→18）与徽标位置（+26→+30）；MCP 写通道在 TEXT 字体属性上不可用（`fontSize` 与 `setRangeFontSize` 均报「await the returned promise first」，三次尝试均失败且**事务回滚、稿面完好**，已读回确认节点尺寸/坐标/字号未变）。为避免留下「头像 44 / 首字 16」的半改不一致，**本轮不改稿**，桌面漂移由第 43 条门禁以 **known-issue** 显式记录（不判红、也不静默放过），待写通道恢复后专修。
+- **修复（代码侧）**：Android 新增语义档 `Dimens.avatarConversation = 44.dp`（**不动**共享 `avatarSm`/`avatarMd`），`ConversationRow` 头像 40 → **44**（私聊圆 / 群聊 `AppShapes.iconTile` r12，群聊徽标已有 `ic_badge_group` 16dp）；Web **零改动**；鸿蒙群聊方形 + 徽标 → **登记为下一轮**（需新增徽标 UI，无端上可验）。
+- **门禁**：画布第 43 条 `conversation-avatar-geometry`（新增 `audit-conversation-avatar-geometry.js` 并挂入 suite；以「圆角方形头像 + 首字 + 右下 16 徽标」定位群聊行，重叠节点按 (x,y,w,h) 去重；私聊轨只锁圆形 44；每端 ≥1 群聊行 + ≥3 私聊行防空扫描；实测 3 群聊 + 15 私聊、0 违规 + 1 known-issue）；前端第 43 条 `conversation-avatar-type`（Web 锁稿型，main 即绿）；跨端 C87 断言（**红 2 → 绿 0** 实测：Android 头像档 + 用该档）。
+- **验证**：43 条画布门禁 suite：**两次全量复跑未取到全绿**（第 1 次 13 条、第 2 次 10 条因 Figma MCP 通道 `figma-mcp: fetch failed` / `terminated` 未返回结果；第 2 次 33 条通过、其中新门禁 `conversation-avatar-geometry` pass:true（0 违规 + 1 known-issue）），**0 条真实门禁违规**，通道稳定后需补跑全量；跨端红基线 红 2 → 绿 0；前端第 43 条锁稿型；`bun run check` exit 0（43 条 / 413 文件）；Android `assembleDebug` BUILD SUCCESSFUL。证据：**Figma 桌面画板实拍** `figma-desktop-messages.png`（真实截图，肉眼可见群聊行「回龙窝胶片会」头像偏小）；移动端画板实拍受通道 `fetch failed` 未取到；按证据图纪律不附合成示意。
