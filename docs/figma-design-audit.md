@@ -1523,11 +1523,21 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **问题**：Figma 消息列表画板的会话行头像按**行类型**分两轨 —— 私聊 **44 圆形**、群聊 **44 圆角方（r=12）+ 16 群聊徽标 + 首字 18·500**（移动 `1299:2636` / 平板 `1302:8122` 实测一致）。三端核对：Web `ChatListItem` 已合规（44 圆 / rounded 方形 + `GroupChatBadge`）；**Android 会话行用 `Dimens.avatarSm`(40)** → 私聊与群聊都偏小 4dp；**鸿蒙群聊仍是 44 圆形且无群聊徽标**。
 - **取证要点（C86 的旧记述被本轮更正）**：C86 把「移动 44 / 平板·桌面 40」记为「群聊=40 的版式分档」；本轮按**矩形头像也纳入统计**（此前只扫 ELLIPSE|FRAME，漏掉 RECTANGLE）后发现 —— 移动与平板的群聊行同样是 **44 方形**（`1299:2694` / `1302:8179`），**只有桌面端群聊行是 40**（`1303:16426` RECTANGLE 40 r12 + 首字 16·500 + 徽标相对 +26）→ 属**稿内不一致（桌面是孤例）**，不是分型。
 - **改稿尝试与结论（诚实记录）**：桌面群聊行 40→44 需同时改首字字号（16→18）与徽标位置（+26→+30）；MCP 写通道在 TEXT 字体属性上不可用（`fontSize` 与 `setRangeFontSize` 均报「await the returned promise first」，三次尝试均失败且**事务回滚、稿面完好**，已读回确认节点尺寸/坐标/字号未变）。为避免留下「头像 44 / 首字 16」的半改不一致，**本轮不改稿**，桌面漂移由第 43 条门禁以 **known-issue** 显式记录（不判红、也不静默放过），待写通道恢复后专修。
-- **修复（代码侧）**：Android 新增语义档 `Dimens.avatarConversation = 44.dp`（**不动**共享 `avatarSm`/`avatarMd`），`ConversationRow` 头像 40 → **44**（私聊圆 / 群聊 `AppShapes.iconTile` r12，群聊徽标已有）；Web **零改动**；鸿蒙群聊方形 + 徽标 → **登记为下一轮**（需新增徽标 UI，无端上可验）。
+- **修复（代码侧）**：Android 新增语义档 `Dimens.avatarConversation = 44.dp`（**不动**共享 `avatarSm`/`avatarMd`），`ConversationRow` 头像 40 → **44**（私聊圆 / 群聊 `AppShapes.iconTile` r12，群聊徽标已有）；Web **零改动**；鸿蒙群聊方形 + 徽标 → 登记为下一轮（**C89 已补齐**，见 §4.83）。
 - **门禁**：画布第 43 条 `conversation-avatar-geometry`（新增 `audit-conversation-avatar-geometry.js` 并挂入 suite；以「圆角方形头像 + 首字 + 右下 16 徽标」定位群聊行，重叠节点按 (x,y,w,h) 去重；私聊轨只锁圆形 44；每端 ≥1 群聊行 + ≥3 私聊行防空扫描；实测 **3 群聊 + 15 私聊、0 违规 + 1 条 known-issue**）；前端第 43 条 `conversation-avatar-type`（Web 锁稿型，main 即绿）；跨端 C87 断言（**红 2 → 绿 0** 实测：Android 头像档 + 用该档）。
 - **规范落位**：`docs/design-system.md` 新增 §20.28；`docs/ui-components.md` 规则表第 43 条；`docs/figma-design-audit.md` §4.82 + §七/§八（108 屏 / 43 条门禁）；`docs/figma-change-log.md`；两份 skill 记述；**更正** §4.81 / §20.27 / change-log 中「群聊 40 = 版式分档」的旧记述。
 - **Figma 同步结论**：画布**不改稿**（移动/平板 canonical，桌面孤例待写通道恢复后修）；画布门禁基线 42 → **43** 条。
 - **验证**：新门禁单跑绿（0 违规 + 1 known-issue）；43 条画布门禁 suite：**两次全量复跑未取到全绿**（第 1 次 13 条、第 2 次 10 条因 Figma MCP 通道 `figma-mcp: fetch failed` / `terminated` 未返回结果；第 2 次 33 条通过、其中新门禁 `conversation-avatar-geometry` pass:true（0 违规 + 1 known-issue）），**0 条真实门禁违规**，通道稳定后需补跑全量；跨端红基线 **红 2 → 绿 0**；前端第 43 条锁稿型；`bun run check` exit 0（43 条 / 413 文件）；Android `assembleDebug` BUILD SUCCESSFUL。证据：**Figma 桌面画板实拍** `figma-desktop-messages.png`（真实截图，肉眼可见群聊行「回龙窝胶片会」头像偏小）；移动端画板实拍受通道 `fetch failed` 未取到；按证据图纪律不附合成示意。
+
+### 4.83 鸿蒙会话行群聊头像分档补齐（C89）+ 跨端门禁 C89 · 2026-12-24 00:55
+
+- **补齐 C87 登记项**：鸿蒙 `MessagePage.buildChatItem` 会话行头像按行类型分档 —— 私聊 44 圆（不变）/ 群聊 44 圆角方（`shape:'square'` → `RADIUS.SM`=12）+ 右下 16 群聊徽标。
+- **Figma 徽标取色（本轮实测）**：`1299:2699`（移动）/ `1303:16431`（桌面）= 16×16 r9999，fill = accent（`VariableID:5:15`，≈#2B5EB2）+ stroke 2px 白/surface（`VariableID:5:36`）；图标节点 `1299:2700-2704` 取色因 MCP timeout 未取到 → 沿用 on-accent 口径（`accentText`）。移动群聊头像 `1299:2694` fill = #ECEDEF。
+- **实现**：`SystemAvatar` 新增 `@Prop showGroupBadge = false` + 徽标渲染（内 12 accent 圆 + `AppIcon.GROUP` 9 accentText，外 16 surface 环，offset +2,+2）；`MessagePage.buildChatItem` `shape` + `showGroupBadge` 按 `item.type === 'group'`；新增 `COMPONENT.GROUP_BADGE_SIZE=16` / `GROUP_BADGE_ICON_SIZE=9`。
+- **门禁**：跨端 C89 断言（**红 8 → 绿 0** 实测）；无新增前端规则/画布门禁（仍 43 / 43）。
+- **未改**：Figma（无变化）、Android/Web（C87 已对齐）。鸿蒙 `SystemAvatar` 共 39 处调用点，本轮仅改 `buildChatItem`；其余（群组页面等）不在会话行口径内。登记：占位首字差异（鸿蒙 SEMIBOLD+accentMuted vs Figma 18·500）为既有共有差异，本轮不改。
+- **验证**：hvigor assembleApp BUILD SUCCESSFUL（44 tasks）；`bun run check` exit 0（43 条 / 413 文件）。
+- **无实拍**：无真机（hdc list targets 空）；Pura 90 Pro 模拟器 ~156s 内核 panic；8888=503 无后端 → 不放图，文本证据。
 
 ## 五、P2：审美改进建议
 

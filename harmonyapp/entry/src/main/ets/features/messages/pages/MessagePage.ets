@@ -1080,12 +1080,15 @@ export struct MessagePage {
     // 首行昵称 14（未读 semibold）+ 时间 11，次行预览 12 + 未读徽章 20/11。
     Row({ space: DesignConstants.SPACING.MD }) {
       // 头像 44（无描边）+ 在线角标 10（OnlineDot md）；群聊无 presence 语义不画点
+      // C89：按行类型分档 —— 私聊 44 圆 / 群聊 44 圆角方（shape 'square' → RADIUS.SM=12，对齐 Figma
+      // 群聊头像 1299:2694 r12）+ 右下 16 群聊徽标（对齐 Figma 1299:2699 徽标；Web GroupChatBadge / Android ic_badge_group）
       SystemAvatar({
         decorative: true,
         avatarUrl: item.avatarUrl,
         name: item.name,
         avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,
-        shape: 'circle',
+        shape: item.type === 'group' ? 'square' : 'circle',
+        showGroupBadge: item.type === 'group',
         isOnline: this.isChatOnline(item),
         onlineDotSize: DesignConstants.COMPONENT.ONLINE_DOT_MD
       })

@@ -1234,7 +1234,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **三端对齐（本轮只修确定偏差）**：
   - **Android**：会话行头像原用 `Dimens.avatarSm`(40) → 新增语义档 `Dimens.avatarConversation = 44.dp`（**不动**共享 `avatarSm`/`avatarMd`，它们服务别的场景），私聊 44 圆 / 群聊 44 圆角方（`AppShapes.iconTile` = r12 ✓）+ 群聊徽标（已有 `ic_badge_group` 16dp ✓）。
   - **Web**：`ChatListItem` 现状已合规（常规 44 / 桌面分栏 `compact` 40、群聊 `shape='rounded'` + `GroupChatBadge`）→ **零改动**，由前端第 43 条锁住。
-  - **鸿蒙**：会话行头像 44 ✓（`AVATAR_SIZE.SMALL_PLUS`），但**群聊仍是圆形且无群聊徽标**（Figma 为方形 + 16 徽标）→ 需新增徽标 UI 且无端上可验 → **登记为下一轮**，本轮不改。
+  - **鸿蒙**：会话行头像 44 ✓（`AVATAR_SIZE.SMALL_PLUS`）；群聊方形 + 16 群聊徽标当时登记为下一轮 → **C89 已补齐**（见 §20.30）。
 - **Figma 改稿尝试与结论**：桌面群聊行 40→44 需同时改首字字号（16→18）与徽标位置（+26→+30），而 MCP 写通道在 TEXT 字体属性上不可用（`fontSize` / `setRangeFontSize` 均报「await the returned promise first」，三次尝试均失败且**事务回滚、稿面完好**）。为避免留下「头像 44 / 首字 16」的半改不一致，**本轮不改稿**，桌面漂移改由画布第 43 条门禁以 **known-issue** 显式记录（不判红、也不静默放过），待写通道恢复后专修。
 - **门禁**：画布**第 43 条** `conversation-avatar-geometry`（以「圆角方形头像 + 首字 + 右下 16 徽标」定位群聊行，重叠节点按 (x,y,w,h) 去重；私聊轨只锁圆形 44；每端 ≥1 群聊行 + ≥3 私聊行；实测 3 群聊 + 15 私聊，**0 违规 + 1 条 known-issue**）；前端第 43 条 `conversation-avatar-type`（Web 锁稿型）；跨端 C87 断言（**红 2 → 绿 0** 实测：Android 两项）。
 - **验证**：新门禁单跑绿（0 违规 + 1 known-issue）；43 条画布门禁 suite：**两次全量复跑未取到全绿**（第 1 次 13 条、第 2 次 10 条因 Figma MCP 通道 `figma-mcp: fetch failed` / `terminated` 未返回结果；第 2 次 33 条通过、其中新门禁 `conversation-avatar-geometry` pass:true），**0 条真实门禁违规**，通道稳定后补跑；跨端红基线 **红 2 → 绿 0**；前端第 43 条锁稿型（main 即绿）；`bun run check` exit 0（43 条 / 413 文件）；Android `assembleDebug` BUILD SUCCESSFUL。证据：Figma **桌面画板实拍** `figma-desktop-messages.png`（真实截图，肉眼可见群聊行头像偏小）；移动端画板实拍受通道 `fetch failed` 未取到。
@@ -1250,6 +1250,19 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **门禁**：前端第 42 条 `messages-auth-single`（**实测红 2 → 绿 0**：撤 `frontend/src` 后红 2 处 —— ① 会话详情列未被紧邻的 `{#if !data.needsAuth}` 守卫 ② 未登录空态缺 `flex-1 items-center justify-center` 独占居中容器；恢复后绿 0）。守卫检查带**邻近性**判定（守卫与右列之间不得夹别的内容块），避免被页面里更早的同名守卫蒙混通过。另有渲染断言 `ChatListBody.test.ts`（未登录时标题唯一 + 居中容器）与结构断言 `MessagesDesktop.auth.test.ts`（右列守卫位置、左列条件化、无第二处提示）。
 - **三端核对**：鸿蒙 `MessagePage.ets` 与 Android `MessagesScreen.kt` 的消息页**只有单列**，未登录时走空列表 / 「没有找到会话」路径，**不存在并列第二处空态** → 本轮不改。
 - **Figma 结论**：现有消息列表画板（移动 / 平板 / 桌面）均为**已登录会话态**，**无未登录画板** → 本轮**不改稿**；视觉沿用既有 `NeedsAuthNotice`（`EmptyState` spotlight 语汇），不引入新视觉。
+
+### 20.30 鸿蒙会话行群聊头像分档补齐（C89）
+
+- **补齐 C87 的登记项**：鸿蒙 `MessagePage.buildChatItem` 会话行头像原统一 `shape: 'circle'` 且无群聊徽标 → 现按**行类型**分档：
+  - **私聊**：44 圆形（不变）
+  - **群聊**：44 **圆角方**（`shape: 'square'` → `RADIUS.SM` = **12**，对齐 Figma 群聊头像 `1299:2694` r=12）+ 右下 **16 群聊徽标**
+- **徽标口径（对齐 Figma 实测 `1299:2699` / `1303:16431`）**：16×16 r9999，**accent 实底**（`VariableID:5:15`）+ **2px surface/白环**（`VariableID:5:36`，`BORDER_WIDTH.STRONG = 2`）；内图标 **`AppIcon.GROUP`**（`sys.symbol.person_2`）9vp、`accentText`（on-accent；图标节点取色 MCP timeout 未取到，沿用 Web/Android 口径）。位置相对头像右下**外扩 2**（Figma 徽标 16 在 44 头像上相对 +30,+30 → 越界 2，与 Web `-bottom-0.5 -right-0.5` 同）。
+- **实现**：`SystemAvatar` 新增 `@Prop showGroupBadge = false`（默认关，不影响其余 39 处调用方）；在 `buildAvatarContent` 的 BottomEnd Stack 内按 `showGroupBadge` 渲染徽标（与在线点 `isOnline` 互斥：群聊无 presence）。新增语义 token：`COMPONENT.GROUP_BADGE_SIZE = 16`、`COMPONENT.GROUP_BADGE_ICON_SIZE = 9`。
+- **未改**：Figma（移动/平板 canonical 无变化；桌面群聊行 40 仍 known-issue）、Android（C87 已对齐）、Web（C87 已合规）。鸿蒙 `SystemAvatar` 共 **39 处**调用点（含 `MessagePage` 在线条与本轮会话行），本轮**仅改 `buildChatItem`**（在线条仅私聊无需改）；其余（GroupCard / GroupDetail 等）不在会话行范围，维持各自形状。
+- **登记**：占位首字差异 —— 鸿蒙占位首字为 `SEMIBOLD` + `accentMuted` 软底，Figma 群聊首字为 18·500（实底色未核实）；为圆/方两种形状共有的既有差异，本轮不改。
+- **门禁**：跨端 `checkCrossPlatformControlSurfaces()` C89 断言（**红 8 → 绿 0** 实测：撤 `harmonyapp` 后 8 条缺失 → 恢复绿；按 `extractFnBlock` 锁 `buildChatItem(` 与 `buildAvatarContent()` 两块）。画布门禁仍 43 条、前端规则仍 43 条（无新增规则）。
+- **验证**：hvigor `assembleApp` → BUILD SUCCESSFUL（44 tasks）；`bun run check` exit 0（43 条 / 413 文件）；`check-cross-platform-colors` exit 0。
+- **无实拍原因**：鸿蒙无真机（`hdc list targets` = `[Empty]`）；本机模拟器 Pura 90 Pro 实例 ~156s 后内核 panic（skill 已记该实例不稳定），且本机 8888=503（Docker 不可用）/ 远程 192.168.2.3 Host is down → 无后端无法登录造数 → 按证据图纪律**不放图**，改用文本证据（门禁红绿 + hvigor 构建输出）。
 
 ## 21. 视觉语言：锚点、同轴与安静动作
 

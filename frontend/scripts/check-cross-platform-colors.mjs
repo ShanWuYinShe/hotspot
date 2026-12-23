@@ -1128,7 +1128,7 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Web 会话行末条 12（text-sm）', webChatListItemC86, 'text-sm');
 	// C87：会话行头像按**行类型**分轨（canonical = 移动/平板画板：私聊 44 圆 / 群聊 44 方形 r12 + 群聊徽标）
 	// —— Android 原用 avatarSm(40)，本轮改用新增语义档 avatarConversation(44)；Web 已合规（44 圆 / rounded 方形 + GroupChatBadge）。
-	//    鸿蒙群聊头像仍是 44 圆形且无群聊徽标（Figma 为方形 + 16 徽标）→ 登记为下一轮（需新增徽标 UI，无端上可验）。
+	//    鸿蒙群聊头像为 44 圆形且无群聊徽标 → C89 已补齐（见下方 C89 断言）。
 	const androidDimensC87 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/theme/Dimens.kt'), 'utf8');
 	mustInclude('Android 会话行头像档 44（avatarConversation）', androidDimensC87, 'val avatarConversation = 44.dp');
 	const androidConversationRowC87 = extractFnBlock(androidMessagesC86, 'private fun ConversationRow(');
@@ -1137,6 +1137,24 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Web 群聊头像方形（rounded）', webChatListItemC86, "shape={isGroup ? 'rounded' : 'circle'}");
 	mustInclude('Web 群聊徽标', webChatListItemC86, 'GroupChatBadge');
 	mustInclude('鸿蒙 会话行头像 44（现状锁，防漂移）', harmonyMessagePageC86, 'avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS');
+	// C89：鸿蒙会话行头像按行类型分档（补齐 C87 登记项）—— 私聊 44 圆 / 群聊 44 圆角方（'square' → RADIUS.SM=12）
+	// + 右下 16 群聊徽标（对齐 Figma 1299:2699：16×16 r9999 accent 实底 + 2px surface 环；Web GroupChatBadge / Android ic_badge_group）。
+	const harmonySystemAvatarC89 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemAvatar.ets'), 'utf8');
+	mustInclude('鸿蒙 SystemAvatar 新增 showGroupBadge（默认 false，不影响其它调用方）', harmonySystemAvatarC89, '@Prop showGroupBadge: boolean = false;');
+	const harmonyAvatarContentC89 = extractFnBlock(harmonySystemAvatarC89, 'private buildAvatarContent()');
+	mustInclude('鸿蒙 群聊徽标按 showGroupBadge 渲染', harmonyAvatarContentC89, 'if (this.showGroupBadge) {');
+	mustInclude('鸿蒙 群聊徽标图标 AppIcon.GROUP', harmonyAvatarContentC89, 'icon: AppIcon.GROUP');
+	mustInclude('鸿蒙 群聊徽标实底 accent', harmonyAvatarContentC89, 'this.getPalette().accentBackground');
+	const badgeRing = '        .borderRadius(DesignConstants.RADIUS.FULL)\n' +
+		'        .backgroundColor(this.getPalette().surfaceBackground)\n' +
+		'        .offset({ x: 2, y: 2 })';
+	mustInclude('鸿蒙 群聊徽标外环 surface + 外扩 2（外环实例）', harmonyAvatarContentC89, badgeRing);
+	const harmonyChatItemC89 = extractFnBlock(harmonyMessagePageC86, 'buildChatItem(item: ChatItem)');
+	mustInclude('鸿蒙 会话行头像 shape 按行类型（群聊 square / 私聊 circle）', harmonyChatItemC89, "shape: item.type === 'group' ? 'square' : 'circle'");
+	mustInclude('鸿蒙 会话行群聊显示徽标', harmonyChatItemC89, "showGroupBadge: item.type === 'group'");
+	const harmonyConstantsC89 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/constants/DesignConstants.ets'), 'utf8');
+	mustInclude('鸿蒙 群聊徽标外径档 16', harmonyConstantsC89, 'GROUP_BADGE_SIZE: 16');
+	mustInclude('鸿蒙 群聊徽标图标档 9', harmonyConstantsC89, 'GROUP_BADGE_ICON_SIZE: 9');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
