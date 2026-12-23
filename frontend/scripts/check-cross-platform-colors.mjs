@@ -1339,6 +1339,25 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Web AppearanceSection 选项标签 11/12·600（2 处）', webAppearanceC96, 'text-xs sm:text-sm font-semibold truncate transition-colors', 2);
 	const harmonySettingsSupportC96 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/settings/pages/SettingsSupport.ets'), 'utf8');
 	expectOccurrences('鸿蒙 SettingsSupport 主题卡 + 外观模式选项标签 11/600（XS + SEMIBOLD，2 处）', harmonySettingsSupportC96, 'Text(this.label)\n        .fontSize(DesignConstants.FONT.SIZE.XS)\n        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n        .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)', 2);
+	// C97：Android labelSmall 批 6 —— 管理后台列表/说明（公告/举报/群组详情 3 文件 10 处 → caption 11/400）
+	const androidAdminAnnC97 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminAnnouncementsScreen.kt'), 'utf8');
+	const androidAdminRepC97 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminReportsScreen.kt'), 'utf8');
+	const androidAdminGrpC97 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminGroupDetailScreen.kt'), 'utf8');
+	const androidAdminHomeC97 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminHomeScreen.kt'), 'utf8');
+	for (const [name, txt] of [['AdminAnnouncementsScreen', androidAdminAnnC97], ['AdminReportsScreen', androidAdminRepC97], ['AdminGroupDetailScreen', androidAdminGrpC97]]) {
+		mustInclude(`Android ${name} 导入 HotSpotTextStyles（C97）`, txt, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	}
+	expectOccurrences('Android AdminAnnouncementsScreen labelSmall 归零（3→0）', androidAdminAnnC97, 'typography.labelSmall', 0);
+	expectOccurrences('Android AdminAnnouncementsScreen caption 3 处', androidAdminAnnC97, 'style = HotSpotTextStyles.caption,', 3);
+	const adminAnnRowC97 = extractFnBlock(androidAdminAnnC97, 'private fun AnnouncementRow(');
+	expectOccurrences('Android AnnouncementRow caption 2 处（时间 + 发布人/阅读 meta）', adminAnnRowC97, 'style = HotSpotTextStyles.caption,', 2);
+	expectOccurrences('Android AdminReportsScreen labelSmall 归零（4→0）', androidAdminRepC97, 'typography.labelSmall', 0);
+	expectOccurrences('Android AdminReportsScreen caption 4 处', androidAdminRepC97, 'style = HotSpotTextStyles.caption,', 4);
+	const adminRepRowC97 = extractFnBlock(androidAdminRepC97, 'private fun AdminReportRow(');
+	expectOccurrences('Android AdminReportRow caption 2 处（时间 + 举报人 meta）', adminRepRowC97, 'style = HotSpotTextStyles.caption,', 2);
+	expectOccurrences('Android AdminGroupDetailScreen labelSmall 归零（3→0）', androidAdminGrpC97, 'typography.labelSmall', 0);
+	expectOccurrences('Android AdminGroupDetailScreen caption 3 处（群组 ID/群主 ID/成员角色·加入时间）', androidAdminGrpC97, 'style = HotSpotTextStyles.caption,', 3);
+	expectOccurrences('Android AdminHomeScreen labelSmall 保留 1（Android-only 提示无稿内样本）', androidAdminHomeC97, 'typography.labelSmall', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

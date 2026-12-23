@@ -157,9 +157,13 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 - **C96 已收敛（批 5：设置页，1 文件 20 处替换）**：
   - `screens/SettingsScreen.kt` 20→**0**：18 处说明/辅助/状态/错误 → `caption` 11/400（对齐 Figma 设置三端 `1299:3818 / 1302:9713 / 1303:18493` 11/400）；`ThemeOptionCard` / `DarkModeOptionCard` 选项标签 → `caption.copy(fontWeight = FontWeight.SemiBold)` 11/600（对齐 Web `AppearanceSection` `text-xs sm:text-sm font-semibold` / 鸿蒙 `SettingsSupport.ets:264-266` `XS+SEMIBOLD`；Figma 移动 11/500 加权映射 600，平板/桌面 12/500 断点差登记）；Web/鸿蒙已对齐未改。
   - 跨端 C96 断言 **红 7 → 绿 0**；`labelSmall` 129/39 → **109/38**（`SettingsScreen.kt` 行移除，表 38 行合计 109）；Figma 画板实拍 `figma-settings-mobile.png`（390×891）+ 三端探针 `probe_c96_settings_all_out.json`。
-- **未修 backlog**：全仓 **109 处 / 38 个文件**仍用 `typography.labelSmall`（下表；C96 设置页 20→0 行移除）——按域**逐批**收敛，
+- **C97 已收敛（批 6：管理后台公告/举报/群组详情 3 文件 10 处替换）**：
+  - `screens/AdminAnnouncementsScreen.kt` 3→**0**、`screens/AdminReportsScreen.kt` 4→**0**、`screens/AdminGroupDetailScreen.kt` 3→**0**：汇总/时间/发布人·阅读·推送 meta/裁决提示/举报人 meta/群组与群主 ID/成员角色·加入时间 → `caption` 11/400（Figma 举报 `1297:104573` 11/400；公告/概览无直接稿内样本或 Android 适配，按平台 helper/后台 secondary 口径登记）。
+  - `screens/AdminHomeScreen.kt` 保持 **1**（Android-only 概览说明无稿内样本，11/500）。
+  - 跨端 C97 断言 **红 11 → 绿 0**；`labelSmall` 109/38 → **99/35**（3 行移除，表 35 行合计 99）；Figma 画板实拍 `figma-admin-announcements-mobile.png` / `figma-admin-reports-mobile.png`。
+- **未修 backlog**：全仓 **99 处 / 35 个文件**仍用 `typography.labelSmall`（下表；C97 公告/举报/群组详情 3 文件 10 处替换、3 行移除）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页已完成；下一批 ④ 管理后台表格/列表 → ⑤ 表单/对话框与其余（发布、举报、群组创建等）。
+- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情已完成；下一批 ⑤ 管理后台审计/统计/权限/标签/用户 → ⑥ 表单/对话框与其余（发布、我的举报、群组创建等）。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
@@ -173,12 +177,9 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `screens/MeScreen.kt` | 2 |
 | `screens/PublishScreen.kt` | 6 |
 | `screens/ReportsScreen.kt` | 5 |
-| `screens/AdminReportsScreen.kt` | 4 |
 | `screens/CreateGroupScreen.kt` | 4 |
 | `screens/MomentDetailScreen.kt` | 1 |
 | `screens/NotifyScreen.kt` | 2 |
-| `screens/AdminAnnouncementsScreen.kt` | 3 |
-| `screens/AdminGroupDetailScreen.kt` | 3 |
 | `screens/GroupChatScreen.kt` | 3 |
 | `screens/MySharesScreen.kt` | 3 |
 | `screens/SessionManagementScreen.kt` | 3 |

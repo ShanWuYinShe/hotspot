@@ -1604,6 +1604,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：① 平板/桌面选项标签 Figma 12/500 vs Android/鸿蒙固定 11/600（Web 已 12/600）→ 断点尺寸差；② 加载/保存/错误提示为动态状态无稿内样本，按 Web `text-xs` / 鸿蒙 `XS` 11/400 对齐。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-settings-mobile.png`（390×891）+ 三端探针 `probe_c96_settings_all_out.json` + 红绿日志 + 构建输出；无端上实拍（`adb devices` 空、`hdc list targets` `[Empty]`，`device-check.txt`）。
 
+### 4.91 管理后台公告/举报/群组详情次要文字收敛（Android labelSmall 批 6，C97）· 2026-12-24 05:20
+
+- **问题与探针**：管理后台公告移动 `1268:104159`（列表仅标题/级别/状态/操作，无时间/发布人/阅读列）；举报移动 `1297:104573`：举报人/处理人、时间、说明均 11/400；概览 `1297:104953` 模块卡副文 11/500；管理后台-群组 `1297:104362` 仅列表。Android `AdminAnnouncementsScreen`/`AdminReportsScreen`/`AdminGroupDetailScreen` 共 10 处 `labelSmall`（11/500）偏离次级 meta。
+- **修复**：`AdminAnnouncementsScreen.kt` 3→0（汇总/时间/发布人·阅读 meta）、`AdminReportsScreen.kt` 4→0（汇总/裁决提示/时间/举报人 meta）、`AdminGroupDetailScreen.kt` 3→0（群组 ID/群主 user_id/成员角色·加入时间）全部 → `HotSpotTextStyles.caption` 11/400；`AdminHomeScreen.kt` 保留 1 处 `labelSmall`（Android-only 提示无稿内样本）。Web/鸿蒙零改动。
+- **Figma 同步与门禁**：画布**不改稿**（公告/举报帧即 canonical；概览/群组列表核口径）；跨端 C97 断言（**红 11 → 绿 0** 实测）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` **109/38 → 99/35**（表 35 行合计 99）。
+- **登记**：① 公告卡片时间/发布人/阅读 meta 为 Android 追加，Figma 无该列；桌面 Web `TD_SECONDARY` 为 12/400 表格列且移动隐藏 → 布局差；② 举报汇总/确认提示动态态无稿内样本，按 Web `text-xs`/平台 helper 11/400；③ 管理后台群组详情无 Figma 画板/Web 路由，按后台 secondary meta 11/400；④ `AdminHomeScreen` 概览说明保留 11/500。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-announcements-mobile.png` / `figma-admin-reports-mobile.png`（另 `figma-admin-groups-mobile.png` / `figma-admin-overview-mobile.png` 核口径，均 390×891）+ `probe_c97_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

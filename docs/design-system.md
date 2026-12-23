@@ -1343,6 +1343,18 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① 平板/桌面选项标签 Figma 12/500，而 Android/鸿蒙固定 11/600（Web 已响应 12/600）→ 断点尺寸差登记、不改布局；② 加载/保存/错误提示属动态状态，Figma 静态画板未给样本，按 Web `text-xs` 11/400 与鸿蒙 `XS` 11/400 口径对齐；③ `labelSmall` backlog **129/39 → 109/38**（`SettingsScreen.kt` 20→0 从清单移除；表格 38 行合计 109）。
 - **验证**：跨端 C96 **红 7 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**：`figma-settings-mobile.png`（390×891 真实 PNG，`figma-mcp shot` 成功）+ 三端探针 `probe_c96_settings_all_out.json`；无 Android/鸿蒙端上实拍（无设备：`adb devices` 空、`hdc list targets` `[Empty]`，记录 `device-check.txt`）。
 
+### 20.38 Android labelSmall 逐域收敛 批 6：管理后台公告 / 举报 / 群组详情（C97）
+
+- **Figma 实测与口径**：管理后台公告移动 `1268:104159`（列表仅标题/级别/状态/操作；无时间/发布人/阅读列，Android 卡片 meta 为平台适配）；举报移动 `1297:104573`：举报人/处理人 meta 11/400、举报时间 11/400、说明 11/400；管理后台概览 `1297:104953` 模块卡副文 11/500；管理后台-群组 `1297:104362` 仅列表（Android 群组详情无稿内画板）。
+- **修复（Android 3 文件 10 处全部 → `HotSpotTextStyles.caption` 11/400）**：
+  - `AdminAnnouncementsScreen.kt` 3→0：列表汇总「共 N 条」、行时间、行「发布人 · 阅读 · 推送」meta → `caption`（Android 卡片附加 meta，按平台卡片次要文字 11/400；桌面 Web 表格 `TD_SECONDARY` 为 `text-sm` 12/400，不强行一致）。
+  - `AdminReportsScreen.kt` 4→0：列表汇总「待处理 N 条」、裁决确认提示、行时间、行举报人/描述 meta → `caption`（对齐 Figma 举报帧 11/400；汇总/提示为动态状态按平台 helper 11/400）。
+  - `AdminGroupDetailScreen.kt` 3→0：群组 ID、群主 user_id、成员「角色 · 加入时间」→ `caption`（Android-only 管理后台群组详情无 Figma/Web 详情路由，按后台次级元信息与既有成员数 `bodySmall` 11/400 口径）。
+  - `AdminHomeScreen.kt` 保留 1 处 `labelSmall`（Android-only 概览说明「仅平台管理员可见…」，Figma 概览无对应文案、模块卡副文为 11/500，暂无样本不改）。
+- **Figma 同步与门禁**：画布**不改稿**（公告/举报帧即 canonical；概览/群组列表仅核口径；画布门禁仍 43 条、前端规则仍 44 条）；跨端 C97 断言（**改造前实测红 11 → 绿 0**）。
+- **登记**：① 公告移动卡片时间/发布人/阅读 meta 为 Android 追加，Figma 公告帧无这些列；桌面 Web 用 12/400 表格列且移动端隐藏 → 布局/口径差登记；② 举报汇总/确认提示为动态态，无稿内样本，按 Web `text-xs` / 平台 helper 11/400；③ 管理后台群组详情无 Figma 画板/Web 路由，Android-only 页按平台 secondary meta 11/400；④ `AdminHomeScreen` 概览说明保留 11/500 并登记；⑤ `labelSmall` backlog **109/38 → 99/35**（3 行移除；表 35 行合计 99）。
+- **验证**：跨端 C97 **红 11 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-announcements-mobile.png` / `figma-admin-reports-mobile.png`（另取 `figma-admin-groups-mobile.png` / `figma-admin-overview-mobile.png` 核口径）+ `probe_c97_admin_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

@@ -41,6 +41,7 @@ import com.hotspot.app.ui.components.SearchInput
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.components.rememberBottomBandHeight
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.ReportCatalog
@@ -201,7 +202,7 @@ fun AdminReportsScreen(onBack: () -> Unit) {
                     Text(
                         text = "待处理 " + (total ?: items.size) + " 条 · 已加载 " + items.size + " 条" +
                             if (query.isNotBlank()) " · 匹配 " + filteredItems.size + " 条" else "",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                         modifier = Modifier.padding(vertical = Spacing.sm, horizontal = Spacing.xs),
                     )
@@ -264,7 +265,7 @@ fun AdminReportsScreen(onBack: () -> Unit) {
                         Spacer(Modifier.height(Spacing.sm))
                         Text(
                             text = "确认后会执行举报处理并通知举报人；本次不附带封禁。",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = HotSpotTextStyles.caption,
                             color = colors.textSecondary,
                         )
                     }
@@ -314,7 +315,7 @@ private fun AdminReportRow(
             )
             Text(
                 text = TimeFormat.relative(report.createdAt),
-                style = MaterialTheme.typography.labelSmall,
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
             )
         }
@@ -322,7 +323,7 @@ private fun AdminReportRow(
         Text(
             text = "举报人：" + report.reporter.nickname.ifBlank { "用户" } +
                 if (!report.description.isNullOrBlank()) " · " + report.description else "",
-            style = MaterialTheme.typography.labelSmall,
+            style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
         )
         Spacer(Modifier.height(Spacing.sm))
