@@ -94,6 +94,8 @@ export interface AppThemePalette {
   accentBackground: string;
   accentText: string;
   accentMuted: string;
+  /** 行式条头像 1px 描边（对齐 Web --cst-accent-border-soft，C90） */
+  accentBorderSoft: string;
   /** R12：软底同色系文字（对齐 web --cst-text-*-on-soft：语义色 80% + text-primary 20%） */
   textAccentOnSoft: string;
   textStatusOnlineOnSoft: string;

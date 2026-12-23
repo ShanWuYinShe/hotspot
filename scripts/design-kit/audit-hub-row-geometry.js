@@ -17,6 +17,13 @@
 //   实测基线（2026-12-20）：移动行式条 4 行 / 平板名片卡 4 张 / 桌面名片卡 4 张，0 违规。
 // ============================================================================
 const pages = figma.root.children.filter((p) => p.type === 'PAGE');
+// C90：行式条头像 1px 描边必须绑定 accent-border-soft 变量（Figma 1299:3391 / 3403 / 3415 / 3427 = VariableID:5:81）
+let accentBorderSoftVarId = '';
+try {
+  const vars = await figma.variables.getLocalVariablesAsync('COLOR');
+  const v = (vars || []).find((x) => x.name === 'accent-border-soft');
+  accentBorderSoftVarId = v ? v.id : '';
+} catch (_e) {}
 const violations = [];
 let reasonsCount = 0;
 const counts = { row: 0, card: 0 };
@@ -87,11 +94,21 @@ for (const page of pages) {
       if (Math.abs(label.fontSize - 11) > 0.1) reasons.push('关注文字 ' + label.fontSize + 'px（应为 11）');
       if (Math.abs(label.fontWeight - 500) > 0.5) reasons.push('关注字重 ' + label.fontWeight + '（应为 500）');
       if (track === 'row') {
+        // C90：行式条 44 头像 = 1px accent-border-soft 描边（Figma 1299:3391 / 3403 / 3415 / 3427，VariableID:5:81）
+        const rowStrokes = (avatar.strokes || []).filter((s) => s.visible !== false);
+        if (rowStrokes.length !== 1) reasons.push('行式条头像须有 1px 描边（当前 ' + rowStrokes.length + ' 条）');
+        if (Math.abs((avatar.strokeWeight || 0) - 1) > 0.01) reasons.push('行式条头像描边宽须 1（当前 ' + avatar.strokeWeight + '）');
+        const avBv = avatar.boundVariables && avatar.boundVariables.strokes && avatar.boundVariables.strokes[0];
+        if (!accentBorderSoftVarId) reasons.push('画布未找到 accent-border-soft 颜色变量（无法校验描边绑定）');
+        else if (!avBv || avBv.id !== accentBorderSoftVarId) reasons.push('行式条头像描边须绑定 accent-border-soft 变量');
         const name = rowTexts.find((t) => t.fontSize === 12 && t.fontWeight === 500);
         const dist = rowTexts.find((t) => t.fontSize === 11 && t.fontWeight === 400);
         if (!name) reasons.push('未找到 12px·500 昵称');
         if (!dist) reasons.push('未找到 11px·400 距离');
       } else {
+        // C90：名片卡 48 头像无描边（Figma 1299:3196 / 1302:9132 / 1303:17615）
+        const cardStrokes = (avatar.strokes || []).filter((s) => s.visible !== false);
+        if (cardStrokes.length > 0) reasons.push('名片卡 48 头像不得有描边（当前 ' + cardStrokes.length + ' 条）');
         const name = rowTexts.find((t) => t.fontSize === 12 && t.fontWeight === 700);
         const sub = rowTexts.find((t) => t.fontSize === 10 && t.fontWeight === 400);
         if (!name) reasons.push('未找到 12px·700 昵称');

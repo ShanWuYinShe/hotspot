@@ -49,7 +49,7 @@
 	ariaLabel={ariaLabel ?? name}
 	{style}
 >
-	<Avatar ring shape={avatarShape} src={avatar} name={name} size={tone === 'card' ? 48 : 44}>
+	<Avatar ring={tone !== 'card'} shape={avatarShape} src={avatar} name={name} size={tone === 'card' ? 48 : 44}>
 		{#snippet badge()}
 			{#if avatarBadge}
 				{@render avatarBadge()}

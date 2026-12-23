@@ -454,6 +454,8 @@ fun NearbyUserRow(
             imageUrl = user.user.avatarUrl,
             // C85：枢纽行式条头像 44（Figma 移动端枢纽行式条 44×44；名片卡仍用 avatarMd 48）
             size = Dimens.avatarRow,
+            // C90：行式条头像 1px accent-border-soft 描边（Figma 1299:3391）
+            ring = true,
         )
         Spacer(Modifier.width(Spacing.md))
         Column(Modifier.weight(1f)) {

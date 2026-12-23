@@ -100,7 +100,8 @@ function checkHarmonySemanticSurfaces(cssThemes, arkPalettes) {
 				['buttonSecondaryBackground', `${p6}ff`, '--cst-surface-primary (次级按钮底 = surface-primary)'],
 				['buttonSecondaryText', `${t6}ff`, '--cst-palette-text (= text-primary)'],
 				['sheetBackground', `${mode === 'light' ? p6 : mixHex(p6, t6, 0.9)}ff`, '--cst-surface-panel (light surface-primary / dark 90% + 10%)'],
-				['borderStrongColor', tokenModel.themes[theme][mode].semantic['border-strong'], '--cst-border-strong (Web/Figma border-strong)']
+				['borderStrongColor', tokenModel.themes[theme][mode].semantic['border-strong'], '--cst-border-strong (Web/Figma border-strong)'],
+				['accentBorderSoft', tokenModel.themes[theme][mode].semantic['accent-border-soft'], '--cst-accent-border-soft (Web/Figma accent-border-soft)']
 			];
 			for (const [field, exp, desc] of expected) {
 				const actual = ark[field];
@@ -849,6 +850,12 @@ function checkCrossPlatformControlSurfaces() {
 	}
 	mustInclude('鸿蒙 AppThemeTypes.ets', harmonyTypes, 'borderStrongColor: string;');
 	mustInclude('鸿蒙 AppThemeManager.ets', harmonyManager, 'borderStrongColor: colors.borderStrongColor,');
+	mustInclude('鸿蒙 ColorConfig', harmonyTheme, 'accentBorderSoft: string;');
+	if ((harmonyTheme.match(/^\s*accentBorderSoft: '#[0-9A-Fa-f]{6,8}',/gm) || []).length < 6) {
+		problems.push('鸿蒙 ThemeConstants.ets 须为 6 套色板配置 accentBorderSoft（= --cst-accent-border-soft）');
+	}
+	mustInclude('鸿蒙 AppThemeTypes.ets', harmonyTypes, 'accentBorderSoft: string;');
+	mustInclude('鸿蒙 AppThemeManager.ets', harmonyManager, 'accentBorderSoft: colors.accentBorderSoft,');
 	const androidInput = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/SystemInput.kt'), 'utf8');
 	mustInclude('Android SystemInput.kt 禁用态底', androidInput, '.background(if (enabled) colors.fieldBg else colors.fieldBgDisabled, shape)');
 	mustInclude('Android SystemInput.kt 禁用态边', androidInput, '!enabled -> colors.borderSubtle');
@@ -1155,6 +1162,28 @@ function checkCrossPlatformControlSurfaces() {
 	const harmonyConstantsC89 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/constants/DesignConstants.ets'), 'utf8');
 	mustInclude('鸿蒙 群聊徽标外径档 16', harmonyConstantsC89, 'GROUP_BADGE_SIZE: 16');
 	mustInclude('鸿蒙 群聊徽标图标档 9', harmonyConstantsC89, 'GROUP_BADGE_ICON_SIZE: 9');
+	// C90：行式条头像 1px accent-border-soft 描边三端对齐 + 名片卡 48 无描边（Figma 1299:3391 / 1299:3196 / 1302:9132 / 1303:17615）
+	const androidAvatarC90 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Avatar.kt'), 'utf8');
+	mustInclude('Android Avatar 新增 ring 参数（默认 false）', androidAvatarC90, 'ring: Boolean = false');
+	mustInclude('Android Avatar ring 走语义 token accentBorderSoft', androidAvatarC90, 'colors.accentBorderSoft');
+	const androidNearbyCardsC90 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/NearbyCards.kt'), 'utf8');
+	const androidHubRowBlockC90 = extractFnBlock(androidNearbyCardsC90, 'fun NearbyUserRow(');
+	mustInclude('Android 行式条头像开启 ring', androidHubRowBlockC90, 'ring = true');
+	const harmonyUserCardC90 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/nearby/components/UserCard.ets'), 'utf8');
+	const harmonyHubRowBlockC90 = extractFnBlock(harmonyUserCardC90, 'private buildRow()');
+	mustInclude('鸿蒙 行式条头像开启 ring', harmonyHubRowBlockC90, 'ring: true');
+	const harmonyAvatarC90 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemAvatar.ets'), 'utf8');
+	mustInclude('鸿蒙 SystemAvatar 新增 ring 参数（默认 false）', harmonyAvatarC90, '@Prop ring: boolean = false;');
+	const harmonyAvatarBorderC90 = extractFnBlock(harmonyAvatarC90, 'private getBorderOptions()');
+	mustInclude('鸿蒙 SystemAvatar ring 宽 1vp（HAIRLINE）', harmonyAvatarBorderC90, 'width: DesignConstants.BORDER_WIDTH.HAIRLINE,');
+	mustInclude('鸿蒙 SystemAvatar ring 取 accentBorderSoft', harmonyAvatarBorderC90, 'color: this.getPalette().accentBorderSoft');
+	const webEntityRowC90 = readFileSync(join(repoRoot, 'frontend/src/components/list/EntityRow.svelte'), 'utf8');
+	mustInclude('Web EntityRow 仅 row 档带描边环（card 48 无描边）', webEntityRowC90, "ring={tone !== 'card'}");
+	const webUserCardC90 = readFileSync(join(repoRoot, 'frontend/src/components/data-display/UserCard.svelte'), 'utf8');
+	mustExclude('Web UserCard 1x1 头像不得带 accent 描边环', webUserCardC90, 'ring-accent-default/20');
+	if ((webUserCardC90.match(/ring-2 ring-accent-default\/30/g) || []).length !== 1) {
+		problems.push('Web UserCard 2x1 名片卡头像须去除 accent 描边环（Figma 48 无描边；仅 2x2 无 Figma 对应画板的变体保留 1 处）');
+	}
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
@@ -1169,5 +1198,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 12} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ 分段控制器几何（轨道选项间距 4 / ✓ 14 / 文字与 ✓ 间距 4：Web TabBar ↔ Android SegmentedTabs ↔ 鸿蒙 TabsPillGroup）+ 筛选 tab 计数胶囊（24×16 / 横 8 / 10px Regular 400 / 行高 16：Web TabBar text ↔ Android NotifyScreen ↔ 鸿蒙 TabsPillGroup text）+ 页头通知铃铛未读徽标（20 高 / min 20 / 横 8 / 10px Semibold 600 / 右上外扩 4：Web ActionIconButton ↔ Android HeaderIconButton/HomeScreen ↔ 鸿蒙 HomePage/SystemBadge）+ 在线状态点档位（固定三档 8/10/12，禁自适应：Web OnlineDot ↔ 鸿蒙 ONLINE_DOT_SM/MD/LG）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
+	`跨端色彩一致 OK：${THEMES.length} 主题 × ${MODES.length} 明暗 × ${MAPPING.length} 组映射 + ${THEMES.length * MODES.length} 组语义色 on-soft 合成底对比度（含 /50 档）+ 语义基础表面 ${THEMES.length * MODES.length * 13} 项（surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor/accentBorderSoft）+ 控件表面接线（弹层表面/次级按钮/输入框四态/danger 文字/outline-secondary 描边三端 + Android/Figma canonical）+ 输入族内距（Web 表单横 12 / Textarea 12/6 / SearchInput 胶囊 14 ↔ Android/Harmony 同值）+ 状态药丸（20 高 / 11 字号 / 横 10：Web Badge status ↔ Android BadgeSize.STATUS ↔ 鸿蒙 MyReportsPage/MySharesPage）+ 列表骨架几何（条间距 8 / 主条 14·55% / 次条 11·35%：Web SkeletonList ↔ 鸿蒙 ListSkeleton）+ 未读数字徽章（20 高 / min 20 / 横 8 / 10px Semibold 600 / tabular-nums：Web UnreadBadge ↔ Android UnreadBadge ↔ 鸿蒙 SystemBadge/MessagePage）+ 分段控制器几何（轨道选项间距 4 / ✓ 14 / 文字与 ✓ 间距 4：Web TabBar ↔ Android SegmentedTabs ↔ 鸿蒙 TabsPillGroup）+ 筛选 tab 计数胶囊（24×16 / 横 8 / 10px Regular 400 / 行高 16：Web TabBar text ↔ Android NotifyScreen ↔ 鸿蒙 TabsPillGroup text）+ 页头通知铃铛未读徽标（20 高 / min 20 / 横 8 / 10px Semibold 600 / 右上外扩 4：Web ActionIconButton ↔ Android HeaderIconButton/HomeScreen ↔ 鸿蒙 HomePage/SystemBadge）+ 在线状态点档位（固定三档 8/10/12，禁自适应：Web OnlineDot ↔ 鸿蒙 ONLINE_DOT_SM/MD/LG）+ danger 实底文字对比度 ${dangerContrast.checked} 项（最低 ${Number.isFinite(dangerContrast.min) ? dangerContrast.min.toFixed(2) : 'n/a'}:1 ${dangerContrast.minPair}）+ 三端主题预览断言已对齐（${THEMES.join('/')} light+dark）。`
 );

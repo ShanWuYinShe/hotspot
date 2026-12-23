@@ -49,7 +49,7 @@
 修法：徽章保持原位，标签 `textAlignHorizontal` 由 CENTER 改 **LEFT**，字形回到框左缘（16~40），
 与徽章留 4px —— 与三端实现的流式布局一致。三端截图复核通过。
 
-### 3.2 桌面端消息页：表情计数胶囊压住正文（待修）
+### 3.2 桌面端消息页：表情计数胶囊压住正文（已修）
 
 | 屏 | 正文节点 | 正文右缘 | 胶囊左缘 | 重叠 |
 |---|---|---|---|---|
@@ -60,6 +60,8 @@
 截图可见蓝色「1」胶囊直接盖住「推荐」二字（`.workwork/review/shots/c_reaction.png`）。
 修法：胶囊与计数整体右移到正文右缘 + 4px（`scripts/design-kit/fix-reaction-chip-overlap.js`，
 幂等、已就绪）。与 3.1 同属「计数胶囊按框定位、未按字形定位」的家族缺陷。
+
+**复核（2026-12-24，C90 现场直读）**：3 屏正文右缘均 **502.0**，胶囊左缘均 **506.0**（`1303:15948` / `1303:16192` / `1303:16424`，23.5×20）→ 间距 4.0px、重叠 **0**（上表 488.5 / 重叠 13.5px 为修复前记录）；`audit-chip-over-text.js` 持续守住。
 
 ### 3.3 已核实为误报的项（避免下轮重复排查）
 
@@ -1499,7 +1501,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
   - **Web**：**零代码改动**（现状已对齐 canonical）→ 由前端第 40 条 `hub-row-geometry` 锁住。
 - **门禁**：画布第 41 条 `hub-row-geometry`（新增 `audit-hub-row-geometry.js` 并挂入 suite；以 70×32 胶囊为锚点，**按同排头像直径分轨**：44 → 行式条轨（头像左侧同排、昵称 12·500 / 距离 11·400）、48 → 名片卡轨（头像上方同列、昵称 12·700 / 副标题 10·400）；头像只取 RECTANGLE（行式条里 44 的 RECTANGLE 与首字 FRAME 同位置重叠，取 FRAME 会双计）；容差 ±0.5；每端每轨 ≥4 个防空扫描；实测 行式条 4 + 名片卡 10（平板 4 / 桌面 6）**0 违规，锁稿型**）；前端第 40 条 `hub-row-geometry`（Web 锁稿型，main 即绿）；跨端 C85 断言（**红 8 → 绿 0** 实测：Android 5 + 鸿蒙 3）。
 - **更正**：C84 §4.79 / change-log 把「枢纽头像 44/48」登记为端间不一致的记述 → 更正为**版式差异**（移动横滑精简条 vs 大屏完整名片卡），并补记本轮的端内漂移（Android 行式条 48/14、鸿蒙行式条 14/12）。
-- **登记（不静默丢弃）**：① 行式条是否展示 `#标签`（Figma 无、Web/鸿蒙有、Android 无）→ 数据/实现差异，不改；② 行式条头像描边（Figma 1px、Web `Avatar ring` 有、鸿蒙 `SystemAvatar` 无）→ 待对齐。
+- **登记（不静默丢弃）**：① 行式条是否展示 `#标签`（Figma 无、Web/鸿蒙有、Android 无）→ 数据/实现差异，不改；② 行式条头像描边（Figma 1px、Web `Avatar ring` 有、鸿蒙 `SystemAvatar` 无）→ 待对齐。**（C90 已补齐：Android `Avatar(ring = true)` + 鸿蒙 `SystemAvatar(ring: true)` + `accentBorderSoft` token；Web 名片卡 48 环清理；见 §4.84）**
 - **规范落位**：`docs/design-system.md` 新增 §20.25 / §20.26；`docs/ui-components.md` 规则表第 40 条；`docs/figma-design-audit.md` §4.80 + §七/§八（108 屏 / 41 条门禁，09:10）；`docs/figma-change-log.md`；两份 skill 记述。
 - **Figma 同步结论**：画布**不改稿** —— 两种版式均为 canonical，本轮把它锁进第 41 条门禁；画布门禁基线 40 → **41** 条。
 - **验证**：新门禁单跑绿（行式条 4 + 名片卡 10，0 违规）；41 条画布门禁 suite `EXIT:0`；跨端红基线 **红 8 → 绿 0**；前端第 40 条锁稿型（main 即绿）；`bun run check` exit 0（40 条 / 413 文件）；Android `assembleDebug` BUILD SUCCESSFUL；鸿蒙 `assembleApp` BUILD SUCCESSFUL。证据：合成示意 `c85-hub-row-geometry-before-after.png` + Figma 画板实拍（Web 合成非浏览器实拍；本地 Web 栈 `/healthz` 503、远程栈不可达；无端上设备）。
@@ -1538,6 +1540,19 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **未改**：Figma（无变化）、Android/Web（C87 已对齐）。鸿蒙 `SystemAvatar` 共 39 处调用点，本轮仅改 `buildChatItem`；其余（群组页面等）不在会话行口径内。登记：占位首字差异（鸿蒙 SEMIBOLD+accentMuted vs Figma 18·500）为既有共有差异，本轮不改。
 - **验证**：hvigor assembleApp BUILD SUCCESSFUL（44 tasks）；`bun run check` exit 0（43 条 / 413 文件）。
 - **无实拍**：无真机（hdc list targets 空）；Pura 90 Pro 模拟器 ~156s 内核 panic；8888=503 无后端 → 不放图，文本证据。
+
+### 4.84 行式条头像 1px accent-border-soft 描边三端对齐 + 名片卡 48 头像环清理（C90）· 2026-12-24 01:55
+
+- **问题**：Figma「附近枢纽」画板「附近的人」预览两类版式头像描边不一致：移动端行式条 4 个 44 圆头像（`1299:3391/3403/3415/3427`）= 1px 描边，绑定 `accent-border-soft`（`VariableID:5:81`；6 模式 = 浅色 24–25% / 深色 30%）；移动 1x1 名片卡 48（`1299:3196`）与平板/桌面 48 名片卡（`1302:9132`… / `1303:17615`…）= **无描边**。三端现状：Web `EntityRow` 行式条 `Avatar ring` 已用 `--cst-accent-border-soft` ✓，但 `tone="card"`（48）也带 ring、`UserCard` 1x1/2x1 头像带 `ring-2 ring-accent-default/20~30`（Figma 48 无描边）；Android `NearbyUserRow` 44 无描边（`HotSpotColors.accentBorderSoft` 语义 token 已存在未用）；鸿蒙 `UserCard.buildRow` 44 无描边，且 `ColorConfig` 缺 `accentBorderSoft` 字段。
+- **修复（不改画布）**：
+  - **Android**：`Avatar` 新增 `ring: Boolean = false`，为 true 时最上层叠加 `Box(Modifier.matchParentSize().border(1.dp, colors.accentBorderSoft, shape))`（画在图片之上、不影响布局）；`NearbyUserRow` 传 `ring = true`（44 行式条）；名片卡 48 保持无描边。
+  - **鸿蒙**：`ThemeConstants.ColorConfig` / 6 色板 + `AppThemeTypes.AppThemePalette` + `AppThemeManager.buildPalette` 新增 `accentBorderSoft`（`#3D39714F` / `#4D52B878` / `#402B5EB2` / `#4D5B9CF6` / `#3DA63A2E` / `#4DE8967F`，逐值取 Web `--cst-accent-border-soft`）；`SystemAvatar` 新增 `@Prop ring = false`，`getBorderOptions()` 在 ring 且无 showBorder/inset 时返回 `{ width: BORDER_WIDTH.HAIRLINE(1), color: palette.accentBorderSoft }`；`UserCard.buildRow` 传 `ring: true`。
+  - **Web**：`EntityRow.svelte` `Avatar ring={tone !== 'card'}`（仅行式条 44 带环，48 名片卡不带）；`UserCard.svelte` 2x1 与 1x1 移除头像 `ring-2 ring-accent-default/30` / `ring-accent-default/20`（对齐 Figma 48 无描边）。
+- **门禁**：画布第 41 条 `hub-row-geometry` 扩展（不新增门禁，仍 43 条）：行式条轨头像须 1 条 1px 描边且绑定 `accent-border-soft` 变量；名片卡轨 48 头像不得有描边。单跑 `pass:true`（行式条 4 + 名片卡 10，0 违规）。跨端 `checkCrossPlatformControlSurfaces()` C90 断言（**改造前实测红 19 → 绿 0**：6 模式缺 `accentBorderSoft` + 4 项鸿蒙字段/接线 + 2 Android + 4 鸿蒙 + EntityRow 1 + UserCard 2）；前端第 44 条 `avatar-ring-track`（**实测红 3 → 绿 0**：UserCard 2 + EntityRow 1）。同步更新 `checkHarmonySemanticSurfaces()` 语义基础表面 12→**13 字段 × 6 = 78 项**。
+- **登记（不静默丢弃）**：① `UserCard` 2x2（88 头像）在 Figma 无对应名片卡画板（全库 8 个 88 圆仅个人中心/他人主页头像且无描边）→ 本轮保留 `ring-2 ring-accent-default/30` 并登记；② 附近群组/附近瞬间帧另有 44 圆头像带 1px 描边（opacity 0.16，绑定 `interactive-active`，非 `accent-border-soft`）→ 属其它组件/上下文，非行式条口径，登记不改；③ §3.2 文档「待修」过期 → 本轮按现场直读（3 屏正文右缘 502 / 胶囊左缘 506 / 间距 4 / 重叠 0）更正为「已修」。
+- **规范落位**：`docs/design-system.md` 新增 §20.31；`docs/ui-components.md` 规则表第 44 条 `avatar-ring-track`；`docs/figma-design-audit.md` §3.2 / §4.80 注记 / §4.84 / §七 / §八；`docs/figma-change-log.md`；skill `hotspot-harmony-ui` / `hotspot-frontend-style`。
+- **验证**：`bun run check` exit 0（44 条 / 413 文件）；`check-cross-platform-colors` exit 0；`vitest`（Avatar/EntityRow/SkeletonFeed）14 passed；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；画布第 41 条单跑 `pass:true`（row 4 / card 10 / violations 0）。
+- **无实现实拍原因**：本机 Docker 不可用 / 8888=503 / 远程 192.168.2.3 Host is down / 无 Android 与鸿蒙设备（`adb devices` 空、`hdc list targets` `[Empty]`、Pura 90 Pro 模拟器 panic）→ 无法浏览器或端上截图；按证据图纪律不附合成图，证据为门禁红绿 + 构建输出 + Figma 变量/节点实测 JSON。
 
 ## 五、P2：审美改进建议
 
@@ -1645,7 +1660,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
-| `frontend/scripts/check-cross-platform-colors.mjs` | Web ↔ 鸿蒙跨端色彩校验（palette 逐值 + 合成色 + 语义基础表面 `surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor` + 控件表面接线三端静态断言（弹层/次级按钮/输入框四态/danger 文字/outline-secondary 描边态/Android Switch 开关）+ danger 实底文字对比度 6 项 + 三端主题预览断言；C45/C47/C48/C52/C56 表面断言 72 项 + C57 Android Switch 全量 Kotlin 扫描接线断言） |
+| `frontend/scripts/check-cross-platform-colors.mjs` | Web ↔ 鸿蒙跨端色彩校验（palette 逐值 + 合成色 + 语义基础表面 `surfaceSubtle/surfaceElevated/surfaceBackground/surfaceIsland/inputBackgroundColor/inputBackgroundDisabled/surfaceToggleOff/surfaceToggleThumb/buttonSecondaryBackground/buttonSecondaryText/sheetBackground/borderStrongColor/accentBorderSoft` + 控件表面接线三端静态断言（弹层/次级按钮/输入框四态/danger 文字/outline-secondary 描边态/Android Switch 开关）+ danger 实底文字对比度 6 项 + 三端主题预览断言；C45/C47/C48/C52/C56/C90 表面断言 78 项 + C57 Android Switch 全量 Kotlin 扫描接线断言） |
 | `frontend/scripts/check-soft-text-contrast.mjs` | Web 对比度 token 用法 lint（tint 淡底 on-soft / 悬停 on-soft / 实底 on-accent / R4 `text-text-secondary` 禁叠半透明 opacity，仅 aria-hidden 装饰点豁免，0 违规；已挂 `bun run check`） |
 | `scripts/design-kit/audit-layers-icons.js` | 只读巡检：图层遮挡与图标（0 违规，1 条聚合 generic-name warning） |
 | `scripts/design-kit/audit-scrim-fit.js` | 只读巡检：压图实底贴合度（116 卡 / 80 实底，0 违规；封面类豁免） |
@@ -1684,7 +1699,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-nearby-card-geometry.js` | 只读巡检：02/03/04 三端「附近的人」画板 27 张名片卡几何（C82 `nearby-card-geometry`；关注胶囊 70×32 + 文字 11/500、头像 48、昵称 12/700、副标题 10/400、标签胶囊 62×20，每端须识别 ≥4 张卡防空扫描通过；0 违规） |
 | `scripts/design-kit/audit-group-card-geometry.js` | 只读巡检：02/03/04 三端「附近的群组」画板 12 张名片卡几何（C83 `group-card-geometry`；加入胶囊高 32 + 文字 11/500、分类胶囊高 20 + 文字 10/500、首字圆 64×64、群名 14/500、meta 11/400，每端须识别 ≥4 张卡防空扫描通过；0 违规） |
 | `scripts/design-kit/audit-moment-chip-geometry.js` | 只读巡检：02/03/04 三端「我的瞬间 / 附近瞬间 / 他人主页」画板 40 个日期角标胶囊双轨（C84 `moment-chip-geometry`；压图档高 20 且无描边 / 描边档高 21 且描边宽 1、文字 10·500，容差 ±0.5，每端须识别 ≥8 个防空扫描通过；0 违规） |
-| `scripts/design-kit/audit-hub-row-geometry.js` | 只读巡检：02/03/04 三端「附近枢纽」画板「附近的人」预览双轨（C85 `hub-row-geometry`；行式条轨 头像 44 / 昵称 12·500 / 距离 11·400，名片卡轨 头像 48 / 昵称 12·700 / 副标题 10·400，关注胶囊均 70×32，容差 ±0.5，每端每轨 ≥4 个防空扫描通过；0 违规） |
+| `scripts/design-kit/audit-hub-row-geometry.js` | 只读巡检：02/03/04 三端「附近枢纽」画板「附近的人」预览双轨（C85/C90 `hub-row-geometry`；行式条轨 头像 44 + **1px `accent-border-soft` 描边绑定** / 昵称 12·500 / 距离 11·400，名片卡轨 头像 48 **无描边** / 昵称 12·700 / 副标题 10·400，关注胶囊均 70×32，容差 ±0.5，每端每轨 ≥4 个防空扫描通过；0 违规） |
 | `scripts/design-kit/audit-conversation-row-geometry.js` | 只读巡检：02/03/04 三端「消息列表」画板 9 个会话行（C86 `conversation-row-geometry`；昵称 14·500 / 时间 11·400 / 末条 12·400 / 头像 44 私聊或 40 群聊，容差 ±0.5，每端 ≥3 行防空扫描通过；0 违规） |
 | `scripts/design-kit/audit-conversation-avatar-geometry.js` | 只读巡检：02/03/04 三端「消息列表」会话行头像分轨（C87 `conversation-avatar-geometry`；私聊 44 圆 / 群聊 44 方形 r12 + 首字 18·500 + 16 徽标，容差 ±0.5，每端 ≥1 群聊行 + ≥3 私聊行防空扫描；0 违规 + 1 known-issue：桌面群聊行 40 待修） |
 | `scripts/design-kit/audit-screen-duplication.js` | 只读巡检：一屏一稿（C78 `screen-duplication`；02/03/04 页不得存在深色克隆画板，同页同路由不得有第二个画板；108 屏 0 违规） |
@@ -1693,7 +1708,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `scripts/design-kit/audit-contrast-media.js` | 实验性对比度（不并入门禁） |
 | `fix-badge-overlap.js` / `fix-reaction-chip-overlap.js` / `normalize-type-scale.js` / `sanitize-copy.js` | 一次性修复脚本（幂等） |
 
-## 八、回归基线（2026-12-23 21:55 按当前画布直遍历刷新 · 108 屏 / 43 条门禁）
+## 八、回归基线（2026-12-23 21:55 按当前画布直遍历刷新 · 108 屏 / 43 条门禁；C90 2026-12-24 单跑门禁 41 复核 0 违规）
 
 四十三条只读门禁对全量 108 屏（02 移动 / 03 平板 / 04 桌面）+ 01 规范页的当前结果，后续任何改动都应与本表对照（**新增违规必须为 0**）：
 
@@ -1739,7 +1754,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 | `audit-nearby-card-geometry.js` | 02/03/04 三端「附近的人」画板 27 张名片卡（移动 6 / 平板 15 / 桌面 6）+ 关注胶囊 70×32 / 文字 11·500 + 头像 48 + 昵称 12·700 + 副标题 10·400 + 标签胶囊 62×20（C82 `nearby-card-geometry`；27 张 0 违规） | **0** | — | ✅ |
 | `audit-group-card-geometry.js` | 02/03/04 三端「附近的群组」画板 12 张名片卡（移动 4 / 平板 4 / 桌面 4）+ 加入胶囊高 32 / 文字 11·500 + 分类胶囊高 20 / 文字 10·500 + 首字圆 64×64 + 群名 14·500 + meta 11·400（C83 `group-card-geometry`；12 张 0 违规） | **0** | — | ✅ |
 | `audit-moment-chip-geometry.js` | 02/03/04 三端「我的瞬间 / 附近瞬间 / 他人主页」40 个日期角标胶囊（移动 13 / 平板 14 / 桌面 13）+ 压图档高 20 无描边 / 描边档高 21 带 1px 描边 + 文字 10·500（C84 `moment-chip-geometry`；40 个 0 违规） | **0** | — | ✅ |
-| `audit-hub-row-geometry.js` | 02/03/04 三端「附近枢纽」「附近的人」预览 14 个胶囊（行式条 4 + 名片卡 10）+ 行式条 头像 44 / 昵称 12·500 / 距离 11·400 + 名片卡 头像 48 / 昵称 12·700 / 副标题 10·400 + 胶囊 70×32（C85 `hub-row-geometry`；14 个 0 违规） | **0** | — | ✅ |
+| `audit-hub-row-geometry.js` | 02/03/04 三端「附近枢纽」「附近的人」预览 14 个胶囊（行式条 4 + 名片卡 10）+ 行式条 头像 44 带 1px `accent-border-soft` 描边绑定 / 昵称 12·500 / 距离 11·400 + 名片卡 头像 48 无描边 / 昵称 12·700 / 副标题 10·400 + 胶囊 70×32（C85/C90 `hub-row-geometry`；14 个 0 违规） | **0** | — | ✅ |
 | `audit-conversation-row-geometry.js` | 02/03/04 三端「消息列表」9 个会话行（各端 3）+ 昵称 14·500 / 时间 11·400 / 末条 12·400 / 头像 40 或 44（C86 `conversation-row-geometry`；9 行 0 违规） | **0** | — | ✅ |
 | `audit-conversation-avatar-geometry.js` | 02/03/04 三端「消息列表」3 群聊行 + 15 私聊行 + 私聊 44 圆 / 群聊 44 方形 r12 + 首字 18·500 + 16 徽标（C87 `conversation-avatar-geometry`；0 违规 + 1 known-issue：桌面群聊行 40） | **0** | 1（桌面群聊行 40·待修） | ✅ |
 
