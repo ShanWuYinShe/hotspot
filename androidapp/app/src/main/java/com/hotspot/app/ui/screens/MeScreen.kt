@@ -60,6 +60,7 @@ import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -191,7 +192,8 @@ private fun MeProfileCard(
                 if (handle != null) {
                     Text(
                         text = handle,
-                        style = MaterialTheme.typography.labelSmall,
+                        // C95：@句柄 11/400（Figma 个人中心 1299:2374 / 平板 1302:7847 / 桌面 1303:15630）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                 }
@@ -220,7 +222,8 @@ private fun MeProfileCard(
                 Spacer(Modifier.width(Spacing.xs))
                 Text(
                     text = locationName,
-                    style = MaterialTheme.typography.labelSmall,
+                    // C95：位置 11/400（Figma 个人中心 11/400）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
             }
@@ -330,7 +333,8 @@ private fun MeContentSection(
             )
             Text(
                 text = "内容与关系资产",
-                style = MaterialTheme.typography.labelSmall,
+                // C95：分区说明 11/400（Figma 个人中心 11/400）
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
             )
         }
@@ -416,7 +420,8 @@ private fun MeContentRow(
             )
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.labelSmall,
+                // C95：菜单副文 11/400（Figma 个人中心 11/400；统计标签/菜单计数保留 11/500）
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

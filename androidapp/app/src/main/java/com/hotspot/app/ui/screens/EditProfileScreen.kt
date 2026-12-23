@@ -61,6 +61,7 @@ import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -235,12 +236,14 @@ fun EditProfileScreen(onBack: () -> Unit) {
                         )
                         Text(
                             text = account?.email?.let { "@" + it.substringBefore("@") } ?: "点头像可更换照片",
-                            style = MaterialTheme.typography.labelSmall,
+                            // C95：@句柄 11/400（Figma 编辑资料 1299:1878 / 平板 1302:7369 / 桌面 1303:14594）
+                            style = HotSpotTextStyles.caption,
                             color = colors.textSecondary,
                         )
                         Text(
                             text = "点头像可更换照片",
-                            style = MaterialTheme.typography.labelSmall,
+                            // C95：头像提示 11/400（Figma 编辑资料 11/400）
+                            style = HotSpotTextStyles.caption,
                             color = colors.textSecondary,
                         )
                     }
@@ -273,7 +276,8 @@ fun EditProfileScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
                     text = bio.length.toString() + "/" + BIO_MAX,
-                    style = MaterialTheme.typography.labelSmall,
+                    // C95：字数计数 11/400（Figma 编辑资料 6/150 = 11/400）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,
@@ -300,7 +304,8 @@ fun EditProfileScreen(onBack: () -> Unit) {
                     Spacer(Modifier.width(Spacing.xs))
                     Text(
                         text = "(" + selectedTags.size + "/" + TAG_MAX + ")",
-                        style = MaterialTheme.typography.labelSmall,
+                        // C95：标签计数 11/400（Figma 编辑资料 (3/5) = 11/400）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                 }
@@ -352,7 +357,8 @@ private fun FormSectionTitle(title: String, subtitle: String) {
         Spacer(Modifier.height(2.dp))
         Text(
             text = subtitle,
-            style = MaterialTheme.typography.labelSmall,
+            // C95：分区说明 11/400（Figma 编辑资料说明 11/400）
+            style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
         )
     }
@@ -383,7 +389,8 @@ private fun SelectablePill(text: String, selected: Boolean, onClick: () -> Unit)
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+            // C95：选中 SemiBold 600 对齐 Web TagPill / 鸿蒙 ProfileEditPage（Figma Medium 表加权）
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = if (selected) colors.textAccentOnSoft else colors.textSecondary,
         )
     }
@@ -413,7 +420,7 @@ private fun TagFlow(selected: List<String>, onToggle: (String) -> Unit) {
                 Text(
                     text = "#" + tag,
                     style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (isSelected) colors.textAccentOnSoft else colors.textSecondary,
                 )
             }

@@ -148,9 +148,15 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `components/MomentCard.kt` 7→**3**：compact 作者 `fontWeight` 条件 `Medium`（11/500；原 SemiBold 600）；compact 位置 → `micro`（10/400）；compact 正文 `labelSmall.copy(SemiBold)` 11/600 → `titleMedium` 14/500（条件 Medium，非 compact 保持 SemiBold）；compact 标签 → `micro.copy(Medium)`（10/500）；compact 底部时间 → `micro`（10/400）。对齐 Figma 首页信息流 `1298:114`；三端联动：Web `HomeFeedItem` 作者/正文 `font-semibold`→`font-medium` + 图数角标去 `sm:text-xs`、鸿蒙 `MomentFeedCard` overlay 作者 SEMIBOLD→MEDIUM + `1/n` 补 MEDIUM + `MediaActionButton` 计数 12→11 保持 Medium。
   - 保留 3 处 `labelSmall`：compact 作者 style、非 compact 顶部时间（搜索热门动态 Figma 无对应卡，未核）、`ActionCount`（11/500）。
 - **C94 附近瞬间卡三端字阶/字重对齐（Android `NearbyMomentCard` 文字卡正文 12/500）**：`NearbyCards.kt` 文字卡正文补 `fontWeight = FontWeight.Medium`（`Type.kt` `bodyMedium = style(fs.sm=12, 17f)` 默认 400 → 12/500 lh 17，对齐 Figma 附近瞬间 `1299:3028` / 平板 `1302:8513` / 桌面 `1303:17007` 文字卡正文 12/500 lh 19.5）；图片卡无压图正文（信息在图片下方，与 Figma 图上卡无正文一致，与 Web/鸿蒙保留图上正文不同）；`NearbyMomentCard` 无标签胶囊（Figma/Web/鸿蒙有）；`labelSmall` 仍 **146 处 / 39 文件**（本批未增减）。
-- **未修 backlog**：全仓 **146 处 / 39 个文件**仍用 `typography.labelSmall`（下表；C93 `MomentCard` 7→3）——按域**逐批**收敛，
+- **C95 已收敛（批 4：详情/个人资料 4 文件，17 处替换）**：
+  - `screens/MomentDetailScreen.kt` 4→**1**：作者次级行 `bodyMedium` 12/400 + `buildAnnotatedString` 位置段 `SpanStyle(Medium)` 12/500（对齐 Figma `1299:2750 / 1302:8233 / 1303:16508`）；`DetailCount` → `HotSpotTextStyles.numeric` 12/500；编辑对话框标签计数 → `caption` 11/400；`TopicTag` 保留 `labelSmall` 11/500。
+  - `screens/MeScreen.kt` 6→**2**：@句柄/位置/分区说明/菜单副文 → `caption` 11/400；统计标签/菜单计数保留 `labelSmall` 11/500。
+  - `screens/UserProfileScreen.kt` 10→**5**：备注提示/句柄/位置/屏蔽提示 → `caption` 11/400；`GalleryEmpty` 说明 → `bodyMedium` 字号/字重 12/400（对齐 Web `EmptyState` `text-sm` / 鸿蒙 `SM`；行高差 Android lh 17 vs Web ~19.5 未端上验）；3 处分区计数/标签/统计标签保留 `labelSmall` 11/500。
+  - `screens/EditProfileScreen.kt` 6→**1**：@句柄/头像提示/字数计数/标签计数/分区说明 → `caption` 11/400；标签保留 `labelSmall` 11/500；`SelectablePill` / `TagFlow` 选中字重 `Medium`→`SemiBold`（600，对齐 Web `TagPill` / 鸿蒙 `ProfileEditPage`）。
+  - 跨端 C95 断言 **红 23 → 绿 0**；鸿蒙 `MomentDetailPage` 位置/点/时间 `XS`→`SM` 12；Web 已对齐未改。
+- **未修 backlog**：全仓 **129 处 / 39 个文件**仍用 `typography.labelSmall`（下表；C95 详情/资料 4 文件 17 处替换：`MomentDetailScreen` 4→1 / `MeScreen` 6→2 / `UserProfileScreen` 10→5 / `EditProfileScreen` 6→1）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行已完成（消息/通知/关系/附近 `NearbyCards`/瞬间首页卡）；下一批 ② 详情页 meta 行 → ③ 管理后台表格 → ④ 设置页说明。
+- **建议处理顺序**：① 高频列表行与 ② 详情/个人资料页已完成（消息/通知/关系/附近/首页卡/瞬间详情/个人中心/他人主页/编辑资料）；下一批 ③ 管理后台表格 → ④ 设置/表单页说明。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
@@ -158,16 +164,16 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `components/NearbyCards.kt` | 8 |
 | `screens/AdminAuditScreen.kt` | 11 |
 | `screens/AdminStatsScreen.kt` | 11 |
-| `screens/UserProfileScreen.kt` | 10 |
+| `screens/UserProfileScreen.kt` | 5 |
 | `components/MomentCard.kt` | 3 |
 | `screens/AdminRbacScreen.kt` | 7 |
-| `screens/EditProfileScreen.kt` | 6 |
-| `screens/MeScreen.kt` | 6 |
+| `screens/EditProfileScreen.kt` | 1 |
+| `screens/MeScreen.kt` | 2 |
 | `screens/PublishScreen.kt` | 6 |
 | `screens/ReportsScreen.kt` | 5 |
 | `screens/AdminReportsScreen.kt` | 4 |
 | `screens/CreateGroupScreen.kt` | 4 |
-| `screens/MomentDetailScreen.kt` | 4 |
+| `screens/MomentDetailScreen.kt` | 1 |
 | `screens/NotifyScreen.kt` | 2 |
 | `screens/AdminAnnouncementsScreen.kt` | 3 |
 | `screens/AdminGroupDetailScreen.kt` | 3 |
