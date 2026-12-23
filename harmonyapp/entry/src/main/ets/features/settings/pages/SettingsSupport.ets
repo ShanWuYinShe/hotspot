@@ -913,13 +913,14 @@ export struct SessionListSection {
                 .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.MD))
                 .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
                 .fontColor(this.getPalette().textPrimary)
+              // C101：会话 meta 11/400（对齐 Web 设备行 text-xs 11/400 / Android caption）
               Text(`创建于 ${formatDateTime(item.created_at)}`)
-                .fontSize(DesignConstants.FONT.SIZE.SM)
-                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+                .fontSize(DesignConstants.FONT.SIZE.XS)
+                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
                 .fontColor(this.getPalette().textSecondary)
               Text(`最近活跃 ${formatDateTime(item.last_active_at)}`)
-                .fontSize(DesignConstants.FONT.SIZE.SM)
-                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+                .fontSize(DesignConstants.FONT.SIZE.XS)
+                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
                 .fontColor(this.getPalette().textSecondary)
             }
             .layoutWeight(1)

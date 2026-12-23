@@ -39,6 +39,7 @@ import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import java.time.Instant
@@ -99,7 +100,8 @@ fun SessionManagementScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
                     text = "撤销后该设备需要重新登录；当前设备请使用「退出登录」。",
-                    style = MaterialTheme.typography.labelSmall,
+                    // C101：平台 helper 11/400（Android-only 提示，Web SettingsControlRow 说明 text-xs 口径）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
                 if (items.any { !it.isCurrent }) {
@@ -233,13 +235,14 @@ private fun SessionCard(item: SessionItem, onRevoke: () -> Unit) {
                 if (detail.isNotBlank()) {
                     Text(
                         text = detail,
-                        style = MaterialTheme.typography.labelSmall,
+                        // C101：设备 meta 11/400（对齐 Web 设备行 text-xs）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                 }
                 Text(
                     text = "最近活跃 ${formatSessionTime(item.lastActiveAt)}",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
             }

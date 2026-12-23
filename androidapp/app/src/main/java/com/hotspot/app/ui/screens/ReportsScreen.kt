@@ -49,6 +49,7 @@ import com.hotspot.app.ui.components.SearchInput
 import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import kotlinx.coroutines.delay
@@ -195,7 +196,8 @@ private fun ReportsContent(status: String?) {
         if (countLabel != null) {
             Text(
                 text = countLabel,
-                style = MaterialTheme.typography.labelSmall,
+                // C101：条目数 11/400（Figma 我的举报「2 条」11/400 / Web text-xs）
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 modifier = Modifier
                     .align(Alignment.End)
@@ -285,7 +287,7 @@ private fun ReportRow(item: ReportItem) {
             Spacer(Modifier.height(Spacing.xs))
             Text(
                 text = item.description,
-                style = MaterialTheme.typography.labelSmall,
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -294,7 +296,7 @@ private fun ReportRow(item: ReportItem) {
         Spacer(Modifier.height(Spacing.xs))
         Text(
             text = formatReportDate(item.createdAt),
-            style = MaterialTheme.typography.labelSmall,
+            style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
         )
         val resolution = item.resolution
@@ -305,7 +307,7 @@ private fun ReportRow(item: ReportItem) {
                     ?: actionLabel(resolution.action)
                 Text(
                     text = "处理结果：" + resultText,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

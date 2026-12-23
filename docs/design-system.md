@@ -1389,6 +1389,20 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① 授权对话框「已选」状态为 Android-only（Web 用 12/500 已选计数），candidate ID Web 用等宽 `font-mono`（Android 未加，登记）；② `最近授权`、权限键列表为 Android 卡片追加（Web 表格授权时间 12/400、无权限键列）；③ Figma 角色名/管理员昵称 12/400 vs Android `RoleRow` `role.name` / `AdminRow` 昵称 `bodyLarge` 14/400 差异本轮未改（登记）；④ `TrendChart` 数值/日期轴 Figma 趋势关无样本，按图表次级刻度/Web 日期轴 10/400 对齐；⑤ `labelSmall` backlog **82/32 → 73/31**（`AdminRbacScreen` 7→0 行移除、`AdminStatsScreen` 3→1；表 31 行合计 73）。
 - **验证**：跨端 C100 **红 15 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-rbac-mobile.png` + `probe_c100_admin_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 20.42 Android labelSmall 批 10：我的举报 / 我的分享 / 会话管理 + 鸿蒙举报时间与会话 meta（C101）
+
+- **Figma 实测**：我的举报移动 `1299:2287`：条目数 `2 条` 11/400、提交说明 11/400、时间 `12月7日 19:00` 11/400、处理结果说明 11/400、动作标签 `未构成违规` **11/500**；我的分享移动 `1299:2325`：副标 `瞬间 · 鹿鸣` 11/400、创建时间 11/400、状态 `有效` **11/500**；会话管理无 Figma 独立画板（Web `AccountSecuritySection` 设备行 meta `text-xs` 11/400 + 设置区说明 text-xs）。
+- **修复（Android 3 文件 9 处替换 + 鸿蒙 2 文件 3 处，labelSmall 73/31 → 64/30）**：
+  - `ReportsScreen.kt` **5→1**：列表条数、提交描述、时间、处理结果说明 → `caption` 11/400（对齐 Figma 我的举报 11/400 / Web `text-xs`）；动作标签 `未构成违规` 保留 `labelSmall` + 显式 Medium（11/500，对齐 Figma 11/500 / Web Badge status）。
+  - `MySharesScreen.kt` **3→1**：`preview.subtitle`、`创建于 …` → `caption` 11/400（对齐 Figma 我的分享 11/400 / Web `text-xs`）；「链接已失效」保留 `labelSmall` 11/500（对齐 Figma `有效` 状态 11/500 / Web Badge status；Android 纯文字无徽章胶囊形态差登记）。
+  - `SessionManagementScreen.kt` **3→0**：页面提示、设备 meta（位置/IP）、`最近活跃` → `caption` 11/400（对齐 Web `AccountSecuritySection` 设备行 `text-xs` 11/400；页面提示为 Android-only helper 登记；无 Figma 独立画板）。
+  - **鸿蒙 `MyReportsPage.ets`**：我的举报时间 `XS2`(10)→`XS`(11) 对齐 Figma 11/400；颜色 textTertiary→textSecondary 对齐 Web/Android（Figma 探针仅证字号/字重，未测色）。
+  - **鸿蒙 `SettingsSupport.ets`**：`SessionListSection`「创建于 …」「最近活跃 …」`SM`(12) → `XS`(11)（对齐 Web 设备行 text-xs / Android caption 11/400）。
+  - **Web 零改动**（已对齐）；鸿蒙 `MySharesPage` 为富卡形态（副标 14、meta 12 vs Figma 列表 11/400）→ 登记不改。
+- **Figma 同步与门禁**：画布**不改稿**（我的举报/我的分享帧即 canonical；会话管理无画板按 Web 口径）；跨端 C101 断言（**改造前实测红 17 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① 会话管理无 Figma 独立画板，Android 提示为平台 helper、设备 meta 对齐 Web text-xs；② 鸿蒙 `MySharesPage` 为详情富卡（副标 14/创建与状态 12）与 Figma 列表 11/400 口径不同，登记不改；③ 鸿蒙 `SessionListSection` 设备标题 `MD` 14/Medium 与 Web `text-sm` 12 差未改，登记；④ Android 分享失效/状态为纯文字无 Badge 胶囊底色（Web/Figma 为状态徽章）；⑤ `labelSmall` backlog **73/31 → 64/30**（Reports 5→1 / MyShares 3→1 / Session 3→0 行移除；表 30 行合计 64）。
+- **验证**：跨端 C101 **红 17 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-reports-mobile.png` / `figma-shares-mobile.png` + `probe_c101_screens_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

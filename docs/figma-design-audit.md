@@ -1636,6 +1636,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：① 授权对话框已选状态 Android-only（Web 12/500 计数）；candidate ID Web 为等宽 11/400；② 最近授权/权限键列表为 Android 卡片附加（Web 表格 12/400/无权限键列）；③ 角色名/管理员昵称 Figma 12/400 vs Android `RoleRow` `role.name` / `AdminRow` 昵称 `bodyLarge` 14/400 未改；④ TrendChart 数值无稿内样本按图表次级刻度 10/400、日期轴对齐 Web 10/400。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-rbac-mobile.png`（390×891）+ `probe_c100_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 4.95 我的举报/我的分享/会话管理次要文字收敛（Android labelSmall 批 10 + 鸿蒙 2 屏，C101）· 2026-12-24 06:40
+
+- **问题与证据**：我的举报 `1299:2287`：条数/描述/时间/处理结果说明 11/400、动作标签 `未构成违规` 11/500；我的分享 `1299:2325`：副标/创建时间 11/400、状态 `有效` 11/500；会话管理无 Figma 画板，Web `AccountSecuritySection` 设备行 meta `text-xs` 11/400。Android `ReportsScreen` 5 / `MySharesScreen` 3 / `SessionManagementScreen` 3 仍 `labelSmall` 11/500；鸿蒙 `MyReportsPage` 时间为 XS2 10/textTertiary、`SettingsSupport` 会话创建/最近活跃为 SM 12。
+- **修复**：Android `ReportsScreen` 5→1（条数/描述/时间/结果 → `caption` 11/400；动作标签保留 11/500+Medium）；`MySharesScreen` 3→1（副标/创建时间 → `caption`；链接已失效保留 11/500）；`SessionManagementScreen` 3→0（提示/设备 meta/最近活跃 → `caption`）；鸿蒙 `MyReportsPage` 时间 → XS 11（Figma 字号）/textSecondary（色对齐 Web/Android，Figma 探针未测色）、`SettingsSupport` 会话创建/最近活跃 → XS 11。Web 零改动；鸿蒙 `MySharesPage` 富卡差异登记不改。
+- **Figma 同步与门禁**：画布**不改稿**；跨端 C101 断言（**红 17 → 绿 0** 实测）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` **73/31 → 64/30**（表 30 行合计 64）。
+- **登记**：① 会话管理无 Figma 画板，提示为 Android helper、设备 meta 对齐 Web text-xs；② 鸿蒙 `MySharesPage` 富卡（副标 14/meta 12）与 Figma 列表 11/400 差登记；③ 鸿蒙会话设备标题 MD 14/Medium vs Web text-sm 12 未改；④ Android 分享状态纯文字无 Badge 胶囊形态差。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-reports-mobile.png` / `figma-shares-mobile.png`（390×891）+ `probe_c101_screens_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

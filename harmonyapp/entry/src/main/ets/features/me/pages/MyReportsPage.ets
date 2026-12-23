@@ -476,10 +476,11 @@ export struct MyReportsPage {
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
 
+      // C101：时间 11/400（对齐 Figma 我的举报 11/400 / Web text-xs；原 XS2 10/textTertiary）
       Text(formatDetailTime(item.created_at))
-        .fontSize(DesignConstants.FONT.SIZE.XS2)
-        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))
-        .fontColor(this.getCurrentThemePalette().textTertiary)
+        .fontSize(DesignConstants.FONT.SIZE.XS)
+        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+        .fontColor(this.getCurrentThemePalette().textSecondary)
     }
     .alignItems(HorizontalAlign.Start)
     .width('100%')
