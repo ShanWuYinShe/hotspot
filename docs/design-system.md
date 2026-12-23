@@ -1332,6 +1332,17 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① 鸿蒙 `ProfileHeaderAtoms.ets:106` 统计标签 `XS2`(10) vs Figma 个人中心/他人主页统计标签 11/500 → 下一批；鸿蒙 `ExternalProfileView.ets:282-285` @句柄 `XS2`(10) 为 320vp 窄屏兜底（文件注释：31 位 user_id 不截断），按既有取舍登记不改；② 鸿蒙 `ExternalProfileView` 空态说明 `SM`(12) 已与 Web/Android `bodyMedium` 对齐；③ 无直接稿内样本项：`MomentDetailScreen` 编辑对话框标签计数按编辑资料 `(3/5)` 11/400 口径；`UserProfileScreen` 备注/屏蔽提示按 Web `text-xs` 11/400、空态说明按 Web/Harmony EmptyState 口径（Figma 未给空态/备注弹窗）；④ Android `EditProfile` 标签交互态选中 600/未选 400 三端一致，Figma 全部 11/500 记录在案；⑤ 空态说明行高差（Android `bodyMedium` lh 17 vs Web `leading-relaxed` ~19.5 / 鸿蒙默认行高）未端上验，不改布局；⑥ `labelSmall` backlog **146/39 → 129/39**（MomentDetail 4→1 / Me 6→2 / UserProfile 10→5 / EditProfile 6→1；39 文件仍在）。
 - **验证**：跨端 C95 **红 23 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。无端上/浏览器实拍（无设备；Web 无改动），证据为 Figma 三断点探针 JSON（`probe_c95_profile_detail_out.json` / `probe_c95_td_out.json`）+ 门禁红绿 + 构建输出。
 
+### 20.37 Android labelSmall 逐域收敛 批 5：设置页（C96）
+
+- **Figma 实测（三端）**：设置移动 `1299:3818` / 平板 `1302:9713` / 桌面 `1303:18493`：账号说明、外观与显示说明、地图与位置说明、系统与关于说明等辅助文案 11/400；分区标题 14/500、行标题 12/500；账号信息 @句柄/邮箱 11/400；主题/外观模式选项标签移动 11/500、平板/桌面 12/500（加权口径）。
+- **修复（Android `SettingsScreen.kt` 20→0，1 文件；Web/鸿蒙零改动已对齐）**：
+  - 18 处说明/辅助/状态/错误文案 → `HotSpotTextStyles.caption`（11/400）：账号句柄/邮箱、隐私开关说明 ×5、加载/保存状态、主题说明、外观模式说明、位置锚点说明、改密/注销/升级对话框提示与错误、设置行/区块 description 与 subtitle。
+  - 2 处选项标签（`ThemeOptionCard` / `DarkModeOptionCard`）`labelSmall` + 显式 `FontWeight.Medium` → `HotSpotTextStyles.caption.copy(fontWeight = FontWeight.SemiBold)`（11/600）：对齐 Web `AppearanceSection` `text-xs sm:text-sm font-semibold` 与鸿蒙 `SettingsSupport.ets:264-266` `XS+SEMIBOLD`（Figma 移动 11/500 加权映射为代码 600）。
+  - **Web 核对已对齐**：`SettingsControlRow` / `SettingsSection` 说明 `text-xs` 11/400、`AppearanceSection` 选项标签 11/12 · 600；**鸿蒙核对已对齐**：`SettingsSupport.ets:334` 行副文 `XS` 11/400、`:264-266` 选项标签 `XS+SEMIBOLD`。
+- **Figma 同步与门禁**：画布**不改稿**（三端探针即 canonical）；跨端 C96 断言（**改造前实测红 7 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① 平板/桌面选项标签 Figma 12/500，而 Android/鸿蒙固定 11/600（Web 已响应 12/600）→ 断点尺寸差登记、不改布局；② 加载/保存/错误提示属动态状态，Figma 静态画板未给样本，按 Web `text-xs` 11/400 与鸿蒙 `XS` 11/400 口径对齐；③ `labelSmall` backlog **129/39 → 109/38**（`SettingsScreen.kt` 20→0 从清单移除；表格 38 行合计 109）。
+- **验证**：跨端 C96 **红 7 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**：`figma-settings-mobile.png`（390×891 真实 PNG，`figma-mcp shot` 成功）+ 三端探针 `probe_c96_settings_all_out.json`；无 Android/鸿蒙端上实拍（无设备：`adb devices` 空、`hdc list targets` `[Empty]`，记录 `device-check.txt`）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

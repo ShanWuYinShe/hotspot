@@ -1596,6 +1596,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：① 鸿蒙 `ProfileHeaderAtoms.ets:106` 统计标签 `XS2`(10) vs Figma 11/500 → 下一批；`ExternalProfileView.ets:282-285` @句柄 `XS2` 为 320vp 窄屏兜底（文件注释）；② 无稿内直接样本：编辑对话框标签计数按 `(3/5)` 11/400、备注/屏蔽提示按 Web `text-xs` 11/400、空态说明按 Web `EmptyState`/鸿蒙 `SM` 字号/字重 12/400（行高差未端上验）；③ Figma 编辑资料标签全部 11/500，三端交互态选中 600 加权/未选 400 为既有约定。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：`probe_c95_profile_detail_out.json` / `probe_c95_td_out.json` + 红绿日志 + 构建输出；无端上/浏览器实拍（无设备、Web 未改）。
 
+### 4.90 设置页次要文字收敛（Android labelSmall 批 5，C96）· 2026-12-24 04:55
+
+- **问题**：Figma 设置三断点实测（移动 `1299:3818` / 平板 `1302:9713` / 桌面 `1303:18493`）：辅助说明/账号句柄/邮箱 11/400；主题与外观模式选项标签移动 11/500、平板/桌面 12/500；Android `SettingsScreen.kt` 20 处 `labelSmall`（说明/状态/错误 18 处 11/500 + 选项标签 2 处 11/500）偏离说明档 11/400，选项标签字重亦低于 Web/Harmony 加权 600。
+- **修复**：Android `SettingsScreen.kt` 20→0：18 处说明/辅助/状态/错误 → `HotSpotTextStyles.caption`（11/400）；`ThemeOptionCard`/`DarkModeOptionCard` 选项标签 `labelSmall + FontWeight.Medium` → `caption.copy(fontWeight = FontWeight.SemiBold)`（11/600），移除显式 Medium。Web（`SettingsControlRow`/`SettingsSection` `text-xs`、`AppearanceSection` `text-xs sm:text-sm font-semibold`）与鸿蒙（`SettingsSupport.ets` 说明 `XS`、选项 `XS+SEMIBOLD`）核对已对齐，零改动。
+- **Figma 同步与门禁**：画布**不改稿**（三端探针即 canonical）；跨端 C96 断言（**红 7 → 绿 0** 实测）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` **129/39 → 109/38**（38 行合计 109）。
+- **登记**：① 平板/桌面选项标签 Figma 12/500 vs Android/鸿蒙固定 11/600（Web 已 12/600）→ 断点尺寸差；② 加载/保存/错误提示为动态状态无稿内样本，按 Web `text-xs` / 鸿蒙 `XS` 11/400 对齐。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-settings-mobile.png`（390×891）+ 三端探针 `probe_c96_settings_all_out.json` + 红绿日志 + 构建输出；无端上实拍（`adb devices` 空、`hdc list targets` `[Empty]`，`device-check.txt`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

@@ -4010,3 +4010,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **Figma 同步与门禁**：画布**不改稿**（三断点实测即 canonical）；跨端 C95 断言（**红 23 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **146/39 → 129/39**。
 - **登记**：① 鸿蒙 `ProfileHeaderAtoms.ets:106` 统计标签 `XS2` 10 vs Figma 11/500；`ExternalProfileView.ets:282-285` @句柄 `XS2` 320vp 兜底；② 无稿内直接样本：编辑对话框标签计数按 `(3/5)`、备注/屏蔽提示按 Web `text-xs`、空态说明按 Web `EmptyState`/鸿蒙 `SM` 字号/字重 12/400（行高差未端上验）；③ Figma 编辑资料标签全部 11/500，三端交互态选中 600/未选 400 为既有约定。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 三断点探针 JSON + 红绿日志 + 构建输出；无端上实拍（无设备、Web 未改）。
+
+## 设置页次要文字收敛（Android labelSmall 批 5，C96）
+
+- **Figma 实测**：设置移动 `1299:3818` / 平板 `1302:9713` / 桌面 `1303:18493`：辅助说明/账号句柄/邮箱 11/400；主题/外观选项标签移动 11/500、平板/桌面 12/500；分区标题 14/500、行标题 12/500。
+- **修复**：Android `SettingsScreen.kt` 20→0：18 处说明/辅助/状态/错误 → `caption` 11/400；`ThemeOptionCard`/`DarkModeOptionCard` 选项标签 `labelSmall + Medium` → `caption.copy(SemiBold)` 11/600（对齐 Web `AppearanceSection` / 鸿蒙 `SettingsSupport`）；Web/鸿蒙零改动已对齐。
+- **Figma 同步与门禁**：画布不改稿（三端探针即 canonical）；跨端 C96 断言（**红 7 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **129/39 → 109/38**（表 38 行合计 109）。
+- **登记**：① 平板/桌面选项标签 Figma 12/500 vs Android/鸿蒙固定 11/600（Web 12/600）→ 断点尺寸差；② 加载/保存/错误提示为动态状态无稿内样本，按 Web `text-xs` / 鸿蒙 `XS` 11/400 对齐。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-settings-mobile.png` + 三端探针 `probe_c96_settings_all_out.json` + 红绿日志 + 构建输出；无端上实拍（无设备，记录 `device-check.txt`）。

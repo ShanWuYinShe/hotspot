@@ -75,6 +75,7 @@ import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.DarkModePref
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.ui.theme.ThemeId
@@ -284,7 +285,7 @@ fun SettingsScreen(
                         if (handle != null) {
                             Text(
                                 text = handle,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = HotSpotTextStyles.caption,
                                 color = colors.textSecondary,
                             )
                         }
@@ -317,7 +318,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
                     text = if (nearbyMomentNotify) "附近出现新瞬间时会通知你" else "不会收到附近新瞬间通知",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
                 Spacer(Modifier.height(Spacing.sm))
@@ -341,7 +342,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
                     text = if (privacyLevel == "private") "仅关注者可查看你的主页与瞬间" else "所有用户可查看你的公开主页与瞬间",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
                 Spacer(Modifier.height(Spacing.sm))
@@ -355,7 +356,7 @@ fun SettingsScreen(
                     Spacer(Modifier.height(Spacing.xs))
                     Text(
                         text = if (!privacyLoaded) "加载隐私设置…" else "保存中…",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                 }
@@ -369,7 +370,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
                     text = if (locationVisible) "附近用户可在发现与地图中看到你" else "你的位置不会出现在附近与地图中",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
                 Spacer(Modifier.height(Spacing.sm))
@@ -393,7 +394,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
                     text = if (searchable) "其他用户可通过昵称搜索到你" else "你不会出现在搜索结果中",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
                 Spacer(Modifier.height(Spacing.sm))
@@ -413,7 +414,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
                     text = if (allowFollow) "他人可以关注你并接收你的公开动态" else "他人无法关注你",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
                 Spacer(Modifier.height(Spacing.sm))
@@ -433,7 +434,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
                     text = if (allowPrivateChat) "其他用户可给你发送私信" else "他人无法给你发送私信",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
                 Spacer(Modifier.height(Spacing.sm))
@@ -558,7 +559,7 @@ fun SettingsScreen(
                         )
                         Text(
                             text = "选择全局视觉色彩风格 · 冷色玻璃",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = HotSpotTextStyles.caption,
                             color = colors.textSecondary,
                         )
                     }
@@ -592,7 +593,7 @@ fun SettingsScreen(
                         )
                         Text(
                             text = darkModeHint(uiTheme.darkMode),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = HotSpotTextStyles.caption,
                             color = colors.textSecondary,
                         )
                     }
@@ -633,7 +634,7 @@ fun SettingsScreen(
                         Text(
                             text = anchor?.let { "已自定义 · " + formatAnchorCoordinates(it) }
                                 ?: "跟随默认位置（未自定义）",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = HotSpotTextStyles.caption,
                             color = colors.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -755,7 +756,7 @@ fun SettingsScreen(
                 Column {
                     Text(
                         text = "修改成功后，当前设备保持登录，其他设备会自动退出。",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                     Spacer(Modifier.height(Spacing.md))
@@ -787,7 +788,7 @@ fun SettingsScreen(
                         Spacer(Modifier.height(Spacing.sm))
                         Text(
                             text = passwordError.orEmpty(),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = HotSpotTextStyles.caption,
                             color = colors.danger,
                         )
                     }
@@ -836,7 +837,7 @@ fun SettingsScreen(
                 Column {
                     Text(
                         text = "删除后不可恢复：登录凭证、私聊记录、收藏与关注关系会被清除；你发布的公开内容会匿名化保留。",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                     Spacer(Modifier.height(Spacing.md))
@@ -851,7 +852,7 @@ fun SettingsScreen(
                         Spacer(Modifier.height(Spacing.sm))
                         Text(
                             text = deleteError.orEmpty(),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = HotSpotTextStyles.caption,
                             color = colors.danger,
                         )
                     }
@@ -936,7 +937,7 @@ fun SettingsScreen(
                         Spacer(Modifier.height(Spacing.sm))
                         Text(
                             text = message,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = HotSpotTextStyles.caption,
                             color = colors.danger,
                         )
                     }
@@ -1105,7 +1106,7 @@ private fun VisibilityToggle(
     Spacer(Modifier.height(Spacing.xs))
     Text(
         text = description,
-        style = MaterialTheme.typography.labelSmall,
+        style = HotSpotTextStyles.caption,
         color = colors.textSecondary,
     )
     Spacer(Modifier.height(Spacing.sm))
@@ -1130,7 +1131,7 @@ private fun SettingsSectionTitle(title: String, subtitle: String) {
         Spacer(Modifier.height(2.dp))
         Text(
             text = subtitle,
-            style = MaterialTheme.typography.labelSmall,
+            style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
         )
     }
@@ -1180,8 +1181,8 @@ private fun ThemeOptionCard(
         Spacer(Modifier.weight(1f))
         Text(
             text = themeId.label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
+            // C96：11/600（Figma 选项标签 11/500 加权；Web text-xs sm:text-sm font-semibold / 鸿蒙 XS+SEMIBOLD）
+            style = HotSpotTextStyles.caption.copy(fontWeight = FontWeight.SemiBold),
             color = if (selected) colors.textPrimary else colors.textSecondary,
         )
     }
@@ -1240,8 +1241,8 @@ private fun DarkModeOptionCard(
         }
         Text(
             text = mode.label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
+            // C96：11/600（Figma 选项标签 11/500 加权；Web text-xs sm:text-sm font-semibold / 鸿蒙 XS+SEMIBOLD）
+            style = HotSpotTextStyles.caption.copy(fontWeight = FontWeight.SemiBold),
             color = if (selected) colors.textPrimary else colors.textSecondary,
             modifier = Modifier.align(Alignment.BottomStart),
         )
