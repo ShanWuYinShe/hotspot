@@ -30,6 +30,9 @@ export struct SystemAvatar {
   @Prop onlineDotInset: number = 0;
   @Prop showBorder: boolean = false;
   @Prop shape: 'circle' | 'squircle' | 'square' = 'circle';
+  /** 右下角群聊徽标（C89：对齐 Figma 群聊行头像 1299:2699 的 16×16 徽标 / Web GroupChatBadge /
+   *  Android ic_badge_group）。默认 false，不改其它调用方 */
+  @Prop showGroupBadge: boolean = false;
   @Prop userType: string = '';
   @Prop inset: boolean = false;
   /** 装饰性头像（相邻已有姓名文本）：从无障碍树移除，避免「头像：X」与姓名重复播报 */
@@ -136,6 +139,31 @@ export struct SystemAvatar {
           .borderRadius(DesignConstants.RADIUS.SM)
           .padding({ left: DesignConstants.SPACING.HALF, right: DesignConstants.SPACING.HALF })
           .margin({ bottom: -2, right: -2 })
+      }
+
+      if (this.showGroupBadge) {
+        // C89 群聊徽标（对齐 Figma 群聊行 1299:2699：16×16 r9999 = accent 实底 + 2px surface 白环；
+        // 与 Web GroupChatBadge / Android ic_badge_group 同语汇）。
+        // 相对头像右下外扩 2：Figma 徽标 16 在 44 头像上相对 +30,+30 → 越出右下角 2（同 Web -bottom-0.5 -right-0.5）。
+        Stack({ alignContent: Alignment.Center }) {
+          Stack({ alignContent: Alignment.Center }) {
+            LucideIcon({
+              icon: AppIcon.GROUP,
+              iconSize: DesignConstants.COMPONENT.GROUP_BADGE_ICON_SIZE,
+              paletteRole: 'accentText'
+            })
+          }
+          .width(DesignConstants.COMPONENT.GROUP_BADGE_SIZE - DesignConstants.BORDER_WIDTH.STRONG * 2)
+          .height(DesignConstants.COMPONENT.GROUP_BADGE_SIZE - DesignConstants.BORDER_WIDTH.STRONG * 2)
+          .borderRadius(DesignConstants.RADIUS.FULL)
+          .backgroundColor(this.getPalette().accentBackground)
+        }
+        .width(DesignConstants.COMPONENT.GROUP_BADGE_SIZE)
+        .height(DesignConstants.COMPONENT.GROUP_BADGE_SIZE)
+        .borderRadius(DesignConstants.RADIUS.FULL)
+        .backgroundColor(this.getPalette().surfaceBackground)
+        .offset({ x: 2, y: 2 })
+        .accessibilityLevel('no')
       }
     }
     .width(this.avatarSize)
