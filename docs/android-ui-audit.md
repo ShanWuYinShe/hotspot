@@ -144,9 +144,12 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 - **C92 已收敛（批 2：附近模块，8 处 + 距离色）**：
   - `components/NearbyCards.kt` 16→**8**：`NearbyLocationChip` 文本 / `NearbyStatsCard` 副标 → `caption`（11/400；Figma 附近各页副标 11/400）；`NearbyGroupCard` / `NearbyGroupListCard` 成员 → `caption`、距离 → `caption` + **accent**（图标同步 accent；Figma 群组卡距离 11/400 accent / Web `GroupCard` `text-accent-default`）；`NearbyGroupListCard` 分类胶囊 + `NearbyMomentCard` 日期角标 → `micro.copy(fontWeight = Medium)`（10/500，Figma 10/500）。
   - 保留 8 处 `labelSmall`（Figma 11/500：`NearbyStatItem` 统计标签 / `NearbySectionHead` 计数与「查看全部」/ `NearbyFilterChips`（显式字重）/ `NearbyFollowButton` / `NearbyMomentCard` 作者与赞评计数）；`NearbyPeopleScreen`「排序」、`NearbyGroupsScreen`「人在线」保留（Figma 11/500）。
-- **未修 backlog**：全仓 **150 处 / 39 个文件**仍用 `typography.labelSmall`（下表；C92 `NearbyCards` 16→8）——按域**逐批**收敛，
+- **C93 已收敛（批 3：瞬间模块 `MomentCard.kt` 首页 compact 卡片，4 处 labelSmall 替换）**：
+  - `components/MomentCard.kt` 7→**3**：compact 作者 `fontWeight` 条件 `Medium`（11/500；原 SemiBold 600）；compact 位置 → `micro`（10/400）；compact 正文 `labelSmall.copy(SemiBold)` 11/600 → `titleMedium` 14/500（条件 Medium，非 compact 保持 SemiBold）；compact 标签 → `micro.copy(Medium)`（10/500）；compact 底部时间 → `micro`（10/400）。对齐 Figma 首页信息流 `1298:114`；三端联动：Web `HomeFeedItem` 作者/正文 `font-semibold`→`font-medium` + 图数角标去 `sm:text-xs`、鸿蒙 `MomentFeedCard` overlay 作者 SEMIBOLD→MEDIUM + `1/n` 补 MEDIUM + `MediaActionButton` 计数 12→11 保持 Medium。
+  - 保留 3 处 `labelSmall`：compact 作者 style、非 compact 顶部时间（搜索热门动态 Figma 无对应卡，未核）、`ActionCount`（11/500）。
+- **未修 backlog**：全仓 **146 处 / 39 个文件**仍用 `typography.labelSmall`（下表；C93 `MomentCard` 7→3）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行（消息/通知/关系/附近 `NearbyCards` 已办，下一批 ② 详情页 meta 行 → ③ 管理后台表格 → ④ 设置页说明）。
+- **建议处理顺序**：① 高频列表行已完成（消息/通知/关系/附近 `NearbyCards`/瞬间首页卡）；下一批 ② 详情页 meta 行 → ③ 管理后台表格 → ④ 设置页说明。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
@@ -155,7 +158,7 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `screens/AdminAuditScreen.kt` | 11 |
 | `screens/AdminStatsScreen.kt` | 11 |
 | `screens/UserProfileScreen.kt` | 10 |
-| `components/MomentCard.kt` | 7 |
+| `components/MomentCard.kt` | 3 |
 | `screens/AdminRbacScreen.kt` | 7 |
 | `screens/EditProfileScreen.kt` | 6 |
 | `screens/MeScreen.kt` | 6 |

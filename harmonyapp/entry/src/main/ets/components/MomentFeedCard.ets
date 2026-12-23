@@ -205,8 +205,10 @@ export struct MomentFeedCard {
           .layoutWeight(1)
 
         if (this.moment.images && this.moment.images.length > 1) {
+          // C93：图数角标 10/500（Figma 首页信息流 1/2 10/500）
           Text('1/' + this.moment.images.length)
             .fontSize(DesignConstants.FONT.SIZE.XS2)
+            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
             .fontColor(this.getPalette().textPrimary)
             .backgroundColor(this.getPalette().surfaceSubtle)
             .borderRadius(DesignConstants.RADIUS.FULL)
@@ -424,9 +426,10 @@ export struct MomentFeedCard {
                 avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.XXS,
                 shape: 'circle'
               })
+              // C93：作者 11/500（Figma 首页信息流移动端 11/500；原 SEMIBOLD 600 偏重）
               Text(this.moment.user?.nickname ?? '匿名用户')
                 .fontSize(DesignConstants.FONT.SIZE.XS)
-                .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+                .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
                 .fontColor(this.overlayTextColor())
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -439,8 +442,10 @@ export struct MomentFeedCard {
             .onClick(() => this.openUserProfile(this.moment.user))
 
             if (this.moment.images && this.moment.images.length > 1) {
+              // C93：图数角标 10/500（Figma 首页信息流 1/2 10/500）
               Text('1/' + this.moment.images.length)
                 .fontSize(DesignConstants.FONT.SIZE.XS2)
+                .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
                 .fontColor(DesignConstants.COLOR.WHITE)
                 .backgroundColor(DesignConstants.COLOR.IMAGE_OVERLAY_END)
                 .borderRadius(DesignConstants.RADIUS.FULL)

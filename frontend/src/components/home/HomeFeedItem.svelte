@@ -246,7 +246,7 @@
 				<button
 					type="button"
 					data-overlay-text="feed-author"
-					class="pointer-events-auto hit-slop-44 min-h-[1.125rem] truncate text-left text-xs font-semibold sm:text-sm {useFallback
+					class="pointer-events-auto hit-slop-44 min-h-[1.125rem] truncate text-left text-xs font-medium sm:text-sm {useFallback
 						? 'text-text-primary'
 						: 'text-content-inverse'} hover:underline"
 					onclick={handleUserClick}
@@ -282,7 +282,7 @@
 
 			{#if imageCount > 1}
 				<div class="pointer-events-none flex shrink-0 items-center">
-					<span class="pointer-events-none media-badge gap-0.5 sm:gap-1 text-xxs sm:text-xs whitespace-nowrap">
+					<span class="pointer-events-none media-badge gap-0.5 sm:gap-1 text-xxs whitespace-nowrap">
 						<Images class="size-3" strokeWidth={1.75} aria-hidden="true" />
 						1/{imageCount}
 					</span>
@@ -305,7 +305,7 @@
 			{@const onCover = onImage && !horizontal}
 			<div class="pointer-events-none flex flex-col gap-1 p-4 sm:gap-1.5" data-card-info>
 				{#if moment.description && !useFallback}
-					<p data-overlay-text="feed-title" class="pointer-events-none line-clamp-2 text-md font-semibold leading-tight sm:text-lg {onCover
+					<p data-overlay-text="feed-title" class="pointer-events-none line-clamp-2 text-md font-medium leading-tight sm:text-lg {onCover
 						? 'text-content-inverse'
 						: 'text-text-primary'}">
 						{moment.description}
