@@ -1358,6 +1358,34 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Android AdminGroupDetailScreen labelSmall 归零（3→0）', androidAdminGrpC97, 'typography.labelSmall', 0);
 	expectOccurrences('Android AdminGroupDetailScreen caption 3 处（群组 ID/群主 ID/成员角色·加入时间）', androidAdminGrpC97, 'style = HotSpotTextStyles.caption,', 3);
 	expectOccurrences('Android AdminHomeScreen labelSmall 保留 1（Android-only 提示无稿内样本）', androidAdminHomeC97, 'typography.labelSmall', 1);
+	// C98：Android labelSmall 批 7 —— 管理后台状态徽标/标签 meta（AdminTags 2→0 / AdminUsers 1→0 / AdminUserDetail 1→0）+ 鸿蒙个人资料统计标签 11/500
+	const androidAdminTagsC98 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminTagsScreen.kt'), 'utf8');
+	const androidAdminUsersC98 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminUsersScreen.kt'), 'utf8');
+	const androidAdminUserDetailC98 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminUserDetailScreen.kt'), 'utf8');
+	for (const [name, txt] of [['AdminTagsScreen', androidAdminTagsC98], ['AdminUsersScreen', androidAdminUsersC98], ['AdminUserDetailScreen', androidAdminUserDetailC98]]) {
+		mustInclude(`Android ${name} 导入 HotSpotTextStyles（C98）`, txt, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	}
+	expectOccurrences('Android AdminTagsScreen labelSmall 归零（2→0）', androidAdminTagsC98, 'typography.labelSmall', 0);
+	expectOccurrences('Android AdminTagsScreen caption 1 处（使用/创建 meta 11/400）', androidAdminTagsC98, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android AdminTagsScreen 已屏蔽状态 10/500（micro+Semi/M）', androidAdminTagsC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	const adminTagRowC98 = extractFnBlock(androidAdminTagsC98, 'private fun TagRow(');
+	expectOccurrences('Android AdminTags TagRow caption 1', adminTagRowC98, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android AdminTags TagRow micro.copy(Medium) 1', adminTagRowC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android AdminUsersScreen labelSmall 归零（1→0）', androidAdminUsersC98, 'typography.labelSmall', 0);
+	expectOccurrences('Android AdminUsersScreen 正常/已封禁 10/500', androidAdminUsersC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android AdminUserDetailScreen labelSmall 归零（1→0）', androidAdminUserDetailC98, 'typography.labelSmall', 0);
+	expectOccurrences('Android AdminUserDetailScreen 正常/已封禁 10/500', androidAdminUserDetailC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	const harmonyProfileAtomsC98 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/components/ProfileHeaderAtoms.ets'), 'utf8');
+	mustInclude('鸿蒙 ProfileHeaderAtoms 导入 textLineHeight', harmonyProfileAtomsC98, "import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';");
+	mustInclude('鸿蒙 ProfileStatsRow 统计标签 11/500（XS + 行高 + MEDIUM）', harmonyProfileAtomsC98, 'Text(stat.label)\n              .fontSize(DesignConstants.FONT.SIZE.XS)\n              .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n              .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n              .fontColor(AppThemeManager.getPaletteById(this.resolvedThemeId).accentBackground)');
+	expectOccurrences('鸿蒙 ProfileHeaderAtoms 不再用 XS2', harmonyProfileAtomsC98, 'FONT.SIZE.XS2', 0);
+	const harmonyExternalC98 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/components/ExternalProfileView.ets'), 'utf8');
+	mustInclude('鸿蒙 ExternalProfileView 统计标签 11/500（XS + MEDIUM）', harmonyExternalC98, 'Text(label)\n        .fontSize(DesignConstants.FONT.SIZE.XS)\n        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n        .fontColor(this.getPalette().textSecondary)');
+	const webAdminTagsC98 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/admin/tags/+page.svelte'), 'utf8');
+	expectOccurrences('Web 管理后台标签 已屏蔽走 danger Badge（sm 10/500）', webAdminTagsC98, '<Badge tone="danger">已屏蔽</Badge>', 1);
+	const webAdminUsersC98 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/admin/users/+page.svelte'), 'utf8');
+	expectOccurrences('Web 管理后台用户 已封禁走 danger Badge（sm 10/500）', webAdminUsersC98, '<Badge tone="danger">已封禁</Badge>', 1);
+	expectOccurrences('Web 管理后台用户 正常走 online Badge（sm 10/500）', webAdminUsersC98, '<Badge tone="online">正常</Badge>', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

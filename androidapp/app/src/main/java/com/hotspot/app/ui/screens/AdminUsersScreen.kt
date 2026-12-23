@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.hotspot.app.AppContainer
 import com.hotspot.app.data.api.ApiResult
@@ -46,6 +47,7 @@ import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.ui.components.rememberBottomBandHeight
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.ui.theme.Dimens
@@ -336,7 +338,8 @@ private fun AdminUserRow(
                 Spacer(Modifier.width(Spacing.xs))
                 Text(
                     text = if (banned) "已封禁" else "正常",
-                    style = MaterialTheme.typography.labelSmall,
+                    // C98：10/500（对齐 Figma 用户表状态徽标 10/500 / Web Badge sm 10/500；无胶囊底色差异登记）
+                    style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
                     color = if (banned) colors.danger else colors.textSecondary,
                 )
             }

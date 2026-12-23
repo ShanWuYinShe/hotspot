@@ -1355,6 +1355,18 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① 公告移动卡片时间/发布人/阅读 meta 为 Android 追加，Figma 公告帧无这些列；桌面 Web 用 12/400 表格列且移动端隐藏 → 布局/口径差登记；② 举报汇总/确认提示为动态态，无稿内样本，按 Web `text-xs` / 平台 helper 11/400；③ 管理后台群组详情无 Figma 画板/Web 路由，Android-only 页按平台 secondary meta 11/400；④ `AdminHomeScreen` 概览说明保留 11/500 并登记；⑤ `labelSmall` backlog **109/38 → 99/35**（3 行移除；表 35 行合计 99）。
 - **验证**：跨端 C97 **红 11 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-announcements-mobile.png` / `figma-admin-reports-mobile.png`（另取 `figma-admin-groups-mobile.png` / `figma-admin-overview-mobile.png` 核口径）+ `probe_c97_admin_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 20.39 Android labelSmall 批 7 + 鸿蒙个人资料统计标签 11/500（C98）
+
+- **Figma 实测**：管理后台-用户移动 `1297:104854`：状态列药丸 `正常` **10/500**（`已封禁/正常` 筛选 tab 11/400，状态列头 11/500）；管理后台-标签 `1297:104755`：`#tag` 10/500、使用次数数值 12/400、`状态管理` 11/500（无已屏蔽行与创建时间列）；个人中心/他人主页统计标签 **11/500**（C95 三断点探针 `probe_c95_profile_detail_out.json` / `probe_c95_td_out.json`）。
+- **修复（Android 3 文件 4 处 labelSmall 归零 + 鸿蒙 2 文件）**：
+  - `AdminTagsScreen.kt` **2→0**：`已屏蔽` → `HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium)`（10/500，对齐 Figma 状态徽标 10/500 / Web `Badge` 默认 `sm` 10/500）；`使用 N 次 · 创建于 …` → `caption` 11/400（Android 卡片附加 meta；Web 表格为使用次数/创建时间两列 12/400 且创建时间列移动端隐藏 → 登记布局差）。
+  - `AdminUsersScreen.kt` **1→0**：`正常/已封禁` → `micro.copy(Medium)` 10/500（Figma 状态药丸 10/500、Web `<Badge tone="danger">已封禁</Badge>` / `<Badge tone="online">正常</Badge>` 默认 sm 10/500；Android 为纯文字无胶囊底色，登记形态差）。
+  - `AdminUserDetailScreen.kt` **1→0**：`正常/已封禁` → `micro.copy(Medium)` 10/500（Android-only 管理后台用户详情无 Figma 画板，沿用后台状态徽标 10/500 口径）。
+  - **鸿蒙 `ProfileHeaderAtoms.ets`**：宽屏 `ProfileStatsRow` 统计标签 `FONT.SIZE.XS2`(10) → `XS`(11) + `lineHeight(textLineHeight(XS))` + `WEIGHT.MEDIUM`（补 `textLineHeight` 导入；颜色 accent/大写字距/opacity 保留既有宽屏样式）；`ExternalProfileView.ets` `statItem` 标签补 `WEIGHT.MEDIUM`（已为 11/行高）→ 两处均对齐 Figma 统计标签 11/500。Web 已对齐（`Badge.svelte` sm 10/500、个人中心统计 11/500），零改动。
+- **Figma 同步与门禁**：画布**不改稿**（用户/标签帧与个人资料统计探针即 canonical）；跨端 C98 断言（**改造前实测红 16 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① `AdminTagsScreen` `已屏蔽`/创建时间 meta 为 Android 卡片适配（Figma 标签帧无已屏蔽行/创建时间列；Web 表格分列 12/400 + Badge sm 10/500）；② Android 用户状态为纯文字无徽章胶囊底色/边框，且颜色用 textSecondary（正常）/ danger（已封禁），而 Figma 状态列与 Web Badge 为 online/danger 语义 on-soft 文字 + 淡底胶囊 → 形态与配色差登记（本轮仅对齐字号/字重）；③ 管理后台用户详情无 Figma 画板，Android-only 沿用状态 10/500 口径；④ 鸿蒙宽屏统计保留 accent/UpperCase/FIELD 字距/EMPHASIZED 既有宽屏样式，仅对齐字号/字重；⑤ `labelSmall` backlog **99/35 → 95/32**（3 行移除；表 32 行合计 95）。
+- **验证**：跨端 C98 **红 16 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-tags-mobile.png` / `figma-admin-users-mobile.png`（另取 `figma-admin-audit-mobile.png` / `figma-admin-stats-mobile.png` 核口径）+ `probe_c98_admin_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

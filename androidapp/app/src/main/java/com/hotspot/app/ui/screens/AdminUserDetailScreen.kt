@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -40,6 +41,7 @@ import com.hotspot.app.ui.components.LoadingState
 import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotColors
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
@@ -115,7 +117,8 @@ fun AdminUserDetailScreen(userId: String, onBack: () -> Unit) {
                                             )
                                             Text(
                                                 text = if (data.status == "banned") "已封禁" else "正常",
-                                                style = MaterialTheme.typography.labelSmall,
+                                                // C98：10/500（Android-only 详情页，沿用后台状态徽标 10/500 口径）
+                                                style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
                                                 color = if (data.status == "banned") colors.danger else colors.textSecondary,
                                             )
                                             Text(

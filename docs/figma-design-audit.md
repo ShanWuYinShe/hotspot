@@ -1612,6 +1612,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：① 公告卡片时间/发布人/阅读 meta 为 Android 追加，Figma 无该列；桌面 Web `TD_SECONDARY` 为 12/400 表格列且移动隐藏 → 布局差；② 举报汇总/确认提示动态态无稿内样本，按 Web `text-xs`/平台 helper 11/400；③ 管理后台群组详情无 Figma 画板/Web 路由，按后台 secondary meta 11/400；④ `AdminHomeScreen` 概览说明保留 11/500。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-announcements-mobile.png` / `figma-admin-reports-mobile.png`（另 `figma-admin-groups-mobile.png` / `figma-admin-overview-mobile.png` 核口径，均 390×891）+ `probe_c97_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 4.92 管理后台标签/用户状态 + 鸿蒙个人资料统计标签 11/500（C98）· 2026-12-24 05:40
+
+- **问题与证据**：管理后台-用户移动 `1297:104854` 状态列药丸 `正常` 10/500（Web `<Badge tone="online">正常</Badge>` / `<Badge tone="danger">已封禁</Badge>` 默认 `sm` 10/500）；管理后台-标签 `1297:104755` `#tag` 10/500、使用次数 12/400、`状态管理` 11/500（无已屏蔽行/创建时间列）；个人中心/他人主页统计标签 Figma 11/500（C95 探针）。Android `AdminTagsScreen` 2 / `AdminUsersScreen` 1 / `AdminUserDetailScreen` 1 仍 `labelSmall` 11/500；鸿蒙 `ProfileHeaderAtoms.ets` 宽屏统计标签 XS2 10 无字重、`ExternalProfileView.ets` `statItem` 标签 11 无字重。
+- **修复**：Android `AdminTagsScreen` 2→0（已屏蔽 → `micro.copy(Medium)` 10/500；使用/创建 meta → `caption` 11/400）、`AdminUsersScreen` 1→0 与 `AdminUserDetailScreen` 1→0（正常/已封禁 → 10/500）；鸿蒙 `ProfileHeaderAtoms.ets` 统计标签 `XS2`→`XS` + 行高 + `MEDIUM`（补 `textLineHeight` 导入）、`ExternalProfileView.ets` `statItem` 标签补 `MEDIUM`（均 11/500）。Web 零改动已对齐。
+- **Figma 同步与门禁**：画布**不改稿**；跨端 C98 断言（**红 16 → 绿 0** 实测）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` **99/35 → 95/32**（表 32 行合计 95）。
+- **登记**：① Android 标签卡片已屏蔽/创建时间 meta 为平台适配（Figma 无各列）；② Android 用户状态纯文字无胶囊底色/边框，且颜色为 textSecondary/danger vs Figma/Web online/danger on-soft + 淡底胶囊 → 形态与配色差（本轮仅字号/字重）；③ 管理后台用户详情 Android-only，无 Figma 画板；④ 鸿蒙宽屏统计保留 accent/UpperCase/FIELD/EMPHASIZED 既有样式，仅对齐字号/字重。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-tags-mobile.png` / `figma-admin-users-mobile.png`（+ audit/stats 核口径，均 390×891）+ `probe_c98_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
