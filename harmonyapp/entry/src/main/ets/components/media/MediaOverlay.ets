@@ -163,13 +163,13 @@ export struct MediaActionButton {
     Row({ space: DesignConstants.SPACING.XS }) {
       LucideIcon({
         icon: this.icon,
-        // web：icon size-4.5=18、count text-sm=12；选中只换图标填充色，文字保持白/主题色
+        // C93：计数 11/500（Web ImageCardActions size=sm text-xs 11 / Figma 首页计数 11/500；原 12 偏大）
         iconSize: DesignConstants.COMPONENT.ICON_SIZE_MEDIA_ACTION,
         color: this.iconForeground()
       })
       if (this.label.length > 0) {
         Text(this.label)
-          .fontSize(DesignConstants.FONT.SIZE.SM)
+          .fontSize(DesignConstants.FONT.SIZE.XS)
           .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
           .fontColor(this.labelForeground())
           .opacity(this.onMedia ? DesignConstants.OPACITY.SUBTLE : 1)

@@ -49,6 +49,7 @@ import com.hotspot.app.R
 import com.hotspot.app.data.model.MomentItem
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.MediaUrls
@@ -197,7 +198,8 @@ fun MomentCard(
                 Text(
                     text = moment.user.nickname.ifBlank { "未知用户" },
                     style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    // C93：compact 作者 11/500（Figma 首页信息流 11/500；非 compact 保持 SemiBold）
+                    fontWeight = if (compact) FontWeight.Medium else FontWeight.SemiBold,
                     color = if (showImage) colors.contentInverse else colors.textPrimary,
                     maxLines = 1,
                 )
@@ -216,7 +218,8 @@ fun MomentCard(
                 if (compact) {
                     Text(
                         text = "· " + locationName,
-                        style = MaterialTheme.typography.labelSmall,
+                        // C93：10/400（Figma 首页信息流位置 10/400）
+                        style = HotSpotTextStyles.micro,
                         color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -242,8 +245,9 @@ fun MomentCard(
             if (showImage) {
                 Text(
                     text = moment.description.ifBlank { "内容已删除" },
-                    style = if (compact) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold) else MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    // C93：正文 14/500（Figma 首页信息流卡片正文 14/500；原 compact 11/600 偏小偏重）
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = if (compact) FontWeight.Medium else FontWeight.SemiBold,
                     color = colors.contentInverse,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -255,7 +259,8 @@ fun MomentCard(
                 if (tag.isNotEmpty()) {
                     Text(
                         text = "#" + tag,
-                        style = MaterialTheme.typography.labelSmall,
+                        // C93：10/500（Figma 首页信息流标签 10/500）
+                        style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
                         color = if (showImage) colors.contentInverse else colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -281,7 +286,8 @@ fun MomentCard(
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = TimeFormat.feedRelative(moment.createdAt),
-                        style = MaterialTheme.typography.labelSmall,
+                        // C93：10/400（Figma 首页信息流时间 10/400）
+                        style = HotSpotTextStyles.micro,
                         color = if (showImage) colors.contentInverseMuted else colors.textSecondary,
                         maxLines = 1,
                     )

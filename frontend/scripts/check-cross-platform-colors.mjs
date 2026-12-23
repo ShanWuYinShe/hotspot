@@ -1244,6 +1244,31 @@ function checkCrossPlatformControlSurfaces() {
 	const nearbyGroupsC92 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NearbyGroupsScreen.kt'), 'utf8');
 	expectOccurrences('Android NearbyPeopleScreen 排序 labelSmall 保留 1（Figma 11/500）', nearbyPeopleC92, 'typography.labelSmall', 1);
 	expectOccurrences('Android NearbyGroupsScreen 人在线 labelSmall 保留 1（Figma 11/500）', nearbyGroupsC92, 'typography.labelSmall', 1);
+	// C93：首页信息流卡片三端对齐 Figma 首页信息流（移动 1298:114 / 平板 1301:5646 / 桌面 1303:12567）
+	const webHomeFeedC93 = readFileSync(join(repoRoot, 'frontend/src/components/home/HomeFeedItem.svelte'), 'utf8');
+	expectOccurrences('Web HomeFeedItem 作者 11/12 · 500', webHomeFeedC93, 'min-h-[1.125rem] truncate text-left text-xs font-medium sm:text-sm', 1);
+	expectOccurrences('Web HomeFeedItem 正文 14/18 · 500', webHomeFeedC93, 'line-clamp-2 text-md font-medium leading-tight sm:text-lg', 1);
+	expectOccurrences('Web HomeFeedItem 图数角标恒 10/500（去 sm:text-xs）', webHomeFeedC93, 'media-badge gap-0.5 sm:gap-1 text-xxs whitespace-nowrap', 1);
+	const harmonyMomentFeedC93 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/MomentFeedCard.ets'), 'utf8');
+	const harmonyOverlayC93 = extractFnBlock(harmonyMomentFeedC93, 'private buildOverlayCard()');
+	expectOccurrences('鸿蒙 MomentFeedCard overlay 作者 11/500（XS + MEDIUM）', harmonyOverlayC93, '.fontSize(DesignConstants.FONT.SIZE.XS)\n                .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)', 1);
+	expectOccurrences('鸿蒙 MomentFeedCard overlay 作者不再 SEMIBOLD', harmonyOverlayC93, 'DesignConstants.FONT.WEIGHT.SEMIBOLD', 0);
+	expectOccurrences('鸿蒙 MomentFeedCard 图数角标 stacked 10/500', harmonyMomentFeedC93, '.fontSize(DesignConstants.FONT.SIZE.XS2)\n            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n            .fontColor(this.getPalette().textPrimary)', 1);
+	expectOccurrences('鸿蒙 MomentFeedCard 图数角标 overlay 10/500', harmonyMomentFeedC93, '.fontSize(DesignConstants.FONT.SIZE.XS2)\n                .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n                .fontColor(DesignConstants.COLOR.WHITE)', 1);
+	const harmonyMediaOverlayC93 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/media/MediaOverlay.ets'), 'utf8');
+	expectOccurrences('鸿蒙 MediaActionButton 计数 11/500（XS + MEDIUM）', harmonyMediaOverlayC93, 'Text(this.label)\n          .fontSize(DesignConstants.FONT.SIZE.XS)\n          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)', 1);
+	const androidMomentCardC93 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/MomentCard.kt'), 'utf8');
+	mustInclude('Android MomentCard 导入 HotSpotTextStyles', androidMomentCardC93, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	expectOccurrences('Android MomentCard labelSmall 保留 3', androidMomentCardC93, 'typography.labelSmall', 3);
+	expectOccurrences('Android MomentCard micro 2 处（位置 + 底部时间 10/400）', androidMomentCardC93, 'style = HotSpotTextStyles.micro,', 2);
+	expectOccurrences('Android MomentCard 标签 micro+Medium 10/500（1 处）', androidMomentCardC93, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android MomentCard compact 中等字重条件覆盖 2 处（作者/正文）', androidMomentCardC93, 'fontWeight = if (compact) FontWeight.Medium else FontWeight.SemiBold,', 2);
+	mustExclude('Android MomentCard 紧凑正文不得回退 labelSmall+SemiBold', androidMomentCardC93, 'labelSmall.copy(fontWeight = FontWeight.SemiBold)');
+	const momentCardBlockC93 = extractFnBlock(androidMomentCardC93, 'fun MomentCard(');
+	expectOccurrences('Android MomentCard 块内 labelSmall 2 处（作者 style + 非 compact 时间）', momentCardBlockC93, 'typography.labelSmall', 2);
+	expectOccurrences('Android MomentCard 块内 micro 2 处', momentCardBlockC93, 'style = HotSpotTextStyles.micro,', 2);
+	const actionCountBlockC93 = extractFnBlock(androidMomentCardC93, 'private fun ActionCount(');
+	expectOccurrences('Android ActionCount labelSmall 1 处（11/500）', actionCountBlockC93, 'typography.labelSmall', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

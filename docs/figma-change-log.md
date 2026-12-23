@@ -3983,5 +3983,14 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **Figma 实测（移动 02）**：附近枢纽 `1299:3348` 副标 11/400、统计标签 11/500；附近群组 `1299:2850` 筛选选中 11/500/未选中 11/400、分类胶囊 10/500、成员 11/400 次色、距离 11/400 accent；附近瞬间 `1299:3028` 日期角标 10/500、作者/赞评 11/500；附近的人 `1299:3170` 副标 11/400。
 - **修复（Android only）**：`NearbyCards.kt` `NearbyLocationChip`/`NearbyStatsCard` 副标 → `caption`；`NearbyGroupCard`/`NearbyGroupListCard` 成员 → `caption`、距离 → `caption` + accent（图标同步）；`NearbyGroupListCard` 分类胶囊 + `NearbyMomentCard` 日期角标 → `micro.copy(fontWeight = Medium)`（10/500）；保留 8 处 `labelSmall`（Figma 11/500）及 `NearbyPeopleScreen`/`NearbyGroupsScreen` 各 1。Web/鸿蒙/Figma 零改动。
 - **门禁**：跨端 C92 断言（**红 19 → 绿 0** 实测）；画布门禁仍 43 条、前端规则仍 44 条。
-- **登记**：① 精选胶囊选中字重：Figma 11/500 vs Web `TabBar` pills 600、鸿蒙 `TabsPillGroup` 新口径 600 / legacy 500、Android `NearbyFilterChips`/`RelationshipsScreen` tab 600 → 另立 backlog；② backlog 158/39 → **150 处 / 39 文件**（`NearbyCards` 16→8）。
+- **登记**：① 字体刻度折算（非漂移，不改）：精选胶囊/关系 tab 选中态 Figma Medium(500) 按既有口径「Noto Sans SC 无 SemiBold，Figma Medium 表达加权、代码保持 semibold 600」（`docs/harmony-rebuild-decisions.md` 页头行、`docs/figma-change-log.md` 1258/2203），三端均保持 semibold 600，撤销 C92 待改登记；② backlog 158/39 → **150 处 / 39 文件**（`NearbyCards` 16→8；C93 后 146/39）。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；证据：Figma 文本实测 JSON + 门禁红绿 + 构建输出，无端上/浏览器实拍。
+
+## 首页信息流卡片次要文字/字重三端对齐（C93）· 2026-12-24 03:20
+
+- **Figma 实测**：移动 `1298:114` 作者 11/500、位置 10/400、正文 14/500、标签 10/500、时间 10/400、计数 11/500、图数 10/500；平板 `1301:5646` / 桌面 `1303:12567` 作者 12/500、位置 11/400、正文 18/500、标签 11/500、时间 11/400、计数 11/500、图数 10/500。
+- **修复**：Web `HomeFeedItem` 作者/正文 `font-semibold`→`font-medium`、图数角标去 `sm:text-xs`；鸿蒙 `MomentFeedCard` overlay 作者 SEMIBOLD→MEDIUM、`1/n` 补 MEDIUM、`MediaActionButton` 计数 SM→XS 保持 MEDIUM；Android `MomentCard` compact 作者条件 Medium、位置/底部时间 → `micro`、正文 → `titleMedium` 14/500、标签 → `micro.copy(Medium)`。
+- **门禁**：跨端 C93 断言（**红 16 → 绿 0** 实测）；画布 43 / 前端 44 不变。
+- **更正**：C92 登记的「选中字重 Figma 500 vs 600」按既有约定（Noto Sans SC 无 SemiBold，Figma Medium 表加权、三端保持 semibold 600）改记为非漂移，不改 TabBar/TabsPillGroup 代码。
+- **登记**：① Web `MomentCard.svelte` / 鸿蒙 `MomentWallCard.ets` 未对齐 Figma 附近瞬间卡 → 下一轮；② Android 非 compact 卡片无 Figma 卡未核；③ 平板/桌面尺寸断点差；④ Android compact 正文行高 21 vs Figma 17.5 未端上验换行；⑤ labelSmall 146/39；⑥ 鸿蒙 `MediaActionButton` 计数 11 同步作用于 `buildStackedCard`（搜索热门动态，Figma 无对应卡未核）；Web `HomeFeedItem` 无图文字海报 `text-lg font-semibold sm:text-xl` 未改未核。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；vitest 2 文件 18 passed；Android `assembleDebug` BUILD SUCCESSFUL；鸿蒙 `assembleApp` BUILD SUCCESSFUL；无端上/浏览器实拍，证据为 Figma 探针 JSON + 日志 + 构建输出。
