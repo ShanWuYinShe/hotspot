@@ -248,6 +248,7 @@ gh run list --workflow=release.yml --branch v1.1.11 --limit 1   # 确认触发�
 | `OBSERVABILITY_ENABLED` | 空（关闭） | 服务器 `.env` 设 `1` 时部署脚本用 `--profile observability` 拉起/更新 prometheus + grafana |
 | `DEPLOY_KEEP_IMAGES` | `3` | 服务器保留的历史镜像版本数，`0` = 不清理 |
 | `DEPLOY_LOCK_TTL_HOURS` | `6` | 并发锁陈旧判定阈值 |
+| `HOTSPOT_IPV6`（服务器 `~/hotspot/.env`） | 无（compose 占位 `fd00::2`） | **生产服务器必填**：nginx 入口 ipvlan 静态 IPv6（须在 `ipvlan_docker` 子网内）。缺失时部署在重建 nginx 处失败；`deploy-production.sh` 现已在动容器前预检并硬失败（2026-12-23 v1.15.70 实测） |
 | `ROLLBACK_OF` | 空 | 由 `rollback-production.sh` 注入，仅影响审计与告警文案 |
 | `DEPLOY_DB_USER` / `DEPLOY_DB_NAME` | `postgres` / `hotspot` | 备份使用的库配置 |
 | `DEPLOY_FRONTEND_VOLUME` | `hotspot_frontend_build` | 前端静态卷名 |

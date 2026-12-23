@@ -130,6 +130,18 @@ if [ "$(printf '%s\n%s\n' "$MIN_COMPOSE" "$SERVER_COMPOSE" | sort -V | head -1)"
 fi
 echo "    服务器 Docker Compose: ${SERVER_COMPOSE}"
 
+# ── 部署前置校验：服务器 .env 必须提供 HOTSPOT_IPV6（硬失败）────────────
+# docker-compose.prod.yml 的 nginx 入口走 ipvlan L3，静态地址取
+# ${HOTSPOT_IPV6:-fd00::2}；fd00::2 只是脱敏占位，不在服务器 ipvlan_docker 的
+# 真实子网内。若 .env 缺该变量，滚动更新会在重建 nginx 时失败
+# 「no configured subnet contains IP address fd00::2」——而 backend/frontend/
+# seaweedfs 已被前置重建 ⇒ 线上半更新（2026-12-23 v1.15.70 实测）。
+# 因此在动任何容器之前拦下：用 `docker network inspect ipvlan_docker` 或旧 nginx
+# 容器地址确认后把 HOTSPOT_IPV6 写入服务器 ${REMOTE_DIR}/.env。
+if ! ssh "$SERVER" "grep -Eq '^HOTSPOT_IPV6=[^[:space:]]+' $REMOTE_DIR/.env 2>/dev/null"; then
+  echo "!! 服务器 ${REMOTE_DIR}/.env 缺少 HOTSPOT_IPV6（nginx ipvlan 静态地址；例：HOTSPOT_IPV6=<ipvlan_docker 子网内地址>）"; exit 1
+fi
+
 # ── 部署前弱口令预检（告警不阻塞）───────────────────────────────────
 # 生产 .env 若仍保留 docker-compose.yml 的默认/示例弱值，等于把数据库、
 # 对象存储与会话签名密钥暴露给任何能触达端口的人（数据库拖库、上传接口被
@@ -523,7 +535,8 @@ SEAWEEDFS_CONTAINER="$(container_of seaweedfs)"
 ssh "$SERVER" "cd $REMOTE_DIR && CONTAINER='$SEAWEEDFS_CONTAINER' TARGET_VOLUME='$SEAWEEDFS_VOLUME' sh scripts/migrate-seaweedfs-volume.sh" \
   || rollback "对象存储卷迁移失败（媒体对象将随换卷失联；容器尚未切换，线上仍在旧卷）"
 echo "==> 滚动更新（IMAGE_TAG=${TARGET}；frontend 容器启动时自刷新静态卷）…"
-ssh "$SERVER" "cd $REMOTE_DIR && IMAGE_TAG='$TARGET' $COMPOSE up -d --scale frontend-build=0"
+ssh "$SERVER" "cd $REMOTE_DIR && IMAGE_TAG='$TARGET' $COMPOSE up -d --scale frontend-build=0" \
+  || rollback "滚动更新（compose up）失败：容器可能处于部分重建状态（先看 docker compose 输出；semver 前置校验或镜像问题）"
 reload_nginx_when_ready || rollback "nginx reload 失败：容器重建后 30s 内未就绪（pid 缺失或 reload 报错）"
 echo "nginx reloaded"
 # nginx 主配置（/etc/nginx/nginx.conf）是 file bind-mount：新增/变更该挂载时
