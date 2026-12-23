@@ -29,6 +29,8 @@ export struct SystemAvatar {
    *  4 = 内缩 4（对齐 Web 身份卡 bottom-1 right-1 与 Figma 他人主页 4px 内缩） */
   @Prop onlineDotInset: number = 0;
   @Prop showBorder: boolean = false;
+  /** 行式条头像 1px 描边（C90：对齐 Figma 移动枢纽行式条 1299:3391）：1vp accent-border-soft */
+  @Prop ring: boolean = false;
   @Prop shape: 'circle' | 'squircle' | 'square' = 'circle';
   /** 右下角群聊徽标（C89：对齐 Figma 群聊行头像 1299:2699 的 16×16 徽标 / Web GroupChatBadge /
    *  Android ic_badge_group）。默认 false，不改其它调用方 */
@@ -65,6 +67,14 @@ export struct SystemAvatar {
     // 无描边时返回 0 宽边框而非 undefined：.border(undefined) 在部分 ArkUI 版本
     // 会破坏同链前序属性（实测 borderRadius 失效渲染直角）
     if (!this.showBorder && !this.inset) {
+      // C90：行式条头像 1px accent-border-soft；showBorder/inset 的 surface 分隔环优先级更高（既有调用不变）
+      if (this.ring) {
+        const ringBorder: BorderOptions = {
+          width: DesignConstants.BORDER_WIDTH.HAIRLINE,
+          color: this.getPalette().accentBorderSoft
+        };
+        return ringBorder;
+      }
       const none: BorderOptions = { width: 0, color: DesignConstants.COLOR.TRANSPARENT };
       return none;
     }

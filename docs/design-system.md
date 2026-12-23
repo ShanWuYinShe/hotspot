@@ -668,7 +668,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 | 校验 | 脚本 | 覆盖范围 |
 |---|---|---|
 | 主题变量一致性 | `frontend/scripts/check-theme-parity.mjs` | vibrant / forest / inkwash × light/dark 的 `--cst-*` 变量集合必须一致；`semantic.css` 引用的 `--cst-palette-*` 必须在每个主题中定义 |
-| 跨端色彩 | `frontend/scripts/check-cross-platform-colors.mjs` | `themes/*.css --cst-palette-*` ↔ `ThemeConstants.ets ColorConfig` 逐值一致（3 主题 × 2 明暗 × 映射组）+ 主题 swatch + 语义基础表面 72 项（`surfaceSubtle` 92/8、`surfaceElevated` light primary / dark 86/14、`surfaceBackground`=surface-primary、`surfaceIsland`=Web `--cst-surface-island`（vibrant_dark 固定 `#181E2B`、dark forest/inkwash 94/6、light vibrant/inkwash 86% alpha）、`inputBackgroundColor`=surface-primary、`inputBackgroundDisabled`=`field-bg-disabled`=surface-subtle、`surfaceToggleOff`/`surfaceToggleThumb`/`sheetBackground`=surface-panel、`buttonSecondaryBackground`=surface-primary、`buttonSecondaryText`=text-primary、`borderStrongColor`=`--cst-border-strong`，C45/C47/C48/C52/C56）+ 控件表面接线三端静态断言（含输入框四态/danger 文字色/outline-secondary 描边态/Android Switch 开关 `hotSpotSwitchColors()`（全量 Kotlin 扫描 4 处调用））+ danger 实底文字对比度 6 项（`text-on-accent` 压 `status-danger`，最低 5.60:1）+ 三端主题预览语义断言（C57 补 Android Switch 全量 Kotlin 扫描接线断言） |
+| 跨端色彩 | `frontend/scripts/check-cross-platform-colors.mjs` | `themes/*.css --cst-palette-*` ↔ `ThemeConstants.ets ColorConfig` 逐值一致（3 主题 × 2 明暗 × 映射组）+ 主题 swatch + 语义基础表面 78 项（`surfaceSubtle` 92/8、`surfaceElevated` light primary / dark 86/14、`surfaceBackground`=surface-primary、`surfaceIsland`=Web `--cst-surface-island`（vibrant_dark 固定 `#181E2B`、dark forest/inkwash 94/6、light vibrant/inkwash 86% alpha）、`inputBackgroundColor`=surface-primary、`inputBackgroundDisabled`=`field-bg-disabled`=surface-subtle、`surfaceToggleOff`/`surfaceToggleThumb`/`sheetBackground`=surface-panel、`buttonSecondaryBackground`=surface-primary、`buttonSecondaryText`=text-primary、`borderStrongColor`=`--cst-border-strong`、`accentBorderSoft`=`--cst-accent-border-soft`（C90），C45/C47/C48/C52/C56）+ 控件表面接线三端静态断言（含输入框四态/danger 文字色/outline-secondary 描边态/Android Switch 开关 `hotSpotSwitchColors()`（全量 Kotlin 扫描 4 处调用））+ danger 实底文字对比度 6 项（`text-on-accent` 压 `status-danger`，最低 5.60:1）+ 三端主题预览语义断言（C57 补 Android Switch 全量 Kotlin 扫描接线断言） |
 | 跨端刻度 | `frontend/scripts/check-cross-platform-scale.mjs` | 字号 9 档（`--text-*` ↔ `FONT.SIZE`，含 lg+ Tailwind 默认档）+ 圆角 5 档 + 各档行高（`textLineHeight()`）逐值一致；单端加近邻档即拦截。已登记豁免：`FONT.SIZE.LG=16`（HarmonyOS 平台适配档） |
 | 类名有效性 | `frontend/scripts/check-utility-classes.mjs` | 源码消费的 token 类名必须已在 `@theme` 注册（含变体前缀与功能类白名单）；未注册的 utility 会静默失效 |
 | 跨端氛围画布 | `frontend/scripts/check-cross-platform-ambient.mjs` | web `--cst-ambient-*`（6 组合 × 12 字段）按 `color-mix` 公式预合成 ↔ 鸿蒙 `ThemeConstants.AMBIENT` 逐值一致 |
@@ -1263,6 +1263,12 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **门禁**：跨端 `checkCrossPlatformControlSurfaces()` C89 断言（**红 8 → 绿 0** 实测：撤 `harmonyapp` 后 8 条缺失 → 恢复绿；按 `extractFnBlock` 锁 `buildChatItem(` 与 `buildAvatarContent()` 两块）。画布门禁仍 43 条、前端规则仍 43 条（无新增规则）。
 - **验证**：hvigor `assembleApp` → BUILD SUCCESSFUL（44 tasks）；`bun run check` exit 0（43 条 / 413 文件）；`check-cross-platform-colors` exit 0。
 - **无实拍原因**：鸿蒙无真机（`hdc list targets` = `[Empty]`）；本机模拟器 Pura 90 Pro 实例 ~156s 后内核 panic（skill 已记该实例不稳定），且本机 8888=503（Docker 不可用）/ 远程 192.168.2.3 Host is down → 无后端无法登录造数 → 按证据图纪律**不放图**，改用文本证据（门禁红绿 + hvigor 构建输出）。
+
+### 20.31 行式条头像描边与名片卡头像环（C90）
+
+- **规则（对齐 Figma 附近枢纽）**：**行式条 44 头像**（`NearbyUserRow` / `UserCard.buildRow` / `EntityRow` 非 card 档）带 **1px `accent-border-soft` 描边**（Figma 移动 `1299:3391/3403/3415/3427`，`VariableID:5:81`；Web `Avatar ring` → `--cst-accent-border-soft`；Android `Avatar(ring = true)` → `colors.accentBorderSoft`；鸿蒙 `SystemAvatar(ring: true)` → `palette.accentBorderSoft`）；**名片卡 48 头像无描边**（移动 `1299:3196` / 平板 `1302:9132` / 桌面 `1303:17615`；Web `EntityRow` `ring={tone !== 'card'}`、`UserCard` 1x1/2x1 去掉 `ring-2 ring-accent-default/*`，Android/Harmony 名片卡天然无描边）。
+- **鸿蒙 token**：`ColorConfig.accentBorderSoft` 6 模式 = `#3D39714F` / `#4D52B878` / `#402B5EB2` / `#4D5B9CF6` / `#3DA63A2E` / `#4DE8967F`（ArkTS `#AARRGGBB`），逐值对齐 Web `--cst-accent-border-soft`（浅色 24–25% / 深色 30% accent）；`AppThemePalette` / `buildPalette` 同步接线（`checkHarmonySemanticSurfaces()` 13 字段 × 6 = 78 项）。
+- **登记**：`UserCard` 2x2（88 头像）Figma 无对应名片卡画板 → 保留现状；附近群组/瞬间帧 44 圆头像另绑 `interactive-active` 0.16 描边（非行式条口径）→ 不改。
 
 ## 21. 视觉语言：锚点、同轴与安静动作
 

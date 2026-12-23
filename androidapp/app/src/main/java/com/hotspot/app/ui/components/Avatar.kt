@@ -1,6 +1,7 @@
 package com.hotspot.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -53,6 +54,8 @@ fun Avatar(
     modifier: Modifier = Modifier,
     size: Dp = Dimens.avatarSm,
     shape: Shape = CircleShape,
+    /** 行式条头像 1px 描边（C90：对齐 Figma 移动枢纽行式条 1299:3391 / Web Avatar ring）：1dp accentBorderSoft */
+    ring: Boolean = false,
     contentDescription: String? = null,
 ) {
     val colors = HotSpotTheme.colors
@@ -87,6 +90,14 @@ fun Avatar(
                     .size(size)
                     .clip(shape),
                 contentScale = ContentScale.Crop,
+            )
+        }
+        if (ring) {
+            // 叠加层保证描边画在占位与图片之上；matchParentSize 不参与布局
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .border(1.dp, colors.accentBorderSoft, shape),
             )
         }
     }

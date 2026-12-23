@@ -71,7 +71,8 @@ const RULES = {
 	'hub-row-geometry': '附近枢纽「附近的人」行式条（C85 防漂移 · Web 侧为锁稿型：现状已对齐 Figma 移动端行式条 44 头像 / 12·500 昵称 / 11px 副行 / 70×32 关注胶囊）：移动端必须走 NearbyHubSections 的 rows 分支（useRows）且 EntityRow 用非 card 档（头像 44）；禁止把枢纽预览改成 columns=2 双列卡片（头像会变 48）',
 	'conversation-row-type': '消息列表会话行字重档位（C86 防漂移 · Web 侧锁稿型：ChatListItem 现状已对齐 Figma 会话行 canonical 昵称 14px / 时间 11px / 末条 12px）：ChatListItem 须保留 size={compact ? 40 : 44}、昵称 text-md、时间 text-xs、末条 text-sm；Android 会话行未读昵称 600（SemiBold）/ 时间 11sp Normal；鸿蒙会话行时间显式 WEIGHT.REGULAR',
 	'messages-auth-single': '桌面消息页未登录态只保留一处登录提示（C88 防漂移）：未登录时右侧会话详情列不得渲染（MessagesDesktop 的会话列容器须位于 {#if !data.needsAuth} 守卫内），左列同时放开固定 320 宽独占画布；登录提示只在 ChatListBody 一处（title="登录后查看消息"），MessagesDesktop 不得再出现 NeedsAuthNotice',
-	'conversation-avatar-type': '消息列表会话行头像按行类型分轨（C87 防漂移 · canonical = 移动/平板画板：私聊 44 圆 / 群聊 44 圆角方 r12 + 16 群聊徽标）：ChatListItem.svelte 须保留 size={compact ? 40 : 44}、shape={isGroup ? rounded : circle} 与 GroupChatBadge；Android 会话行头像须用 Dimens.avatarConversation（44，不复用 avatarSm 40）且群聊走 AppShapes.iconTile'
+	'conversation-avatar-type': '消息列表会话行头像按行类型分轨（C87 防漂移 · canonical = 移动/平板画板：私聊 44 圆 / 群聊 44 圆角方 r12 + 16 群聊徽标）：ChatListItem.svelte 须保留 size={compact ? 40 : 44}、shape={isGroup ? rounded : circle} 与 GroupChatBadge；Android 会话行头像须用 Dimens.avatarConversation（44，不复用 avatarSm 40）且群聊走 AppShapes.iconTile',
+	'avatar-ring-track': '头像描边按版式分轨（C90 防漂移，对齐 Figma 枢纽）：行式条 44 头像带 1px accent-border-soft（Web Avatar ring / Android Avatar ring / 鸿蒙 SystemAvatar ring）；名片卡 48 头像无描边（Web EntityRow tone=card 不带 ring、UserCard 1x1/2x1 无 accent 环；鸿蒙 accentBorderSoft 6 模式对齐 Web --cst-accent-border-soft）'
 };
 
 function loadAllowlist() {
@@ -623,6 +624,22 @@ for (const abs of files) {
 				['GroupChatBadge', '群聊行须渲染群聊徽标']
 			];
 			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('conversation-avatar-type', file, 1, msg);
+		}
+
+		// R44 头像描边按版式分轨（C90 防漂移锁 · Web 侧）
+		if (file === 'src/components/shared/Avatar.svelte' && !isAllowed('avatar-ring-track', file)) {
+			if (!text.includes('var(--cst-accent-border-soft)')) report('avatar-ring-track', file, 1, 'Avatar ring 描边须沿用 --cst-accent-border-soft（对齐 Figma accent-border-soft）');
+		}
+		if (file === 'src/components/list/EntityRow.svelte' && !isAllowed('avatar-ring-track', file)) {
+			const requiredInMarkup = [
+				["ring={tone !== 'card'}", 'EntityRow 头像描边环只作用于 row 档（44）；card 档（48 名片卡）须无描边（对齐 Figma 1299:3196 / 1303:17615）']
+			];
+			for (const [needle, msg] of requiredInMarkup) if (!markup.includes(needle)) report('avatar-ring-track', file, 1, msg);
+		}
+		if (file === 'src/components/data-display/UserCard.svelte' && !isAllowed('avatar-ring-track', file)) {
+			if (markup.includes('ring-accent-default/20')) report('avatar-ring-track', file, 1, 'UserCard 1x1 头像须去除 accent 描边环（Figma 48 名片卡无描边）');
+			const cardRings = (text.match(/ring-2 ring-accent-default\/30/g) || []).length;
+			if (cardRings !== 1) report('avatar-ring-track', file, 1, 'UserCard 2x1 头像须去除 accent 描边环（仅 2x2 无 Figma 对应画板的变体保留 1 处）');
 		}
 
 		// R36 关注胶囊 32 高：FollowButton pill 契约 + 骨架胶囊条（C81 防漂移锁）

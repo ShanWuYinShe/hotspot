@@ -20,6 +20,8 @@ export interface ColorConfig {
   accentBackground: string;
   accentText: string;
   accentMuted: string;
+  /** 行式条头像 1px 描边（对齐 Web --cst-accent-border-soft / Figma accent-border-soft，C90；ArkTS #AARRGGBB） */
+  accentBorderSoft: string;
   chatBackground: string;
   systemSurfaceBaseColor: string;
   overlayStrong: string;
@@ -283,6 +285,8 @@ export class ThemeConstants {
     accentBackground: '#39714F',
     accentText: '#FFFFFF',
     accentMuted: '#E2E9E2',
+    // accent-border-soft = accent-primary @24%（Web --cst-accent-border-soft，C90）
+    accentBorderSoft: '#3D39714F',
     chatBackground: '#F2F3F2',
     systemSurfaceBaseColor: '#EDEDED',
     overlayStrong: '#6B131D13',
@@ -345,6 +349,8 @@ export class ThemeConstants {
     accentBackground: '#52B878',
     accentText: '#0C1911',
     accentMuted: '#1D2D22',
+    // accent-border-soft = accent-primary @30%（Web --cst-accent-border-soft，C90）
+    accentBorderSoft: '#4D52B878',
     chatBackground: '#0E100E',
     systemSurfaceBaseColor: '#111311',
     overlayStrong: '#8A000000',
@@ -411,6 +417,8 @@ export class ThemeConstants {
     accentBackground: '#2B5EB2',
     accentText: '#FFFFFF',
     accentMuted: '#DBE5F3',
+    // accent-border-soft = accent-primary @25%（Web --cst-accent-border-soft，C90）
+    accentBorderSoft: '#402B5EB2',
     chatBackground: '#EDF3FC',
     systemSurfaceBaseColor: '#EDF3FC',
     overlayStrong: '#850C1930',
@@ -474,6 +482,8 @@ export class ThemeConstants {
     accentBackground: '#5B9CF6',
     accentText: '#0B0E14',
     accentMuted: '#151F2F',
+    // accent-border-soft = accent-primary @30%（Web --cst-accent-border-soft，C90）
+    accentBorderSoft: '#4D5B9CF6',
     chatBackground: '#0E121B',
     systemSurfaceBaseColor: '#0B0E14',
     overlayStrong: '#A600050C',
@@ -533,6 +543,8 @@ export class ThemeConstants {
     accentText: '#FFFFFF',
     // accentMuted = accent-soft（10% 朱砂）预合成到 #F5F2EA（跨端校验直比）
     accentMuted: '#EDDFD7',
+    // accent-border-soft = accent-primary @24%（Web --cst-accent-border-soft，C90）
+    accentBorderSoft: '#3DA63A2E',
     chatBackground: '#F1EDE3',
     systemSurfaceBaseColor: '#F1EDE3',
     // overlayStrong = CSS rgba(26,24,19,0.42)，ArkTS #AARRGGBB alpha 前置
@@ -595,6 +607,8 @@ export class ThemeConstants {
     accentText: '#1F1512',
     // accentMuted = accent-soft（12% 暖赭）预合成到 #181A1C（跨端校验直比）
     accentMuted: '#312928',
+    // accent-border-soft = accent-primary @30%（Web --cst-accent-border-soft，C90）
+    accentBorderSoft: '#4DE8967F',
     chatBackground: '#1D2022',
     systemSurfaceBaseColor: '#181A1C',
     // overlayStrong = CSS rgba(0,0,0,0.58)，ArkTS #AARRGGBB alpha 前置

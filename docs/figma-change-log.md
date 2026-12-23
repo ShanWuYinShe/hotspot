@@ -3954,3 +3954,16 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：跨端 C89 断言（**红 8 → 绿 0** 实测）；无新增前端规则/画布门禁（仍 43/43）。
 - **未改**：Figma、Android/Web（C87 已对齐）。鸿蒙 `SystemAvatar` 共 39 处调用点，本轮仅改 `buildChatItem`。登记：占位首字差异（鸿蒙 SEMIBOLD+accentMuted vs Figma 18·500）为既有共有差异，本轮不改。
 - **验证**：hvigor assembleApp BUILD SUCCESSFUL（44 tasks）；`bun run check` exit 0（43 条 / 413 文件）。无实拍（无真机、模拟器 panic、无后端）→ 文本证据。
+
+## 行式条头像描边三端对齐 + 名片卡头像环清理（C90）· 2026-12-24 01:55
+
+- **问题**：Figma「附近枢纽」画板「附近的人」预览两类版式头像描边不一致：移动端行式条 4 个 44 圆头像（`1299:3391/3403/3415/3427`）= 1px 描边，绑定 `accent-border-soft`（`VariableID:5:81`；6 模式 = 浅色 24–25% / 深色 30%）；移动 1x1 名片卡 48（`1299:3196`）与平板/桌面 48 名片卡（`1302:9132`… / `1303:17615`…）= **无描边**。三端现状：Web `EntityRow` 行式条 `Avatar ring` 已用 `--cst-accent-border-soft` ✓，但 `tone="card"`（48）也带 ring、`UserCard` 1x1/2x1 头像带 `ring-2 ring-accent-default/20~30`（Figma 48 无描边）；Android `NearbyUserRow` 44 无描边（`HotSpotColors.accentBorderSoft` 语义 token 已存在未用）；鸿蒙 `UserCard.buildRow` 44 无描边，且 `ColorConfig` 缺 `accentBorderSoft` 字段。
+- **修复（不改画布）**：
+  - **Android**：`Avatar` 新增 `ring: Boolean = false`，为 true 时最上层叠加 `Box(Modifier.matchParentSize().border(1.dp, colors.accentBorderSoft, shape))`（画在图片之上、不影响布局）；`NearbyUserRow` 传 `ring = true`（44 行式条）；名片卡 48 保持无描边。
+  - **鸿蒙**：`ThemeConstants.ColorConfig` / 6 色板 + `AppThemeTypes.AppThemePalette` + `AppThemeManager.buildPalette` 新增 `accentBorderSoft`（`#3D39714F` / `#4D52B878` / `#402B5EB2` / `#4D5B9CF6` / `#3DA63A2E` / `#4DE8967F`，逐值取 Web `--cst-accent-border-soft`）；`SystemAvatar` 新增 `@Prop ring = false`，`getBorderOptions()` 在 ring 且无 showBorder/inset 时返回 `{ width: BORDER_WIDTH.HAIRLINE(1), color: palette.accentBorderSoft }`；`UserCard.buildRow` 传 `ring: true`。
+  - **Web**：`EntityRow.svelte` `Avatar ring={tone !== 'card'}`（仅行式条 44 带环，48 名片卡不带）；`UserCard.svelte` 2x1 与 1x1 移除头像 `ring-2 ring-accent-default/30` / `ring-accent-default/20`（对齐 Figma 48 无描边）。
+- **门禁**：画布第 41 条 `hub-row-geometry` 扩展（不新增门禁，仍 43 条）：行式条轨头像须 1 条 1px 描边且绑定 `accent-border-soft` 变量；名片卡轨 48 头像不得有描边。单跑 `pass:true`（行式条 4 + 名片卡 10，0 违规）。跨端 `checkCrossPlatformControlSurfaces()` C90 断言（**改造前实测红 19 → 绿 0**）；前端第 44 条 `avatar-ring-track`（**实测红 3 → 绿 0**）；`checkHarmonySemanticSurfaces()` 语义基础表面 12→**13 字段 × 6 = 78 项**。
+- **登记（不静默丢弃）**：① `UserCard` 2x2（88 头像）在 Figma 无对应名片卡画板（全库 8 个 88 圆仅个人中心/他人主页头像且无描边）→ 本轮保留 `ring-2 ring-accent-default/30` 并登记；② 附近群组/附近瞬间帧另有 44 圆头像带 1px 描边（opacity 0.16，绑定 `interactive-active`，非 `accent-border-soft`）→ 非行式条口径，登记不改；③ §3.2 文档「待修」过期 → 按现场直读（3 屏正文右缘 502 / 胶囊左缘 506 / 间距 4 / 重叠 0）更正为「已修」。
+- **规范落位**：`docs/design-system.md` 新增 §20.31；`docs/ui-components.md` 规则表第 44 条 `avatar-ring-track`；`docs/figma-design-audit.md` §3.2 / §4.80 注记 / §4.84 / §七 / §八；`docs/figma-change-log.md`；skill `hotspot-harmony-ui` / `hotspot-frontend-style`。
+- **验证**：`bun run check` exit 0（44 条 / 413 文件）；`check-cross-platform-colors` exit 0；`vitest`（Avatar/EntityRow/SkeletonFeed）14 passed；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；画布第 41 条单跑 `pass:true`（row 4 / card 10 / violations 0）。
+- **无实现实拍原因**：本机 Docker 不可用 / 8888=503 / 远程 192.168.2.3 Host is down / 无 Android 与鸿蒙设备（`adb devices` 空、`hdc list targets` `[Empty]`、Pura 90 Pro 模拟器 panic）→ 无法浏览器或端上截图；按证据图纪律不附合成图，证据为门禁红绿 + 构建输出 + Figma 变量/节点实测 JSON。

@@ -112,7 +112,7 @@
 					name={user.name}
 					size={48}
 					{priority}
-					class="shadow-xs ring-2 ring-accent-default/30"
+					class="shadow-xs"
 					badge={user.isOnline ? onlineBadge : undefined}
 				/>
 			</div>
@@ -299,7 +299,7 @@
 					name={user.name}
 					size={48}
 					{priority}
-					class="shadow-xs ring-2 ring-accent-default/20"
+					class="shadow-xs"
 					badge={user.isOnline ? onlineBadge : undefined}
 				/>
 			</div>

@@ -106,6 +106,8 @@ function buildPalette(
     accentBackground: colors.accentBackground,
     accentText: colors.accentText,
     accentMuted: colors.accentMuted,
+    // 行式条头像 1px 描边（C90：Web --cst-accent-border-soft / Figma accent-border-soft）
+    accentBorderSoft: colors.accentBorderSoft,
     // R12 on-soft 文字：唯一源 ThemeConstants.ColorConfig（accentOnSoft 等，web 80/20 派生）
     textAccentOnSoft: colors.accentOnSoft,
     textStatusOnlineOnSoft: colors.onlineOnSoft,

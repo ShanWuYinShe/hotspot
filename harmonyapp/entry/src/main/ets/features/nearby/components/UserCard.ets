@@ -313,6 +313,8 @@ export struct UserCard {
           isOnline: this.isOnline(),
           onlineDotSize: DesignConstants.COMPONENT.ONLINE_DOT_MD,
           shape: 'circle',
+          // C90：行式条头像 1px accent-border-soft 描边（Figma 1299:3391）
+          ring: true,
           decorative: true
         })
 
