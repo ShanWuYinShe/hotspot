@@ -72,6 +72,7 @@ import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.ui.theme.Tokens
@@ -155,7 +156,8 @@ fun MessagesScreen(
             actions = {
                 Text(
                     text = if (totalUnread > 0) "$totalUnread 条未读" else "全部已读",
-                    style = MaterialTheme.typography.labelSmall,
+                    // C91：11/400（对齐 Web text-xs / 鸿蒙 XS；labelSmall 默认 500 偏重）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
                 Spacer(Modifier.width(Spacing.sm))
@@ -203,7 +205,8 @@ fun MessagesScreen(
             else -> {
                 Text(
                     text = "最近",
-                    style = MaterialTheme.typography.labelSmall,
+                    // C91：10 + 1.4 字距 + 400（对齐 Web .eyebrow / 鸿蒙 MessagePage XS2 + EYEBROW；Figma 消息列表画板待补核）
+                    style = HotSpotTextStyles.micro.copy(letterSpacing = 1.4.sp),
                     color = colors.textSecondary,
                     modifier = Modifier.padding(start = Spacing.lg, top = Spacing.sm, bottom = Spacing.xs),
                 )

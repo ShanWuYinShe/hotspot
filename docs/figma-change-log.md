@@ -3967,3 +3967,12 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **规范落位**：`docs/design-system.md` 新增 §20.31；`docs/ui-components.md` 规则表第 44 条 `avatar-ring-track`；`docs/figma-design-audit.md` §3.2 / §4.80 注记 / §4.84 / §七 / §八；`docs/figma-change-log.md`；skill `hotspot-harmony-ui` / `hotspot-frontend-style`。
 - **验证**：`bun run check` exit 0（44 条 / 413 文件）；`check-cross-platform-colors` exit 0；`vitest`（Avatar/EntityRow/SkeletonFeed）14 passed；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；画布第 41 条单跑 `pass:true`（row 4 / card 10 / violations 0）。
 - **无实现实拍原因**：本机 Docker 不可用 / 8888=503 / 远程 192.168.2.3 Host is down / 无 Android 与鸿蒙设备（`adb devices` 空、`hdc list targets` `[Empty]`、Pura 90 Pro 模拟器 panic）→ 无法浏览器或端上截图；按证据图纪律不附合成图，证据为门禁红绿 + 构建输出 + Figma 变量/节点实测 JSON。
+
+## Android 次要文字 labelSmall 逐域收敛 批 1：消息 / 通知 / 关系（C91）· 2026-12-24 02:25
+
+- **问题**：Android `typography.labelSmall` = 11sp/500，而 Figma 移动 02 画板 11px 次文主档为 11/400，且 Android 已有 `HotSpotTextStyles.caption/micro`（11/15、10/15 默认 400）；C86 登记 backlog 167 处 / 41 文件。
+- **Figma 实测（移动 02）**：关系画板 tab 计数 10/400、在线离线 11/400、@handle 副行 11/400（发消息按钮 11/500 不改）；通知中心通知时间 11/400、分组小标 10/500、分组计数 11/500、未读胶囊 10/400；消息列表「1 条未读」11/400、会话时间 11/400、「最近」10/400、新会话 12/500；11px 主档 400（关系 13/13/12、通知中心 7/10/16）。
+- **修复（Android only）**：`MessagesScreen.kt` 未读/已读 meta → `caption`、「最近」→ `micro.copy(letterSpacing = 1.4.sp)`；`NotifyScreen.kt` 通知时间 → `caption`、公告时间 → `micro`（保留 2 处 `labelSmall` 分组计数）、分组标题 2 处（新消息/平台公告）`titleSmall` 12/600 → `eyebrow` 10/500 次色 + 图标次色；`RelationshipsScreen.kt` tab 计数 → `micro`，屏蔽说明/屏蔽行 meta/关系副文/在线离线 → `caption`。Web / 鸿蒙 / Figma 零改动。
+- **门禁**：跨端 C91 断言（**红 12 → 绿 0** 实测；补锁通知分组标题后二次红 **2 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① Web `.eyebrow` 无显式字重（400）vs Figma 通知中心分组小标 10/500、鸿蒙分组小标 MEDIUM 500；② backlog 167/41 → **158 处 / 39 文件**（MessagesScreen、RelationshipsScreen 清零）。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；证据：Figma 文本实测 JSON + 门禁红绿 + 构建输出，无端上/浏览器实拍。

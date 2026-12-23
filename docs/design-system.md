@@ -1270,6 +1270,18 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **鸿蒙 token**：`ColorConfig.accentBorderSoft` 6 模式 = `#3D39714F` / `#4D52B878` / `#402B5EB2` / `#4D5B9CF6` / `#3DA63A2E` / `#4DE8967F`（ArkTS `#AARRGGBB`），逐值对齐 Web `--cst-accent-border-soft`（浅色 24–25% / 深色 30% accent）；`AppThemePalette` / `buildPalette` 同步接线（`checkHarmonySemanticSurfaces()` 13 字段 × 6 = 78 项）。
 - **登记**：`UserCard` 2x2（88 头像）Figma 无对应名片卡画板 → 保留现状；附近群组/瞬间帧 44 圆头像另绑 `interactive-active` 0.16 描边（非行式条口径）→ 不改。
 
+### 20.32 Android 次要文字 labelSmall 逐域收敛 批 1（消息 / 通知 / 关系，C91）
+
+- **问题**：Android `Type.kt` `labelSmall` = 11sp/500，而次要文字 canonical 多为 11/400（Web `text-xs` / 鸿蒙 `FONT.SIZE.XS` / Figma 关系、通知画板 11px 主档 400）；`labelSmall` 全仓 167 处 / 41 文件（C86 登记）。
+- **Figma 实测（移动 02 画板，2026-12-24）**：关系画板 tab 计数 **10/400**、在线/离线 **11/400**、`@handle` 副行 **11/400**（按钮「发消息」11/500 不在本轮）；通知中心通知时间 **11/400**、分组小标 **10/500**、分组计数 **11/500**、未读胶囊计数 **10/400**；通知中心/关系 11px 以 400 为主档（关系 13/13/12、通知中心 7/10/16）。
+- **修复（Android only：`labelSmall` 9 处替换，另通知分组标题 2 处 + 分组图标次色 2 处，复用既有 `HotSpotTextStyles`）**：
+  - `MessagesScreen.kt`：页头「N 条未读/全部已读」→ `caption`(11/15/400)（Web `MessagesMobile/Desktop` `text-xs`、鸿蒙 `XS`）；「最近」→ `micro.copy(letterSpacing = 1.4.sp)`(10/15/400/1.4 字距)（Figma 消息列表实测「最近」10/400、未读 meta 11/400；Web `.eyebrow` 10 + 0.14em + uppercase、鸿蒙 `MessagePage` `XS2` + `EYEBROW`）。
+  - `NotifyScreen.kt`：通知行时间 → `caption`(11/400)（Figma 通知时间 11/400）；公告时间 → `micro`(10/400)（Web `text-xxs` / 鸿蒙 `XS2`）；分组计数 2 处保留 `labelSmall`(11/500)（Figma/SectionHead count 11/500）；分组标题 2 处（`NotifyGroupHeader`「新消息」+「平台公告」）由 `titleSmall` 12/600 主色改为 `eyebrow`(10/500 + 1.4 字距) 次色 + 图标次色（Figma 通知中心「新消息/入群邀请」10/500 次色；Web `SectionHead variant="eyebrow"` / 鸿蒙 `buildGroupHeader` `XS2` + `MEDIUM` + `EYEBROW`）。
+  - `RelationshipsScreen.kt`：tab 计数 → `micro`(10/400)（Figma 关系画板 10/400 / 鸿蒙 TabsPillGroup）；屏蔽说明/屏蔽行 meta/关系行副文/在线离线 → `caption`(11/400)（Figma 11/400；Web `SectionBlocked`/`SectionFollowing`/`SectionFriends` `text-xs`）；屏蔽说明为 Android-only 文案、按 `SectionHead` 副标题 11/400 角色对齐。
+- **门禁**：跨端 `checkCrossPlatformControlSurfaces()` C91 断言（**改造前实测红 12 → 绿 0**：3 处导入 + 9 项出现次数契约；补锁通知分组标题后二次红 **2 → 绿 0**；锁定三文件 `labelSmall` 0/2/0、`caption` 1/1/4、`micro` 0/1/1、`eyebrow` 0/2/0、`titleSmall` NotifyScreen 保留 2 + 消息「最近」`micro.copy(letterSpacing = 1.4.sp)` 1）。画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① Web `.eyebrow` 未显式 `font-weight`（继承 400）而 Figma 通知中心分组小标为 10/500、鸿蒙分组小标 `WEIGHT.MEDIUM` 500（既有漂移，本轮不改 Web/鸿蒙）；② 其余 `labelSmall` 158 处 / 39 文件按域后续批次收敛（附近/瞬间/我的/设置/管理后台）。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）。无端上/浏览器实拍（环境限制），证据为 Figma 文本实测 JSON + 门禁红绿 + 构建输出。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

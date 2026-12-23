@@ -137,9 +137,13 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 - **已修（2 处，均在会话/行式条这类高频行）**：
   - `screens/MessagesScreen.kt` 会话行时间（11·500 → **11·400**，C86）
   - `components/NearbyCards.kt` `NearbyUserRow` 距离（11·500 → **11·400**，C85）
-- **未修 backlog**：全仓 **167 处 / 41 个文件**仍用 `typography.labelSmall`（下表）——按域**逐批**收敛，
+- **C91 已收敛（批 1：消息 / 通知 / 关系，9 处）**：复用既有 `HotSpotTextStyles.caption`(11/15/400) / `micro`(10/15/400)：
+  - `screens/MessagesScreen.kt` 2→**0**：未读/已读 meta → `caption`；「最近」→ `micro.copy(letterSpacing = 1.4.sp)`（Web `.eyebrow` / 鸿蒙 `XS2 + EYEBROW`）
+  - `screens/NotifyScreen.kt` 4→**2**：通知行时间 → `caption`（Figma 通知时间 11/400）；公告时间 → `micro`（Web `text-xxs` / 鸿蒙 `XS2`）；分组计数 2 处保留 `labelSmall`（Figma/SectionHead count 11/500）；分组标题 2 处（`NotifyGroupHeader`「新消息」+「平台公告」）`titleSmall` 12/600 主色 → `eyebrow` 10/500 次色 + 图标次色（Figma 10/500 次色；Web `SectionHead eyebrow` / 鸿蒙 `buildGroupHeader`）
+  - `screens/RelationshipsScreen.kt` 5→**0**：tab 计数 → `micro`（Figma 10/400）；屏蔽说明 / 屏蔽行 meta / 关系副文 / 在线离线 → `caption`（Figma 11/400；Web `text-xs`）
+- **未修 backlog**：全仓 **158 处 / 39 个文件**仍用 `typography.labelSmall`（下表；C91 已移除清零的 `MessagesScreen` / `RelationshipsScreen` 两行）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行（消息/通知/关系/附近）→ ② 详情页 meta 行 → ③ 管理后台表格 → ④ 设置页说明。
+- **建议处理顺序**：① 高频列表行（消息/通知/关系已办，**附近**待续）→ ② 详情页 meta 行 → ③ 管理后台表格 → ④ 设置页说明。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
@@ -153,12 +157,11 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `screens/EditProfileScreen.kt` | 6 |
 | `screens/MeScreen.kt` | 6 |
 | `screens/PublishScreen.kt` | 6 |
-| `screens/RelationshipsScreen.kt` | 5 |
 | `screens/ReportsScreen.kt` | 5 |
 | `screens/AdminReportsScreen.kt` | 4 |
 | `screens/CreateGroupScreen.kt` | 4 |
 | `screens/MomentDetailScreen.kt` | 4 |
-| `screens/NotifyScreen.kt` | 4 |
+| `screens/NotifyScreen.kt` | 2 |
 | `screens/AdminAnnouncementsScreen.kt` | 3 |
 | `screens/AdminGroupDetailScreen.kt` | 3 |
 | `screens/GroupChatScreen.kt` | 3 |
@@ -169,7 +172,6 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `components/ReportDialog.kt` | 2 |
 | `screens/AdminTagsScreen.kt` | 2 |
 | `screens/BlockedUsersScreen.kt` | 2 |
-| `screens/MessagesScreen.kt` | 2 |
 | `components/BottomNav.kt` | 1 |
 | `components/ChatImageBubble.kt` | 1 |
 | `components/FullscreenImageViewer.kt` | 1 |

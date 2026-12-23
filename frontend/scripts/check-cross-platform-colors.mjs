@@ -1184,6 +1184,31 @@ function checkCrossPlatformControlSurfaces() {
 	if ((webUserCardC90.match(/ring-2 ring-accent-default\/30/g) || []).length !== 1) {
 		problems.push('Web UserCard 2x1 名片卡头像须去除 accent 描边环（Figma 48 无描边；仅 2x2 无 Figma 对应画板的变体保留 1 处）');
 	}
+	// C91：Android 次要文字 labelSmall（11sp/500）逐域收敛 批 1 —— 消息 / 通知 / 关系（复用既有 HotSpotTextStyles）
+	const androidMessagesC91 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MessagesScreen.kt'), 'utf8');
+	const androidNotifyC91 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NotifyScreen.kt'), 'utf8');
+	const androidRelC91 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/RelationshipsScreen.kt'), 'utf8');
+	const expectOccurrences = (label, text, needle, expected) => {
+		const got = text.split(needle).length - 1;
+		if (got !== expected) problems.push(`${label} 应为 ${expected} 处（当前 ${got}）`);
+	};
+	for (const [name, txt] of [['MessagesScreen', androidMessagesC91], ['NotifyScreen', androidNotifyC91], ['RelationshipsScreen', androidRelC91]]) {
+		mustInclude(`Android ${name} 导入 HotSpotTextStyles`, txt, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	}
+	// 消息：未读/全部已读 meta 11/400（Web text-xs / 鸿蒙 XS）；「最近」10 + 1.4 字距 + 400（Web .eyebrow / 鸿蒙 MessagePage；Figma 消息列表画板待补核）
+	expectOccurrences('Android MessagesScreen labelSmall 归零（C91）', androidMessagesC91, 'typography.labelSmall', 0);
+	expectOccurrences('Android MessagesScreen 未读 meta 走 HotSpotTextStyles.caption', androidMessagesC91, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android MessagesScreen「最近」走 micro + 1.4 字距（10/400）', androidMessagesC91, 'style = HotSpotTextStyles.micro.copy(letterSpacing = 1.4.sp),', 1);
+	// 通知：通知行时间 11/400（Figma 11/400）；公告时间 10/400（Web text-xxs / 鸿蒙 XS2）；分组计数保留 labelSmall 11/500（Figma/SectionHead count 11/500）
+	expectOccurrences('Android NotifyScreen labelSmall 保留 2 处分组计数（11/500）', androidNotifyC91, 'typography.labelSmall', 2);
+	expectOccurrences('Android NotifyScreen 分组标题（新消息/平台公告）走 eyebrow（10/500）', androidNotifyC91, 'style = HotSpotTextStyles.eyebrow,', 2);
+	expectOccurrences('Android NotifyScreen typography.titleSmall 仅保留 tab 标签与公告卡标题（2 处）', androidNotifyC91, 'typography.titleSmall', 2);
+	expectOccurrences('Android NotifyScreen 通知行时间走 HotSpotTextStyles.caption', androidNotifyC91, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android NotifyScreen 公告时间走 HotSpotTextStyles.micro', androidNotifyC91, 'style = HotSpotTextStyles.micro,', 1);
+	// 关系：tab 计数 10/400（Figma 关系画板 10/400）；说明/屏蔽 meta/副文/在线离线 11/400（Figma 关系画板 11/400；Web text-xs）
+	expectOccurrences('Android RelationshipsScreen labelSmall 归零（C91）', androidRelC91, 'typography.labelSmall', 0);
+	expectOccurrences('Android RelationshipsScreen 次要文字走 HotSpotTextStyles.caption（4 处）', androidRelC91, 'style = HotSpotTextStyles.caption,', 4);
+	expectOccurrences('Android RelationshipsScreen tab 计数走 HotSpotTextStyles.micro（1 处）', androidRelC91, 'style = HotSpotTextStyles.micro,', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
