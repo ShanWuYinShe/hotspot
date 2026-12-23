@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.AppContainer
@@ -54,6 +55,7 @@ import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.ui.theme.hotSpotSwitchColors
@@ -340,13 +342,14 @@ fun AdminRbacScreen(onBack: () -> Unit) {
                         Text(
                             text = "已选：" + (awardSelected?.user?.nickname ?: "") +
                                 "（" + (awardSelected?.user?.userId ?: "") + "）",
-                            style = MaterialTheme.typography.labelSmall,
+                            // C100：Android-only 对话框选中态 meta 11/400（按平台 secondary 口径）
+                            style = HotSpotTextStyles.caption,
                             color = colors.accent,
                         )
                     }
                     if (awardSearching) {
                         Spacer(Modifier.height(Spacing.xs))
-                        Text("搜索中…", style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
+                        Text("搜索中…", style = HotSpotTextStyles.caption, color = colors.textSecondary)
                     } else if (awardResults.isNotEmpty()) {
                         Spacer(Modifier.height(Spacing.xs))
                         awardResults.forEach { candidate ->
@@ -369,7 +372,7 @@ fun AdminRbacScreen(onBack: () -> Unit) {
                                 )
                                 Text(
                                     text = candidate.user.userId,
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = HotSpotTextStyles.caption,
                                     color = colors.textSecondary,
                                 )
                             }
@@ -574,7 +577,8 @@ fun AdminRbacScreen(onBack: () -> Unit) {
                                 )
                                 Text(
                                     text = permission.description,
-                                    style = MaterialTheme.typography.labelSmall,
+                                    // C100：10/400（对齐 Web 权限描述 text-xxs）
+                                    style = HotSpotTextStyles.micro,
                                     color = colors.textSecondary,
                                 )
                             }
@@ -734,7 +738,8 @@ private fun AdminRow(
             )
             Text(
                 text = "最近授权 " + TimeFormat.relative(item.grantedAt),
-                style = MaterialTheme.typography.labelSmall,
+                // C100：Android 卡片附加 meta 11/400（Web 表格授权时间 12/400 登记适配）
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
             )
         }
@@ -769,7 +774,8 @@ private fun RoleRow(
             )
             Text(
                 text = role.permissions.size.toString() + " 项权限",
-                style = MaterialTheme.typography.labelSmall,
+                // C100：10/500（对齐 Figma 角色「7 项」徽标 10/500 / Web Badge 默认 sm 10/500）
+                style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
                 color = colors.textSecondary,
             )
         }
@@ -785,7 +791,8 @@ private fun RoleRow(
         Spacer(Modifier.height(Spacing.xs))
         Text(
             text = if (role.permissions.isEmpty()) "无权限" else role.permissions.joinToString("、"),
-            style = MaterialTheme.typography.labelSmall,
+            // C100：Android 追加权限键列表 meta 11/400（Web 列表不展示权限键列）
+            style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,

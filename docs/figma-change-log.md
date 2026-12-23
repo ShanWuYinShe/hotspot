@@ -4042,3 +4042,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **Figma 同步与门禁**：画布不改稿；跨端 C99 断言（**红 11 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **95/32 → 82/32**（表 32 行合计 82）。
 - **登记**：审计卡片/dialog 附加 meta 按 Web `text-xs`/平台 secondary；operator·time 混合行/目标 accent 标签/详情标题/复制按钮/DetailLine 标签保留 11/500；统计排名/breakdown 为卡片适配（Web 表格 12/400）；TrendChart 数值/日期轴保留 `labelSmall`（Figma 趋势关无样本、Web 日期轴 10/400）后续批次。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-admin-audit-mobile.png` / `figma-admin-stats-mobile.png` + `probe_c99_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。
+
+## 管理后台角色权限 + TrendChart 次要文字收敛（Android labelSmall 批 9，C100）
+
+- **Figma 实测**：权限 `1297:104460` 角色权限数徽标 `7 项/8 项` 10/500、superadmin 10/500、角色名 12/400、操作 11/500；Web rbac 权限描述 `text-xxs` 10/400、candidate ID `text-xs` 11/400 mono、权限数 Badge sm 10/500；统计 TrendChart Figma 趋势关无样本、Web 日期轴 `text-xxs` 10/400。
+- **修复**：Android `AdminRbacScreen` 7→0（已选/搜索中/candidate ID/最近授权/权限键列表 → `caption` 11/400；权限描述 → `micro` 10/400；`N 项权限` → `micro.copy(Medium)` 10/500）；`AdminStatsScreen` 3→1（TrendChart 数值/日期轴 → `micro` 10/400；保留 TotalCell 11/500）；Web/鸿蒙零改动。
+- **Figma 同步与门禁**：画布不改稿；跨端 C100 断言（**红 15 → 绿 0** 实测，同步更新 C99 统计断言）；画布 43 / 前端 44 不变；`labelSmall` **82/32 → 73/31**（表 31 行合计 73）。
+- **登记**：授权已选为 Android-only（Web 12/500 计数）；candidate ID Web 等宽未沿用；最近授权/权限键列表为卡片附加（Web 12/400 / 无权限键列）；角色名/管理员昵称 Figma 12/400 vs Android 14/400 未改；TrendChart 数值无稿内样本按次级刻度 10/400、日期轴对齐 Web 10/400。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-admin-rbac-mobile.png` + `probe_c100_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。

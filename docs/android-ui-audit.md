@@ -170,18 +170,21 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `screens/AdminAuditScreen.kt` 11→**6**：搜索汇总、对话框日志 ID meta、`AuditRow` 目标行/详情/网络 → `caption` 11/400（Web 审计目标 `text-xs` 11/400 + 平台 secondary；动态状态登记）；保留时间筛选 11/500、详情标题、复制按钮、`DetailLine` 标签、目标 accent 标签、operator·time 混合行 6 处。
   - `screens/AdminStatsScreen.kt` 11→**3**：`合计 · 统计于` → `micro` 10/400（Figma `统计生成于` 10/400 / Web `text-xxs`）；点击行提示、明细汇总、明细 meta、`PlaceRow`/`RegionRow` 排名+breakdown 7 处 → `caption` 11/400；保留 `TotalCell` 统计卡标签 11/500（Figma）与 `TrendChart` 数值/日期轴 2 处（Figma 趋势关无样本、Web 日期轴 10/400，登记后续）。
   - 鸿蒙 `features/admin` 仅 `AdminOverviewPage`，无审计/统计页面；Web 已对齐零改动。跨端 C99 断言 **红 11 → 绿 0**；`labelSmall` 95/32 → **82/32**（表 32 行合计 82）；Figma 画板实拍 `figma-admin-audit-mobile.png` / `figma-admin-stats-mobile.png`。
-- **未修 backlog**：全仓 **82 处 / 32 个文件**仍用 `typography.labelSmall`（下表；C99 审计 11→6 / 统计 11→3）——按域**逐批**收敛，
+- **C100 已收敛（批 9：管理后台角色权限 7→0 + 统计 TrendChart 3→1）**：
+  - `screens/AdminRbacScreen.kt` 7→**0**：已选/搜索中/candidate ID/最近授权/权限键列表 → `caption` 11/400；`permission.description` → `micro` 10/400（Web `text-xxs`）；`N 项权限` → `micro.copy(Medium)` 10/500（Figma 角色 `7 项` 徽标 10/500 / Web Badge sm）；补 `HotSpotTextStyles`/`FontWeight` 导入；登记已选 Android-only、candidate ID Web 等宽未沿用、最近授权/权限列表 Android 追加、角色名/管理员昵称 Figma 12/400 vs Android 14/400 未改。
+  - `screens/AdminStatsScreen.kt` 3→**1**：`TrendChart` 数值/日期轴 → `micro` 10/400（关闭 C99 登记；Figma 趋势关无样本、Web 日期轴 `text-xxs` 10/400）；保留 `TotalCell` 统计卡标签 11/500。
+  - 跨端 C100 断言 **红 15 → 绿 0**（同步更新 C99 统计断言）；`labelSmall` 82/32 → **73/31**（`AdminRbacScreen` 行移除、`AdminStatsScreen` 3→1；表 31 行合计 73）；Figma 画板实拍 `figma-admin-rbac-mobile.png`。
+- **未修 backlog**：全仓 **73 处 / 31 个文件**仍用 `typography.labelSmall`（下表；C100 权限 7→0 / 统计 3→1）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情/标签/用户、⑤ 管理后台审计/统计已完成；下一批 ⑥ 管理后台权限/配置 → ⑦ 表单/对话框与其余（发布、我的举报、群组创建等）。
+- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情/标签/用户、⑤ 管理后台审计/统计/权限已完成；下一批 ⑥ 表单/对话框与其余（发布、我的举报、群组创建、会话管理等）。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
 | `components/NearbyCards.kt` | 8 |
 | `screens/AdminAuditScreen.kt` | 6 |
-| `screens/AdminStatsScreen.kt` | 3 |
+| `screens/AdminStatsScreen.kt` | 1 |
 | `screens/UserProfileScreen.kt` | 5 |
 | `components/MomentCard.kt` | 3 |
-| `screens/AdminRbacScreen.kt` | 7 |
 | `screens/EditProfileScreen.kt` | 1 |
 | `screens/MeScreen.kt` | 2 |
 | `screens/PublishScreen.kt` | 6 |
