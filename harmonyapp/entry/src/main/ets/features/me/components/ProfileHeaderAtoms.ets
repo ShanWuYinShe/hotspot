@@ -5,7 +5,7 @@
  * （与 ProfileContentAtoms 同规），动作回调上抛；无本地状态。
  */
 
-import { DesignConstants } from '../../../constants/DesignConstants';
+import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';
 import { AppIcon } from '../../../components/SystemIcon';
 import { LucideIcon } from '../../../components/LucideIcon';
 import { SystemAvatar } from '../../../components/SystemAvatar';
@@ -102,8 +102,11 @@ export struct ProfileStatsRow {
               .fontSize(DesignConstants.FONT.SIZE.XXL)
               .fontWeight(DesignConstants.FONT.WEIGHT.BOLD)
               .fontColor(AppThemeManager.getPaletteById(this.resolvedThemeId).textPrimary)
+            // C98：11/500 对齐 Figma 个人中心宽屏统计标签（颜色/大写/字距保留既有宽屏样式）
             Text(stat.label)
-              .fontSize(DesignConstants.FONT.SIZE.XS2)
+              .fontSize(DesignConstants.FONT.SIZE.XS)
+              .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+              .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
               .fontColor(AppThemeManager.getPaletteById(this.resolvedThemeId).accentBackground)
               .textCase(TextCase.UpperCase)
               .letterSpacing(DesignConstants.FONT.LETTER_SPACING.FIELD)

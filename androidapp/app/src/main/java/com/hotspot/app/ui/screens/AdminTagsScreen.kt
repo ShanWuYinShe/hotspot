@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.hotspot.app.AppContainer
 import com.hotspot.app.data.api.ApiResult
@@ -41,6 +42,7 @@ import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.SearchInput
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.rememberBottomBandHeight
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
@@ -221,14 +223,16 @@ private fun TagRow(item: AdminTagItem, onSetBan: () -> Unit) {
                     Spacer(Modifier.width(Spacing.sm))
                     Text(
                         text = "已屏蔽",
-                        style = MaterialTheme.typography.labelSmall,
+                        // C98：10/500（对齐 Figma 用户表状态徽标 10/500 / Web Badge sm 10/500）
+                        style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
                         color = colors.danger,
                     )
                 }
             }
             Text(
                 text = "使用 " + item.usageCount + " 次 · 创建于 " + TimeFormat.relative(item.createdAt),
-                style = MaterialTheme.typography.labelSmall,
+                // C98：11/400（Android 卡片附加 meta；Web 表格使用次数/创建时间分列 12/400 登记布局差）
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
             )
         }

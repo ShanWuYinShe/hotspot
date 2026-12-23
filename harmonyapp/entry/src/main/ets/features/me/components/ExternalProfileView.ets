@@ -155,6 +155,7 @@ export struct ExternalProfileView {
       Text(label)
         .fontSize(DesignConstants.FONT.SIZE.XS)
         .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
         .fontColor(this.getPalette().textSecondary)
     }
     .alignItems(HorizontalAlign.Center)

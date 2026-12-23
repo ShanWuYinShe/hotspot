@@ -161,9 +161,14 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `screens/AdminAnnouncementsScreen.kt` 3→**0**、`screens/AdminReportsScreen.kt` 4→**0**、`screens/AdminGroupDetailScreen.kt` 3→**0**：汇总/时间/发布人·阅读·推送 meta/裁决提示/举报人 meta/群组与群主 ID/成员角色·加入时间 → `caption` 11/400（Figma 举报 `1297:104573` 11/400；公告/概览无直接稿内样本或 Android 适配，按平台 helper/后台 secondary 口径登记）。
   - `screens/AdminHomeScreen.kt` 保持 **1**（Android-only 概览说明无稿内样本，11/500）。
   - 跨端 C97 断言 **红 11 → 绿 0**；`labelSmall` 109/38 → **99/35**（3 行移除，表 35 行合计 99）；Figma 画板实拍 `figma-admin-announcements-mobile.png` / `figma-admin-reports-mobile.png`。
-- **未修 backlog**：全仓 **99 处 / 35 个文件**仍用 `typography.labelSmall`（下表；C97 公告/举报/群组详情 3 文件 10 处替换、3 行移除）——按域**逐批**收敛，
+- **C98 已收敛（批 7：管理后台标签/用户 3 文件 4 处归零 + 鸿蒙个人资料统计标签）**：
+  - `screens/AdminTagsScreen.kt` 2→**0**：`已屏蔽` → `micro.copy(Medium)` 10/500（对齐 Figma 用户状态徽标 10/500 / Web Badge sm）；`使用 N 次 · 创建于 …` meta → `caption` 11/400（Android 卡片附加 meta；Web 表格分列 12/400 且创建时间移动端隐藏，登记布局差）。
+  - `screens/AdminUsersScreen.kt` 1→**0**、`screens/AdminUserDetailScreen.kt` 1→**0**：`正常/已封禁` → `micro.copy(Medium)` 10/500（对齐 Figma 用户状态药丸 10/500 / Web Badge sm 10/500；Android 纯文字无胶囊底色/边框且颜色 textSecondary/danger（Figma/Web online/danger on-soft + 淡底胶囊）登记形态与配色差；详情页 Android-only）。
+  - 鸿蒙 `ProfileHeaderAtoms.ets` 宽屏统计标签 XS2(10)→XS(11) + `lineHeight(textLineHeight(XS))` + `MEDIUM`（补 `textLineHeight` 导入）；`ExternalProfileView.ets` `statItem` 标签补 `MEDIUM`（均 11/500，对齐 Figma 统计标签；颜色/大写/字距保留既有宽屏样式）。
+  - 跨端 C98 断言 **红 16 → 绿 0**；`labelSmall` 99/35 → **95/32**（3 行移除，表 32 行合计 95）；Figma 画板实拍 `figma-admin-tags-mobile.png` / `figma-admin-users-mobile.png`。
+- **未修 backlog**：全仓 **95 处 / 32 个文件**仍用 `typography.labelSmall`（下表；C98 标签/用户/用户详情 3 文件 4 处替换 + 3 行移除）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情已完成；下一批 ⑤ 管理后台审计/统计/权限/标签/用户 → ⑥ 表单/对话框与其余（发布、我的举报、群组创建等）。
+- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情、标签/用户已完成；下一批 ⑤ 管理后台审计/统计/权限 → ⑥ 表单/对话框与其余（发布、我的举报、群组创建等）。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
@@ -186,7 +191,6 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `components/ChatVideoBubble.kt` | 2 |
 | `components/GroupInfoEditorDialog.kt` | 2 |
 | `components/ReportDialog.kt` | 2 |
-| `screens/AdminTagsScreen.kt` | 2 |
 | `screens/BlockedUsersScreen.kt` | 2 |
 | `components/BottomNav.kt` | 1 |
 | `components/ChatImageBubble.kt` | 1 |
@@ -196,8 +200,6 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `components/MessageReactionBadge.kt` | 1 |
 | `components/MoodChips.kt` | 1 |
 | `screens/AdminHomeScreen.kt` | 1 |
-| `screens/AdminUserDetailScreen.kt` | 1 |
-| `screens/AdminUsersScreen.kt` | 1 |
 | `screens/ChatScreen.kt` | 1 |
 | `screens/NearbyGroupsScreen.kt` | 1 |
 | `screens/NearbyPeopleScreen.kt` | 1 |

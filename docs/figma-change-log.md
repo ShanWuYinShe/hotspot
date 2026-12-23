@@ -4026,3 +4026,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **Figma 同步与门禁**：画布不改稿（公告/举报帧即 canonical；概览/群组列表核口径）；跨端 C97 断言（**红 11 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **109/38 → 99/35**（表 35 行合计 99）。
 - **登记**：公告卡片附加 meta 无 Figma 列（桌面 Web 12/400 且移动隐藏）；举报汇总/确认提示动态态无稿内样本按 Web `text-xs`/平台 helper 11/400；管理后台群组详情无 Figma/Web 路由按 secondary meta 11/400；`AdminHomeScreen` 概览说明保留 11/500。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-admin-announcements-mobile.png` / `figma-admin-reports-mobile.png`（+ groups/overview 核口径）+ `probe_c97_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。
+
+## 管理后台标签/用户状态 + 鸿蒙个人资料统计标签 11/500（C98）
+
+- **Figma 实测**：用户 `1297:104854` 状态药丸 10/500；标签 `1297:104755` #tag 10/500/使用次数 12/400/状态管理 11/500（无已屏蔽行/创建时间列）；个人中心/他人主页统计标签 11/500。
+- **修复**：Android `AdminTagsScreen` 2→0（已屏蔽 → `micro.copy(Medium)` 10/500；使用/创建 meta → `caption` 11/400）、`AdminUsersScreen` 1→0、`AdminUserDetailScreen` 1→0（正常/已封禁 → 10/500）；鸿蒙 `ProfileHeaderAtoms` 统计标签 XS2→XS + 行高 + MEDIUM（补 `textLineHeight` 导入）、`ExternalProfileView` `statItem` 标签补 MEDIUM（11/500）；Web 零改动。
+- **Figma 同步与门禁**：画布不改稿；跨端 C98 断言（**红 16 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **99/35 → 95/32**（表 32 行合计 95）。
+- **登记**：标签卡片已屏蔽/创建时间 meta 为 Android 适配；Android 用户状态纯文字无胶囊底色/边框且颜色 textSecondary/danger（Figma/Web 为 online/danger on-soft + 淡底胶囊）→ 形态与配色差；用户详情 Android-only 无 Figma 画板；鸿蒙宽屏统计保留 accent/大写/字距/opacity 仅对齐字号字重。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-admin-tags-mobile.png` / `figma-admin-users-mobile.png`（+ audit/stats 核口径）+ `probe_c98_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。
