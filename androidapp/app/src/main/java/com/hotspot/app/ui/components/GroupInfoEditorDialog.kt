@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.data.media.AvatarUploader
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -104,7 +105,8 @@ fun GroupInfoEditorDialog(
                         Spacer(Modifier.height(Spacing.xs))
                         Text(
                             text = if (avatarFileId != null) "已选择新头像，保存后生效" else "JPG/PNG/WebP，最大 5MB",
-                            style = MaterialTheme.typography.labelSmall,
+                            // C103：头像提示 11/400（Web GroupSettingsSheet text-xs）
+                            style = HotSpotTextStyles.caption,
                             color = colors.textSecondary,
                         )
                     }
@@ -113,7 +115,8 @@ fun GroupInfoEditorDialog(
                     Spacer(Modifier.height(Spacing.xs))
                     Text(
                         text = avatarError ?: "",
-                        style = MaterialTheme.typography.labelSmall,
+                        // C103：上传错误 11/400（C96 错误提示 caption 口径）
+                        style = HotSpotTextStyles.caption,
                         color = colors.danger,
                     )
                 }

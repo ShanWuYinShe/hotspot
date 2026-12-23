@@ -22,8 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.ui.theme.AppShapes
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.ReportCatalog
@@ -49,7 +51,8 @@ fun ReportDialog(
             Column {
                 Text(
                     text = "选择举报原因（处理进度可在「设置 → 我的举报」查看）",
-                    style = MaterialTheme.typography.labelSmall,
+                    // C103：弹窗说明 11/400（紧凑对话框 helper；Web 为 14/400）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
                 Spacer(Modifier.height(Spacing.sm))
@@ -69,7 +72,9 @@ fun ReportDialog(
                         ) {
                             Text(
                                 text = item.label,
-                                style = MaterialTheme.typography.labelSmall,
+                                // C103：原因 chip 11/400，选中 SemiBold 600（§18 pills；Web 为单选行 14/500 + hint）
+                                style = HotSpotTextStyles.caption,
+                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                                 color = if (active) colors.textAccentOnSoft else colors.textSecondary,
                             )
                         }

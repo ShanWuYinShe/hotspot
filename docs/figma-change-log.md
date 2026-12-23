@@ -4066,3 +4066,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **Figma 同步与门禁**：画布不改稿；跨端 C102 断言（**红 28 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **64/30 → 52/27**（表 27 行合计 52）。
 - **登记**：发布/创建群组无独立画板按 Web 原语口径；系统消息形态差（Android 居中纯文字 / 鸿蒙 pill / Figma+Web 带时间气泡）仅对齐字号字重；回复条整行 11/400 不区分发送者前缀；群名 Figma 500 vs 代码 600 加权约定与桌面 18 vs 20 差；提及标题 Android-only；鸿蒙创建群组无封面提示/位置 helper；无画板页版式差（Web CreateSheet 字数计数在输入框 footer、氛围计数仅 >0 显示、发布状态走 Badge+按钮文案，Android/鸿蒙为分区头计数与吸底条上方纯文字；Web ImagePicker 计数在瓦片内且无「添加」文字，Android/鸿蒙为分区头计数 + Android「添加」标签）。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-groupchat-mobile.png` / `figma-groupchat-tablet.png` + `probe_c102_groupchat_out.json` + `c102_all_frames_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。
+
+## 消息媒体/反应 + 对话框组件次要文字收敛（Android labelSmall 批 12 + 鸿蒙同步，C103）
+
+- **Figma 实测**：全画布文本检索仅 9 条无关命中；视频/图片失败态/反应胶囊/举报弹窗/群邀请弹窗无稿内样本；群聊画板图片消息/时间 11/400。Web 图片失败重试/反应胶囊 `text-xs` 11/400、ImageViewer 页码 11/500、GroupSettingsSheet/InvitesList 11/400；鸿蒙图片失败标题 11、群头像编辑提示 12。
+- **修复**：Android `ChatVideoBubble` 2→0、`ChatImageBubble` 1→0、`MessageReactionBadge` 1→0、`GroupInfoEditorDialog` 2→0、`ReportDialog` 2→0、`GroupSettingsDialog` 1→0、`GroupSentInvitesDialog` 1→0（`caption` 11/400；视频文件名 11/500；举报原因 chip 选中 SemiBold 600）；保留 `FullscreenImageViewer` 1（对齐 Web/鸿蒙页码 11/500）；鸿蒙 `ChatMessageItem` 失败标题 12/400、`GroupDetailPage` 群头像编辑提示 11/400；Web 零改动。
+- **Figma 同步与门禁**：画布不改稿；跨端 C103 断言（**红 27 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **52/27 → 42/20**（表 20 行合计 42）。
+- **登记**：视频压层 Android-only；反应胶囊几何差；举报弹窗 Android 紧凑 chips vs Web 模态单选行、鸿蒙确认式举报；群设置入群方式 Android 独立单选行；群邀请记录 Android 弹窗 vs Web 列表（鸿蒙仅 API）；图片失败标题三端 12/400 & 重试 11/400。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 群聊参考实拍 `reference-groupchat-mobile.png` + `probe_c103_text_out.json` + `all_frames_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。

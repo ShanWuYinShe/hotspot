@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.hotspot.app.data.model.GroupSettings
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.ui.theme.hotSpotSwitchColors
@@ -267,7 +268,8 @@ private fun JoinMethodRow(
         Spacer(Modifier.width(Spacing.xs))
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, color = colors.textPrimary)
-            Text(description, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
+            // C103：加入方式说明 11/400（Web GroupSettingsSheet text-xs / 鸿蒙 XS）
+            Text(description, style = HotSpotTextStyles.caption, color = colors.textSecondary)
         }
     }
 }

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.data.model.Reaction
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 
@@ -34,7 +35,8 @@ fun MessageReactionBadge(
         visible.forEach { reaction ->
             Text(
                 text = reaction.emoji + " " + reaction.count,
-                style = MaterialTheme.typography.labelSmall,
+                // C103：反应计数 11/400（Web text-xs / 鸿蒙 XS）
+                style = HotSpotTextStyles.caption,
                 color = if (reaction.reactedByMe) colors.accent else colors.textSecondary,
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))

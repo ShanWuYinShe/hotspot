@@ -187,9 +187,20 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `screens/ChatScreen.kt` 1→**0**：回复条 → `caption` 11/400。
   - `components/MoodChips.kt` 保留 1（氛围 chip 11）选中 SemiBold 600；鸿蒙 `CreateMomentPage` 计数/添加/状态字号字重 + 氛围 chip SEMIBOLD，`CreateGroupPage` 分类 chip 12→11，`ChatMessageItem` 系统消息 12→14 + chat 行高。
   - 跨端 C102 断言 **红 28 → 绿 0**；`labelSmall` 64/30 → **52/27**（3 行移除、CreateGroup 4→2；表 27 行合计 52）；Figma 群聊画板实拍 `figma-groupchat-mobile.png` / `figma-groupchat-tablet.png`。
-- **未修 backlog**：全仓 **52 处 / 27 个文件**仍用 `typography.labelSmall`（下表；C102 发布 6→0 / 创建群组 4→2 / 群聊 3→0 / 回复条 1→0）——按域**逐批**收敛，
+- **C103 已收敛（批 12：视频/图片失败/反应胶囊/群信息编辑/举报对话框/群设置/群邀请弹窗 7 文件 10 处 + 鸿蒙 2 处）**：
+  - `components/ChatVideoBubble.kt` 2→**0**：文件名 `caption.copy(Medium)` 11/500（Android-only 压视频角标）、时长 `caption` 11/400；补导入。
+  - `components/ChatImageBubble.kt` 1→**0**：「点击重试」`caption` 11/400（Web `text-xs` / 鸿蒙 `XS`）；补导入。
+  - `components/MessageReactionBadge.kt` 1→**0**：计数 `caption` 11/400（Web/鸿蒙 `XS`；胶囊几何差登记）；补导入。
+  - `components/GroupInfoEditorDialog.kt` 2→**0**：头像提示/上传错误 `caption` 11/400；补导入。
+  - `components/ReportDialog.kt` 2→**0**：说明 `caption` 11/400；原因 chip `caption` + 选中 SemiBold 600；补 `FontWeight`/`HotSpotTextStyles` 导入。
+  - `components/GroupSettingsDialog.kt` 1→**0**：`JoinMethodRow` 说明 `caption` 11/400；补导入。
+  - `components/GroupSentInvitesDialog.kt` 1→**0**：邀请状态 `caption` 11/400（保留 pending accent）；补导入。
+  - `components/FullscreenImageViewer.kt` 保留 1（Web ImageViewer 页码 11/500 / 鸿蒙 XS+MEDIUM 已对齐）。
+  - 鸿蒙 `ChatMessageItem` 图片失败标题 `XS` 11→`SM` 12 + 行高；`GroupDetailPage` 群头像编辑提示 `SM` 12→`XS` 11 + 行高。
+  - 跨端 C103 断言 **红 27 → 绿 0**；`labelSmall` 52/27 → **42/20**（7 行移除；表 20 行合计 42）；参考实拍 `reference-groupchat-mobile.png` + `probe_c103_text_out.json`。
+- **未修 backlog**：全仓 **42 处 / 20 个文件**仍用 `typography.labelSmall`（下表；C103 视频 2→0 / 图片失败 1→0 / 反应 1→0 / 群信息编辑 2→0 / 举报弹窗 2→0 / 群设置 1→0 / 群邀请弹窗 1→0）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情/标签/用户、⑤ 管理后台审计/统计/权限、⑥ 我的举报/我的分享/会话管理、⑦ 发布/创建群组/群聊完成；下一批 ⑧ 其余组件/对话框（群信息编辑、举报对话框等）。
+- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情/标签/用户、⑤ 管理后台审计/统计/权限、⑥ 我的举报/我的分享/会话管理、⑦ 发布/创建群组/群聊、⑧ 消息媒体/反应/对话框组件完成；下一批 ⑨ 附近卡片/瞬间卡片/管理后台审计等剩余项。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
@@ -205,16 +216,9 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `screens/MomentDetailScreen.kt` | 1 |
 | `screens/NotifyScreen.kt` | 2 |
 | `screens/MySharesScreen.kt` | 1 |
-| `components/ChatVideoBubble.kt` | 2 |
-| `components/GroupInfoEditorDialog.kt` | 2 |
-| `components/ReportDialog.kt` | 2 |
 | `screens/BlockedUsersScreen.kt` | 2 |
 | `components/BottomNav.kt` | 1 |
-| `components/ChatImageBubble.kt` | 1 |
 | `components/FullscreenImageViewer.kt` | 1 |
-| `components/GroupSentInvitesDialog.kt` | 1 |
-| `components/GroupSettingsDialog.kt` | 1 |
-| `components/MessageReactionBadge.kt` | 1 |
 | `components/MoodChips.kt` | 1 |
 | `screens/AdminHomeScreen.kt` | 1 |
 | `screens/NearbyGroupsScreen.kt` | 1 |

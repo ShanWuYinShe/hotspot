@@ -2416,9 +2416,10 @@ export struct GroupDetailPage {
               .onClick(() => this.selectEditGroupAvatar())
 
               Column({ space: DesignConstants.SPACING.SM }) {
+                // C103：编辑群头像提示 11/400（对齐 Web/Android 群头像提示 text-xs）
                 Text(this.isEditGroupAvatarUploading ? '头像上传中…' : '点击头像可重新选择')
-                  .fontSize(DesignConstants.FONT.SIZE.SM)
-                  .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+                  .fontSize(DesignConstants.FONT.SIZE.XS)
+                  .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
                   .fontColor(this.getCurrentThemePalette().textSecondary)
 
                 if (this.editGroupAvatarLocalUri) {
