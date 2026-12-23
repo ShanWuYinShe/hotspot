@@ -95,3 +95,29 @@ describe('ChatListBody', () => {
 		expect(onMore.mock.calls[0][0].id).toBe('a');
 	});
 });
+
+describe('ChatListBody 未登录态（C88）', () => {
+	it('只渲染一处登录提示（标题唯一），且在 fill 布局下占满区域居中', () => {
+		const { container } = render(ChatListBody, {
+			props: {
+				chats: [],
+				loadError: null,
+				needsAuth: true,
+				loading: false,
+				onRetry: () => {},
+				onSelect: () => {},
+				onMore: () => {},
+				fill: true
+			}
+		});
+		const headings = screen.getAllByText('登录后查看消息');
+		expect(headings).toHaveLength(1);
+		// 居中容器：flex-1 + items-center + justify-center（空态独占画布而非挤在窄列）
+		const wrapper = headings[0].closest('div.flex.flex-1');
+		expect(wrapper?.className).toContain('items-center');
+		expect(wrapper?.className).toContain('justify-center');
+		// 特性行保留（说明登录后能拿到什么）
+		expect(screen.getByText('私聊与群聊会话')).toBeTruthy();
+		expect(container.textContent).not.toContain('选择一个会话');
+	});
+});

@@ -1225,6 +1225,18 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   1. **Android `typography.labelSmall` = 11sp/500**（`Type.kt:46`）在次要文字上全仓 **167 处 / 41 个文件**（清单见 `docs/android-ui-audit.md`）——本轮只改了会话行 1 处（C85 另有 `NearbyUserRow` 1 处），其余按域逐批收敛，避免「每轮只修一处」。
   2. **会话行头像 40/44 按行类型分**（私聊 44 / 群聊 40）：Android 统一 40、鸿蒙统一 44、Web 桌面分栏 compact 40 → 三端未按行类型分档，登记为下一轮逐端核实项。
 
+### 20.29 桌面消息页未登录态只保留一处登录提示（C88）
+
+- **问题（用户反馈）**：桌面消息页未登录时「登录提示」出现在多个区域、页面割裂不融合。实测代码结构：左列为**会话列表列**（`w-80` = 320px 固定宽，含 PageHeader「消息」+ 搜索框 + `ChatListBody` 的 `NeedsAuthNotice`「登录后查看消息」+ 三条特性行 + 登录按钮），右列为**会话详情列**（`flex-1` 占满剩余，未登录时渲染 `ChatEmptyPanel`「选择一个会话」引导）→ **两栏并排的两处空态**，左列被挤在 320px 窄条里、右列大片空白。
+- **修复（仅 Web 桌面端）**：
+  - `routes/(app)/messages/desktop/MessagesDesktop.svelte`：右列（会话详情列）整体置于 `{#if !data.needsAuth}` 守卫内 —— **未登录时不渲染**，消除第二处空态与右侧空白；同时左列在未登录时放开固定 320 宽（`flex-1`，且去掉分栏描边），让唯一一处提示独占画布。
+  - `routes/(app)/messages/shared/ChatListBody.svelte`：未登录分支的 `NeedsAuthNotice` 包进 `flex-1 + items-center + justify-center` 容器 → 空态**垂直居中**，不再挤在窄列顶部。
+  - 登录后布局完全不变（左 320 列表列 + 右详情列）。
+- **为什么只改这一处**：未登录时右侧详情列**没有会话可选**（`queryPeer`/`selectedChat` 皆空 → 走 `ChatEmptyPanel`），它承载不了任何有效信息；登录提示只在列表列出现一次即可。
+- **门禁**：前端第 42 条 `messages-auth-single`（**实测红 2 → 绿 0**：撤 `frontend/src` 后红 2 处 —— ① 会话详情列未被紧邻的 `{#if !data.needsAuth}` 守卫 ② 未登录空态缺 `flex-1 items-center justify-center` 独占居中容器；恢复后绿 0）。守卫检查带**邻近性**判定（守卫与右列之间不得夹别的内容块），避免被页面里更早的同名守卫蒙混通过。另有渲染断言 `ChatListBody.test.ts`（未登录时标题唯一 + 居中容器）与结构断言 `MessagesDesktop.auth.test.ts`（右列守卫位置、左列条件化、无第二处提示）。
+- **三端核对**：鸿蒙 `MessagePage.ets` 与 Android `MessagesScreen.kt` 的消息页**只有单列**，未登录时走空列表 / 「没有找到会话」路径，**不存在并列第二处空态** → 本轮不改。
+- **Figma 结论**：现有消息列表画板（移动 / 平板 / 桌面）均为**已登录会话态**，**无未登录画板** → 本轮**不改稿**；视觉沿用既有 `NeedsAuthNotice`（`EmptyState` spotlight 语汇），不引入新视觉。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

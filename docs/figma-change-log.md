@@ -3928,3 +3928,12 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：画布第 42 条 `conversation-row-geometry`（新增 `audit-conversation-row-geometry.js` 并挂入 suite；以 11px/400 时间文本为行锚点，同行取 14·500 昵称 + 可选 12·400 末条 + 40/44 头像；末条可选（空会话行无该文本），存在时必须 12·400；容差 ±0.5，每端 ≥3 行防空扫描；实测三端各 3 行、9 行 0 违规，锁稿型）；前端第 41 条 `conversation-row-type`（Web 锁稿型，main 即绿）；跨端 C86 断言（**红 4 → 绿 0** 实测：Android 3 + 鸿蒙 1）。
 - **登记（不静默丢弃）**：① Android `typography.labelSmall` = 11sp/**500** 系统性 backlog：全仓 **167 处 / 41 个文件**（清单与处理顺序见 `docs/android-ui-audit.md`），本轮只修 2 处高频行，其余逐域收敛；② 会话行头像 40/44 分型（Android 统一 40 / 鸿蒙统一 44 / Web 桌面 compact 40）→ 登记下一轮。
 - **验证**：42 条画布门禁 suite EXIT:0；跨端红基线 红 4 → 绿 0；前端第 41 条锁稿型（main 即绿）；`bun run check` exit 0（41 条 / 413 文件）；Android assembleDebug 与鸿蒙 assembleApp 均 BUILD SUCCESSFUL。证据：合成示意 `c86-conversation-row-type-before-after.png` + Figma 画板实拍（Web 合成非浏览器实拍；本地 Web 栈 503、远程栈不可达；无端上设备）。
+
+## 桌面消息页未登录态只保留一处登录提示（消除双栏并列空态 + 空态居中）（C88）
+
+- **问题（用户反馈）**：桌面消息页未登录时登录提示出现在多个区域、页面割裂不融合。实测结构：左列是**会话列表列**（w-80 = 320px 固定宽，含「消息」页头 + 搜索框 + ChatListBody 的 NeedsAuthNotice「登录后查看消息」+ 三条特性行 + 登录按钮），右列是**会话详情列**（flex-1，未登录时渲染 ChatEmptyPanel「选择一个会话」）→ 两栏并排的**两处空态**，左列挤在 320px 窄条、右列大片空白。
+- **修复（仅 Web 桌面端）**：MessagesDesktop.svelte 的右列整体置于 `{#if !data.needsAuth}` 守卫内（未登录不渲染 → 消除第二处空态与右侧空白），左列未登录时放开固定 320 宽（flex-1，去掉分栏描边）让唯一一处提示独占画布；ChatListBody.svelte 的未登录 NeedsAuthNotice 包进 `flex-1 + items-center + justify-center` → 空态垂直居中。登录后布局完全不变。
+- **门禁**：前端第 42 条 `messages-auth-single`（**实测红 2 → 绿 0**：右列未守卫 + 空态未居中两处；守卫检查带邻近性判定，避免被更早的同名守卫蒙混通过）；渲染断言 ChatListBody.test.ts（未登录标题唯一 + 居中容器）+ 结构断言 MessagesDesktop.auth.test.ts。
+- **三端核对**：鸿蒙 MessagePage / Android MessagesScreen 的消息页只有单列，未登录走空列表 /「没有找到会话」，**无并列第二处空态** → 本轮不改。
+- **Figma 结论**：现有消息列表画板（移动 / 平板 / 桌面）均为已登录会话态，**无未登录画板** → 不改稿；视觉沿用既有 NeedsAuthNotice（EmptyState spotlight 语汇），不引入新视觉。
+- **环境限制**：远程开发栈（192.168.2.3）当前 Host is down、本机 8888 = 503，隧道无法建立 → 本轮**无法浏览器实拍**，证据为合成示意 + 渲染级断言。

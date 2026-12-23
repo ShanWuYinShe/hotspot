@@ -31,7 +31,15 @@
 
 <div class="flex h-full flex-1 overflow-hidden">
 	<!-- Left: chat list column (w-80 = 320px) -->
-	<div class="flex w-80 shrink-0 flex-col overflow-hidden border-r border-border-default/25 bg-surface-island/50">
+	<!-- Left: chat list column（w-80 = 320px）
+		     C88：未登录时不渲染右侧会话详情列 —— 那列在无会话可选时只剩第二处空态与大片空白；
+		     同时左列放开固定 320 宽，让唯一的登录提示占满画布并居中。
+		     两栏并排的空态（列表列「登录后查看消息」+ 详情列「选择一个会话」）是这个页面不融合的根因。 -->
+		<div
+			class={data.needsAuth
+				? 'flex flex-1 flex-col overflow-hidden bg-surface-island/50'
+				: 'flex w-80 shrink-0 flex-col overflow-hidden border-r border-border-default/25 bg-surface-island/50'}
+		>
 		<PageHeader
 			title="消息"
 			sticky
@@ -198,7 +206,8 @@
 		</div>
 	</div>
 
-	<!-- Right: chat view or empty state -->
+	<!-- Right: chat view or empty state（C88：未登录时不渲染，避免与左栏登录提示形成第二处空态） -->
+	{#if !data.needsAuth}
 	<div class="min-w-0 flex-1 overflow-hidden bg-surface-page/40">
 		{#if data.queryGroup || (data.selectedChat && data.selectedChat.kind === 'group')}
 			<div class="h-full">
@@ -217,6 +226,7 @@
 			<ChatEmptyPanel />
 		{/if}
 	</div>
+	{/if}
 
 	<!-- 新会话对话框 -->
 	<Dialog.Root open={data.showNewChat} onOpenChange={(next) => (next ? undefined : (data.showNewChat = false))}>
