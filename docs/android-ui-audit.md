@@ -180,9 +180,16 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `screens/SessionManagementScreen.kt` 3→**0**：提示/设备 meta/最近活跃 → `caption` 11/400（Web 设备行 text-xs；无 Figma 独立画板）。
   - 鸿蒙 `MyReportsPage` 时间 XS2 10/textTertiary → XS 11/textSecondary（字号对齐 Figma 11/400；色对齐 Web/Android）；`SettingsSupport` 会话创建/最近活跃 SM 12 → XS 11；`MySharesPage` 富卡（副标 14/meta 12）差异登记不改。
   - 跨端 C101 断言 **红 17 → 绿 0**；`labelSmall` 73/31 → **64/30**（表 30 行合计 64）；Figma 画板实拍 `figma-reports-mobile.png` / `figma-shares-mobile.png`。
-- **未修 backlog**：全仓 **64 处 / 30 个文件**仍用 `typography.labelSmall`（下表；C101 我的举报 5→1 / 我的分享 3→1 / 会话管理 3→0）——按域**逐批**收敛，
+- **C102 已收敛（批 11：发布 6→0 / 创建群组 4→2 / 群聊 3→0 / 私聊回复条 1→0 + 鸿蒙发布/群组/系统消息）**：
+  - `screens/PublishScreen.kt` 6→**0**：字数计数/位置说明 → `caption` 11/400；图片计数/添加/氛围计数 → `micro` 10/400；发布状态 → `micro.copy(Medium)` 10/500（Web Badge sm）；补导入。
+  - `screens/CreateGroupScreen.kt` 4→**2**：封面提示/位置说明 → `caption` 11/400；「移除封面」保留 `labelSmall` 11/500 动作档；分类 chip 保留 `labelSmall` 11 + 选中 SemiBold 600；补导入。
+  - `screens/GroupChatScreen.kt` 3→**0**：回复条/提及标题 → `caption` 11/400；系统消息 → `chat` 14/400；页头群名 titleLarge 20/600、成员数 caption 11/400。
+  - `screens/ChatScreen.kt` 1→**0**：回复条 → `caption` 11/400。
+  - `components/MoodChips.kt` 保留 1（氛围 chip 11）选中 SemiBold 600；鸿蒙 `CreateMomentPage` 计数/添加/状态字号字重 + 氛围 chip SEMIBOLD，`CreateGroupPage` 分类 chip 12→11，`ChatMessageItem` 系统消息 12→14 + chat 行高。
+  - 跨端 C102 断言 **红 28 → 绿 0**；`labelSmall` 64/30 → **52/27**（3 行移除、CreateGroup 4→2；表 27 行合计 52）；Figma 群聊画板实拍 `figma-groupchat-mobile.png` / `figma-groupchat-tablet.png`。
+- **未修 backlog**：全仓 **52 处 / 27 个文件**仍用 `typography.labelSmall`（下表；C102 发布 6→0 / 创建群组 4→2 / 群聊 3→0 / 回复条 1→0）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情/标签/用户、⑤ 管理后台审计/统计/权限、⑥ 我的举报/我的分享/会话管理已完成；下一批 ⑦ 表单/对话框与其余（发布、群组创建、群聊等）。
+- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情/标签/用户、⑤ 管理后台审计/统计/权限、⑥ 我的举报/我的分享/会话管理、⑦ 发布/创建群组/群聊完成；下一批 ⑧ 其余组件/对话框（群信息编辑、举报对话框等）。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
@@ -193,12 +200,10 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `components/MomentCard.kt` | 3 |
 | `screens/EditProfileScreen.kt` | 1 |
 | `screens/MeScreen.kt` | 2 |
-| `screens/PublishScreen.kt` | 6 |
 | `screens/ReportsScreen.kt` | 1 |
-| `screens/CreateGroupScreen.kt` | 4 |
+| `screens/CreateGroupScreen.kt` | 2 |
 | `screens/MomentDetailScreen.kt` | 1 |
 | `screens/NotifyScreen.kt` | 2 |
-| `screens/GroupChatScreen.kt` | 3 |
 | `screens/MySharesScreen.kt` | 1 |
 | `components/ChatVideoBubble.kt` | 2 |
 | `components/GroupInfoEditorDialog.kt` | 2 |
@@ -212,7 +217,6 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `components/MessageReactionBadge.kt` | 1 |
 | `components/MoodChips.kt` | 1 |
 | `screens/AdminHomeScreen.kt` | 1 |
-| `screens/ChatScreen.kt` | 1 |
 | `screens/NearbyGroupsScreen.kt` | 1 |
 | `screens/NearbyPeopleScreen.kt` | 1 |
 | `screens/SearchScreen.kt` | 1 |

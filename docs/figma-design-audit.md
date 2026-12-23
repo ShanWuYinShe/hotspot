@@ -1644,6 +1644,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：① 会话管理无 Figma 画板，提示为 Android helper、设备 meta 对齐 Web text-xs；② 鸿蒙 `MySharesPage` 富卡（副标 14/meta 12）与 Figma 列表 11/400 差登记；③ 鸿蒙会话设备标题 MD 14/Medium vs Web text-sm 12 未改；④ Android 分享状态纯文字无 Badge 胶囊形态差。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-reports-mobile.png` / `figma-shares-mobile.png`（390×891）+ `probe_c101_screens_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 4.96 发布 / 创建群组 / 群聊 + 回复条次要文字收敛与 pills 选中字重（Android labelSmall 批 11 + 鸿蒙同步，C102）· 2026-12-24 07:15
+
+- **问题与证据**：Figma 群聊会话 移动 `1299:2502` / 平板 `1302:7985` / 桌面 `1303:15837`：群名移动/平板 20/500、桌面 18/500；成员数 11/400；日期 11/500；气泡正文 14/400、时间/已编辑 11/400；平板系统消息与撤回 14/400。发布/创建群组无独立画板（移动/平板/桌面三页共 108 帧全量列表核对，无发布/创建群组帧）。Android `PublishScreen` 6 / `CreateGroupScreen` 4 / `GroupChatScreen` 3 / `ChatScreen` 1 仍 `labelSmall`；群聊页头群名 14/600、成员数 12/400 偏离 Figma/Web；Android `MoodChips`/分类 chip 选中 500 vs Web `TagPill` 600；鸿蒙发布页计数/添加/状态字重与 Web 不一致、分类 chip 12、系统消息 12。
+- **修复**：Android `PublishScreen` 6→0（计数/位置说明 caption 11/400；图片计数/添加/氛围计数 micro 10/400；状态 micro+Medium 10/500）；`CreateGroupScreen` 4→2（封面提示/位置说明 caption；移除封面保留 11/500 动作标签；分类 chip 保留 11 + 选中 SemiBold 600）；`GroupChatScreen` 3→0（回复条/提及标题 caption 11/400；系统消息 chat 14/400；页头群名 titleLarge 20/600、成员数 caption 11/400）；`ChatScreen` 1→0（回复条 caption 11/400）；`MoodChips` 选中 SemiBold 600。鸿蒙 `CreateMomentPage` 计数/添加/状态字号字重 + 氛围 chip SEMIBOLD；`CreateGroupPage` 分类 chip 12→11 + SEMIBOLD；`ChatMessageItem` 系统消息 12→14 + chat 行高。Web 零改动（锁稿）。
+- **Figma 同步与门禁**：画布**不改稿**；跨端 C102 断言（**改造前实测红 28 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` **64/30 → 52/27**（表 27 行合计 52）。
+- **登记**：发布/创建群组无独立画板按 Web CreateSheet/CreateGroupSheet；系统消息形态差（Android 居中纯文字 / 鸿蒙 pill / Figma+Web 带时间气泡）；回复条整行 11/400 不区分发送者前缀；群名 Figma 20/500 vs 代码 20/600 加权约定与桌面 18 vs 20 差；提及标题 Android-only；鸿蒙创建群组无封面提示/位置 helper；无画板页版式差（Web CreateSheet 字数计数在输入框 footer、氛围计数仅 >0 显示、发布状态走 Badge+按钮文案，Android/鸿蒙为分区头计数与吸底条上方纯文字；Web ImagePicker 计数在瓦片内且无「添加」文字，Android/鸿蒙为分区头计数 + Android「添加」标签）。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-groupchat-mobile.png`（390×891）/ `figma-groupchat-tablet.png`（752×1024）+ `probe_c102_groupchat_out.json` + `c102_all_frames_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

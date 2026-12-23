@@ -1403,6 +1403,21 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① 会话管理无 Figma 独立画板，Android 提示为平台 helper、设备 meta 对齐 Web text-xs；② 鸿蒙 `MySharesPage` 为详情富卡（副标 14/创建与状态 12）与 Figma 列表 11/400 口径不同，登记不改；③ 鸿蒙 `SessionListSection` 设备标题 `MD` 14/Medium 与 Web `text-sm` 12 差未改，登记；④ Android 分享失效/状态为纯文字无 Badge 胶囊底色（Web/Figma 为状态徽章）；⑤ `labelSmall` backlog **73/31 → 64/30**（Reports 5→1 / MyShares 3→1 / Session 3→0 行移除；表 30 行合计 64）。
 - **验证**：跨端 C101 **红 17 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-reports-mobile.png` / `figma-shares-mobile.png` + `probe_c101_screens_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 20.43 Android labelSmall 批 11：发布 / 创建群组 / 群聊 + 回复条与 pills 选中字重（C102）
+
+- **Figma 实测**：群聊会话 移动 `1299:2502` / 平板 `1302:7985` / 桌面 `1303:15837`：群名 移动/平板 20/500、桌面 18/500（按 Web `text-xl`/`text-lg` font-semibold 600 加权映射）；成员数 11/400；日期 11/500；气泡正文 14/400、时间/已编辑 11/400；平板系统消息 `欢迎 @鹿鸣 加入群聊` 14/400；撤回 `消息已撤回` 14/400。发布/创建群组无独立 Figma 画板（§27.2 已登记，按 Web `CreateSheet` / `CreateGroupSheet` 与原语组合）。
+- **修复（Android 4 文件 12 处替换 + 组件/鸿蒙同步，labelSmall 64/30 → 52/27）**：
+  - `PublishScreen.kt` **6→0**：字数计数、位置说明 → `caption` 11/400（Web `text-xs`）；图片计数、添加瓦片、氛围计数 → `micro` 10/400（Web `ImagePicker` / 已选计数 `text-xxs`）；发布状态 → `micro.copy(Medium)` 10/500（Web Badge `sm` `text-xxs` font-medium）；补 `HotSpotTextStyles` 导入。
+  - `CreateGroupScreen.kt` **4→2**：封面提示、位置说明 → `caption` 11/400（Web `text-xs`）；「移除封面」保留 `labelSmall` 11/500（Android-only 操作标签，显式 Medium）；分类 chip 保留 `labelSmall` 11 并选中 `Medium`→`SemiBold` 600（对齐 Web `TagPill` `font-semibold` / §18 pills）；补导入。
+  - `GroupChatScreen.kt` **3→0**：回复条、提及面板标题（Android-only）→ `caption` 11/400（Web 回复条 `text-xs`；Web 提及浮层无标题行）；系统消息 → `HotSpotTextStyles.chat` 14/400（Figma 平板 14/400 / Web 气泡正文）；群聊页头群名 `titleMedium`(14/600)→`titleLarge`(20/600)（对齐 Figma 20/500 加权 / Web `text-xl font-semibold` / 鸿蒙 XL 20/600）、成员数 `bodySmall`(12/400)→`caption`(11/400)（对齐 Figma 11/400 / Web `text-xs` / 鸿蒙 XS）。
+  - `ChatScreen.kt` **1→0**：回复条 → `caption` 11/400（与群聊共用 Web `ChatInputBar` 口径）。
+  - `MoodChips.kt` 保留 `labelSmall` 1 处（氛围 chip 11），选中 `Medium`→`SemiBold` 600（对齐 Web `TagPill` / §18）。
+  - **鸿蒙同步**：`CreateMomentPage.ets` 字数计数 11/500→11/400；图片计数/氛围计数/添加瓦片 11/500→`XS2` 10/400（对齐 Web `text-xxs`）；发布状态 11/500→`XS2` 10/500（Web Badge sm）；氛围 chip 选中 `MEDIUM`→`SEMIBOLD` 600；`CreateGroupPage.ets` 分类 chip `SM` 12→`XS` 11（行高同步）+ 选中 `SEMIBOLD` 保持；`ChatMessageItem.ets` 系统消息 `SM` 12→`MD` 14 + chat 行高（对齐 Figma/Web 14/400；保留 pill 形态）。
+  - **Web 零改动**（锁稿核对：CreateSheet / ImagePicker / CreateGroupSheet / TagPill / GroupChatView / ChatInputBar 已对齐）。
+- **Figma 同步与门禁**：画布**不改稿**（群聊画板即 canonical；发布/创建群组无独立画板按 Web 原语口径登记）；跨端 C102 断言（**改造前实测红 28 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① 发布/创建群组无独立 Figma 画板（§27.2），按 Web `CreateSheet`/`CreateGroupSheet` 与原语口径；② Android 系统消息居中纯文字、鸿蒙系统 pill、Figma/Web 为带时间白色气泡——形态差登记仅对齐字号字重；③ Android 回复条整行 `caption` 11/400 不区分发送者 `font-medium text-text-primary` 前缀（与既有引用块同口径）；④ 群聊群名 Figma 移动/平板 20/500、桌面 18/500 vs 代码 20/600（加权约定），桌面尺寸差登记；⑤ Android 提及面板标题为 Android-only helper（Web 提及浮层无标题行）；⑥ 创建群组鸿蒙表单无封面提示/位置 helper、无「移除封面」文字动作（以卡片按钮替代，Android-only 操作标签保留）；⑦ 无 Figma 画板页的版式差：Web `CreateSheet` 字数计数在输入框 footer、氛围计数仅 >0 显示、发布状态走 Badge + 按钮文案；Android/鸿蒙为分区头计数与吸底条上方纯文字；Web `ImagePicker` 计数在添加瓦片内且无「添加」文字，Android/鸿蒙为分区头计数 + Android「添加」标签；⑧ `labelSmall` backlog **64/30 → 52/27**（PublishScreen / GroupChatScreen / ChatScreen 3 行移除、CreateGroupScreen 4→2；表 27 行合计 52）。
+- **验证**：跨端 C102 **红 28 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG）：`figma-groupchat-mobile.png`（390×891）/ `figma-groupchat-tablet.png`（752×1024）+ `probe_c102_groupchat_out.json` + `c102_all_frames_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

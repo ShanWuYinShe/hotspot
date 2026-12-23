@@ -4058,3 +4058,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **Figma 同步与门禁**：画布不改稿；跨端 C101 断言（**红 17 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **73/31 → 64/30**（表 30 行合计 64）。
 - **登记**：会话管理无 Figma 画板按 Web text-xs/平台 helper；鸿蒙 `MySharesPage` 富卡副标 14/meta 12 与 Figma 列表 11/400 差；鸿蒙会话设备标题 MD 14/Medium vs Web 12 未改；Android 分享状态纯文字无 Badge 胶囊形态差。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-reports-mobile.png` / `figma-shares-mobile.png` + `probe_c101_screens_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。
+
+## 发布 / 创建群组 / 群聊 + 回复条次要文字收敛与 pills 选中字重（Android labelSmall 批 11 + 鸿蒙同步，C102）
+
+- **Figma 实测**：群聊会话移动 `1299:2502` / 平板 `1302:7985` / 桌面 `1303:15837`：群名移动/平板 20/500、桌面 18/500（加权映射 600），成员数 11/400，日期 11/500，气泡正文 14/400、时间/已编辑 11/400；平板系统消息与撤回 14/400；发布/创建群组无独立画板（108 帧全量核对 + Web CreateSheet/CreateGroupSheet 口径）。
+- **修复**：Android `PublishScreen` 6→0、`CreateGroupScreen` 4→2、`GroupChatScreen` 3→0、`ChatScreen` 1→0；`MoodChips` 与分类 chip 选中 SemiBold 600（保留 chip `labelSmall` 11）；群聊页头群名 titleLarge 20/600、成员数 caption 11/400；鸿蒙 `CreateMomentPage` 计数/添加/状态字号字重 + 氛围 chip SEMIBOLD、`CreateGroupPage` 分类 chip 12→11、`ChatMessageItem` 系统消息 12→14 + chat 行高；Web 零改动。
+- **Figma 同步与门禁**：画布不改稿；跨端 C102 断言（**红 28 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **64/30 → 52/27**（表 27 行合计 52）。
+- **登记**：发布/创建群组无独立画板按 Web 原语口径；系统消息形态差（Android 居中纯文字 / 鸿蒙 pill / Figma+Web 带时间气泡）仅对齐字号字重；回复条整行 11/400 不区分发送者前缀；群名 Figma 500 vs 代码 600 加权约定与桌面 18 vs 20 差；提及标题 Android-only；鸿蒙创建群组无封面提示/位置 helper；无画板页版式差（Web CreateSheet 字数计数在输入框 footer、氛围计数仅 >0 显示、发布状态走 Badge+按钮文案，Android/鸿蒙为分区头计数与吸底条上方纯文字；Web ImagePicker 计数在瓦片内且无「添加」文字，Android/鸿蒙为分区头计数 + Android「添加」标签）。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-groupchat-mobile.png` / `figma-groupchat-tablet.png` + `probe_c102_groupchat_out.json` + `c102_all_frames_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。

@@ -56,7 +56,8 @@ fun MoodChips(
                 Text(
                     text = "#" + tag,
                     style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,
+                    // C102：氛围 chip 选中 600 / 未选 400（Web TagPill font-semibold / §18 pills）
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (isSelected) colors.textAccentOnSoft else colors.textSecondary,
                 )
             }

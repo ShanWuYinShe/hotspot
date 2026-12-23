@@ -76,6 +76,7 @@ import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import kotlinx.coroutines.Dispatchers
@@ -180,7 +181,8 @@ fun PublishScreen() {
             Spacer(Modifier.height(Spacing.xs))
             Text(
                 text = description.length.toString() + "/" + limits.momentDescriptionMaxLength,
-                style = MaterialTheme.typography.labelSmall,
+                // C102：字数计数 11/400（Web CreateSheet text-xs）
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
@@ -196,7 +198,8 @@ fun PublishScreen() {
                 Spacer(Modifier.width(Spacing.sm))
                 Text(
                     text = images.size.toString() + "/" + limits.maxMomentImages,
-                    style = MaterialTheme.typography.labelSmall,
+                    // C102：图片计数 10/400（Web ImagePicker text-xxs）
+                    style = HotSpotTextStyles.micro,
                     color = colors.textSecondary,
                 )
             }
@@ -263,7 +266,8 @@ fun PublishScreen() {
                                 Spacer(Modifier.height(Spacing.xs))
                                 Text(
                                     text = "添加",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    // C102：添加瓦片标签 10/400（Web ImagePicker 瓦片 text-xxs）
+                                    style = HotSpotTextStyles.micro,
                                     color = colors.textSecondary,
                                 )
                             }
@@ -282,7 +286,8 @@ fun PublishScreen() {
                 Spacer(Modifier.width(Spacing.sm))
                 Text(
                     text = moods.size.toString() + "/" + limits.maxMomentTags,
-                    style = MaterialTheme.typography.labelSmall,
+                    // C102：氛围计数 10/400（Web CreateSheet 已选计数 text-xxs）
+                    style = HotSpotTextStyles.micro,
                     color = colors.textSecondary,
                 )
             }
@@ -335,7 +340,8 @@ fun PublishScreen() {
                         )
                         Text(
                             text = "发布位置（点击地图选点；默认使用当前浏览位置）",
-                            style = MaterialTheme.typography.labelSmall,
+                            // C102：位置说明 11/400（Web CreateSheet 位置说明 text-xs）
+                            style = HotSpotTextStyles.caption,
                             color = colors.textSecondary,
                         )
                     }
@@ -352,7 +358,8 @@ fun PublishScreen() {
                 if (status.isNotBlank()) {
                     Text(
                         text = status,
-                        style = MaterialTheme.typography.labelSmall,
+                        // C102：发布状态 10/500（Web Badge sm text-xxs font-medium）
+                        style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
                         color = colors.textSecondary,
                         modifier = Modifier.padding(bottom = Spacing.xs),
                     )

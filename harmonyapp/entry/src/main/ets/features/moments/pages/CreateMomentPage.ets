@@ -435,9 +435,9 @@ export struct CreateMomentPage {
               })
 
               // 字数计数：输入框右下方（对齐 Android PublishScreen）
+              // C102：字数计数 11/400（Web CreateSheet text-xs）
               Text(`${this.description.length}/${resolveDescriptionMaxLength()}`)
                 .fontSize(DesignConstants.FONT.SIZE.XS)
-                .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
                 .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
                 .fontColor(this.getCurrentThemePalette().textSecondary)
                 .width('100%')
@@ -466,7 +466,7 @@ export struct CreateMomentPage {
                     .fontSize(DesignConstants.FONT.SIZE.XS)
                     .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
                     .fontWeight(this.tags.includes(mood) ?
-                      DesignConstants.FONT.WEIGHT.MEDIUM : DesignConstants.FONT.WEIGHT.REGULAR)
+                      DesignConstants.FONT.WEIGHT.SEMIBOLD : DesignConstants.FONT.WEIGHT.REGULAR)
                     .fontColor(this.tags.includes(mood) ?
                       this.getCurrentThemePalette().textAccentOnSoft : this.getCurrentThemePalette().textSecondary)
                     .backgroundColor(this.tags.includes(mood) ?
@@ -601,10 +601,12 @@ export struct CreateMomentPage {
         .fontSize(DesignConstants.FONT.SIZE.SM)
         .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
         .fontColor(this.getCurrentThemePalette().textPrimary)
+      // C102：图片计数 10/400（Web ImagePicker text-xxs）
       Text(this.isEditMode ? `${this.existingImageUrls.length} 张` :
         `${this.imageUrls.length}/${resolveMaxImages()}`)
-        .fontSize(DesignConstants.FONT.SIZE.XS)
-        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+        .fontSize(DesignConstants.FONT.SIZE.XS2)
+        .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)
+        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))
         .fontColor(this.getCurrentThemePalette().textSecondary)
     }
     .width('100%')
@@ -619,9 +621,11 @@ export struct CreateMomentPage {
         .fontSize(DesignConstants.FONT.SIZE.SM)
         .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
         .fontColor(this.getCurrentThemePalette().textPrimary)
+      // C102：氛围计数 10/400（Web CreateSheet 已选计数 text-xxs）
       Text(`${this.tags.length}/${resolveMaxTags()}`)
-        .fontSize(DesignConstants.FONT.SIZE.XS)
-        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+        .fontSize(DesignConstants.FONT.SIZE.XS2)
+        .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)
+        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))
         .fontColor(this.getCurrentThemePalette().textSecondary)
     }
     .width('100%')
@@ -673,9 +677,11 @@ export struct CreateMomentPage {
               iconSize: DesignConstants.COMPONENT.ICON_SIZE_SM,
               color: this.getCurrentThemePalette().textSecondary
             })
+            // C102：添加瓦片 10/400（Web ImagePicker 瓦片 text-xxs）
             Text('添加')
-              .fontSize(DesignConstants.FONT.SIZE.XS)
-              .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+              .fontSize(DesignConstants.FONT.SIZE.XS2)
+              .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)
+              .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))
               .fontColor(this.getCurrentThemePalette().textSecondary)
           }
           .width(DesignConstants.COMPONENT.IMAGE_THUMBNAIL_SIZE)
@@ -729,10 +735,11 @@ export struct CreateMomentPage {
   private buildFooter() {
     Column() {
       if (this.isPublishing && this.publishingMessage.length > 0) {
+        // C102：发布状态 10/500（Web Badge sm text-xxs font-medium）
         Text(this.publishingMessage)
-          .fontSize(DesignConstants.FONT.SIZE.XS)
+          .fontSize(DesignConstants.FONT.SIZE.XS2)
           .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
-          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))
           .fontColor(this.getCurrentThemePalette().textSecondary)
           .width('100%')
           .margin({ bottom: DesignConstants.SPACING.XS })
