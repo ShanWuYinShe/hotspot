@@ -64,6 +64,7 @@ import com.hotspot.app.ui.components.SearchInput
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.ui.components.rememberBottomBandHeight
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
@@ -267,7 +268,8 @@ fun AdminAuditScreen(
                 Spacer(Modifier.height(Spacing.sm))
                 Text(
                     text = "已加载 " + searchLoaded + " 条 · 匹配 " + searchItems.size + " 条",
-                    style = MaterialTheme.typography.labelSmall,
+                    // C99：动态搜索汇总 11/400（Android-only，按平台 helper 口径）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
             }
@@ -431,7 +433,8 @@ private fun AuditDetailDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "日志 ID：" + item.logId,
-                        style = MaterialTheme.typography.labelSmall,
+                        // C99：对话框日志 ID meta 11/400（Android-only 对话框，按平台 secondary meta）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                         modifier = Modifier.weight(1f),
                     )
@@ -586,7 +589,7 @@ private fun AuditRow(item: AdminAuditLogItem, onClick: () -> Unit) {
         if (target.isNotBlank()) {
             Text(
                 text = targetLabel + "：" + target,
-                style = MaterialTheme.typography.labelSmall,
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -596,7 +599,7 @@ private fun AuditRow(item: AdminAuditLogItem, onClick: () -> Unit) {
         if (detail.isNotBlank()) {
             Text(
                 text = detail,
-                style = MaterialTheme.typography.labelSmall,
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -610,7 +613,7 @@ private fun AuditRow(item: AdminAuditLogItem, onClick: () -> Unit) {
         if (network.isNotBlank()) {
             Text(
                 text = network,
-                style = MaterialTheme.typography.labelSmall,
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

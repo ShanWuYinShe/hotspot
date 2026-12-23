@@ -1620,6 +1620,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：① Android 标签卡片已屏蔽/创建时间 meta 为平台适配（Figma 无各列）；② Android 用户状态纯文字无胶囊底色/边框，且颜色为 textSecondary/danger vs Figma/Web online/danger on-soft + 淡底胶囊 → 形态与配色差（本轮仅字号/字重）；③ 管理后台用户详情 Android-only，无 Figma 画板；④ 鸿蒙宽屏统计保留 accent/UpperCase/FIELD/EMPHASIZED 既有样式，仅对齐字号/字重。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-tags-mobile.png` / `figma-admin-users-mobile.png`（+ audit/stats 核口径，均 390×891）+ `probe_c98_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 4.93 管理后台审计/统计次要文字收敛（Android labelSmall 批 8，C99）· 2026-12-24 06:00
+
+- **问题与证据**：审计移动 `1268:104223` 仅时间/操作者两列表格（表头 11/500、时间 12/400、操作者 12/400/11/500）；统计移动 `1297:104660` 统计卡标签 11/500、`统计生成于` 10/400、`点击「明细」查看该网格` 11/400、排名行观测 11/400。Android `AdminAuditScreen` 11 处、`AdminStatsScreen` 11 处 `labelSmall` 11/500 中，部分为 Android 卡片附加 meta/动态状态，部分为应保留的列头/卡片标签 11/500。
+- **修复**：`AdminAuditScreen` 11→6（搜索汇总/日志 ID/AuditRow 目标行·详情·网络 → `caption` 11/400；保留 6 处并登记 operator·time 混合行等）；`AdminStatsScreen` 11→3（生成行 → `micro` 10/400；点击提示/明细汇总/明细 meta/PlaceRow 与 RegionRow 排名+breakdown 7 处 → `caption` 11/400；保留 TotalCell 标签 + TrendChart 数值/日期轴 3 处）；Web 已对齐、鸿蒙无审计/统计页，均零改动。
+- **Figma 同步与门禁**：画布**不改稿**；跨端 C99 断言（**红 11 → 绿 0** 实测）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` **95/32 → 82/32**（表 32 行合计 82）。
+- **登记**：① 审计卡片附加 meta/dialog 按 Web `text-xs`/平台 secondary，operator·time 混合行、目标 accent 标签、详情标题、复制按钮、DetailLine 标签保留 11/500；② 统计排名/breakdown 为卡片适配（Web 表格 12/400/明细 text-xs）；③ TrendChart 数值/日期轴保留 `labelSmall`（Figma 趋势关无样本、Web 日期轴 10/400）→ 后续批次。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-audit-mobile.png` / `figma-admin-stats-mobile.png`（390×891）+ `probe_c99_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
