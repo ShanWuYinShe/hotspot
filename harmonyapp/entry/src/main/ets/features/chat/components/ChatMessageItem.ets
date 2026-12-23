@@ -11,7 +11,7 @@
  * - 撤回 = 中性底 + 次色斜体（不留在 accent 底上）
  */
 
-import { DesignConstants, lineHeightFor } from '../../../constants/DesignConstants';
+import { DesignConstants, lineHeightFor, textLineHeight } from '../../../constants/DesignConstants';
 import { AppIcon } from '../../../components/SystemIcon';
 import { AppThemeManager } from '../../../core/theme/AppThemeManager';
 import { AppThemePalette, DEFAULT_RESOLVED_THEME_ID } from '../../../core/theme/AppThemeTypes';
@@ -159,8 +159,10 @@ export struct ChatMessageItem {
               iconSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
               paletteRole: 'textSecondary'
             })
+            // C103：失败标题 12/400（对齐 Web text-sm / Android bodyMedium）
             Text('图片加载失败')
-              .fontSize(DesignConstants.FONT.SIZE.XS)
+              .fontSize(DesignConstants.FONT.SIZE.SM)
+              .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
               .fontColor(this.palette.textSecondary)
             Text('点击重试')
               .fontSize(DesignConstants.FONT.SIZE.XS)

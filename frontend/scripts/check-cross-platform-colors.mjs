@@ -1521,6 +1521,56 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Web GroupChatView 群成员数 11/400', webGroupChatViewC102, 'mt-0.5 text-xs {typing.active', 1);
 	const webChatInputBarC102 = readFileSync(join(repoRoot, 'frontend/src/components/messages/ChatInputBar.svelte'), 'utf8');
 	expectOccurrences('Web ChatInputBar 回复条 11/400', webChatInputBarC102, 'flex items-center gap-2 rounded-md bg-surface-subtle/60 px-2.5 py-1.5 text-xs text-text-secondary', 1);
+	// C103：Android labelSmall 批 12 —— 消息媒体/反应 + 对话框（7 文件 10 处归零）+ 鸿蒙图片失败/群头像提示 + Web 锁稿
+	const androidChatVideoC103 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/ChatVideoBubble.kt'), 'utf8');
+	const androidChatImageC103 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/ChatImageBubble.kt'), 'utf8');
+	const androidReactionC103 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/MessageReactionBadge.kt'), 'utf8');
+	const androidGroupInfoC103 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/GroupInfoEditorDialog.kt'), 'utf8');
+	const androidReportDialogC103 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/ReportDialog.kt'), 'utf8');
+	const androidGroupSettingsC103 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/GroupSettingsDialog.kt'), 'utf8');
+	const androidSentInvitesC103 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/GroupSentInvitesDialog.kt'), 'utf8');
+	const androidFullscreenC103 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/FullscreenImageViewer.kt'), 'utf8');
+	for (const [name, txt] of [['ChatVideoBubble', androidChatVideoC103], ['ChatImageBubble', androidChatImageC103], ['MessageReactionBadge', androidReactionC103], ['GroupInfoEditorDialog', androidGroupInfoC103], ['ReportDialog', androidReportDialogC103], ['GroupSettingsDialog', androidGroupSettingsC103], ['GroupSentInvitesDialog', androidSentInvitesC103]]) {
+		mustInclude(`Android ${name} 导入 HotSpotTextStyles（C103）`, txt, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	}
+	mustInclude('Android ReportDialog 导入 FontWeight（C103）', androidReportDialogC103, 'import androidx.compose.ui.text.font.FontWeight');
+	expectOccurrences('Android ChatVideoBubble labelSmall 归零（2→0）', androidChatVideoC103, 'typography.labelSmall', 0);
+	expectOccurrences('Android ChatVideoBubble 文件名 11/500（caption + Medium）', androidChatVideoC103, 'style = HotSpotTextStyles.caption.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android ChatVideoBubble 时长 11/400（caption）', androidChatVideoC103, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android ChatImageBubble labelSmall 归零（1→0）', androidChatImageC103, 'typography.labelSmall', 0);
+	expectOccurrences('Android ChatImageBubble 点击重试 caption 11/400', androidChatImageC103, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android ChatImageBubble 失败标题保持 bodyMedium 12/400', androidChatImageC103, 'style = MaterialTheme.typography.bodyMedium,', 1);
+	expectOccurrences('Android MessageReactionBadge labelSmall 归零（1→0）', androidReactionC103, 'typography.labelSmall', 0);
+	expectOccurrences('Android MessageReactionBadge 计数 caption 11/400', androidReactionC103, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android GroupInfoEditorDialog labelSmall 归零（2→0）', androidGroupInfoC103, 'typography.labelSmall', 0);
+	expectOccurrences('Android GroupInfoEditorDialog caption 2 处（提示/错误）', androidGroupInfoC103, 'style = HotSpotTextStyles.caption,', 2);
+	expectOccurrences('Android ReportDialog labelSmall 归零（2→0）', androidReportDialogC103, 'typography.labelSmall', 0);
+	expectOccurrences('Android ReportDialog caption 2 处（说明/原因 chip）', androidReportDialogC103, 'style = HotSpotTextStyles.caption,', 2);
+	expectOccurrences('Android ReportDialog 原因 chip 选中 SemiBold 600', androidReportDialogC103, 'fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,', 1);
+	expectOccurrences('Android GroupSettingsDialog labelSmall 归零（1→0）', androidGroupSettingsC103, 'typography.labelSmall', 0);
+	expectOccurrences('Android GroupSettingsDialog JoinMethodRow 说明 caption 11/400', androidGroupSettingsC103, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android GroupSentInvitesDialog labelSmall 归零（1→0）', androidSentInvitesC103, 'typography.labelSmall', 0);
+	expectOccurrences('Android GroupSentInvitesDialog 状态 label caption 11/400', androidSentInvitesC103, 'style = HotSpotTextStyles.caption,', 1);
+	expectOccurrences('Android FullscreenImageViewer 页码保留 11/500（对齐 Web ImageViewer）', androidFullscreenC103, 'typography.labelSmall', 1);
+	const harmonyChatItemC103 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/chat/components/ChatMessageItem.ets'), 'utf8');
+	mustInclude('鸿蒙 ChatMessageItem 导入 textLineHeight（C103）', harmonyChatItemC103, "import { DesignConstants, lineHeightFor, textLineHeight } from '../../../constants/DesignConstants';");
+	mustInclude('鸿蒙 ChatMessageItem 图片失败标题 12/400（SM + 行高）', harmonyChatItemC103, "Text('图片加载失败')\n              .fontSize(DesignConstants.FONT.SIZE.SM)\n              .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n              .fontColor(this.palette.textSecondary)");
+	mustInclude('鸿蒙 ChatMessageItem 图片失败重试保持 11/400（XS）', harmonyChatItemC103, "Text('点击重试')\n              .fontSize(DesignConstants.FONT.SIZE.XS)\n              .fontColor(this.palette.textSecondary)");
+	const harmonyGroupDetailC103 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/groups/pages/GroupDetailPage.ets'), 'utf8');
+	mustInclude('鸿蒙 GroupDetailPage 群头像编辑提示 11/400（XS + 行高）', harmonyGroupDetailC103, "Text(this.isEditGroupAvatarUploading ? '头像上传中…' : '点击头像可重新选择')\n                  .fontSize(DesignConstants.FONT.SIZE.XS)\n                  .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n                  .fontColor(this.getCurrentThemePalette().textSecondary)");
+	const webBubbleC103 = readFileSync(join(repoRoot, 'frontend/src/components/messages/MessageBubble.svelte'), 'utf8');
+	expectOccurrences('Web MessageBubble 图片失败标题 12/400', webBubbleC103, '<span class="text-sm text-text-primary">图片加载失败</span>', 1);
+	expectOccurrences('Web MessageBubble 反应胶囊 11/400（text-xs）', webBubbleC103, 'flex h-6 items-center gap-1 rounded-full border px-2 text-xs tabular-nums', 1);
+	const webImageC103 = readFileSync(join(repoRoot, 'frontend/src/components/overlays/ImageViewer.svelte'), 'utf8');
+	expectOccurrences('Web ImageViewer 页码 11/500（text-xs font-medium）', webImageC103, 'h-6 items-center justify-center rounded-full bg-surface-media-scrim-strong px-2.5 text-xs font-medium leading-none tabular-nums text-content-inverse', 1);
+	const webReportC103 = readFileSync(join(repoRoot, 'frontend/src/components/overlays/ReportDialog.svelte'), 'utf8');
+	expectOccurrences('Web ReportDialog 说明 14/400', webReportC103, 'mt-1 text-md leading-relaxed text-text-secondary', 1);
+	expectOccurrences('Web ReportDialog 原因 hint 11/400', webReportC103, 'mt-0.5 block truncate text-xs', 1);
+	const webGroupSettingsC103 = readFileSync(join(repoRoot, 'frontend/src/components/groups/GroupSettingsSheet.svelte'), 'utf8');
+	expectOccurrences('Web GroupSettingsSheet 封面提示 11/400', webGroupSettingsC103, '支持 jpg/png，建议正方形图片', 1);
+	expectOccurrences('Web GroupSettingsSheet 入群说明 11/400', webGroupSettingsC103, '所有人都可以找到并加入', 1);
+	const webInvitesC103 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/groups/[groupId]/shared/InvitesList.svelte'), 'utf8');
+	expectOccurrences('Web InvitesList 邀请状态 11/400', webInvitesC103, '<span class="block truncate text-xs text-text-secondary">{inviteStatusText(inv.status)} · {formatDateTime(inv.created_at)}</span>', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

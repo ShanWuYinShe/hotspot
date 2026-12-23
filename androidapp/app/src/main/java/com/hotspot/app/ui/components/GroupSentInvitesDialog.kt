@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.data.model.GroupSentInviteItem
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
@@ -97,7 +98,8 @@ fun GroupSentInvitesDialog(
                                     Spacer(Modifier.width(Spacing.xs))
                                     Text(
                                         text = inviteStatusLabel(invite.status),
-                                        style = MaterialTheme.typography.labelSmall,
+                                        // C103：邀请状态 11/400（Web InvitesList 状态随行 text-xs；保留 pending accent 语义色）
+                                        style = HotSpotTextStyles.caption,
                                         color = if (invite.status == "pending") colors.accent else colors.textSecondary,
                                     )
                                 }

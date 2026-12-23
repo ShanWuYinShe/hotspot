@@ -1652,6 +1652,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：发布/创建群组无独立画板按 Web CreateSheet/CreateGroupSheet；系统消息形态差（Android 居中纯文字 / 鸿蒙 pill / Figma+Web 带时间气泡）；回复条整行 11/400 不区分发送者前缀；群名 Figma 20/500 vs 代码 20/600 加权约定与桌面 18 vs 20 差；提及标题 Android-only；鸿蒙创建群组无封面提示/位置 helper；无画板页版式差（Web CreateSheet 字数计数在输入框 footer、氛围计数仅 >0 显示、发布状态走 Badge+按钮文案，Android/鸿蒙为分区头计数与吸底条上方纯文字；Web ImagePicker 计数在瓦片内且无「添加」文字，Android/鸿蒙为分区头计数 + Android「添加」标签）。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-groupchat-mobile.png`（390×891）/ `figma-groupchat-tablet.png`（752×1024）+ `probe_c102_groupchat_out.json` + `c102_all_frames_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 4.97 消息媒体/反应 + 对话框组件次要文字收敛（Android labelSmall 批 12 + 鸿蒙同步，C103）· 2026-12-24 07:40
+
+- **问题与证据**：全画布文本检索 `probe_c103_text_out.json`（移动/平板/桌面 + 规范页）仅 9 条无关命中，视频/图片失败态/反应胶囊/举报弹窗/群邀请弹窗无稿内样本；群聊画板 `1299:2502` / `1302:7985` 图片消息与时间 11/400。Android 7 组件文件仍 `labelSmall` 10 处；Web `MessageBubble` 图片失败重试/反应胶囊 `text-xs` 11/400、`ImageViewer` 页码 11/500、`GroupSettingsSheet` 提示与入群说明 11/400、`InvitesList` 状态 11/400；鸿蒙图片失败标题 11（应 12）、群头像编辑提示 12（应 11）。
+- **修复**：Android `ChatVideoBubble` 2→0、`ChatImageBubble` 1→0、`MessageReactionBadge` 1→0、`GroupInfoEditorDialog` 2→0、`ReportDialog` 2→0、`GroupSettingsDialog` 1→0、`GroupSentInvitesDialog` 1→0（`caption` 11/400；视频文件名 `caption.copy(Medium)` 11/500；举报原因 chip 选中 SemiBold 600）；保留 `FullscreenImageViewer` 1（Web/鸿蒙页码 11/500 已对齐）；鸿蒙 `ChatMessageItem` 失败标题 12/400、`GroupDetailPage` 群头像编辑提示 11/400。Web 零改动（锁稿）。
+- **Figma 同步与门禁**：画布**不改稿**（无目标态组件/弹窗样本，探针留档）；跨端 C103 断言（**改造前实测红 27 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` **52/27 → 42/20**（表 20 行合计 42）。
+- **登记**：视频压层 Android-only；反应胶囊边框/高度差；举报弹窗 Android 紧凑 AlertDialog + chips vs Web 模态单选行、鸿蒙确认式举报；群设置入群方式 Android 独立单选行；群邀请记录 Android 弹窗 vs Web 列表页（鸿蒙仅 API）；图片失败占位标题三端 12/400 & 重试 11/400。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**参考实拍** `reference-groupchat-mobile.png`（Figma 群聊画板，真实 PNG 390×891，图片气泡上下文；非目标态）+ `probe_c103_text_out.json` + `all_frames_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

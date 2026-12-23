@@ -30,6 +30,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.hotspot.app.R
 import com.hotspot.app.ui.theme.AppShapes
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.MediaUrls
@@ -92,8 +93,8 @@ fun ChatVideoBubble(
         if (!fileName.isNullOrBlank()) {
             Text(
                 text = fileName,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Medium,
+                // C103：文件名 11/500（Android-only 压视频角标；Web/鸿蒙原生播放器无覆盖层）
+                style = HotSpotTextStyles.caption.copy(fontWeight = FontWeight.Medium),
                 color = colors.contentInverse,
                 maxLines = 1,
                 modifier = Modifier
@@ -104,7 +105,8 @@ fun ChatVideoBubble(
         if (durationSeconds != null && durationSeconds > 0) {
             Text(
                 text = formatDuration(durationSeconds),
-                style = MaterialTheme.typography.labelSmall,
+                // C103：时长 11/400（对齐 Web/鸿蒙 meta）
+                style = HotSpotTextStyles.caption,
                 color = colors.contentInverse,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)

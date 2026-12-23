@@ -1418,6 +1418,24 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① 发布/创建群组无独立 Figma 画板（§27.2），按 Web `CreateSheet`/`CreateGroupSheet` 与原语口径；② Android 系统消息居中纯文字、鸿蒙系统 pill、Figma/Web 为带时间白色气泡——形态差登记仅对齐字号字重；③ Android 回复条整行 `caption` 11/400 不区分发送者 `font-medium text-text-primary` 前缀（与既有引用块同口径）；④ 群聊群名 Figma 移动/平板 20/500、桌面 18/500 vs 代码 20/600（加权约定），桌面尺寸差登记；⑤ Android 提及面板标题为 Android-only helper（Web 提及浮层无标题行）；⑥ 创建群组鸿蒙表单无封面提示/位置 helper、无「移除封面」文字动作（以卡片按钮替代，Android-only 操作标签保留）；⑦ 无 Figma 画板页的版式差：Web `CreateSheet` 字数计数在输入框 footer、氛围计数仅 >0 显示、发布状态走 Badge + 按钮文案；Android/鸿蒙为分区头计数与吸底条上方纯文字；Web `ImagePicker` 计数在添加瓦片内且无「添加」文字，Android/鸿蒙为分区头计数 + Android「添加」标签；⑧ `labelSmall` backlog **64/30 → 52/27**（PublishScreen / GroupChatScreen / ChatScreen 3 行移除、CreateGroupScreen 4→2；表 27 行合计 52）。
 - **验证**：跨端 C102 **红 28 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG）：`figma-groupchat-mobile.png`（390×891）/ `figma-groupchat-tablet.png`（752×1024）+ `probe_c102_groupchat_out.json` + `c102_all_frames_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 20.44 Android labelSmall 批 12：消息媒体/反应 + 对话框组件（C103）
+
+- **Figma 实测**：全画布文本检索 `probe_c103_text_out.json` 仅 9 条无关命中（反应均为通知/设置文案；视频/图片失败态/反应胶囊/举报弹窗/群邀请弹窗无稿内样本）；群聊画板 `1299:2502` / `1302:7985` 图片消息直接圆角图贴底、时间 11/400；群聊/私聊画板无视频/反应/失败态样本。
+- **修复（Android 7 文件 10 处全部 → `HotSpotTextStyles`，labelSmall 52/27 → 42/20）**：
+  - `ChatVideoBubble.kt` **2→0**：文件名 → `caption.copy(Medium)` 11/500（Android-only 压视频角标；Web/鸿蒙原生播放器无覆盖层）；时长 → `caption` 11/400（对齐 Web/鸿蒙 meta）。
+  - `ChatImageBubble.kt` **1→0**：失败「点击重试」→ `caption` 11/400（Web 失败占位 `text-xs` / 鸿蒙 `XS`；失败标题保持 `bodyMedium` 12/400 对齐 Web `text-sm`）。
+  - `MessageReactionBadge.kt` **1→0**：emoji+计数 → `caption` 11/400（Web `text-xs` 400 / 鸿蒙 `XS` 400）；登记胶囊几何差（Android 无边框、padding 驱动高度；Web `h-6` 24 带边 / 鸿蒙带边）。
+  - `GroupInfoEditorDialog.kt` **2→0**：头像提示/上传错误 → `caption` 11/400（Web `GroupSettingsSheet` 头像提示 `text-xs`；错误按 C96 caption 口径）。
+  - `ReportDialog.kt` **2→0**：说明 → `caption` 11/400；原因 chip → `caption` 11/400 + 选中 `SemiBold` 600 / 未选 400（§18 pills；Web 为 14/500 单选行 + 11/400 hint，Android 为紧凑 chip 适配，登记）。
+  - `GroupSettingsDialog.kt` **1→0**：`JoinMethodRow` 说明 → `caption` 11/400（Web `GroupSettingsSheet` 说明 `text-xs` / 鸿蒙 `GroupDetailPage` 说明 `XS`；Android-only 加入方式单选行登记）。
+  - `GroupSentInvitesDialog.kt` **1→0**：邀请状态 → `caption` 11/400（Web `InvitesList` 状态随行 `text-xs`；保留 pending accent 色；Android 弹窗 vs Web 列表登记）。
+  - 保留 `FullscreenImageViewer.kt` 1 处 `labelSmall`：Web `ImageViewer` 页码 `text-xs font-medium` 11/500、鸿蒙 `PhotoPreviewPage` `XS+MEDIUM` 已对齐（不改）。
+  - **鸿蒙同步**：`ChatMessageItem.ets` 图片失败标题 `XS` 11→`SM` 12 + 行高（对齐 Web `text-sm` / Android `bodyMedium`；重试保持 `XS` 11/400）；`GroupDetailPage.ets` 群头像编辑提示 `SM` 12→`XS` 11 + 行高（对齐 Web/Android 群头像提示）。
+  - **Web 零改动**（锁稿：MessageBubble 图片失败/反应胶囊、ImageViewer 页码、ReportDialog 14/400 + 11/400 hint、GroupSettingsSheet 提示、InvitesList 状态行）。
+- **Figma 同步与门禁**：画布**不改稿**（无对应组件/弹窗样本，探针留档；群聊帧仅作图片气泡上下文）；跨端 C103 断言（**改造前实测红 27 → 绿 0**）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① 视频文件名/时长压层与无原生播放器为 Android-only；② 图片失败占位标题三端 12/400、重试三端 11/400；③ 反应胶囊 Android 无边框/padding 驱动高度 vs Web 24 高带边/鸿蒙带边；④ 举报弹窗 Android 紧凑 AlertDialog + 原因 chips vs Web 居中模态/移动底部 sheet 单选行（14/500 + hint 11/400）；鸿蒙为确认式举报无原因选择（SystemDialog）；⑤ 群设置入群方式 Android 独立单选行（Web 仅隐私/审核开关）；⑥ 群邀请记录 Android 弹窗（Web 群详情 tab 列表；鸿蒙无对应 UI，仅 API 类型）；⑦ `labelSmall` backlog **52/27 → 42/20**（7 行移除；表 20 行合计 42）。
+- **验证**：跨端 C103 **红 27 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**参考实拍**：群聊画板 `figma-groupchat-mobile.png`（真实 PNG 390×891，图片气泡上下文；C103 组件无目标态画板样本）；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

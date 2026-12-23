@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.hotspot.app.ui.theme.AppShapes
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.util.MediaUrls
 
@@ -82,9 +83,10 @@ fun ChatImageBubble(
                     fontWeight = FontWeight.Normal,
                     color = colors.textSecondary,
                 )
+                // C103：失败重试 11/400（Web text-xs / 鸿蒙 XS）
                 Text(
                     text = "点击重试",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                 )
             }
