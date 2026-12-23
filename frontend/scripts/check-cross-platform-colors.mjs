@@ -1320,6 +1320,25 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Web MomentPostBody 元信息行 12/400', webMomentPostBodyC95, 'mt-0.5 flex items-center gap-1.5 text-sm text-text-secondary', 1);
 	expectOccurrences('Web MomentPostBody 位置 12/500 accent', webMomentPostBodyC95, 'flex min-w-0 items-center gap-1 font-medium text-accent-default', 1);
 	expectOccurrences('Web MomentPostBody 计数 12/500（snippet + 点赞计数 2 处）', webMomentPostBodyC95, 'text-sm font-medium tabular-nums', 2);
+	// C96：Android labelSmall 批 5 —— 设置页（18 处说明/辅助/错误 11/400 + 2 处主题/外观选项标签 11/600）
+	const androidSettingsC96 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/SettingsScreen.kt'), 'utf8');
+	mustInclude('Android SettingsScreen 导入 HotSpotTextStyles', androidSettingsC96, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	expectOccurrences('Android SettingsScreen labelSmall 归零（20→0）', androidSettingsC96, 'typography.labelSmall', 0);
+	expectOccurrences('Android SettingsScreen caption 18 处（说明/辅助/错误 11/400）', androidSettingsC96, 'style = HotSpotTextStyles.caption,', 18);
+	expectOccurrences('Android SettingsScreen 选项标签 caption+SemiBold 2 处（11/600）', androidSettingsC96, 'style = HotSpotTextStyles.caption.copy(fontWeight = FontWeight.SemiBold),', 2);
+	expectOccurrences('Android SettingsScreen 不再显式 FontWeight.Medium', androidSettingsC96, 'FontWeight.Medium', 0);
+	const themeOptionC96 = extractFnBlock(androidSettingsC96, 'private fun ThemeOptionCard(');
+	const darkModeOptionC96 = extractFnBlock(androidSettingsC96, 'private fun DarkModeOptionCard(');
+	expectOccurrences('Android ThemeOptionCard 标签 caption+SemiBold 1', themeOptionC96, 'style = HotSpotTextStyles.caption.copy(fontWeight = FontWeight.SemiBold),', 1);
+	expectOccurrences('Android DarkModeOptionCard 标签 caption+SemiBold 1', darkModeOptionC96, 'style = HotSpotTextStyles.caption.copy(fontWeight = FontWeight.SemiBold),', 1);
+	const webSettingsControlC96 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/settings/SettingsControlRow.svelte'), 'utf8');
+	expectOccurrences('Web SettingsControlRow 说明 11/400', webSettingsControlC96, 'mt-0.5 text-xs leading-relaxed text-text-secondary', 1);
+	const webSettingsSectionC96 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/settings/SettingsSection.svelte'), 'utf8');
+	expectOccurrences('Web SettingsSection 说明 11/400', webSettingsSectionC96, 'mt-1 text-xs leading-relaxed text-text-secondary break-words max-w-full', 1);
+	const webAppearanceC96 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/settings/AppearanceSection.svelte'), 'utf8');
+	expectOccurrences('Web AppearanceSection 选项标签 11/12·600（2 处）', webAppearanceC96, 'text-xs sm:text-sm font-semibold truncate transition-colors', 2);
+	const harmonySettingsSupportC96 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/settings/pages/SettingsSupport.ets'), 'utf8');
+	expectOccurrences('鸿蒙 SettingsSupport 主题卡 + 外观模式选项标签 11/600（XS + SEMIBOLD，2 处）', harmonySettingsSupportC96, 'Text(this.label)\n        .fontSize(DesignConstants.FONT.SIZE.XS)\n        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n        .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)', 2);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

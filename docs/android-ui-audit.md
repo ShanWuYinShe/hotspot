@@ -154,13 +154,15 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `screens/UserProfileScreen.kt` 10→**5**：备注提示/句柄/位置/屏蔽提示 → `caption` 11/400；`GalleryEmpty` 说明 → `bodyMedium` 字号/字重 12/400（对齐 Web `EmptyState` `text-sm` / 鸿蒙 `SM`；行高差 Android lh 17 vs Web ~19.5 未端上验）；3 处分区计数/标签/统计标签保留 `labelSmall` 11/500。
   - `screens/EditProfileScreen.kt` 6→**1**：@句柄/头像提示/字数计数/标签计数/分区说明 → `caption` 11/400；标签保留 `labelSmall` 11/500；`SelectablePill` / `TagFlow` 选中字重 `Medium`→`SemiBold`（600，对齐 Web `TagPill` / 鸿蒙 `ProfileEditPage`）。
   - 跨端 C95 断言 **红 23 → 绿 0**；鸿蒙 `MomentDetailPage` 位置/点/时间 `XS`→`SM` 12；Web 已对齐未改。
-- **未修 backlog**：全仓 **129 处 / 39 个文件**仍用 `typography.labelSmall`（下表；C95 详情/资料 4 文件 17 处替换：`MomentDetailScreen` 4→1 / `MeScreen` 6→2 / `UserProfileScreen` 10→5 / `EditProfileScreen` 6→1）——按域**逐批**收敛，
+- **C96 已收敛（批 5：设置页，1 文件 20 处替换）**：
+  - `screens/SettingsScreen.kt` 20→**0**：18 处说明/辅助/状态/错误 → `caption` 11/400（对齐 Figma 设置三端 `1299:3818 / 1302:9713 / 1303:18493` 11/400）；`ThemeOptionCard` / `DarkModeOptionCard` 选项标签 → `caption.copy(fontWeight = FontWeight.SemiBold)` 11/600（对齐 Web `AppearanceSection` `text-xs sm:text-sm font-semibold` / 鸿蒙 `SettingsSupport.ets:264-266` `XS+SEMIBOLD`；Figma 移动 11/500 加权映射 600，平板/桌面 12/500 断点差登记）；Web/鸿蒙已对齐未改。
+  - 跨端 C96 断言 **红 7 → 绿 0**；`labelSmall` 129/39 → **109/38**（`SettingsScreen.kt` 行移除，表 38 行合计 109）；Figma 画板实拍 `figma-settings-mobile.png`（390×891）+ 三端探针 `probe_c96_settings_all_out.json`。
+- **未修 backlog**：全仓 **109 处 / 38 个文件**仍用 `typography.labelSmall`（下表；C96 设置页 20→0 行移除）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行与 ② 详情/个人资料页已完成（消息/通知/关系/附近/首页卡/瞬间详情/个人中心/他人主页/编辑资料）；下一批 ③ 管理后台表格 → ④ 设置/表单页说明。
+- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页已完成；下一批 ④ 管理后台表格/列表 → ⑤ 表单/对话框与其余（发布、举报、群组创建等）。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
-| `screens/SettingsScreen.kt` | 20 |
 | `components/NearbyCards.kt` | 8 |
 | `screens/AdminAuditScreen.kt` | 11 |
 | `screens/AdminStatsScreen.kt` | 11 |
