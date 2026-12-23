@@ -1563,6 +1563,15 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：① Web `.eyebrow` 无 font-weight（400）vs Figma 通知中心分组小标 10/500 / 鸿蒙 MEDIUM 500（既有漂移，本轮不改；消息列表「最近」Figma 为 10/400 与 Web/鸿蒙一致）；② backlog 167/41 → **158 处 / 39 文件**（MessagesScreen、RelationshipsScreen 清零），其余逐域后续批次。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）。证据：Figma 文本实测 JSON（`probe_c91_typo_out.json` / `probe_c91_typo_detail_out.json`） + 门禁红绿 + 构建输出；无端上/浏览器实拍。
 
+### 4.86 Android labelSmall 逐域收敛 批 2（附近模块，C92）· 2026-12-24 02:50
+
+- **问题**：Android `labelSmall`（11sp/500）在附近模块（`NearbyCards.kt` 16 处）多处偏离 Figma 实测；另群组卡距离色 Figma 与 Web 均为 accent、Android 原为 secondary。
+- **Figma 实测（移动 02，2026-12-24）**：附近枢纽 `1299:3348`（副标 11/400；统计标签 人/瞬间/在线 11/500；查看全部/计数 11/500）；附近群组 `1299:2850`（副标 11/400；筛选选中 11/500 / 未选中 11/400；分类胶囊 10/500；成员 11/400 次色；距离 11/400 **accent 43,94,178**）；附近瞬间 `1299:3028`（日期角标 10/500；作者 11/500；赞评计数 11/500）；附近的人 `1299:3170`（副标 11/400）。
+- **修复（Android only，NearbyCards 8 处 + 距离 accent）**：`NearbyLocationChip` / `NearbyStatsCard` 副标 → `HotSpotTextStyles.caption`；两张群组卡成员 → `caption`、距离 → `caption` + `accent`（图标 tint 同步，对齐 Figma 与 Web `GroupCard` `text-accent-default`）；`NearbyGroupListCard` 分类胶囊 + `NearbyMomentCard` 日期角标 → `micro.copy(fontWeight = FontWeight.Medium)`（10/500）。保留 8 处 `labelSmall`（Figma 11/500）；`NearbyPeopleScreen`/`NearbyGroupsScreen` 各 1 保留。Web/鸿蒙/Figma 零改动。
+- **门禁**：跨端 C92 断言（**红 19 → 绿 0** 实测：导入 1 + 文件级计数 3 + 函数块级 13 + 距离 accent/胶囊 2）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① 精选胶囊选中字重：Figma（附近筛选 `1299:2850/3028/3170`、关系 tab）11/500 vs Web `TabBar` pills 600、鸿蒙 `TabsPillGroup` 新口径 600 / legacy 500、Android `NearbyFilterChips`/`RelationshipsScreen` tab 600 → 另立 backlog；② backlog 158/39 → **150 处 / 39 文件**（`NearbyCards` 16→8）。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）。证据：Figma 文本实测 JSON（`probe_c92_nearby_text_out.json` / `probe_c92_hub_text_out.json`）+ 门禁红绿 + 构建输出；无端上/浏览器实拍。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

@@ -60,6 +60,7 @@ import com.hotspot.app.data.model.MomentItem
 import com.hotspot.app.data.model.UserItem
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.ui.theme.Tokens
@@ -114,7 +115,8 @@ fun NearbyLocationChip(text: String, modifier: Modifier = Modifier) {
         Spacer(Modifier.width(Spacing.xs))
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall,
+            // C92：11/400（Figma 附近各页副标 11/400；Web PageHeader subtitle text-xs）
+            style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -163,7 +165,8 @@ fun NearbyStatsCard(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
+                    // C92：11/400（Figma 附近枢纽 11/400；Web HeroStats text-xs text-text-secondary）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -578,7 +581,8 @@ fun NearbyGroupCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = group.group.membersCount.toString() + " 位成员",
-                        style = MaterialTheme.typography.labelSmall,
+                        // C92：11/400（Figma 附近群组卡成员 11/400 次色）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                     Spacer(Modifier.weight(1f))
@@ -589,13 +593,14 @@ fun NearbyGroupCard(
                                 imageVector = Icons.Filled.Place,
                                 contentDescription = null,
                                 modifier = Modifier.size(Dimens.icon2xs),
-                                tint = colors.textSecondary,
+                                // C92：距离 accent 色（Figma 群组卡距离 11/400 accent；Web GroupCard 距离 text-accent-default）
+                                tint = colors.accent,
                             )
                             Spacer(Modifier.width(2.dp))
                             Text(
                                 text = distance,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.textSecondary,
+                                style = HotSpotTextStyles.caption,
+                                color = colors.accent,
                             )
                         }
                     }
@@ -688,7 +693,8 @@ fun NearbyGroupListCard(
                 ) {
                     Text(
                         text = group.tags.firstOrNull() ?: "其他",
-                        style = MaterialTheme.typography.labelSmall,
+                        // C92：10/500（Figma 附近群组卡分类胶囊 10/500，对齐 NearbyGroupCard 同行口径）
+                        style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
                         color = colors.island,
                     )
                 }
@@ -714,7 +720,8 @@ fun NearbyGroupListCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = group.group.membersCount.toString() + " 人",
-                        style = MaterialTheme.typography.labelSmall,
+                        // C92：11/400（Figma 附近群组卡成员 11/400 次色）
+                        style = HotSpotTextStyles.caption,
                         color = colors.textSecondary,
                     )
                     Spacer(Modifier.weight(1f))
@@ -724,13 +731,14 @@ fun NearbyGroupListCard(
                             imageVector = Icons.Filled.Place,
                             contentDescription = null,
                             modifier = Modifier.size(Dimens.icon2xs),
-                            tint = colors.textSecondary,
+                            // C92：距离 accent 色（Figma 群组卡距离 11/400 accent；Web GroupCard 距离 text-accent-default）
+                            tint = colors.accent,
                         )
                         Spacer(Modifier.width(2.dp))
                         Text(
                             text = distance,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.textSecondary,
+                            style = HotSpotTextStyles.caption,
+                            color = colors.accent,
                         )
                     }
                 }
@@ -829,7 +837,8 @@ fun NearbyMomentCard(
                     ) {
                         Text(
                             text = date,
-                            style = MaterialTheme.typography.labelSmall,
+                            // C92：10/500（Figma 附近瞬间日期角标 10/500）
+                            style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
                             color = colors.island,
                         )
                     }
