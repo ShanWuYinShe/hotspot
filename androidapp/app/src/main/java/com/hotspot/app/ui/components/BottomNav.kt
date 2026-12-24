@@ -178,7 +178,8 @@ private fun BottomNavItemView(
             Text(
                 text = item.label,
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                // C104：未选中 500（Figma Dock 11/500 / Web NavTab font-medium / 鸿蒙 PhoneLayout MEDIUM）；选中保持 600 + 指示条
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 color = tint,
                 maxLines = 1,
             )

@@ -14,6 +14,7 @@ import com.hotspot.app.ui.components.ListGroup
 import com.hotspot.app.ui.components.ListRow
 import com.hotspot.app.ui.components.PageHeader
 import com.hotspot.app.ui.components.rememberBottomBandHeight
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 
@@ -45,7 +46,8 @@ fun AdminHomeScreen(
             item {
                 Text(
                     text = "仅平台管理员可见；操作会记录审计日志并通知相关用户。",
-                    style = MaterialTheme.typography.labelSmall,
+                    // C104：平台说明 11/400（Web /admin 身份行 11/400；Figma 概览权限文案 11/400）
+                    style = HotSpotTextStyles.caption,
                     color = colors.textSecondary,
                     modifier = Modifier.padding(vertical = Spacing.sm, horizontal = Spacing.xs),
                 )

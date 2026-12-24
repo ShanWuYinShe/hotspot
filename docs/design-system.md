@@ -1436,6 +1436,21 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① 视频文件名/时长压层与无原生播放器为 Android-only；② 图片失败占位标题三端 12/400、重试三端 11/400；③ 反应胶囊 Android 无边框/padding 驱动高度 vs Web 24 高带边/鸿蒙带边；④ 举报弹窗 Android 紧凑 AlertDialog + 原因 chips vs Web 居中模态/移动底部 sheet 单选行（14/500 + hint 11/400）；鸿蒙为确认式举报无原因选择（SystemDialog）；⑤ 群设置入群方式 Android 独立单选行（Web 仅隐私/审核开关）；⑥ 群邀请记录 Android 弹窗（Web 群详情 tab 列表；鸿蒙无对应 UI，仅 API 类型）；⑦ `labelSmall` backlog **52/27 → 42/20**（7 行移除；表 20 行合计 42）。
 - **验证**：跨端 C103 **红 27 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**参考实拍**：群聊画板 `figma-groupchat-mobile.png`（真实 PNG 390×891，图片气泡上下文；C103 组件无目标态画板样本）；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 20.45 Android labelSmall 批 13：黑名单/管理后台概览收口 + 审计拆行/完整时间 + Dock/查看全部字重（C104）
+
+- **Figma 实测**：管理后台-审计 `1268:104223`：时间列 `2026-12-07 01:00` **12/400**、操作者列 **11/500**；搜索 `1299:3682`：`清除/查看全部` **11/500**（Android `labelSmall` canonical）；移动画板 Dock 标签 **11/500**（`1298:114` 等；规范页 `Navigation/Dock` 组件 10/500 为组件/画板差登记）；管理概览 `1297:104953`：`拥有全部平台权限` 11/400、`超级管理员` 11/500；关系 `1299:2195` 仅 `黑名单` tab 11/400（无行样本）。
+- **修复（Android 2 文件 3 处 labelSmall 归零 + 审计/Dock 对齐 + Web/鸿蒙动作字重；labelSmall 42/20 → 39/18）**：
+  - `BlockedUsersScreen.kt` **2→0**：顶部说明、行 meta（屏蔽时间/原因）→ `caption` 11/400（Web `SectionBlocked` meta `text-xs` 11/400 / 鸿蒙 `SettingsSupport.buildUserLine` meta `XS` 11/400）；补导入。
+  - `AdminHomeScreen.kt` **1→0**：平台说明 → `caption` 11/400（Web `/admin` 身份行 11/400 / Figma 概览权限文案 11/400；Android-only 管理入口页无独立画板，登记）。
+  - `AdminAuditScreen.kt` **6→6**：`AuditRow`「操作者 · 时间」拆行——操作者保持 `labelSmall` 11/500，分隔符 + 时间改 `bodyMedium` 12/400（对齐 Figma 审计时间列 12/400）；`Format.kt` 新增 `TimeFormat.dateTime()`（`yyyy-MM-dd HH:mm`，对齐 Web `formatDateTime` / Figma `2026-12-07 01:00`），审计行与详情时间改用它（不再用 `TimeFormat.relative`/`absolute`）。
+  - `BottomNav.kt` **1→1**：未选中 `Normal`→`Medium` 500（Web `NavTab` 未选 `font-medium` 500 / 鸿蒙 `PhoneLayout` 未选 `MEDIUM` 500 / Figma 移动画板 Dock 11/500）；选中仍 `SemiBold` 600 + 指示条（§18）。
+  - **Web**：`SectionHead.svelte` action 链接加 `font-medium`（11/500，对齐 Figma 搜索/附近枢纽「查看全部/清除」11/500；`SectionHead` 为跨页共享原语，同步生效）。
+  - **鸿蒙**：`SearchPage.ets` `buildDiscoverySectionHeadAction`「查看全部」加 `MEDIUM` 500（对齐 Figma/Web/Android）。
+  - 保留：`SearchScreen.kt` 1 处 `labelSmall` 11/500（Figma 搜索动作 canonical）；`MomentCard.kt` 3 处（compact 作者/计数 Figma 11/500 + 搜索热门动态无样本未改）；其余 11/500 canonical 项保留。
+- **Figma 同步与门禁**：画布**不改稿**（探针/实拍即 canonical）；跨端 C104 断言（**改造前实测红 16 → 绿 0**，同步更新 C97 `AdminHomeScreen` 断言）；画布门禁仍 43 条、前端规则仍 44 条。
+- **登记**：① `AdminHomeScreen` 为 Android-only 管理入口页无独立 Figma 画板（Figma 为管理概览），按 Web `/admin` / Figma 概览 11/400 口径；② 关系画板仅 `黑名单` tab 11/400、无屏蔽用户行样本，三端行 meta 统一 11/400；③ 审计行/详情时间改用完整 `yyyy-MM-dd HH:mm`，`TimeFormat.absolute`（`MM-dd HH:mm`）其他业务保持不动；④ 规范页 `Navigation/Dock` 组件 10/500 vs App 移动画板 Dock 11/500（按 App 画板/Web/鸿蒙口径：未选 500、选中 600，登记组件/画板差）；⑤ `SectionHead` action 改 11/500 作用于全站「查看全部/清除」文字链；⑥ `labelSmall` backlog **42/20 → 39/18**（`BlockedUsersScreen` / `AdminHomeScreen` 2 行移除；表 18 行合计 39）。
+- **验证**：跨端 C104 **红 16 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；vitest SectionHead/NavTab 2 文件 9 passed；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-audit-mobile.png` / `figma-search-mobile.png` + `probe_c104_screens_out.json` + `probe_c104_nav_screen_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

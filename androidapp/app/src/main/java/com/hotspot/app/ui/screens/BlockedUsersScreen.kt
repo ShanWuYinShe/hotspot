@@ -45,6 +45,7 @@ import com.hotspot.app.ui.components.SearchInput
 import com.hotspot.app.ui.components.SystemButton
 import com.hotspot.app.ui.components.rememberBottomBandHeight
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.util.TimeFormat
@@ -184,7 +185,8 @@ fun BlockedUsersScreen(
                     Text(
                         text = "解除屏蔽不会自动恢复关注关系，需要重新关注。" +
                             if (query.isNotBlank()) " 已加载 " + items.size + " 条 · 匹配 " + filteredItems.size + " 条" else "",
-                        style = MaterialTheme.typography.labelSmall,
+                        // C104：顶部说明 11/400（平台 helper；Web/Harmony 黑名单行 meta 11/400）
+                        style = HotSpotTextStyles.caption,
                         color = HotSpotTheme.colors.textSecondary,
                         modifier = Modifier.padding(vertical = Spacing.sm, horizontal = Spacing.xs),
                     )
@@ -248,7 +250,8 @@ private fun BlockedUserRow(
                     append(if (item.blockedAt.isNotBlank()) "屏蔽于 " + TimeFormat.relative(item.blockedAt) else "已屏蔽")
                     if (!item.reason.isNullOrBlank()) append(" · 原因：" + item.reason)
                 },
-                style = MaterialTheme.typography.labelSmall,
+                // C104：黑名单行 meta 11/400（Web SectionBlocked text-xs / 鸿蒙 buildUserLine XS）
+                style = HotSpotTextStyles.caption,
                 color = colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

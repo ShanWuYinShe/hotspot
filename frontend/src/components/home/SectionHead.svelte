@@ -74,7 +74,7 @@
 	{:else if action && onAction}
 		<button
 			type="button"
-			class="link-btn hit-slop-44 -my-2.5 flex shrink-0 items-center gap-0.5 px-1 py-2.5 text-xs text-accent-default focus-ring"
+			class="link-btn hit-slop-44 -my-2.5 flex shrink-0 items-center gap-0.5 px-1 py-2.5 text-xs font-medium text-accent-default focus-ring"
 			onclick={onAction}
 		>
 			<span>{action}</span>

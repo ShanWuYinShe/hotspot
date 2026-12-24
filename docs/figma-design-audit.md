@@ -1660,6 +1660,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：视频压层 Android-only；反应胶囊边框/高度差；举报弹窗 Android 紧凑 AlertDialog + chips vs Web 模态单选行、鸿蒙确认式举报；群设置入群方式 Android 独立单选行；群邀请记录 Android 弹窗 vs Web 列表页（鸿蒙仅 API）；图片失败占位标题三端 12/400 & 重试 11/400。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**参考实拍** `reference-groupchat-mobile.png`（Figma 群聊画板，真实 PNG 390×891，图片气泡上下文；非目标态）+ `probe_c103_text_out.json` + `all_frames_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 4.98 黑名单/管理后台概览收口 + 审计拆行/完整时间 + Dock/查看全部字重（Android labelSmall 批 13 + Web/鸿蒙同步，C104）· 2026-12-24 08:05
+
+- **问题与证据**：Figma 审计 `1268:104223` 时间列 `2026-12-07 01:00` 12/400、操作者 11/500，Android AuditRow 用单行 `labelSmall` + `TimeFormat.relative`；搜索 `1299:3682` 清除/查看全部 11/500，Web `SectionHead` action 与鸿蒙 `SearchPage` action 均为 11/400；移动画板 Dock 标签 11/500（`1298:114` 等），Android `BottomNav` 未选 400 vs Web `NavTab` / 鸿蒙 `PhoneLayout` 500；管理概览 `1297:104953` 权限文案 11/400、Web `/admin` 身份行 11/400，Android `AdminHomeScreen` 说明 11/500；关系 `1299:2195` 仅黑名单 tab 11/400，Web `SectionBlocked`/鸿蒙 `buildUserLine` 行 meta 11/400，Android `BlockedUsersScreen` 2 处 11/500。
+- **修复**：Android `BlockedUsersScreen` 2→0、`AdminHomeScreen` 1→0（`caption` 11/400）；`AdminAuditScreen` 审计行 operator 保持 `labelSmall` 11/500 + 时间改 `bodyMedium` 12/400 拆行，`Format.kt` 新增 `TimeFormat.dateTime`（`yyyy-MM-dd HH:mm`）用于审计行/详情；`BottomNav` 未选中 400→500；Web `SectionHead` action 加 `font-medium`；鸿蒙 `SearchPage`「查看全部」加 `MEDIUM`；`SearchScreen` 1、`MomentCard` 3 等 canonical 项保留。
+- **Figma 同步与门禁**：画布**不改稿**；跨端 C104 断言（**改造前实测红 16 → 绿 0**，同步 C97 AdminHome 断言）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` **42/20 → 39/18**（表 18 行合计 39）。
+- **登记**：AdminHome Android-only 无独立画板；黑名单无行样本按三端 11/400；审计时间改完整日期时间且 `TimeFormat.absolute` 其他业务不动；规范页 `Navigation/Dock` 组件 10/500 vs App 画板 11/500；`SectionHead` action 全站生效；`SearchScreen` 1 与 `MomentCard` 3 等保留。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；vitest 2 文件 9 passed；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-audit-mobile.png` / `figma-search-mobile.png`（390×891）+ `probe_c104_screens_out.json` + `probe_c104_nav_screen_out.json` + 红绿日志 + vitest + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

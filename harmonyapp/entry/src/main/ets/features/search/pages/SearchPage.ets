@@ -1146,6 +1146,7 @@ export struct SearchPage {
       Text(actionLabel)
         .fontSize(DesignConstants.FONT.SIZE.XS)
         .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
         .fontColor(this.getCurrentThemePalette().accentBackground)
         .padding({
           left: DesignConstants.SPACING.SM,
