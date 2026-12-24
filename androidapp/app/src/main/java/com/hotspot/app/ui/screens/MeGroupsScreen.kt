@@ -60,6 +60,7 @@ import com.hotspot.app.ui.components.SystemCard
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.components.rememberBottomBandHeight
+import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -194,6 +195,8 @@ fun MeGroupsScreen(
                                 name = invite.group.name,
                                 imageUrl = invite.group.avatarUrl,
                                 size = Dimens.avatarSm,
+                                // C117：群头像圆角档 12（AppShapes.iconTile = r.sm）；鸿蒙 GroupPage 同上下文邀请卡已是 'square'（RADIUS.SM 12vp）
+                                shape = AppShapes.iconTile,
                             )
                             Column(Modifier.weight(1f).padding(start = Spacing.sm)) {
                                 Text(
@@ -273,6 +276,8 @@ fun MeGroupsScreen(
                                 name = application.group.name,
                                 imageUrl = application.group.avatarUrl,
                                 size = Dimens.avatarSm,
+                                // C117：群头像圆角档 12（AppShapes.iconTile = r.sm）；鸿蒙 GroupPage 同上下文申请卡已是 'square'（RADIUS.SM 12vp）
+                                shape = AppShapes.iconTile,
                             )
                             Column(Modifier.weight(1f).padding(start = Spacing.sm)) {
                                 Text(
@@ -383,6 +388,8 @@ private fun GroupJoinedRow(
                 name = item.group.name,
                 imageUrl = item.group.avatarUrl,
                 size = Dimens.avatarSm,
+                // C117：群头像圆角档 12（AppShapes.iconTile = r.sm）；鸿蒙 GroupPage 同上下文群列表行已是 'square'（RADIUS.SM 12vp）
+                shape = AppShapes.iconTile,
             )
         },
         title = item.group.name.ifBlank { "未命名群组" },
