@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hotspot.app.ui.theme.AppShapes
@@ -96,6 +97,11 @@ fun ListRow(
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     minHeight: androidx.compose.ui.unit.Dp = Dimens.listRow,
+    /**
+     * 行标题样式。默认 14/500（bodyLarge + Medium），全端行标题基准不变；
+     * 他人主页群组行按画布 12/500 传 titleSmall（C107）。
+     */
+    titleStyle: TextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
 ) {
     val colors = HotSpotTheme.colors
     val interaction = remember { MutableInteractionSource() }
@@ -129,8 +135,7 @@ fun ListRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = titleStyle,
                 color = colors.textPrimary,
                 maxLines = 1,
             )

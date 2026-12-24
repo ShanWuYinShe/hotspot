@@ -1304,7 +1304,7 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Android MomentDetail TopicTag labelSmall 保留 1', topicTagC95, 'typography.labelSmall', 1);
 	expectOccurrences('Android MeScreen labelSmall 保留 2（统计标签 + 菜单计数 11/500）', androidMeC95, 'typography.labelSmall', 2);
 	expectOccurrences('Android MeScreen caption 4 处（句柄/位置/分区说明/菜单副文 11/400）', androidMeC95, 'style = HotSpotTextStyles.caption,', 4);
-	expectOccurrences('Android UserProfileScreen labelSmall 保留 5（分区计数 ×3 + 标签 + 统计标签 11/500）', androidUserProfileC95, 'typography.labelSmall', 5);
+	expectOccurrences('Android UserProfileScreen labelSmall 保留 3（最近瞬间分区计数 + 标签 + 统计标签 11/500；群组/反应过的瞬间计数 C107 改 12/500 numeric）', androidUserProfileC95, 'typography.labelSmall', 3);
 	expectOccurrences('Android UserProfileScreen caption 4 处（备注提示/句柄/位置/屏蔽提示 11/400）', androidUserProfileC95, 'style = HotSpotTextStyles.caption,', 4);
 	const galleryEmptyC95 = extractFnBlock(androidUserProfileC95, 'private fun GalleryEmpty(');
 	expectOccurrences('Android GalleryEmpty bodyMedium 2 处（标题既有 + 说明 12/400，对齐 Web EmptyState / 鸿蒙 SM）', galleryEmptyC95, 'style = MaterialTheme.typography.bodyMedium,', 2);
@@ -1674,6 +1674,32 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Web 我的分享 内容标题 12/500（text-sm font-medium）', readFileSync(join(repoRoot, 'frontend/src/routes/(app)/me/shares/SharesPage.svelte'), 'utf8'), 'text-sm font-medium text-text-primary');
 	expectOccurrences('鸿蒙 MySharesPage 富卡 11 字号 6 处（状态药丸 + 分享代码 + 副标 + 类型/创建/有效期）', harmonyShareCardC106, '.fontSize(DesignConstants.FONT.SIZE.XS)', 6);
 	expectOccurrences('鸿蒙 MySharesPage 富卡 XS 行高 6 处', harmonyShareCardC106, 'textLineHeight(DesignConstants.FONT.SIZE.XS)', 6);
+	// C107：个人中心 / 他人主页「分区标题 + 分区计数」跨端档位对齐
+	// 画布口径（复用 C95 归档探针，画布未改）：14px 分区头画布 500 加权 → 代码 600
+	// （harmony-rebuild-decisions.md:34 + figma-change-log 搜索 SectionHead 案例）；
+	// 12px 次级分区头与行标题画布 500 → 代码 500（design-system §20.37 设置页实测「分区标题 14/500、行标题 12/500」）。
+	const androidMeC107 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MeScreen.kt'), 'utf8');
+	const androidUserProfileC107 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/UserProfileScreen.kt'), 'utf8');
+	const androidSurfacesC107 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Surfaces.kt'), 'utf8');
+	const harmonyExternalC107 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/components/ExternalProfileView.ets'), 'utf8');
+	const webUserCollectionsC107 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/users/[userId]/shared/UserCollections.svelte'), 'utf8');
+	const webSectionHeadC107 = readFileSync(join(repoRoot, 'frontend/src/components/home/SectionHead.svelte'), 'utf8');
+	mustInclude('Android MeScreen 我的内容分区头 14/600（bodyLarge + SemiBold）', androidMeC107, 'text = "我的内容",\n                style = MaterialTheme.typography.bodyLarge,\n                fontWeight = FontWeight.SemiBold,');
+	expectOccurrences('Android MeScreen titleSmall 清零（分区头升 14/600）', androidMeC107, 'typography.titleSmall', 0);
+	mustInclude('Android UserProfileScreen 最近瞬间分区头 14/600（bodyLarge + SemiBold）', androidUserProfileC107, 'text = "最近瞬间",\n                                style = MaterialTheme.typography.bodyLarge,\n                                fontWeight = FontWeight.SemiBold,');
+	expectOccurrences('Android UserProfileScreen titleSmall 3（群组/反应过的瞬间 分区头 12/500 ×2 + 群组行 12/500）', androidUserProfileC107, 'typography.titleSmall', 3);
+	expectOccurrences('Android UserProfileScreen 分区计数 numeric 12/500（群组 + 反应过的瞬间）', androidUserProfileC107, 'style = HotSpotTextStyles.numeric,', 2);
+	expectOccurrences('Android UserProfileScreen labelSmall 保留 3（最近瞬间分区计数 + 标签 + 统计标签 11/500）', androidUserProfileC107, 'typography.labelSmall', 3);
+	mustInclude('Android UserProfileScreen 群组行标题 12/500（ListRow titleStyle 覆盖）', androidUserProfileC107, 'titleStyle = MaterialTheme.typography.titleSmall,');
+	mustInclude('Android ListRow titleStyle 默认 14/500（bodyLarge + Medium，其余调用点不变）', androidSurfacesC107, 'titleStyle: TextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),');
+	mustInclude('Android ListRow 行标题走 titleStyle', androidSurfacesC107, 'style = titleStyle,');
+	mustInclude('鸿蒙 ExternalProfileView 最近瞬间分区计数 11/500（XS + MEDIUM）', harmonyExternalC107, 'Text(`${this.moments.length}`)\n            .fontSize(DesignConstants.FONT.SIZE.XS)\n            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n            .fontColor(this.getPalette().textSecondary)');
+	mustInclude('鸿蒙 ExternalProfileView 分区头 12/500（SM + MEDIUM，群组/反应过的瞬间）', harmonyExternalC107, 'Text(title)\n        .fontSize(DesignConstants.FONT.SIZE.SM)\n        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n        .fontColor(this.getPalette().textPrimary)');
+	mustInclude('鸿蒙 ExternalProfileView 分区计数 12/500（SM + MEDIUM）', harmonyExternalC107, 'Text(`${count}`)\n          .fontSize(DesignConstants.FONT.SIZE.SM)\n          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n          .fontColor(this.getPalette().textSecondary)');
+	mustInclude('Web SectionHead 分区标题 14/600（text-md font-semibold）', webSectionHeadC107, "'text-md font-semibold text-text-primary'");
+	mustInclude('Web SectionHead 分区计数 11/500（text-xs font-medium）', webSectionHeadC107, 'text-xs font-medium tabular-nums text-text-secondary');
+	expectOccurrences('Web UserCollections 群组/反应过的瞬间 分区头 12/500（text-sm font-medium）', webUserCollectionsC107, 'mb-2 flex items-center gap-2 text-sm font-medium text-text-primary', 2);
+	expectOccurrences('Web UserCollections 分区计数随标题 12/500（text-text-secondary）', webUserCollectionsC107, '<span class="text-text-secondary">', 2);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

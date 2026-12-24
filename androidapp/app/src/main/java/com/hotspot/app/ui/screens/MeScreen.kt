@@ -327,7 +327,7 @@ private fun MeContentSection(
         Column {
             Text(
                 text = "我的内容",
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.textPrimary,
             )

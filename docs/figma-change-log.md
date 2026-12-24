@@ -4098,3 +4098,14 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **Figma 同步与门禁**：画布**不改稿**；跨端 C106 断言（**改造前实测红 22 → 绿 0**，同步更新 C71 状态药丸断言为 2 分支与 C101 MyShares 计数断言）；画布 43 / 前端 44 不变；`labelSmall` **39/18 → 38/17**（`MySharesScreen` 行移除）。
 - **登记**：鸿蒙 `MySharesPage` 富卡形态（封面/分享代码/分享状态独立区/`撤销分享` 按钮）与 Figma/Web 列表行版式差（48 缩略图、按钮 `复制链接`/`撤销`、状态位右上）本轮仅对齐字号/文案/状态色语义；Android 分享卡无缩略图/类型徽章置顶版式差保留登记；Figma 无已失效分享样本，按 Web `已失效` + neutral；后端 `is_revoked` 覆盖过期与撤销（`repo_postgres_read.go` + 契约测试），鸿蒙动作位与状态说明文案同步改 `已失效`/`链接已失效`；鸿蒙副标保留 2 行、富卡标题 16 → 12/500；剩余 `labelSmall` 38/17 逐批处理。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-shares-mobile.png`（390×891，复用 C101 同一未改画板）+ `probe_c106_shares_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。
+
+## 个人中心 / 他人主页「分区标题 + 分区计数」跨端档位对齐（Android + 鸿蒙，C107）
+
+- **画布实测（复用 C95 归档探针，画布未改）**：个人中心移动 `1299:2374` `我的内容` 14/500；他人主页移动 `1299:4095` `最近瞬间` 14/500 + 计数 `3` 11/500、`群组` 12/500 + 计数 `3` 12/500、群组名 12/500；平板 `1302:10045` / 桌面 `1303:19111` `最近瞬间` 计数 11/500、`群组` 12/500 + 计数 12/500、`反应过的瞬间` 12/500 + 计数 12/500、成员数 11/400。
+- **改稿判断**：**不改稿**。画布已用「14px 分区头 Medium(500) 表达加权标题 + 12px 次级头/行标题 Medium(500)」表达目标档位，代码按既有口径映射：14px 分区头 → 600（`harmony-rebuild-decisions.md:34`「Figma 标题用 Medium 是设计稿对加权标题的表达（Noto Sans SC 无 SemiBold 档），Web / Android / 鸿蒙代码均为 semibold」；`figma-change-log.md` 搜索 SectionHead 案例同源）、12px 次级头与行标题 → 500（design-system §20.37 设置页实测「分区标题 14/500、行标题 12/500」）。Web 现状即与画布一致，零改动。
+- **三端改动**：Android `MeScreen`（`我的内容` 头 12/600 → 14/600）、`UserProfileScreen`（`最近瞬间` 头 → 14/600；`群组`/`反应过的瞬间` 头 → 12/500、计数 11/500 → 12/500；群组行标题 14/500 → 12/500）、`Surfaces.kt`（`ListRow` 新增可选 `titleStyle`，默认 14/500 不变）；鸿蒙 `ExternalProfileView`（`最近瞬间` 计数 11/400 → 11/500；`buildSectionHeader` 标题 14/600 → 12/500、计数 11/400 → 12/500）。
+- **门禁**：跨端 C107 断言（**改造前实测红 12 → 绿 0**，同步更新 C95 `labelSmall` 断言 5 → 3）；画布门禁 43 / 前端 44 不变；`labelSmall` **38/17 → 36/17**。
+- **登记**：平板/桌面画板无「最近瞬间」标题文本样本；移动画板无「反应过的瞬间」分区头样本；分区头图标色三端不一；§21.6「count 12 次级」口径过时；设置页行标题 12/600 vs 画布 12/500 未改（设置页域差异）。
+- **验证**：`check-cross-platform-colors` exit 0（改造前红 12 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`，改前/改后同屏对照）；Figma 证据为 C95 归档探针（**复用，画布未改**；本轮 `figma-mcp` 通道 fetch failed）；鸿蒙无设备。
+
+

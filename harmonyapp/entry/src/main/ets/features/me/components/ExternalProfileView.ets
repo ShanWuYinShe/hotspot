@@ -429,6 +429,7 @@ export struct ExternalProfileView {
           Text(`${this.moments.length}`)
             .fontSize(DesignConstants.FONT.SIZE.XS)
             .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
             .fontColor(this.getPalette().textSecondary)
         }
       }
@@ -503,15 +504,18 @@ export struct ExternalProfileView {
         iconSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
         color: this.getPalette().accentBackground
       })
+      // 分区头 12/500：对齐画布「群组 / 反应过的瞬间」12/500（移动/平板/桌面三断点一致）
+      // 与 Web UserCollections h2 text-sm font-medium；计数随标题同档 12/500
       Text(title)
-        .fontSize(DesignConstants.FONT.SIZE.MD)
-        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.MD))
-        .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+        .fontSize(DesignConstants.FONT.SIZE.SM)
+        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
         .fontColor(this.getPalette().textPrimary)
       if (showCount && count > 0) {
         Text(`${count}`)
-          .fontSize(DesignConstants.FONT.SIZE.XS)
-          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
+          .fontSize(DesignConstants.FONT.SIZE.SM)
+          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
           .fontColor(this.getPalette().textSecondary)
       }
     }

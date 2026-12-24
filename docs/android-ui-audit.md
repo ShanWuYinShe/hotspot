@@ -219,7 +219,14 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - 鸿蒙 `features/share/pages/MySharesPage.ets`：`shareStatusText` `进行中/已撤销` → `有效/已失效`；状态色改 `textStatusOnlineOnSoft + success 软底` / `textSecondary + neutral 软底`；富卡内容标题 `LG` 16 → `SM` 12 Medium（对齐 Figma 标题 12/500 / Web `text-sm font-medium` / Android `titleSmall`）；副标 `MD` 14 → `XS` 11 + `textLineHeight(XS)` + 单行省略；`分享代码` 与类型/创建/有效期 meta 12 → `XS` 11 + `textLineHeight(XS)`（对齐 Figma 我的分享 11/400 / Web text-xs）。
   - 跨端 C106 断言 **红 22 → 绿 0**（同步 C71 状态药丸断言为 2 分支、C101 MyShares 计数断言）；`labelSmall` 39/18 → **38/17**（`MySharesScreen` 行移除；表 17 行合计 38）；Figma 画板实拍 `figma-shares-mobile.png`（复用 C101 同一未改画板）+ `probe_c106_shares_out.json`。
   - 登记：鸿蒙富卡版式（封面/分享代码/分享状态独立区/`撤销分享`）与 Figma/Web 列表行版式差、Android 分享卡无缩略图/类型徽章置顶版式差保留；Figma 无已失效样本按 Web `已失效`/neutral；后端 `is_revoked` 覆盖过期与撤销（`repo_postgres_read.go` + 契约测试），鸿蒙动作位/状态说明文案同步改 `已失效`/`链接已失效`；鸿蒙副标保留 2 行、富卡标题 16 → 12/500。
-- **未修 backlog**：全仓 **38 处 / 17 个文件**仍用 `typography.labelSmall`（下表；C104 黑名单 2→0 / 管理后台概览 1→0，C106 我的分享 1→0；其余 11/500 多为 Figma canonical 保留项，如 NearbyCards 8 / UserProfile 5 / AdminAudit 6 / MomentCard 3 等；C105 未增减；`AdminAuditScreen` 行数与 `BottomNav` 不变）——按域**逐批**收敛，
+- **C107 已收敛（个人中心 / 他人主页「分区标题 + 分区计数」跨端档位对齐，Android 3 文件 + 鸿蒙 1 文件）**：
+  - `screens/MeScreen.kt`：`我的内容` 分区头 `titleSmall + SemiBold`(12/600) → `bodyLarge + SemiBold` **14/600**（Figma `1299:2374` 14/500 加权口径 / Web `SectionHead` `text-md font-semibold` / 鸿蒙 `ProfileDataSection` 14/600）。
+  - `screens/UserProfileScreen.kt`：`最近瞬间` 分区头 → **14/600**；`群组` / `反应过的瞬间` 分区头 `titleSmall + SemiBold`(12/600) → `titleSmall` **12/500**（Figma `1299:4095` / `1302:10045` / `1303:19111` 三断点 12/500 / Web `UserCollections` h2 `text-sm font-medium`）；两处分区计数 `labelSmall` 11/500 → `HotSpotTextStyles.numeric` **12/500**（画布 12/500 / Web 计数随 h2 继承 12/500）；群组行标题由共享 `ListRow` 14/500 → `titleStyle = MaterialTheme.typography.titleSmall` **12/500**（画布群组名 12/500 / Web / 鸿蒙 12/500），消除「12/500 分区头低于 14/500 行标题」倒挂。
+  - `components/Surfaces.kt`：`ListRow` 新增可选参数 `titleStyle: TextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)`（默认 14/500 不变，其余 30 处调用点不受影响）。
+  - 鸿蒙 `features/me/components/ExternalProfileView.ets`：`最近瞬间` 分区计数补 `MEDIUM`（11/400 → **11/500**）；`buildSectionHeader`（群组/反应过的瞬间）标题 `MD + SEMIBOLD` → `SM + MEDIUM` **12/500**、计数 `XS` 无字重(11/400) → `SM + MEDIUM` **12/500**。Web 已对齐零改动。
+  - 跨端 C107 断言 **红 12 → 绿 0**（同步 C95 `labelSmall` 断言 5 → 3）；`labelSmall` 38/17 → **36/17**（`UserProfileScreen.kt` 2 处移出；表 17 行合计 36）；**真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`）：个人中心 `我的内容` 文本盒高 48→55px（12sp→14sp），他人主页 `最近瞬间` 48→55px、`群组`/`反应过的瞬间` 计数 39→42px、群组行标题 55→48px；Figma 证据为 C95 归档探针（**复用，画布未改**）。
+  - 登记：平板/桌面画板无「最近瞬间」标题文本样本（仅计数 11/500）；移动画板无「反应过的瞬间」分区头样本；分区头图标色三端不一（鸿蒙 accent / Android textPrimary / Web accent-default）本轮只对齐字号字重；设置页行标题 `titleSmall + SemiBold`(12/600) vs 画布 12/500 属设置页域差异，未扩范围。
+- **未修 backlog**：全仓 **36 处 / 17 个文件**仍用 `typography.labelSmall`（下表；C104 黑名单 2→0 / 管理后台概览 1→0，C106 我的分享 1→0，C107 他人主页群组/反应过的瞬间分区计数 2→0；其余 11/500 多为 Figma canonical 保留项，如 NearbyCards 8 / UserProfile 3 / AdminAudit 6 / MomentCard 3 等；C105 未增减；`AdminAuditScreen` 行数与 `BottomNav` 不变）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
 - **建议处理顺序**：①–⑨ 已完成域不再扩；下一批 ⑩ 仅处理剩余 17 文件中的新发现真实偏差（先 Figma 探针核实，不强行归零 canonical 11/500）。
 
@@ -228,7 +235,7 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `components/NearbyCards.kt` | 8 |
 | `screens/AdminAuditScreen.kt` | 6 |
 | `screens/AdminStatsScreen.kt` | 1 |
-| `screens/UserProfileScreen.kt` | 5 |
+| `screens/UserProfileScreen.kt` | 3 |
 | `components/MomentCard.kt` | 3 |
 | `screens/EditProfileScreen.kt` | 1 |
 | `screens/MeScreen.kt` | 2 |
