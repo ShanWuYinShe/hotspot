@@ -560,7 +560,7 @@ private fun NotificationRow(item: NotifyItem, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = notifyTitle(item),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = if (item.isRead) FontWeight.Normal else FontWeight.SemiBold,
                     color = colors.textPrimary,
                     modifier = Modifier.weight(1f),

@@ -51,6 +51,8 @@ export struct TabsPillGroup {
   @Prop freeWidth: boolean = false;
   /** 自动换行（管理后台 10 个模块 tab 需两行铺满，对齐 web flex-wrap） */
   @Prop wrap: boolean = false;
+  /** 标签字号（默认 SM 12 不变；画布 11px 的筛选行页面传 XS，对齐 web TabBar pills 的 text-xs 11） */
+  @Prop labelSize: number = DesignConstants.FONT.SIZE.SM;
   actions?: TabsPillGroupActions;
   @StorageProp(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
 
@@ -177,7 +179,7 @@ export struct TabsPillGroup {
         }
 
         Text(tab.label)
-          .fontSize(DesignConstants.FONT.SIZE.SM)
+          .fontSize(this.labelSize)
           .fontWeight(this.getPillFontWeight(this.isActive(index)))
           .fontColor(this.getPillForeground(index, this.isActive(index)))
 

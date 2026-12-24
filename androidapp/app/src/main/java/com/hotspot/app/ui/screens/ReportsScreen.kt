@@ -96,7 +96,7 @@ fun ReportsScreen(onBack: () -> Unit) {
                 ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (selected) colors.accent else colors.textSecondary,
                     )

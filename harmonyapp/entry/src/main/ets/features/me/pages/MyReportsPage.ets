@@ -281,6 +281,7 @@ export struct MyReportsPage {
         Scroll() {
         TabsPillGroup({
           variant: 'pills',
+          labelSize: DesignConstants.FONT.SIZE.XS,
           tabs: TAB_LABELS.map((label: string): TabItem => ({ label })),
           freeWidth: true,
           activeIndex: this.activeTabIndex,

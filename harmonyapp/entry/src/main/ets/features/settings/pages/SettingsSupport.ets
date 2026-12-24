@@ -1018,8 +1018,8 @@ export struct RelationshipListSection {
       .height(DesignConstants.COMPONENT.AVATAR_SIZE.SMALL)
       Column({ space: DesignConstants.SPACING.XS }) {
         Text(nickname)
-          .fontSize(DesignConstants.FONT.SIZE.MD)
-          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.MD))
+          .fontSize(DesignConstants.FONT.SIZE.SM)
+          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
