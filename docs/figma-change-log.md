@@ -4106,6 +4106,6 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **三端改动**：Android `MeScreen`（`我的内容` 头 12/600 → 14/600）、`UserProfileScreen`（`最近瞬间` 头 → 14/600；`群组`/`反应过的瞬间` 头 → 12/500、计数 11/500 → 12/500；群组行标题 14/500 → 12/500）、`Surfaces.kt`（`ListRow` 新增可选 `titleStyle`，默认 14/500 不变）；鸿蒙 `ExternalProfileView`（`最近瞬间` 计数 11/400 → 11/500；`buildSectionHeader` 标题 14/600 → 12/500、计数 11/400 → 12/500）。
 - **门禁**：跨端 C107 断言（**改造前实测红 12 → 绿 0**，同步更新 C95 `labelSmall` 断言 5 → 3）；画布门禁 43 / 前端 44 不变；`labelSmall` **38/17 → 36/17**。
 - **登记**：平板/桌面画板无「最近瞬间」标题文本样本；移动画板无「反应过的瞬间」分区头样本；分区头图标色三端不一；§21.6「count 12 次级」口径过时；设置页行标题 12/600 vs 画布 12/500 未改（设置页域差异）。
-- **验证**：`check-cross-platform-colors` exit 0（改造前红 12 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`，改前/改后同屏对照）；Figma 证据为 C95 归档探针（**复用，画布未改**；本轮 `figma-mcp` 通道 fetch failed）；鸿蒙无设备。
+- **验证**：`check-cross-platform-colors` exit 0（改造前红 12 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（首次全量 44 tasks；pre-commit 复跑 42 tasks = 20 executed + 22 up-to-date）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`，改前/改后同屏对照）；Figma 证据为 C95 归档探针（**复用，画布未改**；本轮 `figma-mcp` 通道 fetch failed）；鸿蒙无设备。
 
 
