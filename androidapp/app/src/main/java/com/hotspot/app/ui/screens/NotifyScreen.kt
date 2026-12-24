@@ -78,6 +78,7 @@ import com.hotspot.app.ui.components.rememberBottomBandHeight
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import com.hotspot.app.R
+import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotColors
 import com.hotspot.app.ui.theme.HotSpotTextStyles
@@ -809,9 +810,10 @@ private fun InviteCard(
             Avatar(
                 name = groupName,
                 imageUrl = invite.group.avatarUrl,
-                // C112：44dp 圆角方形头像（Web Avatar lg=44 rounded，圆角 = 44×0.28 ≈ 12）
+                // C112：44dp 圆角方形头像（Web Avatar lg=44 rounded，圆角 = 44×0.28 ≈ 12）；
+                // C116：改引**圆角档** AppShapes.iconTile = r.sm = 12dp（值不变；此前误引间距 token Spacing.md）
                 size = Dimens.avatarRow,
-                shape = RoundedCornerShape(Spacing.md),
+                shape = AppShapes.iconTile,
             )
             Column(
                 // C113：头像↔文案、文案↔按钮的间距统一 14（Web gap-x-3.5 / 鸿蒙 Row space MD3）

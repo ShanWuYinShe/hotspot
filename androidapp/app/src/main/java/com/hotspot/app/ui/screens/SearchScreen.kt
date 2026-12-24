@@ -469,11 +469,13 @@ private fun GroupResults(
                     title = group.group.name.ifBlank { "未命名群组" },
                     subtitle = group.group.membersCount.toString() + " 位成员",
                     leading = {
+                        // C116：群头像圆角取**圆角档** 12（AppShapes.iconTile = r.sm = 12dp）——对齐鸿蒙 SearchPage 群结果行
+                        // 44vp 'square'（RADIUS.SM=12vp）与 Web 群结果行 44 档 rounded（0.28×44=12px）
                         Avatar(
                             name = group.group.name,
                             imageUrl = group.group.avatarUrl,
                             size = com.hotspot.app.ui.theme.Dimens.avatarSm,
-                            shape = AppShapes.compact,
+                            shape = AppShapes.iconTile,
                         )
                     },
                     onClick = { onOpenGroup(group.group.groupId) },
@@ -722,11 +724,13 @@ private fun SearchDiscovery(
                         title = item.group.name.ifBlank { "未命名群组" },
                         subtitle = meta,
                         leading = {
+                            // C116：群头像圆角取**圆角档** 12（AppShapes.iconTile = r.sm = 12dp）——对齐 Web 推荐群组行 44 档
+                            // rounded（0.28×44=12px）；鸿蒙「发现态群行」仍为 'circle'（形状族差异，无画布依据，另案登记）
                             Avatar(
                                 name = item.group.name.ifBlank { "群" },
                                 imageUrl = item.group.avatarUrl,
                                 size = Dimens.avatarSm,
-                                shape = AppShapes.compact,
+                                shape = AppShapes.iconTile,
                             )
                         },
                         trailing = {

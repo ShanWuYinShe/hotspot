@@ -1762,6 +1762,16 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **门禁**：新增 11 条 C115 断言（exit 0）；**变异测试实测可红**（改回 `'squircle'` + 去掉 Android `shape` → exit 1 报这 2 条；还原 exit 0）。
 - **登记**：Web 群头像圆角按 0.28 比例随尺寸缩放（36→10 / 40→11 / 44→12 / 48→13 / 64→18px），差额 −2 ~ +6px 留待画布复核，本轮不改；Web 群资料 / 创建群组为 64 档、我的群组 tile 走群封面图（无同上下文对照）；鸿蒙 `GroupCard.ets` 群卡头像 `circle` 不动；**画布待办**：通道恢复后复核画布群头像圆角值 / 曲线与 Web 比例式取舍。
 
+
+### 4.110 Android 搜索页群头像圆角 16dp → 12dp（C116）· 2026-12-25 06:17
+
+- **问题**：C115 收敛鸿蒙 6 处 + Android 群聊页头群头像后，Android 搜索页 2 处**群**头像仍用 `AppShapes.compact`（16dp），而同页建议行是 12dp；全站 11 处群头像里 4 处已 12dp、2 处 16dp、5 处未指定 shape（默认圆形）→ 端内不一致 + 与 Web（12px）/ 鸿蒙（12vp）不一致。
+- **画布**：本轮画布仍不可读（MCP fetch failed；Bridge 未运行、桌面 Figma 未启动）→ **不改稿、不声称画布节点半径**，锚点取 Android 自身群头像 canonical `AppShapes.iconTile`（`r.sm` = 12dp）+ Web 44 档 12px + 鸿蒙 `RADIUS.SM` 12vp。
+- **修复**：Android `SearchScreen.kt` 群结果行 + 发现群卡两处 `compact` → `iconTile`（12dp）；Android `NotifyScreen.kt` 邀请卡群头像 `RoundedCornerShape(Spacing.md)` → `AppShapes.iconTile`（**值 12 不变**，引用语义更正）；**更正 C115 已合并文档的错登记**（C115 登记 ⑥ 称搜索页 `compact` 档位「非群头像、不动」——实为 2 处群头像，本批收敛）。
+- **端上实测**：Android 真机（YAL-AL50）搜索页**群组结果行**与**发现态「推荐群组」行**两处改动点均取到实拍（整页 + 特写，共 6 张附件）；占位头像为深色底 + 深色图标、对比度不足，**不做像素级圆角拟合**（采样不可靠），只给前后对照，不给数值，取值以代码 token 为准（16dp → `r.sm` 12dp）。取证踩坑与复现命令见 PR。
+- **门禁**：新增 6 条 C116 断言（exit 0）+ C112 既有 1 条断言 needle 跟随语义更正；变异测试实测可红（改回 `compact` / 改回 `Spacing.md` → exit 1 并同时报出 7 条相关断言 → 还原 exit 0）。
+- **登记**：Android 群头像 5 处未指定 shape（默认圆形）与 Web 群=圆角方形状族不一致；鸿蒙发现态群行仍 `'circle'`；同屏**用户**瞬间行仍 16dp 圆角方；Android 搜索头像直径 40dp vs Web/鸿蒙 44 —— 均待画布复核，另案。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
