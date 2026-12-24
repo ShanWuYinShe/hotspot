@@ -157,9 +157,9 @@ private fun RelationshipTabs(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (selected) colors.textPrimary else colors.textSecondary,
+                        color = if (selected) colors.accent else colors.textSecondary,
                     )
                     if (counts.getOrNull(index) != null && counts[index] > 0) {
                         Spacer(Modifier.width(Spacing.xs))
@@ -492,8 +492,7 @@ private fun BlockedRelationshipRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = item.user.nickname.ifBlank { "用户" },
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.titleSmall,
                 color = colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -544,8 +543,7 @@ private fun RelationshipRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = user.user.nickname.ifBlank { "匿名用户" },
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.titleSmall,
                 color = colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

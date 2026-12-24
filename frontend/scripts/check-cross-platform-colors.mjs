@@ -1203,7 +1203,7 @@ function checkCrossPlatformControlSurfaces() {
 	// 通知：通知行时间 11/400（Figma 11/400）；公告时间 10/400（Web text-xxs / 鸿蒙 XS2）；分组计数保留 labelSmall 11/500（Figma/SectionHead count 11/500）
 	expectOccurrences('Android NotifyScreen labelSmall 保留 2 处分组计数（11/500）', androidNotifyC91, 'typography.labelSmall', 2);
 	expectOccurrences('Android NotifyScreen 分组标题（新消息/平台公告）走 eyebrow（10/500）', androidNotifyC91, 'style = HotSpotTextStyles.eyebrow,', 2);
-	expectOccurrences('Android NotifyScreen typography.titleSmall 仅保留 tab 标签与公告卡标题（2 处）', androidNotifyC91, 'typography.titleSmall', 2);
+	expectOccurrences('Android NotifyScreen typography.titleSmall 3 处（tab 标签 + 公告卡标题 + 通知行标题 12/400，C109 对齐画布动作文案 12/400）', androidNotifyC91, 'typography.titleSmall', 3);
 	expectOccurrences('Android NotifyScreen 通知行时间走 HotSpotTextStyles.caption', androidNotifyC91, 'style = HotSpotTextStyles.caption,', 1);
 	expectOccurrences('Android NotifyScreen 公告时间走 HotSpotTextStyles.micro', androidNotifyC91, 'style = HotSpotTextStyles.micro,', 1);
 	// 关系：tab 计数 10/400（Figma 关系画板 10/400）；说明/屏蔽 meta/副文/在线离线 11/400（Figma 关系画板 11/400；Web text-xs）
@@ -1720,6 +1720,29 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Web 设置页「已登录」badge 默认 sm（10px text-xxs + font-medium）', webSettingsPageC108, '<Badge tone="solid">已登录</Badge>', 1);
 	mustInclude('鸿蒙 SettingsPage 账号名 12/500（SM + MEDIUM）', harmonySettingsPageC108, "Text(this.currentUser?.nickname ?? '未命名用户')\n            .fontSize(DesignConstants.FONT.SIZE.SM)\n            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)");
 	mustInclude('鸿蒙 SettingsPage「已登录」pill 10/500（XS2 + MEDIUM）', harmonySettingsPageC108, "Text('已登录')\n            .fontSize(DesignConstants.FONT.SIZE.XS2)\n            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))\n            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)");
+	// C109：通知中心 / 关系页 / 我的举报 字号档位对齐
+	// 画布口径（复用 C91 归档探针，画布未改；node 级实测含 id + 坐标 + 颜色）：
+	//   关系页 tab 行 1299:2200/2202/2204/2206（同 y=5170、x 步进 72）：11px，选中 500 accent(39,82,154) / 未选 400 次色(71,88,111)；tab 计数 10/400；
+	//   关系行昵称 1299:2219 等：12/500；'在线' 11/400；'发消息' 11/500；@handle 11/400；
+	//   通知中心 tab 行 1299:3531 等（同 y=9274）：12px（选中 500 主色 / 未选 400 次色）——与关系页 11px 不同板不同档；
+	//   通知行：动作文案 1299:3575 = 12/400、发送者名 1299:3577 = 12/500、时间 11/400；
+	//   我的举报 tab 行：'全部' 11/500、'待处理'/'已处理' 11/400。
+	const androidNotifyC109 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NotifyScreen.kt'), 'utf8');
+	const androidRelC109 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/RelationshipsScreen.kt'), 'utf8');
+	const androidReportsC109 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/ReportsScreen.kt'), 'utf8');
+	const harmonySupportC109 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/settings/pages/SettingsSupport.ets'), 'utf8');
+	const harmonyTabsC109 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/TabsPillGroup.ets'), 'utf8');
+	const harmonyRelPageC109 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/settings/pages/RelationshipHubPage.ets'), 'utf8');
+	const harmonyReportsPageC109 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/pages/MyReportsPage.ets'), 'utf8');
+	mustInclude('Android NotifyScreen 通知行标题 12（titleSmall，画布动作文案 12/400）', androidNotifyC109, 'text = notifyTitle(item),\n                    style = MaterialTheme.typography.titleSmall,');
+	expectOccurrences('Android RelationshipsScreen 关系行昵称 12/500（titleSmall，2 处）', androidRelC109, 'typography.titleSmall', 2);
+	mustInclude('Android RelationshipsScreen 关系 tab 标签 11（bodySmall）且选中标签用 accent（画布 39,82,154）', androidRelC109, 'style = MaterialTheme.typography.bodySmall,\n                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,\n                        color = if (selected) colors.accent else colors.textSecondary,');
+	mustInclude('Android ReportsScreen 筛选 tab 标签 11（bodySmall，画布 11/500 选中）', androidReportsC109, 'style = MaterialTheme.typography.bodySmall,\n                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,\n                        color = if (selected) colors.accent else colors.textSecondary,');
+	mustInclude('鸿蒙 关系行昵称 12/500（SM + MEDIUM，画布 1299:2219 12/500）', harmonySupportC109, 'Text(nickname)\n          .fontSize(DesignConstants.FONT.SIZE.SM)\n          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))');
+	mustInclude('鸿蒙 TabsPillGroup 标签字号可按页面指定（默认 SM 12 不变）', harmonyTabsC109, '@Prop labelSize: number = DesignConstants.FONT.SIZE.SM;');
+	mustInclude('鸿蒙 TabsPillGroup 标签走 labelSize', harmonyTabsC109, 'Text(tab.label)\n          .fontSize(this.labelSize)');
+	mustInclude('鸿蒙 关系页 tab 标签 11（XS，画布 11/500）', harmonyRelPageC109, 'labelSize: DesignConstants.FONT.SIZE.XS,');
+	mustInclude('鸿蒙 我的举报 tab 标签 11（XS，画布 11/500）', harmonyReportsPageC109, 'labelSize: DesignConstants.FONT.SIZE.XS,');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

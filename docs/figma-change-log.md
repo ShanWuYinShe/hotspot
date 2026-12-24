@@ -4114,6 +4114,15 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **改稿判断**：**不改稿**。画布已用「14px 分区头 Medium(500) 表达加权标题 + 12px 行标题/账号名 Medium(500) + 11px 次级文字 Regular(400)」表达目标档位，代码按既有口径映射：14px 分区头 → 600（`harmony-rebuild-decisions.md:34` + figma-change-log 搜索 SectionHead 案例同源）、12px 行标题与账号名 → 500（design-system §20.37 设置页实测同源）、11px 次级文字 → 400。三端均为画布的离群端，代码向画布收口。
 - **三端改动**：Android `SettingsScreen.kt`（分区标题 12/600 → 14/600；行标题 10 处 12/600 → 12/500；设置页 `ListRow` 11 处 14/500 → 12/500；账号名 14/600 → 12/500；「编辑资料」12/500 accent → 11/400 次色）；Web `settings/+page.svelte`（账号名 12/600 → 12/500）；鸿蒙 `SettingsPage.ets`（账号名 12/600 → 12/500）。
 - **门禁**：跨端 C108 断言（**改造前实测红 9 → 绿 0**，同步更新 C96 `caption 18` → 19、C107 `ListRow titleStyle` 断言措辞）；画布门禁沿用上批 43（本轮 Figma 通道不可用未复跑）/ 前端 44 不变；`labelSmall` **36/17 不变**。
+
+## 通知中心 / 关系页 / 我的举报 字号档位对齐（Android + 鸿蒙，C109）
+
+- **画布实测（复用 C91/C101 归档探针，画布未改）**：关系页 tab 行 `1299:2200`-`1299:2206`（同 y=5170、x 步进 72）11px（选中 500 accent / 未选 400 次色）、tab 计数 10/400、关系行昵称 12/500、`在线` 11/400、`发消息` 11/500、@handle 11/400；通知中心 tab 行 `1299:3531` 等（同 y=9274）12px、通知行动作文案 12/400、发送者名 12/500、时间 11/400；我的举报 tab 11/500 选中 / 11/400 未选。
+- **改稿判断**：**不改稿**。画布已用「11px 选中 500（加权表达）/ 未选 400」「12px 行标题 500」表达目标档位，代码按既有口径映射：11px 选项标签/tab 选中 → 600（加权）、未选 → 400；12px 行标题 → 500；12px tab 按板逐板取值。偏差全在三端实现侧（Web 三处已与画布一致）。
+- **三端改动**：Android `NotifyScreen`（通知行标题 14 → 12）、`RelationshipsScreen`（关系行昵称 2 处 14/500 → 12/500；关系页 tab 标签 12 → 11 且选中标签色 textPrimary → accent）、`ReportsScreen`（我的举报筛选 tab 12 → 11）；鸿蒙 `SettingsSupport.buildUserLine`（关系行昵称 14 → 12/500）、`TabsPillGroup`（新增可选 `labelSize`，默认 12 不变；关系页与我的举报传 11）。
+- **门禁**：跨端 C109 断言（**改造前实测红 10 → 绿 0**，同步 C91 `NotifyScreen titleSmall 2` → 3）；画布门禁沿用上批 43 条（通道 fetch failed 未复跑）/ 前端 44 不变；`labelSmall` **36/17 不变**。
+- **登记**：画布两板 tab 档位不同（关系页/我的举报 11px vs 通知中心 12px）→ 按板逐一对齐、共享组件默认值不动；鸿蒙 `MomentPage`/`MomentsFeedPage` pills 仍 12（无画布样本）与 Web pills 11 的跨端差；Android 关系页选中下划线无画布样本；`发消息` 按钮画布 11/500 vs 共享原语 small 12；Android 通知行结构差与字重差；关系行仅好友画板样本；关系页页标题画布 18/500 vs 三端统一 20px；我的举报画板 3 tab vs Android 4 tab。
+- **验证**：`check-cross-platform-colors` exit 0（改造前红 10 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks 全量）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`，改前/改后对照）：关系页 tab 48→44px、关系行昵称 55→48px、通知行标题 55→48px、我的举报 tab 48→44px。Figma 证据为 C91/C101 归档探针（**复用，画布未改**；本轮 Figma 通道 fetch failed）；鸿蒙无设备。
 - **登记**：无稿内直接样本的行按行标题角色类推 12/500；Android 地图区内容与画布差（锚点位置 vs 地图源）保留；鸿蒙 `ThemeSheet` 大图预览补充弹层 18/500 画布无样本不改；Android `ListRow` 默认仍 14/500（其余 18 处调用点不变）；design-system §21.6「count 12 次级 / 查看全部 12 accent」过时口径本轮更正为 11/500。
 - **验证**：`check-cross-platform-colors` exit 0（改造前红 9 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`，改前/改后同滚动区段对照 3 组（改后分区标题变大、其后内容整体下移约 35px））：分区标题 48→55px、账号名 55→48px、编辑资料 48→44px、ListRow 行标题 55→48px，编辑资料主色 accent 蓝 → 次色灰。Figma 证据为 C96 归档探针 + 归档画板实拍（**复用，画布未改**；本轮 `figma-mcp` 通道 fetch failed）；鸿蒙无设备。
 
