@@ -81,6 +81,8 @@ export function useNotifyData() {
 
 	let followedBack = $state<Set<string>>(new Set());
 	let invitePending = $state(new Set<string>());
+	/** C113：待处理入群邀请加载失败是否已提示过（一次会话只提示一次）。 */
+	let inviteLoadErrorShown = false;
 
 	// WS 实时通知推送监听：250ms 合并（连续点赞/评论会连着推多条事件，
 	// 每条都触发一次「通知+未读+邀请+关注」四请求全量重拉会成倍放大，W15）。
@@ -170,6 +172,10 @@ export function useNotifyData() {
 
 				if (invitesRes.code === 0) {
 					invites = invitesRes.data?.items ?? [];
+				} else {
+					// C113：邀请加载失败必须可见 —— 通知行已无行内接受 / 拒绝
+					//（动作只在「入群邀请」卡片上），静默失败 = 用户无从处理（鸿蒙 / Android 同口径）。
+					notifyInviteLoadError();
 				}
 
 				if (followingRes.code === 0) {
@@ -271,9 +277,30 @@ export function useNotifyData() {
 		notifies = notifies.filter((n) => n.id !== id);
 	};
 
+	/**
+	 * C113：待处理入群邀请加载失败提示。
+	 * 通知行已无行内接受 / 拒绝（动作只在「入群邀请」卡片上），静默失败会让用户
+	 * 误以为没有待处理邀请；一次会话只提示一次，避免刷新时反复弹（鸿蒙 / Android 同口径）。
+	 */
+	function notifyInviteLoadError() {
+		if (inviteLoadErrorShown) return;
+		inviteLoadErrorShown = true;
+		showToast('入群邀请加载失败，请稍后重试', 'danger');
+	}
+
 	const removeInvite = (inviteId: string) => {
+		const targets = notifies.filter((n) => n.inviteId === inviteId);
 		invites = invites.filter((i) => i.invite_id !== inviteId);
 		notifies = notifies.filter((n) => n.inviteId !== inviteId);
+		// C113：处理成功后把对应邀请通知标记已读（鸿蒙 / Android 同口径）——
+		// 否则重新进入通知中心该行会回到「新消息」，而行内已无接受 / 拒绝
+		//（画布 1299:3615-3618 行内无按钮），变成没有操作入口的死端通知。
+		// 同一次邀请可能有多条通知行（邀请被重复创建时服务端各推一条），必须全部落已读。
+		const unreadTargets = targets.filter((n) => !n.read);
+		if (unreadTargets.length > 0) {
+			setNotifyUnread(Math.max(0, globalUnread.notify - unreadTargets.length));
+			void markRead({ scope: 'ids', notify_ids: unreadTargets.map((n) => n.id) }).catch(() => {});
+		}
 	};
 
 	const handleAcceptInvite = async (inviteId: string) => {

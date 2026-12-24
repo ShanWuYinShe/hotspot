@@ -1855,7 +1855,16 @@ function checkCrossPlatformControlSurfaces() {
 	// Android：卡片内距对齐 + 公告 action_url 白名单
 	mustInclude('Android NotifyScreen 邀请卡内距对齐 Web px-3 py-3.5（横 12 / 纵 14）', androidNotifyC113, 'PaddingValues(horizontal = Spacing.md, vertical = Spacing.md3)');
 	mustInclude('Android NotifyScreen 邀请卡头像↔文案↔按钮间距统一 14（Web gap-x-3.5 / 鸿蒙 Row space MD3）', androidNotifyC113, '.padding(start = Spacing.md3, end = Spacing.md3),');
-	mustInclude('Android NotifyScreen 公告 action_url 白名单（仅 http(s) 可外跳，对齐 Web）', androidNotifyC113, 'val safeActionUrl = if (actionUrl.startsWith("http://", ignoreCase = true)');	return problems;
+	mustInclude('Android NotifyScreen 公告 action_url 白名单（仅 http(s) 可外跳，对齐 Web）', androidNotifyC113, 'val safeActionUrl = if (actionUrl.startsWith("http://", ignoreCase = true)');
+	// C113 终审补强：行内动作收敛到卡片后，邀请区必须自带可见失败反馈 + 处理成功后通知行落已读
+	mustInclude('Web 待处理入群邀请加载失败必须可见（行内已无接受/拒绝，静默失败 = 用户无从处理）', webNotifyDataC113, "showToast('入群邀请加载失败，请稍后重试', 'danger');");
+	mustInclude('Web 处理邀请成功后把对应邀请通知标记已读（重新进通知中心不回「新消息」成死端）', webNotifyDataC113, "void markRead({ scope: 'ids', notify_ids: unreadTargets.map((n) => n.id) }).catch(() => {});");
+	mustInclude('Android 待处理入群邀请加载失败必须可见（行内无接受/拒绝，静默失败 = 用户无从处理）', androidNotifyC113, 'Toast.makeText(context, "入群邀请加载失败，请稍后重试", Toast.LENGTH_SHORT).show()');
+	mustInclude('Android 处理邀请成功后把对应邀请通知标记已读（重新进通知中心不回「新消息」成死端）', androidNotifyC113, 'unreadNotices.forEach { AppContainer.notifyRepository.markRead(it.notifyId) }');
+	mustInclude('鸿蒙待处理入群邀请加载失败必须可见（行内已无接受/拒绝，静默失败 = 用户无从处理）', harmonyNotifyC113, "SystemToast.showError(res.message || '入群邀请加载失败，请稍后重试', this.getUIContext());");
+	mustInclude('Web 同一次邀请的多条通知行全部落已读（邀请被重复创建时服务端各推一条）', webNotifyDataC113, 'const unreadTargets = targets.filter((n) => !n.read);');
+	mustExclude('鸿蒙 markInviteNotificationRead 不再只标记第一条（旧行会留在「新消息」成死端）', harmonyNotifyC113, 'await this.onMarkRead(notification);\n        return;');
+	return problems;
 }
 problems.push(...checkPreviewDerivation());
 problems.push(...checkCrossPlatformControlSurfaces());
