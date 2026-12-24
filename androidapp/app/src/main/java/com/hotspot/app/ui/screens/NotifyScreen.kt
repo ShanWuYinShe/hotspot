@@ -175,11 +175,12 @@ fun NotifyScreen(
         }
     }
 
-    // C112：待处理入群邀请。加载失败静默，不阻塞通知流（与公告区同口径）。
+    // C113：待处理入群邀请。加载失败必须可见 —— 通知行无行内接受 / 拒绝（动作只在卡片上），
+    // 静默失败会让用户误以为没有待处理邀请（Web / 鸿蒙同口径）。
     LaunchedEffect(retryKey) {
         when (val result = AppContainer.groupRepository.receivedInvites()) {
             is ApiResult.Ok -> invites = result.data.items
-            is ApiResult.Err -> Unit
+            is ApiResult.Err -> Toast.makeText(context, "入群邀请加载失败，请稍后重试", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -213,7 +214,17 @@ fun NotifyScreen(
             when (result) {
                 is ApiResult.Ok -> {
                     invites = invites.filterNot { it.inviteId == invite.inviteId }
+                    // C113：把对应邀请通知标记已读（鸿蒙 / Web 同口径）——
+                    // 否则重新进入通知中心该行会回到「新消息」，而行内无接受 / 拒绝
+                    //（画布 1299:3615-3618 行内无按钮），变成没有操作入口的死端通知。
+                    val inviteNotices = items.filter { payloadString(it, "invite_id") == invite.inviteId }
                     items = items.filterNot { payloadString(it, "invite_id") == invite.inviteId }
+                    // 同一次邀请可能有多条通知行（邀请被重复创建时服务端各推一条），必须全部落已读。
+                    val unreadNotices = inviteNotices.filter { !it.isRead }
+                    if (unreadNotices.isNotEmpty()) {
+                        unreadNotices.forEach { AppContainer.notifyRepository.markRead(it.notifyId) }
+                        unreadTotal = (unreadTotal - unreadNotices.size).coerceAtLeast(0)
+                    }
                     Toast.makeText(
                         context,
                         if (accept) "已加入群组" else "已拒绝邀请",

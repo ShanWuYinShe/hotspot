@@ -145,16 +145,22 @@ export struct NotificationCenter {
 
   /**
    * C113：待处理入群邀请（缺省 pending）。
-   * 与 Web listMyInvites / Android receivedInvites 同源；失败静默（邀请区不阻塞通知流，与公告区同口径）。
+   * 与 Web listMyInvites / Android receivedInvites 同源。
+   * 加载失败必须可见：通知行已无行内接受 / 拒绝（动作只在「入群邀请」卡片上），
+   * 静默失败会让用户误以为没有待处理邀请（Web / Android 同口径）。
    */
   private async loadInvites(): Promise<void> {
     try {
       const res = await ApiClient.getGroupInvites({});
       if (res.code === 0 && res.data) {
         this.invites = res.data.items ?? [];
+      } else {
+        hilog.warn(DOMAIN_NUMBER, TAG, '入群邀请加载失败');
+        SystemToast.showError(res.message || '入群邀请加载失败，请稍后重试', this.getUIContext());
       }
     } catch (error) {
       hilog.warn(DOMAIN_NUMBER, TAG, '入群邀请加载失败');
+      SystemToast.showError('入群邀请加载失败，请稍后重试', this.getUIContext());
     }
   }
 
@@ -1199,12 +1205,15 @@ export struct NotificationCenter {
     }
   }
 
-  /** C113：处理成功后把对应邀请通知标记为已读（无对应通知时静默跳过）。 */
+  /**
+   * C113：处理成功后把对应邀请通知标记为已读（无对应通知时静默跳过）。
+   * 同一次邀请可能有多条通知行（邀请被重复创建时服务端各推一条），必须全部落已读，
+   * 否则旧行会留在「新消息」成为没有操作入口的死端通知（Web / Android 同口径）。
+   */
   private async markInviteNotificationRead(inviteId: string): Promise<void> {
     for (const notification of this.visibleNotifications) {
       if ((notification.payload?.invite_id ?? '') === inviteId) {
         await this.onMarkRead(notification);
-        return;
       }
     }
   }

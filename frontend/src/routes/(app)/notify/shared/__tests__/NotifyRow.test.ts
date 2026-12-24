@@ -70,9 +70,7 @@ describe('NotifyRow', () => {
 		expect(container.querySelector('p')?.textContent).toBe('鹿鸣 赞了你的动态');
 	});
 
-	// C110：契约里 report_resolved / group_application_accepted / system_announcement 无发送者
-	// → 不渲染空名与前导空格（只渲染动作文案）。
-// C113：入群邀请通知行不再渲染行内接受/拒绝（画布 1299:3615-3618 行内无按钮，
+	// C113：入群邀请通知行不再渲染行内接受/拒绝（画布 1299:3615-3618 行内无按钮，
 	// 动作统一在「入群邀请」卡片上，避免同一屏出现两组重复 CTA）。
 	it('入群邀请通知行不渲染行内接受/拒绝按钮', () => {
 		const inviteNotif = {
@@ -89,7 +87,11 @@ describe('NotifyRow', () => {
 		});
 		expect(screen.queryByText('接受')).toBeNull();
 		expect(screen.queryByText('拒绝')).toBeNull();
-	});	it('无发送者时不渲染空名与前导空格', () => {
+	});
+
+	// C110：契约里 report_resolved / group_application_accepted / system_announcement 无发送者
+	// → 不渲染空名与前导空格（只渲染动作文案）。
+	it('无发送者时不渲染空名与前导空格', () => {
 		const noActor = {
 			id: 'n2',
 			type: 'event',
