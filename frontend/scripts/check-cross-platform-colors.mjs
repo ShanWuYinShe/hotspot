@@ -1203,7 +1203,7 @@ function checkCrossPlatformControlSurfaces() {
 	// 通知：通知行时间 11/400（Figma 11/400）；公告时间 10/400（Web text-xxs / 鸿蒙 XS2）；分组计数保留 labelSmall 11/500（Figma/SectionHead count 11/500）
 	expectOccurrences('Android NotifyScreen labelSmall 保留 2 处分组计数（11/500）', androidNotifyC91, 'typography.labelSmall', 2);
 	expectOccurrences('Android NotifyScreen 分组标题（新消息/平台公告）走 eyebrow（10/500）', androidNotifyC91, 'style = HotSpotTextStyles.eyebrow,', 2);
-	expectOccurrences('Android NotifyScreen typography.titleSmall 3 处（tab 标签 + 公告卡标题 + 通知行首行 12，C110 起首行 = 发送者名 + 动作文案同行）', androidNotifyC91, 'typography.titleSmall', 3);
+	expectOccurrences('Android NotifyScreen typography.titleSmall 4 处（tab 标签 + 公告卡标题 + 通知行首行 12 + 入群邀请群名 12，C110 起首行 = 发送者名 + 动作文案同行，C112 起 + 邀请群名）', androidNotifyC91, 'typography.titleSmall', 4);
 	expectOccurrences('Android NotifyScreen 通知行时间走 HotSpotTextStyles.caption', androidNotifyC91, 'style = HotSpotTextStyles.caption,', 1);
 	expectOccurrences('Android NotifyScreen 公告时间走 HotSpotTextStyles.micro', androidNotifyC91, 'style = HotSpotTextStyles.micro,', 1);
 	// 关系：tab 计数 10/400（Figma 关系画板 10/400）；说明/屏蔽 meta/副文/在线离线 11/400（Figma 关系画板 11/400；Web text-xs）
@@ -1734,7 +1734,7 @@ function checkCrossPlatformControlSurfaces() {
 	const harmonyTabsC109 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/TabsPillGroup.ets'), 'utf8');
 	const harmonyRelPageC109 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/settings/pages/RelationshipHubPage.ets'), 'utf8');
 	const harmonyReportsPageC109 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/pages/MyReportsPage.ets'), 'utf8');
-	expectOccurrences('Android NotifyScreen titleSmall 共 3 处（tab 标签 + 公告卡标题 + 通知行文案 12/400，C110 起与发送者名同行）', androidNotifyC109, 'style = MaterialTheme.typography.titleSmall,', 3);
+	expectOccurrences('Android NotifyScreen titleSmall 共 4 处（tab 标签 + 公告卡标题 + 通知行文案 12/400 + 入群邀请群名 12，C110 起与发送者名同行，C112 起 + 邀请群名）', androidNotifyC109, 'style = MaterialTheme.typography.titleSmall,', 4);
 	expectOccurrences('Android RelationshipsScreen 关系行昵称 12/500（titleSmall，2 处）', androidRelC109, 'typography.titleSmall', 2);
 	mustInclude('Android RelationshipsScreen 关系 tab 标签 11（bodySmall）且选中标签用 accent（画布 39,82,154）', androidRelC109, 'style = MaterialTheme.typography.bodySmall,\n                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,\n                        color = if (selected) colors.accent else colors.textSecondary,');
 	mustInclude('Android ReportsScreen 筛选 tab 标签 11（bodySmall，画布 11/500 选中）', androidReportsC109, 'style = MaterialTheme.typography.bodySmall,\n                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,\n                        color = if (selected) colors.accent else colors.textSecondary,');
@@ -1787,7 +1787,30 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Android NotifyScreen 距离后缀米分支与 Web 同口径（整米输出整数 / 非整米保留原值）', androidNotifyC111, 'private fun notifyMetersLabel(meters: Double): String =');
 	mustInclude('Android NotifyScreen 距离后缀走 notifyMetersLabel', androidNotifyC111, '"（" + notifyMetersLabel(meters) + "m）"');
 	mustInclude('鸿蒙 NotificationCenter 通知行头像与名称同源取值链（群申请通知补头像）', harmonyNotifyC111, 'if (this.getActorObject(notification.payload)?.avatar_url) {');
-	mustInclude('鸿蒙 NotificationCenter 发送者对象取值链 actor → user → applicant → rejected_by', harmonyNotifyC111, 'return payload.actor ?? payload.user ?? payload.applicant ?? payload.rejected_by;');	return problems;
+	mustInclude('鸿蒙 NotificationCenter 发送者对象取值链 actor → user → applicant → rejected_by', harmonyNotifyC111, 'return payload.actor ?? payload.user ?? payload.applicant ?? payload.rejected_by;');
+// C112：通知中心「入群邀请」分组（画布 1299:3541-3555 + 归档画板实拍 light-notify-mobile.png，画布未改）
+	//   画布口径：分组标「入群邀请」10/500 次色 + 计数 11/500 次色（1299:3541 / 1299:3542）；
+	//   群头像 44 圆角方形（1299:3548）；群名 12/500（1299:3550）；「青砚 邀请你 · 12月7日 07:00」11/400（1299:3551）；
+	//   接受 11/500 accent 实底胶囊（1299:3553）+ 拒绝 11/500 primary 软底胶囊（1299:3555），右端竖排。
+	//   此前只有 Web（InvitesPendingCard）与鸿蒙（'invites' 分组）有该分组，Android 通知中心缺 → 本批补齐；
+	//   邀请通知行仍保留在「新消息 / 已读」（画布 1299:3615-3618 亦如此）。
+	const androidNotifyC112 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NotifyScreen.kt'), 'utf8');
+	const webInvitesC112 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/notify/shared/InvitesPendingCard.svelte'), 'utf8');
+	const harmonyNotifyC112 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/NotificationCenter.ets'), 'utf8');
+	mustInclude('Android NotifyScreen 拉取待处理入群邀请（与 Web listMyInvites 同源）', androidNotifyC112, 'AppContainer.groupRepository.receivedInvites()');
+	mustInclude('Android NotifyScreen 渲染「入群邀请」分组（画布 1299:3541）', androidNotifyC112, 'item { NotifyGroupHeader("入群邀请", invites.size, showBell = false) }');
+	mustInclude('Android NotifyScreen 入群邀请分组置于新消息之前且公告档不显示', androidNotifyC112, 'if (invites.isNotEmpty() && filterId != "announcement") {');
+	mustInclude('Android NotifyScreen 邀请卡群名 12/500（画布 1299:3550）', androidNotifyC112, 'text = groupName,\n                    // C112：画布 1299:3550 群名 12/500（titleSmall = 12sp/500）\n                    style = MaterialTheme.typography.titleSmall,');
+	mustInclude('Android NotifyScreen 邀请卡副行 11/400（画布 1299:3551）', androidNotifyC112, 'text = inviterName + " 邀请你 · " + notifyTimeText(invite.createdAt),\n                    // C112：画布 1299:3551「青砚 邀请你 · 12月7日 07:00」11/400（bodySmall = 11sp/400）\n                    style = MaterialTheme.typography.bodySmall,');
+	mustInclude('Android NotifyScreen 邀请卡头像 44dp 圆角方形（Web Avatar lg=44 rounded）', androidNotifyC112, 'size = Dimens.avatarRow,\n                shape = RoundedCornerShape(Spacing.md),');
+	mustInclude('Android NotifyScreen 接受按钮 accent 实底胶囊（画布 1299:3553）', androidNotifyC112, 'text = "接受",\n                    onClick = onAccept,\n                    variant = ButtonVariant.PRIMARY,');
+	mustInclude('Android NotifyScreen 拒绝按钮软底胶囊（画布 1299:3555）', androidNotifyC112, 'text = "拒绝",\n                    onClick = onReject,\n                    variant = ButtonVariant.SOFT,');
+	mustInclude('Android NotifyScreen 接受邀请走 groupRepository.acceptInvite', androidNotifyC112, 'AppContainer.groupRepository.acceptInvite(invite.inviteId)');
+	mustInclude('Android NotifyScreen 拒绝邀请走 groupRepository.rejectInvite', androidNotifyC112, 'AppContainer.groupRepository.rejectInvite(invite.inviteId)');
+	mustInclude('Android NotifyScreen 处理成功后通知流同步移除同 invite_id（Web removeInvite 同口径）', androidNotifyC112, 'items = items.filterNot { payloadString(it, "invite_id") == invite.inviteId }');
+	mustInclude('Web InvitesPendingCard 保留「入群邀请」分组（与 Android / 鸿蒙一致）', webInvitesC112, 'SectionHead variant="eyebrow" title="入群邀请"');
+	mustInclude('鸿蒙 NotificationCenter 保留「入群邀请」分组（与 Android / Web 一致）', harmonyNotifyC112, "pushSection('invites', '入群邀请', invites, false);");
+	return problems;
 }
 problems.push(...checkPreviewDerivation());
 problems.push(...checkCrossPlatformControlSurfaces());

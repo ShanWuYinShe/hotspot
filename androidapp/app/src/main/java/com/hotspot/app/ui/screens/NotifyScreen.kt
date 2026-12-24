@@ -53,6 +53,7 @@ import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import com.hotspot.app.AppContainer
 import com.hotspot.app.data.api.ApiResult
+import com.hotspot.app.data.model.GroupInviteItem
 import com.hotspot.app.data.model.NotifyItem
 import com.hotspot.app.data.model.SystemAnnouncementItem
 import com.hotspot.app.ui.components.Avatar
@@ -112,6 +113,10 @@ fun NotifyScreen(
     val context = LocalContext.current
     var items by remember { mutableStateOf<List<NotifyItem>>(emptyList()) }
     var announcements by remember { mutableStateOf<List<SystemAnnouncementItem>>(emptyList()) }
+    // C112：待处理入群邀请（画布 1299:3541-3555）。邀请从通知流里提出来单列一组，
+    // 对齐 Web InvitesPendingCard / 鸿蒙 buildNotificationListEntries 的 'invites' 分组。
+    var invites by remember { mutableStateOf<List<GroupInviteItem>>(emptyList()) }
+    var inviteBusyId by remember { mutableStateOf<String?>(null) }
     // (filterId, 文案) 顺序与 Web FILTER_TABS 一致
     val notifyTabs: List<Pair<String, String>> = listOf(
         "all" to "全部",
@@ -170,6 +175,14 @@ fun NotifyScreen(
         }
     }
 
+    // C112：待处理入群邀请。加载失败静默，不阻塞通知流（与公告区同口径）。
+    LaunchedEffect(retryKey) {
+        when (val result = AppContainer.groupRepository.receivedInvites()) {
+            is ApiResult.Ok -> invites = result.data.items
+            is ApiResult.Err -> Unit
+        }
+    }
+
     fun loadMore() {
         val next = cursor ?: return
         if (loadingMore || loading) return
@@ -183,6 +196,34 @@ fun NotifyScreen(
                 is ApiResult.Err -> Toast.makeText(context, result.error.userMessage, Toast.LENGTH_SHORT).show()
             }
             loadingMore = false
+        }
+    }
+
+    // C112：处理入群邀请（接受 / 拒绝）。成功后从邀请分组与通知流里同时移除该邀请
+    // （Web removeInvite 同口径：invites 与 notifies 按 invite_id 一起清）。
+    fun respondInvite(invite: GroupInviteItem, accept: Boolean) {
+        if (inviteBusyId != null) return
+        scope.launch {
+            inviteBusyId = invite.inviteId
+            val result = if (accept) {
+                AppContainer.groupRepository.acceptInvite(invite.inviteId)
+            } else {
+                AppContainer.groupRepository.rejectInvite(invite.inviteId)
+            }
+            when (result) {
+                is ApiResult.Ok -> {
+                    invites = invites.filterNot { it.inviteId == invite.inviteId }
+                    items = items.filterNot { payloadString(it, "invite_id") == invite.inviteId }
+                    Toast.makeText(
+                        context,
+                        if (accept) "已加入群组" else "已拒绝邀请",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+                is ApiResult.Err ->
+                    Toast.makeText(context, result.error.userMessage, Toast.LENGTH_SHORT).show()
+            }
+            inviteBusyId = null
         }
     }
 
@@ -420,14 +461,15 @@ fun NotifyScreen(
                 message = error ?: "加载失败",
                 onRetry = { retryKey++ },
             )
-            items.isEmpty() -> EmptyState(
+            // C112：有待处理入群邀请时不算空态（邀请分组仍要可见，对齐 Web InvitesPendingCard 常驻）
+            items.isEmpty() && invites.isEmpty() -> EmptyState(
                 title = "暂无通知",
                 description = "收到的点赞、评论与关注会出现在这里。",
                 icon = Icons.Filled.Notifications,
                 iconTone = EmptyStateIconTone.ACCENT_SOFT,
             )
             (searchLoadingAll || categoryLoadingAll) && filteredItems.isEmpty() -> LoadingState(message = "正在加载通知…")
-            filteredItems.isEmpty() -> EmptyState(
+            filteredItems.isEmpty() && invites.isEmpty() -> EmptyState(
                 icon = Icons.Filled.Notifications,
                 iconTone = EmptyStateIconTone.ACCENT_SOFT,
                 title = when {
@@ -453,6 +495,18 @@ fun NotifyScreen(
             ) {
                 val unreadItems = filteredItems.filter { !it.isRead }
                 val readItems = filteredItems.filter { it.isRead }
+                // C112：入群邀请分组置于「新消息」之前（画布 1299:3541-3555；公告档只显示公告）
+                if (invites.isNotEmpty() && filterId != "announcement") {
+                    item { NotifyGroupHeader("入群邀请", invites.size, showBell = false) }
+                    items(invites, key = { "inv-" + it.inviteId }) { invite ->
+                        InviteCard(
+                            invite = invite,
+                            busy = inviteBusyId == invite.inviteId,
+                            onAccept = { respondInvite(invite, true) },
+                            onReject = { respondInvite(invite, false) },
+                        )
+                    }
+                }
                 if (unreadItems.isNotEmpty()) {
                     item { NotifyGroupHeader("新消息", unreadItems.size, showBell = true) }
                     items(unreadItems, key = { "u-" + it.notifyId }) { item ->
@@ -721,6 +775,74 @@ private fun NotifyGroupHeader(title: String, count: Int, showBell: Boolean) {
             style = MaterialTheme.typography.labelSmall,
             color = colors.textSecondary,
         )
+    }
+}
+
+/**
+ * 入群邀请卡（C112：对齐画布 1299:3548-3555 与 Web InvitesPendingCard 移动端）：
+ * 圆角头像 44 + 群名 12/500 + 「邀请人 邀请你 · 时间」11/400 + 右端竖排 接受/拒绝。
+ */
+@Composable
+private fun InviteCard(
+    invite: GroupInviteItem,
+    busy: Boolean,
+    onAccept: () -> Unit,
+    onReject: () -> Unit,
+) {
+    val colors = HotSpotTheme.colors
+    val groupName = invite.group.name.ifBlank { "未命名群组" }
+    val inviterName = invite.inviter.nickname.ifBlank { "群主" }
+    SystemCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.md)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Avatar(
+                name = groupName,
+                imageUrl = invite.group.avatarUrl,
+                // C112：44dp 圆角方形头像（Web Avatar lg=44 rounded，圆角 = 44×0.28 ≈ 12）
+                size = Dimens.avatarRow,
+                shape = RoundedCornerShape(Spacing.md),
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = Spacing.sm, end = Spacing.sm),
+            ) {
+                Text(
+                    text = groupName,
+                    // C112：画布 1299:3550 群名 12/500（titleSmall = 12sp/500）
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = inviterName + " 邀请你 · " + notifyTimeText(invite.createdAt),
+                    // C112：画布 1299:3551「青砚 邀请你 · 12月7日 07:00」11/400（bodySmall = 11sp/400）
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm2),
+            ) {
+                SystemButton(
+                    text = "接受",
+                    onClick = onAccept,
+                    variant = ButtonVariant.PRIMARY,
+                    size = ButtonSize.SM,
+                    enabled = !busy,
+                )
+                SystemButton(
+                    text = "拒绝",
+                    onClick = onReject,
+                    variant = ButtonVariant.SOFT,
+                    size = ButtonSize.SM,
+                    enabled = !busy,
+                )
+            }
+        }
     }
 }
 
