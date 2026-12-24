@@ -72,7 +72,24 @@ describe('NotifyRow', () => {
 
 	// C110：契约里 report_resolved / group_application_accepted / system_announcement 无发送者
 	// → 不渲染空名与前导空格（只渲染动作文案）。
-	it('无发送者时不渲染空名与前导空格', () => {
+// C113：入群邀请通知行不再渲染行内接受/拒绝（画布 1299:3615-3618 行内无按钮，
+	// 动作统一在「入群邀请」卡片上，避免同一屏出现两组重复 CTA）。
+	it('入群邀请通知行不渲染行内接受/拒绝按钮', () => {
+		const inviteNotif = {
+			id: 'n3',
+			type: 'group_invite_received',
+			read: false,
+			time: '2分钟前',
+			user: { name: '青砚', avatar: '' },
+			text: '邀请你加入 黄楼夜读角',
+			inviteId: 'invite_1'
+		} as never;
+		render(NotifyRow, {
+			props: { notif: inviteNotif, onRead: () => {}, onRemove: () => {} }
+		});
+		expect(screen.queryByText('接受')).toBeNull();
+		expect(screen.queryByText('拒绝')).toBeNull();
+	});	it('无发送者时不渲染空名与前导空格', () => {
 		const noActor = {
 			id: 'n2',
 			type: 'event',

@@ -792,7 +792,8 @@ private fun InviteCard(
     val colors = HotSpotTheme.colors
     val groupName = invite.group.name.ifBlank { "未命名群组" }
     val inviterName = invite.inviter.nickname.ifBlank { "群主" }
-    SystemCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.md)) {
+    // C113：卡片内距对齐 Web InvitesPendingCard（px-3 py-3.5 = 横 12 / 纵 14）与鸿蒙 C113 同口径
+    SystemCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Spacing.md, vertical = Spacing.md3)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Avatar(
                 name = groupName,
@@ -802,9 +803,10 @@ private fun InviteCard(
                 shape = RoundedCornerShape(Spacing.md),
             )
             Column(
+                // C113：头像↔文案、文案↔按钮的间距统一 14（Web gap-x-3.5 / 鸿蒙 Row space MD3）
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = Spacing.sm, end = Spacing.sm),
+                    .padding(start = Spacing.md3, end = Spacing.md3),
             ) {
                 Text(
                     text = groupName,
@@ -884,11 +886,14 @@ private fun AnnouncementsSection(announcements: List<SystemAnnouncementItem>, sh
 private fun AnnouncementCard(announcement: SystemAnnouncementItem) {
     val colors = HotSpotTheme.colors
     val context = LocalContext.current
+    // C113：action_url 白名单（对齐 Web AnnouncementCards.safeUrl）：仅 http(s) 可外跳，
+    // javascript:/data: 等一律降级为纯文本，防注入式跳转（鸿蒙本批同步补白名单）。
     val actionUrl = announcement.actionUrl?.trim().orEmpty()
+    val safeActionUrl = if (actionUrl.startsWith("http://", ignoreCase = true) || actionUrl.startsWith("https://", ignoreCase = true)) actionUrl else ""
     fun openAction() {
-        if (actionUrl.isBlank()) return
+        if (safeActionUrl.isBlank()) return
         try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(actionUrl)))
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(safeActionUrl)))
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(context, "无法打开链接", Toast.LENGTH_SHORT).show()
         }
@@ -905,7 +910,7 @@ private fun AnnouncementCard(announcement: SystemAnnouncementItem) {
     }
     SystemCard(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.lg),
-        modifier = if (actionUrl.isNotBlank()) Modifier.clickable { openAction() } else Modifier,
+        modifier = if (safeActionUrl.isNotBlank()) Modifier.clickable { openAction() } else Modifier,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Badge(text = label, tone = tone)
@@ -939,7 +944,7 @@ private fun AnnouncementCard(announcement: SystemAnnouncementItem) {
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
-        if (actionUrl.isNotBlank()) {
+        if (safeActionUrl.isNotBlank()) {
             Spacer(Modifier.height(Spacing.sm))
             Row(
                 modifier = Modifier.fillMaxWidth(),

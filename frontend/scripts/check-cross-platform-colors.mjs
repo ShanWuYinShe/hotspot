@@ -1811,8 +1811,50 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Android NotifyScreen 有待处理邀请时通知流为空也不显示空态（邀请分组仍可见，对齐 Web 常驻渲染）', androidNotifyC112, 'items.isEmpty() && invites.isEmpty() -> EmptyState(');
 	mustInclude('Android NotifyScreen 有待处理邀请时分类结果为空也不显示空态', androidNotifyC112, 'filteredItems.isEmpty() && invites.isEmpty() -> EmptyState(');
 	mustInclude('Web InvitesPendingCard 保留「入群邀请」分组（与 Android / 鸿蒙一致）', webInvitesC112, 'SectionHead variant="eyebrow" title="入群邀请"');
-	mustInclude('鸿蒙 NotificationCenter 保留「入群邀请」分组（与 Android / Web 一致）', harmonyNotifyC112, "pushSection('invites', '入群邀请', invites, false);");
-	return problems;
+	mustInclude('鸿蒙 NotificationCenter 保留「入群邀请」分组（与 Android / Web 一致；C113 起为卡片形态）', harmonyNotifyC112, "label: '入群邀请',");
+// C113：通知中心「入群邀请」三端对齐画布卡片形态（画布 1299:3541-3555 + 1299:3615-3618，画布未改）
+	//   画布口径：分组标「入群邀请」10/500 次色（1299:3541）+ 计数 11/500 次色（1299:3542）；
+	//   群头像首字 18/500 accent（1299:3548）+ 群名 12/500（1299:3550）+「青砚 邀请你 · 12月7日 07:00」11/400（1299:3551）
+	//   + 接受 11/500 accent 实底胶囊（1299:3553）/ 拒绝 11/500 primary 软底胶囊（1299:3555），右端竖排；
+	//   邀请通知行 1299:3615-3618 行内**无**接受/拒绝按钮（动作只在卡片上）。
+	//   本批：鸿蒙补卡片（数据源改 fetch_received pending —— 此前取通知流会渲染已过期邀请）
+	//   + 通知行行内按钮三端收敛到卡片 + 公告 action_url 白名单（Web 已有，Android / 鸿蒙补齐）。
+	const androidNotifyC113 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NotifyScreen.kt'), 'utf8');
+	const harmonyNotifyC113 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/NotificationCenter.ets'), 'utf8');
+	const webNotifyRowC113 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/notify/shared/NotifyRow.svelte'), 'utf8');
+	const webInvitesC113 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/notify/shared/InvitesPendingCard.svelte'), 'utf8');
+	const webNotifyDataC113 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/notify/shared/useNotifyData.svelte.ts'), 'utf8');
+	const readMaybeC113 = (rel) => { try { return readFileSync(join(repoRoot, rel), 'utf8'); } catch { return ''; } };
+	// 鸿蒙：待处理入群邀请卡片
+	mustInclude('鸿蒙 NotificationCenter 拉取待处理入群邀请走 fetch_received（与 Web listMyInvites / Android receivedInvites 同源）', harmonyNotifyC113, 'const res = await ApiClient.getGroupInvites({});');
+	mustInclude('鸿蒙 NotificationCenter 渲染「入群邀请」卡片分组（画布 1299:3541）', harmonyNotifyC113, "kind: 'inviteCards',");
+	mustInclude('鸿蒙 NotificationCenter 入群邀请分组置于新消息之前（公告档在更早分支已单独返回）', harmonyNotifyC113, 'if (this.invites.length > 0) {');
+	mustInclude('鸿蒙 NotificationCenter 邀请卡群名 12/500（画布 1299:3550）', harmonyNotifyC113, "Text(invite.group.name || '未命名群组')\n          .fontSize(DesignConstants.FONT.SIZE.SM)\n          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n          .fontColor(this.getPalette().textPrimary)");
+	mustInclude('鸿蒙 NotificationCenter 邀请卡副行 11/400（画布 1299:3551）', harmonyNotifyC113, "Text(`${invite.inviter.nickname || '群主'} 邀请你 · ${this.formatTimestamp(invite.created_at)}`)\n          .fontSize(DesignConstants.FONT.SIZE.XS)\n          .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)");
+	mustInclude('鸿蒙 NotificationCenter 邀请卡群头像 44（AVATAR_SIZE.SMALL_PLUS，对齐 Web lg=44 / Android Dimens.avatarRow）', harmonyNotifyC113, 'avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,');
+	mustInclude('鸿蒙 NotificationCenter 邀请卡群头像圆角 12（RADIUS.SM，对齐 Web 0.28×44 / Android Spacing.md=12dp）', harmonyNotifyC113, "shape: 'square',");
+	mustInclude('鸿蒙 NotificationCenter 邀请卡接受按钮 accent 实底胶囊（画布 1299:3553）', harmonyNotifyC113, "label: '接受',\n          variant: 'primary',\n          buttonSize: 'small',\n          pill: true,");
+	mustInclude('鸿蒙 NotificationCenter 邀请卡拒绝按钮软底胶囊（画布 1299:3555）', harmonyNotifyC113, "label: '拒绝',\n          variant: 'surface',\n          buttonSize: 'small',\n          pill: true,");
+	mustInclude('鸿蒙 NotificationCenter 邀请卡内距横 12 / 纵 14（对齐 Web InvitesPendingCard px-3 py-3.5）', harmonyNotifyC113, 'left: DesignConstants.SPACING.MD,\n      right: DesignConstants.SPACING.MD,\n      top: DesignConstants.SPACING.MD3,\n      bottom: DesignConstants.SPACING.MD3');
+	// 鸿蒙：通知行行内按钮移除 + 邀请通知行回归新消息/已读
+	mustExclude('鸿蒙 NotificationCenter 通知行不再渲染行内接受/拒绝（画布 1299:3615-3618 行内无按钮）', harmonyNotifyC113, 'handleGroupInviteAction');
+	mustExclude('鸿蒙 NotificationCenter 邀请通知行不再被抽进邀请分组（回归新消息/已读）', harmonyNotifyC113, 'private isInviteNotification(');
+	mustInclude('鸿蒙 NotificationCenter 邀请通知行按 invite_id 判定已处理并跳过渲染', harmonyNotifyC113, 'if (this.isHandledInvite(notification)) {');
+	mustInclude('鸿蒙 NotificationCenter 接受/拒绝成功后同步移除卡片（Web removeInvite / Android 同口径）', harmonyNotifyC113, 'this.invites = this.invites.filter((item: GroupInviteItem) => item.invite_id !== invite.invite_id);');
+	// 鸿蒙：公告 action_url 白名单（此前鸿蒙完全忽略 action_url）
+	mustInclude('鸿蒙 NotificationCenter 公告 action_url 白名单（仅 http(s) 可外跳，对齐 Web AnnouncementCards.safeUrl）', harmonyNotifyC113, "if (lower.startsWith('http://') || lower.startsWith('https://')) {");
+	mustInclude('鸿蒙 NotificationCenter 公告「查看详情」外跳（UIAbilityContext.openLink）', harmonyNotifyC113, 'context.openLink(url).catch(() => {');
+	// Web：通知行行内按钮收敛到卡片
+	mustExclude('Web NotifyRow 通知行不再渲染行内接受/拒绝（画布 1299:3615-3618 行内无按钮）', webNotifyRowC113, '>接受</Button>');
+	mustInclude('Web InvitesPendingCard 保留接受（动作统一在卡片上，画布 1299:3553）', webInvitesC113, '>接受</Button>');
+	mustInclude('Web InvitesPendingCard 保留拒绝（画布 1299:3555）', webInvitesC113, '>拒绝</Button>');
+	mustExclude('Web useNotifyData 不再需要 stripInviteRowActions（行内按钮已移除）', webNotifyDataC113, 'stripInviteRowActions');
+	mustInclude('Web NotifyRow 契约测试覆盖邀请通知行无行内按钮', readMaybeC113('frontend/src/routes/(app)/notify/shared/__tests__/NotifyRow.test.ts'), "it('入群邀请通知行不渲染行内接受/拒绝按钮'");
+	mustInclude('Web InvitesPendingCard 契约测试覆盖卡片上接受/拒绝回调', readMaybeC113('frontend/src/routes/(app)/notify/shared/__tests__/InvitesPendingCard.test.ts'), "it('接受/拒绝按钮在卡片上并回调 invite_id'");
+	// Android：卡片内距对齐 + 公告 action_url 白名单
+	mustInclude('Android NotifyScreen 邀请卡内距对齐 Web px-3 py-3.5（横 12 / 纵 14）', androidNotifyC113, 'PaddingValues(horizontal = Spacing.md, vertical = Spacing.md3)');
+	mustInclude('Android NotifyScreen 邀请卡头像↔文案↔按钮间距统一 14（Web gap-x-3.5 / 鸿蒙 Row space MD3）', androidNotifyC113, '.padding(start = Spacing.md3, end = Spacing.md3),');
+	mustInclude('Android NotifyScreen 公告 action_url 白名单（仅 http(s) 可外跳，对齐 Web）', androidNotifyC113, 'val safeActionUrl = if (actionUrl.startsWith("http://", ignoreCase = true)');	return problems;
 }
 problems.push(...checkPreviewDerivation());
 problems.push(...checkCrossPlatformControlSurfaces());
