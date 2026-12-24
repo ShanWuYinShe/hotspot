@@ -556,10 +556,11 @@ export struct SettingsPage {
 
       Column({ space: DesignConstants.SPACING.HALF }) {
         Row({ space: DesignConstants.SPACING.SM2 }) {
+          // 账号名 12/500（画布「鹿鸣」行标题 12/500；web text-sm/500 ↔ Android titleSmall）
           Text(this.currentUser?.nickname ?? '未命名用户')
             .fontSize(DesignConstants.FONT.SIZE.SM)
             .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
-            .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
             .fontColor(this.getCurrentThemePalette().textPrimary)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })

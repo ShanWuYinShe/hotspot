@@ -225,8 +225,19 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `components/Surfaces.kt`：`ListRow` 新增可选参数 `titleStyle: TextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)`（默认 14/500 不变，其余 30 处调用点不受影响）。
   - 鸿蒙 `features/me/components/ExternalProfileView.ets`：`最近瞬间` 分区计数补 `MEDIUM`（11/400 → **11/500**）；`buildSectionHeader`（群组/反应过的瞬间）标题 `MD + SEMIBOLD` → `SM + MEDIUM` **12/500**、计数 `XS` 无字重(11/400) → `SM + MEDIUM` **12/500**。Web 已对齐零改动。
   - 跨端 C107 断言 **红 12 → 绿 0**（同步 C95 `labelSmall` 断言 5 → 3）；`labelSmall` 38/17 → **36/17**（`UserProfileScreen.kt` 2 处移出；表 17 行合计 36）；**真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`）：个人中心 `我的内容` 文本盒高 48→55px（12sp→14sp），他人主页 `最近瞬间` 48→55px、`群组`/`反应过的瞬间` 计数 39→42px、群组行标题 55→48px；Figma 证据为 C95 归档探针（**复用，画布未改**）。
-  - 登记：平板/桌面画板无「最近瞬间」标题文本样本（仅计数 11/500）；移动画板无「反应过的瞬间」分区头样本；分区头图标色三端不一（鸿蒙 accent / Android textPrimary / Web accent-default）本轮只对齐字号字重；设置页行标题 `titleSmall + SemiBold`(12/600) vs 画布 12/500 属设置页域差异，未扩范围。
-- **未修 backlog**：全仓 **36 处 / 17 个文件**仍用 `typography.labelSmall`（下表；C104 黑名单 2→0 / 管理后台概览 1→0，C106 我的分享 1→0，C107 他人主页群组/反应过的瞬间分区计数 2→0；其余 11/500 多为 Figma canonical 保留项，如 NearbyCards 8 / UserProfile 3 / AdminAudit 6 / MomentCard 3 等；C105 未增减；`AdminAuditScreen` 行数与 `BottomNav` 不变）——按域**逐批**收敛，
+  - 登记：平板/桌面画板无「最近瞬间」标题文本样本（仅计数 11/500）；移动画板无「反应过的瞬间」分区头样本；分区头图标色三端不一（鸿蒙 accent / Android textPrimary / Web accent-default）本轮只对齐字号字重；设置页行标题 `titleSmall + SemiBold`(12/600) vs 画布 12/500 属设置页域差异，未扩范围 → **C108 已收口**。
+- **C108 已收敛（设置页「分区标题 + 行标题 + 账号名 + 编辑资料动作」跨端档位对齐，Android 1 文件 + Web 1 文件 + 鸿蒙 1 文件）**：
+  - `screens/SettingsScreen.kt`：
+    - `SettingsSectionTitle`（9 个分区共用）分区标题 `titleSmall + SemiBold`(12/600) → `bodyLarge + SemiBold` **14/600**（Figma `1299:3818` / `1302:9713` / `1303:18493` 三断点 14/500 加权口径 / Web `SettingsSection` `text-md font-semibold` / 鸿蒙 `SettingsGroupLabel` 14/600）。
+    - 行标题 10 处（`附近新瞬间通知`/`账号可见性`/`位置共享`/`允许被搜索`/`允许关注`/`允许私信`/`应用主题`/`外观模式`/地图锚点名/`VisibilityToggle` 标题）`titleSmall + SemiBold`(12/600) → `titleSmall` 纯 **12/500**（画布行标题 12/500 / Web `SettingRow` `text-sm font-medium` / 鸿蒙 `SM + MEDIUM`）。
+    - 设置页 `ListRow` 11 处（`我的举报`/`我的分享`/`升级为正式账号`/`修改密码`/`登录设备`/`删除账号`/`版本`/`检查更新`/`屏蔽名单`/`管理后台`/`退出登录`）由共享默认 14/500 → `titleStyle = MaterialTheme.typography.titleSmall` **12/500**（复用 C107 已加的可选参数；`ListRow` 默认值不变，其余 18 处调用点不受影响）。
+    - 账号名 `bodyLarge + SemiBold`(14/600) → `titleSmall` **12/500**（画布「鹿鸣」12/500）。
+    - 「编辑资料」`labelMedium`(12/500) + `colors.accent` → `HotSpotTextStyles.caption` **11/400** + `colors.textSecondary`（chevron tint 同步；画布 11/400 次色 / Web `text-xs text-text-secondary` / 鸿蒙 `XS`+`textSecondary`）。
+  - Web `frontend/src/routes/(app)/settings/+page.svelte`：账号名 `text-sm font-semibold`(12/600) → `text-sm font-medium` **12/500**（该文件 `font-semibold` 归零）。
+  - 鸿蒙 `features/settings/pages/SettingsPage.ets`：账号名 `.fontWeight(SEMIBOLD)` → `.fontWeight(MEDIUM)` **12/500**（`SM` 字号不变）。
+  - 跨端 C108 断言 **红 9 → 绿 0**（同步 C96 `caption 18` → 19、C107 `ListRow titleStyle` 断言措辞）；`labelSmall` **36/17 不变**（本轮未增减）；**真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`）：设置页改前/改后同滚动区段对照 3 组（`device-01/02/03-settings-*-before.png` → `*-after.png`；改后分区标题变大、其后内容整体下移约 35px），`uiautomator` 文本盒高实测分区标题 **48→55px**（12→14sp）、账号名 **55→48px**（14→12sp）、「编辑资料」**48→44px**（12→11sp）、`ListRow` 行标题（`版本`）**55→48px**（14→12sp）；颜色量化：编辑资料主色 **RGB(91,156,246) accent → RGB(163,177,196) 次色灰**；Figma 证据为 C96 归档探针 + 归档画板实拍（**复用，画布未改**）。
+  - 登记：无稿内直接样本的行按行标题角色类推 12/500；Android 地图与位置区内容为锚点位置、画布为地图源底图切换（内容差保留）；鸿蒙 `ThemeSheet` 大图预览补充弹层（web 无对应、画布无样本）18/500 登记不改，设置页内联选卡 11/600 沿用 C96 口径；本机真机无独立 600 字面，行标题 600→500 降权不可见，属实现口径对齐画布。
+- **未修 backlog**：全仓 **36 处 / 17 个文件**仍用 `typography.labelSmall`（下表；C104 黑名单 2→0 / 管理后台概览 1→0，C106 我的分享 1→0，C107 他人主页群组/反应过的瞬间分区计数 2→0；其余 11/500 多为 Figma canonical 保留项，如 NearbyCards 8 / UserProfile 3 / AdminAudit 6 / MomentCard 3 等；C105 未增减；C108 未增减；`AdminAuditScreen` 行数与 `BottomNav` 不变）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
 - **建议处理顺序**：①–⑨ 已完成域不再扩；下一批 ⑩ 仅处理剩余 17 文件中的新发现真实偏差（先 Figma 探针核实，不强行归零 canonical 11/500）。
 
