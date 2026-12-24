@@ -1913,6 +1913,17 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Android 我的群组·申请卡群头像圆角 12（AppShapes.iconTile=r.sm，对齐鸿蒙 GroupPage 申请卡 square 12vp）', androidMyGroupsC117, "imageUrl = application.group.avatarUrl,\n                                size = Dimens.avatarSm,\n                                // C117：群头像圆角档 12（AppShapes.iconTile = r.sm）；鸿蒙 GroupPage 同上下文申请卡已是 'square'（RADIUS.SM 12vp）\n                                shape = AppShapes.iconTile,");
 	mustInclude('Android 我的群组·群列表行群头像圆角 12（AppShapes.iconTile=r.sm，对齐鸿蒙 GroupPage 群列表行 square 12vp）', androidMyGroupsC117, "imageUrl = item.group.avatarUrl,\n                size = Dimens.avatarSm,\n                // C117：群头像圆角档 12（AppShapes.iconTile = r.sm）；鸿蒙 GroupPage 同上下文群列表行已是 'square'（RADIUS.SM 12vp）\n                shape = AppShapes.iconTile,");
 	expectOccurrences('Android 我的群组 3 处群头像全部显式指定圆角档 AppShapes.iconTile（不再走默认圆形）', androidMyGroupsC117, 'shape = AppShapes.iconTile,', 3);
+	// C118：Android 搜索「瞬间」结果行前导封面缩略图由 AppShapes.compact(16dp) 收敛为圆角档 12dp——
+	//   锚点：Web 同上下文 SearchResults.svelte 的 media-placeholder size-10 + rounded-sm（--radius-sm = --cst-shape-sm = 12px）；
+	//   鸿蒙同上下文是卡片形态（buildMomentSearchCard），无紧凑行前导缩略图 → 无同上下文对照；
+	//   注意 AppShapes.compact 在输入框/气泡/地图/骨架等处仍是合法的 16dp 档，故断言按上下文限定，不做全仓禁用。
+	const androidSearchC118 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/SearchScreen.kt'), 'utf8');
+	const webSearchResultsC118 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/search/shared/SearchResults.svelte'), 'utf8');
+	const androidMomentResultsC118 = extractFnBlock(androidSearchC118, 'private fun MomentResults(');
+	mustInclude('Android 搜索瞬间结果行前导缩略图圆角 12（AppShapes.iconTile=r.sm，对齐 Web 40px rounded-sm 12px）', androidSearchC118, "imageUrl = moment.images.firstOrNull()?.url ?: moment.user.avatarUrl,\n                            size = com.hotspot.app.ui.theme.Dimens.avatarSm,\n                            // C118：瞬间封面缩略图圆角取**圆角档** 12（AppShapes.iconTile = r.sm）；Web 同上下文为 40px 缩略图 + rounded-sm（--radius-sm = 12px）\n                            shape = AppShapes.iconTile,");
+	mustExclude('Android 搜索瞬间结果行（MomentResults 函数体内）不再用 compact 16dp（缩略图圆角档统一 12）', androidMomentResultsC118, 'AppShapes.compact');
+	expectOccurrences('Android 搜索瞬间结果行前导缩略图圆角档唯一（iconTile 恰 1 处）', androidMomentResultsC118, 'shape = AppShapes.iconTile,', 1);
+	mustInclude('Web 搜索瞬间结果行前导缩略图为 40px rounded-sm（--radius-sm=12px，对齐 Android iconTile 12dp）', webSearchResultsC118, 'media-placeholder flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-sm');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

@@ -4118,6 +4118,15 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 
 
 
+## Android 搜索「瞬间」结果行前导缩略图 16dp → 12dp（C118）
+
+- **背景**：C116 把该前导登记成「用户头像形状族（Web 同上下文为圆形）」—— 有误：它是**瞬间封面缩略图**（`moment.images[0].url`，无图才回退作者头像），Web 同上下文是 `media-placeholder size-10 rounded-sm`（`--radius-sm` = `--cst-shape-sm` = **12px**）的缩略图。Android 侧为 `AppShapes.compact`（16dp）→ C118 收敛到圆角档 12dp。
+- **改动**：Android `SearchScreen.kt` 瞬间结果行前导 `AppShapes.compact` → `AppShapes.iconTile`（12dp）；**更正 C116 两处登记**（§20.56 ⑥、§20.57 ③）。`AppShapes.compact` 在输入框/气泡/地图/骨架等处仍是合法 16dp 档，断言按上下文限定。
+- **画布**：本轮画布仍不可读（MCP fetch failed + Bridge 未运行 + 桌面 Figma 未启动）→ 画布未改、值未核实。
+- **门禁**：新增 **4 条** C118 断言（exit 0）；变异测试实测可红（**4 个变异体均 exit 1**：回退 `compact`、重复插入 `iconTile`、Web 改 `rounded-full` → 还原 exit 0）。
+- **端上实测**：Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，`adb reverse tcp:8888` 联调远程 dev 栈，账号 @qa）搜索页「瞬间」tab 改前 / 改后同页对照（整页 + 特写 4 张）；深色底缩略图 → 不做像素级圆角拟合、不给数值。
+- **登记**：鸿蒙同上下文是卡片形态（`buildMomentSearchCard`），无紧凑行前导缩略图 → 无同上下文对照，待画布复核。
+
 ## Android「我的群组」3 处群头像 圆形 → 12dp 圆角方（C117）
 
 - **背景**：C116 清点 Android 全站 11 处群头像时登记了 5 处默认圆形；C117 只收敛**有同上下文跨端锚点**的 3 处 —— 鸿蒙 `GroupPage.ets` 群邀请卡 / 申请卡 / 群列表行自 C115 起已是 `'square'`（`RADIUS.SM` = 12vp），Android 同上下文仍走 `Avatar` 默认 `CircleShape`。
