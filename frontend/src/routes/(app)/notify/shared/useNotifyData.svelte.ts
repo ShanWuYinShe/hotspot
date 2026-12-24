@@ -53,7 +53,6 @@ function initialFilter(): string {
 export function useNotifyData() {
 	let notifies = $state<NotifyViewItem[]>([]);
 	let invites = $state<GroupInviteItem[]>([]);
-	let invitesLoaded = false;
 	/** 平台公告（公开端点，游客也可见；与通知列表相互独立）。 */
 	let announcements = $state<SystemAnnouncementItem[]>([]);
 	let filter = $state(initialFilter());
@@ -129,11 +128,6 @@ export function useNotifyData() {
 		});
 	}
 
-	function stripInviteRowActions(items: NotifyViewItem[]): NotifyViewItem[] {
-		if (!invitesLoaded) return items;
-		return items.map((n) => (n.inviteId ? { ...n, inviteId: undefined } : n));
-	}
-
 	// 拉取通知与未读；「未读」档随筛选切换重新拉第一页（服务端 is_read）
 	$effect(() => {
 		void reloadKey;
@@ -176,7 +170,6 @@ export function useNotifyData() {
 
 				if (invitesRes.code === 0) {
 					invites = invitesRes.data?.items ?? [];
-					invitesLoaded = true;
 				}
 
 				if (followingRes.code === 0) {
@@ -187,7 +180,7 @@ export function useNotifyData() {
 				}
 
 				if (notifData) {
-					notifies = stripInviteRowActions(toViewItems(notifData.items || [], 0));
+					notifies = toViewItems(notifData.items || [], 0);
 				}
 
 				// 公告失败不阻塞通知主流程（游客也能看到公告，无需登录态）
@@ -224,7 +217,7 @@ export function useNotifyData() {
 				loadMoreError = true;
 				return;
 			}
-			notifies = stripInviteRowActions([...notifies, ...toViewItems(res.data.items || [], notifies.length)]);
+			notifies = [...notifies, ...toViewItems(res.data.items || [], notifies.length)];
 			nextCursor = res.data.next_cursor ?? null;
 		} finally {
 			loadingMore = false;
@@ -360,7 +353,7 @@ export function useNotifyData() {
 			}
 			if (cancelled) return;
 			searchLoaded = all.length;
-			searchItems = stripInviteRowActions(toViewItems(all, 0)).filter((n) =>
+			searchItems = toViewItems(all, 0).filter((n) =>
 				[n.user.name, n.user.id, n.text, n.type, n.href ?? '', n.id].join(' ').toLowerCase().includes(q.toLowerCase())
 			);
 			searchLoading = false;

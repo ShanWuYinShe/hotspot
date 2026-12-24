@@ -3,7 +3,7 @@
  */
 import { NotificationSyncService } from '../core/services/NotificationSyncService';
 import { ApiClient } from '../core/api/ApiClient';
-import { NotifyItem, NotifyPayload, NotifyType, SystemAnnouncementItem, UserInfo } from '../core/types/api';
+import { GroupInviteItem, NotifyItem, NotifyPayload, NotifyType, SystemAnnouncementItem, UserInfo } from '../core/types/api';
 import { SystemIcon, AppIcon } from './SystemIcon';
 import { SystemButton } from './SystemButton';
 import { TabsPillGroup, TabItem } from './TabsPillGroup';
@@ -31,6 +31,7 @@ import { LucideIcon } from '../components/LucideIcon';
 import { MediaUrlUtil } from '../core/utils/MediaUrlUtil';
 import { ImageUrlUtil } from '../core/utils/ImageUrlUtil';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { common } from '@kit.AbilityKit';
 
 const DOMAIN_NUMBER: number = 0xFF13;
 const TAG: string = 'NotificationCenter';
@@ -48,11 +49,14 @@ type NotificationFilterKey = 'all' | 'unread' | 'reaction' | 'follow' | 'comment
 interface NotificationListEntry {
   key: string;
   // announcements：平台公告卡区（置顶，仅「全部」档且无搜索词时展示）
-  kind: 'header' | 'group' | 'announcements';
+  // inviteCards：C113 的待处理入群邀请卡片区（数据源 fetch_received，不是通知行）
+  kind: 'header' | 'group' | 'announcements' | 'inviteCards';
   label: string;
   count: number;
   showBell: boolean;
   items: NotifyItem[];
+  /** C113：邀请卡片数据（kind='inviteCards' 时使用）。 */
+  inviteItems?: GroupInviteItem[];
 }
 
 class NotificationFilterOption {
@@ -73,6 +77,14 @@ export struct NotificationCenter {
   @State private selectedFilter: NotificationFilterKey = 'all';
   /** 平台公告（H-06，对齐 Web #387 AnnouncementCards；/system/announcements/fetch 公开节点） */
   @State private announcements: SystemAnnouncementItem[] = [];
+  /**
+   * C113：待处理入群邀请（画布 1299:3541-3555 的「入群邀请」分组卡片数据源）。
+   * 走 groups/invites/fetch_received（缺省 pending），与 Web listMyInvites / Android receivedInvites 同源；
+   * 此前鸿蒙从通知流里挑邀请通知 → 会渲染已过期 / 已处理的邀请（服务端只允许处理 pending 邀请）。
+   */
+  @State private invites: GroupInviteItem[] = [];
+  /** C113：已处理的邀请 id：接受 / 拒绝成功后同步移除对应通知行（Web removeInvite / Android 同口径）。 */
+  @State private handledInviteIds: string[] = [];
   @State private isLoading: boolean = false;
   @State private enterOpacity: number = 1;
   @State private enterOffset: number = 0;
@@ -117,14 +129,6 @@ export struct NotificationCenter {
   private notificationCreatedListener: ((event: NotificationEvent, notification: SmartNotification, extra?: Object) => void) | null = null;
 
   /**
-   * 入群邀请 / 入群申请：行尾带接受·拒绝双按钮，单独成组（对齐 web InvitesPendingCard
-   * 把「待处理邀请」从通知流里提出来，避免邀请被已读通知淹没）。
-   */
-  private isInviteNotification(notification: NotifyItem): boolean {
-    return this.canHandleGroupInvite(notification) || this.canHandleGroupApplication(notification);
-  }
-
-  /**
    * 分组对齐前端 /notify：入群邀请 → 新消息（未读）→ 已读。
    * 原实现按「今天 / 昨天 / 更早」时间分组，信息架构与 web 不同：同一屏既读不出
    * 「哪条还没处理」，也读不出「哪些是新消息」。
@@ -142,14 +146,31 @@ export struct NotificationCenter {
     }
   }
 
+  /**
+   * C113：待处理入群邀请（缺省 pending）。
+   * 与 Web listMyInvites / Android receivedInvites 同源；失败静默（邀请区不阻塞通知流，与公告区同口径）。
+   */
+  private async loadInvites(): Promise<void> {
+    try {
+      const res = await ApiClient.getGroupInvites({});
+      if (res.code === 0 && res.data) {
+        this.invites = res.data.items ?? [];
+      }
+    } catch (error) {
+      hilog.warn(DOMAIN_NUMBER, TAG, '入群邀请加载失败');
+    }
+  }
+
   private buildNotificationListEntries(): NotificationListEntry[] {
-    const invites: NotifyItem[] = [];
     const unread: NotifyItem[] = [];
     const read: NotifyItem[] = [];
     for (const notification of this.visibleNotifications) {
-      if (this.isInviteNotification(notification)) {
-        invites.push(notification);
-      } else if (!notification.is_read) {
+      // C113：邀请通知行回到「新消息 / 已读」（画布 1299:3615-3618 同），不再被抽进邀请分组：
+      // 邀请分组改为「待处理邀请卡片」（fetch_received pending），行内不再带接受 / 拒绝（画布同）。
+      if (this.isHandledInvite(notification)) {
+        continue;
+      }
+      if (!notification.is_read) {
         unread.push(notification);
       } else {
         read.push(notification);
@@ -174,8 +195,27 @@ export struct NotificationCenter {
       entries.push({ key: `${scoped}-header`, kind: 'header', label: label, count: items.length, showBell: showBell, items: [] });
       entries.push({ key: scoped, kind: 'group', label: label, count: items.length, showBell: showBell, items: items });
     };
-    if (invites.length > 0) {
-      pushSection('invites', '入群邀请', invites, false);
+    // C113：入群邀请卡片分组置于「新消息」之前
+    // （画布 1299:3541-3555；Web InvitesPendingCard / Android InviteCard 同序）
+    if (this.invites.length > 0) {
+      const inviteScope = `${this.selectedFilter}-${this.searchKeyword.trim()}-${this.listVersion}-invites`;
+      entries.push({
+        key: `${inviteScope}-header`,
+        kind: 'header',
+        label: '入群邀请',
+        count: this.invites.length,
+        showBell: false,
+        items: []
+      });
+      entries.push({
+        key: inviteScope,
+        kind: 'inviteCards',
+        label: '入群邀请',
+        count: this.invites.length,
+        showBell: false,
+        items: [],
+        inviteItems: this.invites
+      });
     }
     if (unread.length > 0) {
       pushSection('unread', '新消息', unread, true);
@@ -246,8 +286,9 @@ export struct NotificationCenter {
       return;
     }
 
-    // 公告与通知流一起刷新（各自失败互不影响）
+    // 公告、待处理邀请与通知流一起刷新（各自失败互不影响）
     void this.loadAnnouncements();
+    void this.loadInvites();
     this.isLoading = true;
     this.errorMessage = '';
 
@@ -488,41 +529,8 @@ export struct NotificationCenter {
     this.actionLoadingIds = this.actionLoadingIds.filter((id: string) => id !== notificationId);
   }
 
-  private canHandleGroupInvite(notification: NotifyItem): boolean {
-    return notification.type === 'group_invite_received' && !!notification.payload?.invite_id;
-  }
-
   private canHandleGroupApplication(notification: NotifyItem): boolean {
     return notification.type === 'group_application_received' && !!notification.payload?.application_id;
-  }
-
-  private async handleGroupInviteAction(notification: NotifyItem, action: 'accept' | 'reject'): Promise<void> {
-    if (!this.canHandleGroupInvite(notification) || this.isActionLoading(notification.notify_id)) {
-      return;
-    }
-    const inviteId = notification.payload?.invite_id ?? '';
-    if (!inviteId) {
-      SystemToast.showWarning('邀请信息缺失，无法处理', this.getUIContext());
-      return;
-    }
-    this.setActionLoading(notification.notify_id, true);
-    try {
-      const response = action === 'accept'
-        ? await ApiClient.acceptGroupInvite({ invite_id: inviteId })
-        : await ApiClient.rejectGroupInvite({ invite_id: inviteId });
-      if (response.code !== 0) {
-        SystemToast.showError(response.message || (action === 'accept' ? '接受邀请失败' : '拒绝邀请失败'), this.getUIContext());
-        return;
-      }
-      await this.onMarkRead(notification);
-      SystemToast.showSuccess(action === 'accept' ? '已接受群组邀请' : '已拒绝群组邀请', this.getUIContext());
-      await this.refreshNotifications();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : (action === 'accept' ? '接受邀请失败' : '拒绝邀请失败');
-      SystemToast.showError(message, this.getUIContext());
-    } finally {
-      this.setActionLoading(notification.notify_id, false);
-    }
   }
 
   private async handleGroupApplicationAction(notification: NotifyItem, action: 'approve' | 'reject'): Promise<void> {
@@ -884,6 +892,16 @@ export struct NotificationCenter {
                 ListItem() {
                   this.buildGroupHeader(entry.label, entry.count, entry.showBell)
                 }
+              } else if (entry.kind === 'inviteCards') {
+                // C113：待处理入群邀请卡片（画布 1299:3548-3555）
+                ListItemGroup({ space: DesignConstants.SPACING.SM }) {
+                  ForEach(entry.inviteItems ?? [], (invite: GroupInviteItem) => {
+                    ListItem() {
+                      this.buildInviteCard(invite)
+                    }
+                  }, (invite: GroupInviteItem) => invite.invite_id)
+                }
+                .width('100%')
               } else {
                 ListItemGroup({
                   // web 软岛内行间距 gap-y-0.5(2)：行本身已有 14 上下内距
@@ -973,6 +991,36 @@ export struct NotificationCenter {
     return this.getPalette().accentMuted;
   }
 
+/**
+   * C113：公告 action_url 白名单（对齐 Web AnnouncementCards.safeUrl）：
+   * 仅 http(s) 可外跳，javascript: / data: 等一律降级为纯文本，防注入式跳转（Android 本批同步补白名单）。
+   */
+  private announcementActionUrl(item: SystemAnnouncementItem): string {
+    const url = (item.action_url ?? '').trim();
+    if (url.length === 0) {
+      return '';
+    }
+    const lower = url.toLowerCase();
+    if (lower.startsWith('http://') || lower.startsWith('https://')) {
+      return url;
+    }
+    return '';
+  }
+
+  /** C113：打开公告 action_url（白名单已过滤；打不开时提示，不静默失败）。 */
+  private openAnnouncementAction(item: SystemAnnouncementItem): void {
+    const url = this.announcementActionUrl(item);
+    if (url.length === 0) {
+      return;
+    }
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    if (!context) {
+      return;
+    }
+    context.openLink(url).catch(() => {
+      SystemToast.showWarning('无法打开链接', this.getUIContext());
+    });
+  }
   private formatAnnouncementTime(iso: string): string {
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '';
@@ -982,7 +1030,8 @@ export struct NotificationCenter {
   /**
    * 平台公告区（H-06，对齐 Web #387 AnnouncementCards）：
    * 置顶于通知流之前，卡内为「严重级胶囊 + 标题 + 时间 + 两行摘要 + 查看详情」；
-   * 点卡片进入公告页并聚焦对应公告（action_url 由公告页统一处理，这里不直接外跳）。
+   * C113：action_url 为 http(s) 时「查看详情」与卡片点击直接外跳（对齐 Web AnnouncementCards / Android），
+   * 无安全外链时点卡片进入公告页并聚焦对应公告。
    */
   @Builder
   private buildAnnouncementsSection() {
@@ -1028,14 +1077,18 @@ export struct NotificationCenter {
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .width('100%')
 
-            Row() {
-              Text('查看详情')
-                .fontSize(DesignConstants.FONT.SIZE.XS)
-                .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
-                .fontColor(this.getPalette().accentText)
+// C113：action_url 仅 http(s) 可外跳（对齐 Web AnnouncementCards.safeUrl 白名单）
+            if (this.announcementActionUrl(item).length > 0) {
+              Row() {
+                Text('查看详情')
+                  .fontSize(DesignConstants.FONT.SIZE.XS)
+                  .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+                  .fontColor(this.getPalette().accentText)
+              }
+              .width('100%')
+              .justifyContent(FlexAlign.End)
+              .onClick(() => this.openAnnouncementAction(item))
             }
-            .width('100%')
-            .justifyContent(FlexAlign.End)
           }
           .width('100%')
           .padding(DesignConstants.SPACING.LG)
@@ -1043,6 +1096,11 @@ export struct NotificationCenter {
           .borderRadius(DesignConstants.SHAPE.CARD)
           .shadow(this.getPalette().surfaceShadow)
           .onClick(() => {
+            // C113：有安全外链时点卡片直接打开链接（对齐 Android）；否则进公告页聚焦该公告
+            if (this.announcementActionUrl(item).length > 0) {
+              this.openAnnouncementAction(item);
+              return;
+            }
             const params = new AnnouncementsRouteParam();
             params.focusAnnouncementId = item.announcement_id;
             AppRouter.push(PageNames.ANNOUNCEMENTS, params);
@@ -1055,6 +1113,128 @@ export struct NotificationCenter {
     .width('100%')
   }
 
+/**
+   * C113：待处理入群邀请卡片（画布 1299:3548-3555 + Web InvitesPendingCard / Android InviteCard）：
+   * 44 圆角方形群头像（圆角 12 = Web Avatar rounded 0.28×44 / Android Spacing.md=12dp）
+   * + 群名 12/500（画布 1299:3550）+ 「邀请人 邀请你 · 时间」11/400（画布 1299:3551）
+   * + 右端竖排接受 / 拒绝胶囊（画布 1299:3553 / 1299:3555）。
+   */
+  @Builder
+  private buildInviteCard(invite: GroupInviteItem) {
+    Row({ space: DesignConstants.SPACING.MD3 }) {
+      SystemAvatar({
+        avatarUrl: invite.group.avatar_url ?? '',
+        name: invite.group.name,
+        avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,
+        // C113：圆角 12（RADIUS.SM），对齐 Web Avatar rounded（0.28×44=12）/ Android Spacing.md=12dp
+        shape: 'square',
+        decorative: true
+      })
+
+      Column({ space: DesignConstants.SPACING.HALF }) {
+        Text(invite.group.name || '未命名群组')
+          .fontSize(DesignConstants.FONT.SIZE.SM)
+          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
+          .fontColor(this.getPalette().textPrimary)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+        Text(`${invite.inviter.nickname || '群主'} 邀请你 · ${this.formatTimestamp(invite.created_at)}`)
+          .fontSize(DesignConstants.FONT.SIZE.XS)
+          .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)
+          .fontColor(this.getPalette().textSecondary)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+
+      Column({ space: DesignConstants.SPACING.SM2 }) {
+        SystemButton({
+          label: '接受',
+          variant: 'primary',
+          buttonSize: 'small',
+          pill: true,
+          loading: this.isInviteBusy(invite.invite_id),
+          disabled: this.isInviteBusy(invite.invite_id),
+          onPress: () => this.handleInviteAction(invite, 'accept')
+        })
+
+        SystemButton({
+          label: '拒绝',
+          variant: 'surface',
+          buttonSize: 'small',
+          pill: true,
+          disabled: this.isInviteBusy(invite.invite_id),
+          onPress: () => this.handleInviteAction(invite, 'reject')
+        })
+      }
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Center)
+    // Web InvitesPendingCard：px-3 py-3.5（横 12 / 纵 14）
+    .padding({
+      left: DesignConstants.SPACING.MD,
+      right: DesignConstants.SPACING.MD,
+      top: DesignConstants.SPACING.MD3,
+      bottom: DesignConstants.SPACING.MD3
+    })
+    .backgroundColor(this.getPalette().surfaceIsland)
+    .borderRadius(DesignConstants.SHAPE.CARD)
+    .shadow(this.getPalette().surfaceShadow)
+    .accessibilityText(`入群邀请：${invite.group.name}。${invite.inviter.nickname} 邀请你加入`)
+  }
+
+  /** C113：该邀请是否正在处理中（卡片按钮禁点，防重复提交）。 */
+  private isInviteBusy(inviteId: string): boolean {
+    return this.actionLoadingIds.indexOf(inviteId) >= 0;
+  }
+
+  /** C113：邀请通知行是否已被本机处理（处理成功后按 invite_id 同步移除该行）。 */
+  private isHandledInvite(notification: NotifyItem): boolean {
+    const inviteId = notification.payload?.invite_id ?? '';
+    return inviteId.length > 0 && this.handledInviteIds.indexOf(inviteId) >= 0;
+  }
+
+  /**
+   * C113：处理待处理入群邀请（接受 / 拒绝）。
+   * 成功后：移出邀请卡片 + 同步移除对应通知行 + 该通知标记已读（Web removeInvite / Android 同口径）。
+   */
+  private async handleInviteAction(invite: GroupInviteItem, action: 'accept' | 'reject'): Promise<void> {
+    if (!invite.invite_id || this.isActionLoading(invite.invite_id)) {
+      return;
+    }
+    this.setActionLoading(invite.invite_id, true);
+    try {
+      const response = action === 'accept'
+        ? await ApiClient.acceptGroupInvite({ invite_id: invite.invite_id })
+        : await ApiClient.rejectGroupInvite({ invite_id: invite.invite_id });
+      if (response.code !== 0) {
+        SystemToast.showError(response.message || (action === 'accept' ? '接受邀请失败' : '拒绝邀请失败'), this.getUIContext());
+        return;
+      }
+      this.handledInviteIds = [...this.handledInviteIds, invite.invite_id];
+      this.invites = this.invites.filter((item: GroupInviteItem) => item.invite_id !== invite.invite_id);
+      await this.markInviteNotificationRead(invite.invite_id);
+      SystemToast.showSuccess(action === 'accept' ? '已接受群组邀请' : '已拒绝群组邀请', this.getUIContext());
+      await this.refreshNotifications();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : (action === 'accept' ? '接受邀请失败' : '拒绝邀请失败');
+      SystemToast.showError(message, this.getUIContext());
+    } finally {
+      this.setActionLoading(invite.invite_id, false);
+    }
+  }
+
+  /** C113：处理成功后把对应邀请通知标记为已读（无对应通知时静默跳过）。 */
+  private async markInviteNotificationRead(inviteId: string): Promise<void> {
+    for (const notification of this.visibleNotifications) {
+      if ((notification.payload?.invite_id ?? '') === inviteId) {
+        await this.onMarkRead(notification);
+        return;
+      }
+    }
+  }
   @Builder
   private buildGroupHeader(label: string, count: number, showBell: boolean) {
     // 分组标题对齐 web SectionHead variant=eyebrow：10vp 次色小标 + 右侧计数（11vp），
@@ -1178,31 +1358,10 @@ export struct NotificationCenter {
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
 
-        // 入群邀请 / 入群申请双按钮：行尾竖排（对齐 web 移动端 flex-col gap-1.5），
+        // 入群申请双按钮：行尾竖排（对齐 web 移动端 flex-col gap-1.5），
         // 主 = accent 实底 pill、次 = soft 软填 pill，两枚同档视觉重量。
-        if (this.canHandleGroupInvite(notification)) {
-          Column({ space: DesignConstants.SPACING.SM2 }) {
-            SystemButton({
-              label: '接受',
-              variant: 'primary',
-              buttonSize: 'small',
-              pill: true,
-              loading: this.isActionLoading(notification.notify_id),
-              disabled: this.isActionLoading(notification.notify_id),
-              onPress: () => this.handleGroupInviteAction(notification, 'accept')
-            })
-
-            SystemButton({
-              label: '拒绝',
-              variant: 'surface',
-              buttonSize: 'small',
-              pill: true,
-              disabled: this.isActionLoading(notification.notify_id),
-              onPress: () => this.handleGroupInviteAction(notification, 'reject')
-            })
-          }
-          .justifyContent(FlexAlign.Center)
-        } else if (this.canHandleGroupApplication(notification)) {
+        // C113：入群邀请的行内双按钮已移除（画布 1299:3615-3618 行内无按钮，动作统一在邀请卡片上）。
+        if (this.canHandleGroupApplication(notification)) {
           Column({ space: DesignConstants.SPACING.SM2 }) {
             SystemButton({
               label: '批准',

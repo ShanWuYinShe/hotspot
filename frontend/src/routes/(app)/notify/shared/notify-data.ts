@@ -14,7 +14,7 @@ export interface NotifyViewItem {
 	user: { id: string; name: string; avatar: string };
 	text: string;
 	momentImage?: string;
-	/** 入群邀请通知携带的 invite_id（payload.invite_id），供接受/拒绝操作使用。 */
+	/** 入群邀请通知携带的 invite_id（payload.invite_id）：用于处理邀请后同步移除对应通知行（C113 起行内不再渲染接受/拒绝）。 */
 	inviteId?: string;
 	/** 点击通知行的跳转目标（payload 上下文推导：瞬间/用户/群详情）；无则不跳转。 */
 	href?: string;

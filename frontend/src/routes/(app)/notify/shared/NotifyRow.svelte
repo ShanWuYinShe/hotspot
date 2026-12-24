@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import Button from '@/components/ui/button.svelte';
 	import ListItem from '@/components/list/ListItem.svelte';
 	import Avatar from '@/components/shared/Avatar.svelte';
 	import { avatarImageWidths, buildImageSrcSet, fadeImage, optimizedImageUrl } from '@/lib/images';
@@ -11,26 +10,18 @@
 	// R13：
 	//   - 未读标识由「右侧呼吸光点」改为**左侧 3px 未读条**（静态、不抢注意力，
 	//     与列表行的扫读方向一致）；「未读」语义保留在 aria-label + sr-only 文本；
-	//   - 缩略图与头像统一 44px（同一行两个媒体单元不再一大一小）；
-	//   - 接受/拒绝按钮统一行内关系 chip 档（主=accent 实底 / 次=软填），两个按钮
-	//     都带 ≥44 触控热区。
+	//   - 缩略图与头像统一 44px（同一行两个媒体单元不再一大一小）。
+	// C113：入群邀请通知行**不再渲染行内接受/拒绝**（画布 1299:3615-3618 行内无按钮），
+	//   动作统一在「入群邀请」卡片上（InvitesPendingCard），避免同一屏出现两组重复 CTA。
 
 	let {
 		notif,
-		actionPending = false,
 		onRead,
-		onRemove,
-		onAccept,
-		onReject
+		onRemove
 	}: {
 		notif: NotifyViewItem;
-		/** 邀请接受/拒绝请求进行中（按钮禁点防重复提交） */
-		actionPending?: boolean;
 		onRead: (id: string) => void;
 		onRemove: (id: string) => void;
-		/** 入群邀请通知的可选操作（inviteId 存在时渲染接受/拒绝按钮）。 */
-		onAccept?: (inviteId: string) => void;
-		onReject?: (inviteId: string) => void;
 	} = $props();
 
 	const cfg = $derived(TYPE_CONFIG[notif.type] ?? TYPE_CONFIG.reaction);
@@ -39,7 +30,7 @@
 <ListItem
 	onClick={() => {
 		onRead(notif.id);
-		// 点击跳转（payload 上下文推导的 href；行内接受/拒绝按钮已 stopPropagation）
+		// 点击跳转（payload 上下文推导的 href）
 		if (notif.href) void goto(notif.href);
 	}}
 	ariaLabel={`${notif.read ? '' : '未读，'}通知：${notif.user.name}${notif.text}`}
@@ -76,32 +67,8 @@
 		<p class="mt-0.5 text-xs text-text-secondary">{notif.time}</p>
 	</div>
 
-	<!-- 动作组（入群邀请）/ 瞬间缩略图 / 未读语义 -->
+	<!-- 瞬间缩略图 / 未读语义（C113：入群邀请的行内接受/拒绝已移除，动作在「入群邀请」卡片上） -->
 	<div class="flex shrink-0 items-center gap-2.5">
-		{#if notif.inviteId}
-			<!-- 入群邀请操作：主=accent 实底 / 次=soft 软填（同档视觉重量，不再一实一虚）；
-			     移动端两钮在行尾同一列竖排（不折到第二行悬空），sm+ 回到单行 -->
-			<div class="flex shrink-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center">
-				<Button
-					type="button"
-					size="sm"
-					variant="primary"
-					shape="pill"
-					class="min-h-11 px-3.5 sm:min-h-8"
-					disabled={actionPending}
-					onclick={(e) => { e.stopPropagation(); onAccept?.(notif.inviteId!); }}
-				>接受</Button>
-				<Button
-					type="button"
-					size="sm"
-					variant="soft"
-					shape="pill"
-					class="min-h-11 px-3.5 sm:min-h-8"
-					disabled={actionPending}
-					onclick={(e) => { e.stopPropagation(); onReject?.(notif.inviteId!); }}
-				>拒绝</Button>
-			</div>
-		{/if}
 		{#if notif.momentImage}
 			<!-- 缩略图：媒体容器去 1px 描边（边界由圆角 + 占位渐变 + 轻投影表达） -->
 			<div class="media-placeholder size-11 overflow-hidden rounded-md shadow-xs">

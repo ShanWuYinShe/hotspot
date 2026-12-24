@@ -210,11 +210,8 @@
 				{#each unreadGroup as n (n.id)}
 					<NotifyRow
 						notif={n}
-						actionPending={n.inviteId ? data.invitePending.has(n.inviteId) : false}
 						onRead={data.markSingleRead}
 						onRemove={data.remove}
-						onAccept={(id) => void data.handleAcceptInvite(id)}
-						onReject={(id) => void data.handleRejectInvite(id)}
 					/>
 				{/each}
 			</ListContainer>
@@ -226,11 +223,8 @@
 				{#each readGroup as n (n.id)}
 					<NotifyRow
 						notif={n}
-						actionPending={n.inviteId ? data.invitePending.has(n.inviteId) : false}
 						onRead={data.markSingleRead}
 						onRemove={data.remove}
-						onAccept={(id) => void data.handleAcceptInvite(id)}
-						onReject={(id) => void data.handleRejectInvite(id)}
 					/>
 				{/each}
 			</ListContainer>
