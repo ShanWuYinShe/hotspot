@@ -49,14 +49,11 @@ type NotificationFilterKey = 'all' | 'unread' | 'reaction' | 'follow' | 'comment
 interface NotificationListEntry {
   key: string;
   // announcements：平台公告卡区（置顶，仅「全部」档且无搜索词时展示）
-  // inviteCards：C113 的待处理入群邀请卡片区（数据源 fetch_received，不是通知行）
-  kind: 'header' | 'group' | 'announcements' | 'inviteCards';
+  kind: 'header' | 'group' | 'announcements';
   label: string;
   count: number;
   showBell: boolean;
   items: NotifyItem[];
-  /** C113：邀请卡片数据（kind='inviteCards' 时使用）。 */
-  inviteItems?: GroupInviteItem[];
 }
 
 class NotificationFilterOption {
@@ -195,28 +192,6 @@ export struct NotificationCenter {
       entries.push({ key: `${scoped}-header`, kind: 'header', label: label, count: items.length, showBell: showBell, items: [] });
       entries.push({ key: scoped, kind: 'group', label: label, count: items.length, showBell: showBell, items: items });
     };
-    // C113：入群邀请卡片分组置于「新消息」之前
-    // （画布 1299:3541-3555；Web InvitesPendingCard / Android InviteCard 同序）
-    if (this.invites.length > 0) {
-      const inviteScope = `${this.selectedFilter}-${this.searchKeyword.trim()}-${this.listVersion}-invites`;
-      entries.push({
-        key: `${inviteScope}-header`,
-        kind: 'header',
-        label: '入群邀请',
-        count: this.invites.length,
-        showBell: false,
-        items: []
-      });
-      entries.push({
-        key: inviteScope,
-        kind: 'inviteCards',
-        label: '入群邀请',
-        count: this.invites.length,
-        showBell: false,
-        items: [],
-        inviteItems: this.invites
-      });
-    }
     if (unread.length > 0) {
       pushSection('unread', '新消息', unread, true);
     }
@@ -698,6 +673,14 @@ export struct NotificationCenter {
           .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG, bottom: DesignConstants.SPACING.SM })
       }
 
+// C113：入群邀请卡片区（画布 1299:3541-3555）
+      // 独立于通知 List：ArkUI 的 List / ListItemGroup 内 Button 不响应点击（端上实测：
+      // 同页页头「全部已读」Button 可点、List 内通知行 onClick 可点，但 List 内 Button 无响应），
+      // 故把邀请卡放到 List 之外；Web InvitesPendingCard 与画布亦都是「邀请卡在上、通知列表在下」的独立区块。
+      if (this.invites.length > 0 && this.selectedFilter !== 'announcement') {
+        this.buildInviteCardsSection()
+      }
+
       // 内容区域
       if (!this.isLoggedIn) {
         // 游客态：对齐 web /notify 的 NeedsAuthNotice 内联引导，而不是把 10100 当普通错误
@@ -892,16 +875,6 @@ export struct NotificationCenter {
                 ListItem() {
                   this.buildGroupHeader(entry.label, entry.count, entry.showBell)
                 }
-              } else if (entry.kind === 'inviteCards') {
-                // C113：待处理入群邀请卡片（画布 1299:3548-3555）
-                ListItemGroup({ space: DesignConstants.SPACING.SM }) {
-                  ForEach(entry.inviteItems ?? [], (invite: GroupInviteItem) => {
-                    ListItem() {
-                      this.buildInviteCard(invite)
-                    }
-                  }, (invite: GroupInviteItem) => invite.invite_id)
-                }
-                .width('100%')
               } else {
                 ListItemGroup({
                   // web 软岛内行间距 gap-y-0.5(2)：行本身已有 14 上下内距
@@ -1235,6 +1208,30 @@ export struct NotificationCenter {
       }
     }
   }
+/**
+   * C113：入群邀请卡片区（画布 1299:3541-3555 + Web InvitesPendingCard / Android InviteCard）：
+   * 分组标「入群邀请」10/500 次色 + 计数 11/500 次色（复用 buildGroupHeader）+ 每条一张邀请卡。
+   */
+  @Builder
+  private buildInviteCardsSection() {
+    Column() {
+      this.buildGroupHeader('入群邀请', this.invites.length, false)
+
+      Column({ space: DesignConstants.SPACING.SM }) {
+        ForEach(this.invites, (invite: GroupInviteItem) => {
+          this.buildInviteCard(invite)
+        }, (invite: GroupInviteItem) => invite.invite_id)
+      }
+      .width('100%')
+    }
+    .width('100%')
+    .padding({
+      left: DesignConstants.SPACING.LG,
+      right: DesignConstants.SPACING.LG,
+      bottom: DesignConstants.SPACING.SM
+    })
+  }
+
   @Builder
   private buildGroupHeader(label: string, count: number, showBell: boolean) {
     // 分组标题对齐 web SectionHead variant=eyebrow：10vp 次色小标 + 右侧计数（11vp），
@@ -1260,6 +1257,9 @@ export struct NotificationCenter {
         .fontColor(this.getPalette().textSecondary)
     }
     .alignItems(VerticalAlign.Center)
+    // C113：邀请卡区在 List 之外，标题行需显式撑满宽度才与下方卡片左缘对齐
+    // （否则 Column 默认居中 → 分组标跑到中间；画布 1299:3541 为左对齐）
+    .width('100%')
     // 与下方软岛卡左缘对齐（横向留白由 List 的 gutter 承担，分区标题不再自加 left）
     .padding({
       top: DesignConstants.SPACING.SM,
