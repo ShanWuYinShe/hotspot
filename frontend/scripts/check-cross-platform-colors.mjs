@@ -1920,6 +1920,7 @@ function checkCrossPlatformControlSurfaces() {
 	const androidSearchC118 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/SearchScreen.kt'), 'utf8');
 	const webSearchResultsC118 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/search/shared/SearchResults.svelte'), 'utf8');
 	const androidMomentResultsC118 = extractFnBlock(androidSearchC118, 'private fun MomentResults(');
+	mustInclude('Android MomentResults 函数块提取成功（C118 门禁作用域；函数改名须同步改断言，否则作用域断言会静默放行）', androidMomentResultsC118, 'private fun MomentResults(');
 	mustInclude('Android 搜索瞬间结果行前导缩略图圆角 12（AppShapes.iconTile=r.sm，对齐 Web 40px rounded-sm 12px）', androidSearchC118, "imageUrl = moment.images.firstOrNull()?.url ?: moment.user.avatarUrl,\n                            size = com.hotspot.app.ui.theme.Dimens.avatarSm,\n                            // C118：瞬间封面缩略图圆角取**圆角档** 12（AppShapes.iconTile = r.sm）；Web 同上下文为 40px 缩略图 + rounded-sm（--radius-sm = 12px）\n                            shape = AppShapes.iconTile,");
 	mustExclude('Android 搜索瞬间结果行（MomentResults 函数体内）不再用 compact 16dp（缩略图圆角档统一 12）', androidMomentResultsC118, 'AppShapes.compact');
 	expectOccurrences('Android 搜索瞬间结果行前导缩略图圆角档唯一（iconTile 恰 1 处）', androidMomentResultsC118, 'shape = AppShapes.iconTile,', 1);
