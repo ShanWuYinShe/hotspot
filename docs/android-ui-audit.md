@@ -159,7 +159,7 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - 跨端 C96 断言 **红 7 → 绿 0**；`labelSmall` 129/39 → **109/38**（`SettingsScreen.kt` 行移除，表 38 行合计 109）；Figma 画板实拍 `figma-settings-mobile.png`（390×891）+ 三端探针 `probe_c96_settings_all_out.json`。
 - **C97 已收敛（批 6：管理后台公告/举报/群组详情 3 文件 10 处替换）**：
   - `screens/AdminAnnouncementsScreen.kt` 3→**0**、`screens/AdminReportsScreen.kt` 4→**0**、`screens/AdminGroupDetailScreen.kt` 3→**0**：汇总/时间/发布人·阅读·推送 meta/裁决提示/举报人 meta/群组与群主 ID/成员角色·加入时间 → `caption` 11/400（Figma 举报 `1297:104573` 11/400；公告/概览无直接稿内样本或 Android 适配，按平台 helper/后台 secondary 口径登记）。
-  - `screens/AdminHomeScreen.kt` 保持 **1**（Android-only 概览说明无稿内样本，11/500）。
+  - `screens/AdminHomeScreen.kt` 原保持 **1**（Android-only 概览说明无稿内样本）→ **C104 已收口 1→0（caption 11/400）**。
   - 跨端 C97 断言 **红 11 → 绿 0**；`labelSmall` 109/38 → **99/35**（3 行移除，表 35 行合计 99）；Figma 画板实拍 `figma-admin-announcements-mobile.png` / `figma-admin-reports-mobile.png`。
 - **C98 已收敛（批 7：管理后台标签/用户 3 文件 4 处归零 + 鸿蒙个人资料统计标签）**：
   - `screens/AdminTagsScreen.kt` 2→**0**：`已屏蔽` → `micro.copy(Medium)` 10/500（对齐 Figma 用户状态徽标 10/500 / Web Badge sm）；`使用 N 次 · 创建于 …` meta → `caption` 11/400（Android 卡片附加 meta；Web 表格分列 12/400 且创建时间移动端隐藏，登记布局差）。
@@ -198,9 +198,16 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `components/FullscreenImageViewer.kt` 保留 1（Web ImageViewer 页码 11/500 / 鸿蒙 XS+MEDIUM 已对齐）。
   - 鸿蒙 `ChatMessageItem` 图片失败标题 `XS` 11→`SM` 12 + 行高；`GroupDetailPage` 群头像编辑提示 `SM` 12→`XS` 11 + 行高。
   - 跨端 C103 断言 **红 27 → 绿 0**；`labelSmall` 52/27 → **42/20**（7 行移除；表 20 行合计 42）；参考实拍 `reference-groupchat-mobile.png` + `probe_c103_text_out.json`。
-- **未修 backlog**：全仓 **42 处 / 20 个文件**仍用 `typography.labelSmall`（下表；C103 视频 2→0 / 图片失败 1→0 / 反应 1→0 / 群信息编辑 2→0 / 举报弹窗 2→0 / 群设置 1→0 / 群邀请弹窗 1→0）——按域**逐批**收敛，
+- **C104 已收敛（批 13：黑名单 2→0 / 管理后台概览 1→0 + 审计拆行与完整时间 + Dock/查看全部字重）**：
+  - `screens/BlockedUsersScreen.kt` 2→**0**：顶部说明/行 meta → `caption` 11/400（Web SectionBlocked `text-xs` / 鸿蒙 `buildUserLine` `XS`）；补导入。
+  - `screens/AdminHomeScreen.kt` 1→**0**：平台说明 → `caption` 11/400（Web /admin 身份行 11/400 / Figma 概览权限文案 11/400；Android-only 入口页登记）；补导入。
+  - `screens/AdminAuditScreen.kt` 6→**6**：`AuditRow` 操作者保持 `labelSmall` 11/500，分隔符 + 时间改 `bodyMedium` 12/400（Figma 审计 12/400）；`Format.kt` 新增 `TimeFormat.dateTime`（`yyyy-MM-dd HH:mm`）用于审计行与详情。
+  - `components/BottomNav.kt` 1→**1**：未选中 `Normal`→`Medium` 500（Figma Dock 11/500 / Web NavTab 500 / 鸿蒙 PhoneLayout 500）；选中仍 SemiBold 600 + 指示条。
+  - Web `SectionHead.svelte` action 加 `font-medium`（11/500，对齐 Figma 搜索/附近 查看全部）；鸿蒙 `SearchPage.ets`「查看全部」加 `MEDIUM` 500；`SearchScreen` 1、`MomentCard` 3 等 canonical 项保留。
+  - 跨端 C104 断言 **红 16 → 绿 0**（同步 C97 AdminHome 断言）；`labelSmall` 42/20 → **39/18**（2 行移除；表 18 行合计 39）；Figma 审计/搜索画板实拍 `figma-admin-audit-mobile.png` / `figma-search-mobile.png`。
+- **未修 backlog**：全仓 **39 处 / 18 个文件**仍用 `typography.labelSmall`（下表；C104 黑名单 2→0 / 管理后台概览 1→0，其余 11/500 多为 Figma canonical 保留项，如 NearbyCards 8 / UserProfile 5 / AdminAudit 6 / MomentCard 3 等；`AdminAuditScreen` 行数与 `BottomNav` 不变）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：① 高频列表行、② 详情/个人资料页、③ 设置页、④ 管理后台公告/举报/群组详情/标签/用户、⑤ 管理后台审计/统计/权限、⑥ 我的举报/我的分享/会话管理、⑦ 发布/创建群组/群聊、⑧ 消息媒体/反应/对话框组件完成；下一批 ⑨ 附近卡片/瞬间卡片/管理后台审计等剩余项。
+- **建议处理顺序**：①–⑨ 已完成域不再扩；下一批 ⑩ 仅处理剩余 18 文件中的新发现真实偏差（先 Figma 探针核实，不强行归零 canonical 11/500）。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
@@ -216,11 +223,9 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `screens/MomentDetailScreen.kt` | 1 |
 | `screens/NotifyScreen.kt` | 2 |
 | `screens/MySharesScreen.kt` | 1 |
-| `screens/BlockedUsersScreen.kt` | 2 |
 | `components/BottomNav.kt` | 1 |
 | `components/FullscreenImageViewer.kt` | 1 |
 | `components/MoodChips.kt` | 1 |
-| `screens/AdminHomeScreen.kt` | 1 |
 | `screens/NearbyGroupsScreen.kt` | 1 |
 | `screens/NearbyPeopleScreen.kt` | 1 |
 | `screens/SearchScreen.kt` | 1 |

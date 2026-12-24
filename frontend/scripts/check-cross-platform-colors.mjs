@@ -1357,7 +1357,7 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Android AdminReportRow caption 2 处（时间 + 举报人 meta）', adminRepRowC97, 'style = HotSpotTextStyles.caption,', 2);
 	expectOccurrences('Android AdminGroupDetailScreen labelSmall 归零（3→0）', androidAdminGrpC97, 'typography.labelSmall', 0);
 	expectOccurrences('Android AdminGroupDetailScreen caption 3 处（群组 ID/群主 ID/成员角色·加入时间）', androidAdminGrpC97, 'style = HotSpotTextStyles.caption,', 3);
-	expectOccurrences('Android AdminHomeScreen labelSmall 保留 1（Android-only 提示无稿内样本）', androidAdminHomeC97, 'typography.labelSmall', 1);
+	expectOccurrences('Android AdminHomeScreen labelSmall 归零（C104 收口 1→0）', androidAdminHomeC97, 'typography.labelSmall', 0);
 	// C98：Android labelSmall 批 7 —— 管理后台状态徽标/标签 meta（AdminTags 2→0 / AdminUsers 1→0 / AdminUserDetail 1→0）+ 鸿蒙个人资料统计标签 11/500
 	const androidAdminTagsC98 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminTagsScreen.kt'), 'utf8');
 	const androidAdminUsersC98 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminUsersScreen.kt'), 'utf8');
@@ -1571,6 +1571,41 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Web GroupSettingsSheet 入群说明 11/400', webGroupSettingsC103, '所有人都可以找到并加入', 1);
 	const webInvitesC103 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/groups/[groupId]/shared/InvitesList.svelte'), 'utf8');
 	expectOccurrences('Web InvitesList 邀请状态 11/400', webInvitesC103, '<span class="block truncate text-xs text-text-secondary">{inviteStatusText(inv.status)} · {formatDateTime(inv.created_at)}</span>', 1);
+	// C104：Android labelSmall 批 13 —— 黑名单/管理后台概览收口 + 审计 operator/time 拆行与完整时间 + Dock 未选 500 + Web/鸿蒙 查看全部 500
+	const androidBlockedC104 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/BlockedUsersScreen.kt'), 'utf8');
+	const androidAdminHomeC104 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminHomeScreen.kt'), 'utf8');
+	const androidAdminAuditC104 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminAuditScreen.kt'), 'utf8');
+	const androidBottomNavC104 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/BottomNav.kt'), 'utf8');
+	const androidSearchC104 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/SearchScreen.kt'), 'utf8');
+	const androidMomentCardC104 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/MomentCard.kt'), 'utf8');
+	const androidTimeFormatC104 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/util/Format.kt'), 'utf8');
+	for (const [name, txt] of [['BlockedUsersScreen', androidBlockedC104], ['AdminHomeScreen', androidAdminHomeC104]]) {
+		mustInclude(`Android ${name} 导入 HotSpotTextStyles（C104）`, txt, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
+	}
+	expectOccurrences('Android BlockedUsersScreen labelSmall 归零（2→0）', androidBlockedC104, 'typography.labelSmall', 0);
+	expectOccurrences('Android BlockedUsersScreen caption 2 处（顶部说明/行 meta）', androidBlockedC104, 'style = HotSpotTextStyles.caption,', 2);
+	expectOccurrences('Android AdminHomeScreen labelSmall 归零（1→0）', androidAdminHomeC104, 'typography.labelSmall', 0);
+	expectOccurrences('Android AdminHomeScreen 平台说明 caption 11/400', androidAdminHomeC104, 'style = HotSpotTextStyles.caption,', 1);
+	mustInclude('Android TimeFormat 新增 dateTime（yyyy-MM-dd HH:mm）', androidTimeFormatC104, 'fun dateTime(iso: String?): String {');
+	mustInclude('Android TimeFormat dateTime 模式 yyyy-MM-dd HH:mm', androidTimeFormatC104, 'DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")');
+	expectOccurrences('Android AdminAuditScreen 审计行/详情使用完整日期时间（2 处）', androidAdminAuditC104, 'TimeFormat.dateTime(item.createdAt)', 2);
+	expectOccurrences('Android AdminAuditScreen 不再使用相对时间', androidAdminAuditC104, 'TimeFormat.relative(', 0);
+	expectOccurrences('Android AdminAuditScreen 不再使用短日期 absolute', androidAdminAuditC104, 'TimeFormat.absolute(', 0);
+	const auditRowC104 = extractFnBlock(androidAdminAuditC104, 'private fun AuditRow(');
+	expectOccurrences('Android AuditRow 时间 12/400（bodyMedium）', auditRowC104, 'style = MaterialTheme.typography.bodyMedium,', 1);
+	expectOccurrences('Android AuditRow 时间完整日期 + 分隔符', auditRowC104, 'text = " · " + TimeFormat.dateTime(item.createdAt),', 1);
+	expectOccurrences('Android BottomNav labelSmall 保留 1（Tab 11）', androidBottomNavC104, 'typography.labelSmall', 1);
+	expectOccurrences('Android BottomNav 未选中 500（Medium；选中仍 SemiBold 600）', androidBottomNavC104, 'fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,', 1);
+	expectOccurrences('Android SearchScreen labelSmall 保留 1（Figma 搜索动作 11/500）', androidSearchC104, 'typography.labelSmall', 1);
+	expectOccurrences('Android MomentCard labelSmall 保留 3（搜索热门动态无样本未改）', androidMomentCardC104, 'typography.labelSmall', 3);
+	const harmonySearchC104 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/search/pages/SearchPage.ets'), 'utf8');
+	mustInclude('鸿蒙 SearchPage 查看全部动作 11/500（XS + MEDIUM）', harmonySearchC104, 'Text(actionLabel)\n        .fontSize(DesignConstants.FONT.SIZE.XS)\n        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n        .fontColor(this.getCurrentThemePalette().accentBackground)');
+	const webSectionHeadC104 = readFileSync(join(repoRoot, 'frontend/src/components/home/SectionHead.svelte'), 'utf8');
+	expectOccurrences('Web SectionHead 动作链接 11/500（text-xs font-medium）', webSectionHeadC104, 'link-btn hit-slop-44 -my-2.5 flex shrink-0 items-center gap-0.5 px-1 py-2.5 text-xs font-medium text-accent-default focus-ring', 1);
+	const webNavTabC104 = readFileSync(join(repoRoot, 'frontend/src/components/layout/mobile/NavTab.svelte'), 'utf8');
+	expectOccurrences('Web NavTab 未选中 font-medium 500', webNavTabC104, 'font-medium text-text-secondary group-hover:text-text-primary', 1);
+	const webAdminAuditC104 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/admin/audit/+page.svelte'), 'utf8');
+	expectOccurrences('Web 审计行时间 formatDateTime（完整日期时间）', webAdminAuditC104, '<td class={TD}>{formatDateTime(log.created_at)}</td>', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

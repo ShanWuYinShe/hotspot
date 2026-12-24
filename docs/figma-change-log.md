@@ -4074,3 +4074,11 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **Figma 同步与门禁**：画布不改稿；跨端 C103 断言（**红 27 → 绿 0** 实测）；画布 43 / 前端 44 不变；`labelSmall` **52/27 → 42/20**（表 20 行合计 42）。
 - **登记**：视频压层 Android-only；反应胶囊几何差；举报弹窗 Android 紧凑 chips vs Web 模态单选行、鸿蒙确认式举报；群设置入群方式 Android 独立单选行；群邀请记录 Android 弹窗 vs Web 列表（鸿蒙仅 API）；图片失败标题三端 12/400 & 重试 11/400。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 群聊参考实拍 `reference-groupchat-mobile.png` + `probe_c103_text_out.json` + `all_frames_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。
+
+## 黑名单/管理后台概览收口 + 审计拆行/完整时间 + Dock/查看全部字重（Android labelSmall 批 13 + Web/鸿蒙同步，C104）
+
+- **Figma 实测**：审计 `1268:104223` 时间 12/400、操作者 11/500；搜索 `1299:3682` 清除/查看全部 11/500；移动画板 Dock 标签 11/500；管理概览 `1297:104953` 权限文案 11/400；关系 `1299:2195` 仅黑名单 tab 11/400。
+- **修复**：Android `BlockedUsersScreen` 2→0、`AdminHomeScreen` 1→0（`caption` 11/400）；`AdminAuditScreen` 审计行 operator 11/500 + time `bodyMedium` 12/400 拆行，`Format.kt` 新增 `TimeFormat.dateTime`（`yyyy-MM-dd HH:mm`）并用于审计行/详情；`BottomNav` 未选 400→500；Web `SectionHead` action 加 `font-medium`；鸿蒙 `SearchPage`「查看全部」加 `MEDIUM`；`SearchScreen` 1、`MomentCard` 3 保留。
+- **Figma 同步与门禁**：画布不改稿；跨端 C104 断言（**红 16 → 绿 0** 实测，同步 C97 AdminHome 断言）；画布 43 / 前端 44 不变；`labelSmall` **42/20 → 39/18**（表 18 行合计 39）。
+- **登记**：AdminHome Android-only 无独立画板；黑名单无行样本按三端 11/400；审计时间完整日期时间且 `TimeFormat.absolute` 其他业务不动；规范页 `Navigation/Dock` 组件 10/500 vs App 画板 11/500；`SectionHead` action 全站生效；`SearchScreen`/`MomentCard` 等 canonical 项保留。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；vitest 2 文件 9 passed；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；证据 Figma 画板实拍 `figma-admin-audit-mobile.png` / `figma-search-mobile.png` + `probe_c104_screens_out.json` + `probe_c104_nav_screen_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt`）。

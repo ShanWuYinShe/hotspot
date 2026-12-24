@@ -409,7 +409,7 @@ private fun AuditDetailDialog(
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 DetailLine("操作者", item.operator.nickname.ifBlank { "系统" } + "（" + item.operator.userId + "）")
                 DetailLine("对象", targetLabel + "：" + target)
-                DetailLine("时间", TimeFormat.absolute(item.createdAt))
+                DetailLine("时间", TimeFormat.dateTime(item.createdAt))
                 DetailLine("IP 归属", item.ipLocation ?: "—")
                 DetailLine("IP 地址", item.ipAddress ?: "无权限 / 未记录")
                 DetailLine("设备", item.deviceSummary ?: "—")
@@ -580,11 +580,21 @@ private fun AuditRow(item: AdminAuditLogItem, onClick: () -> Unit) {
             Text(text = targetLabel, style = MaterialTheme.typography.labelSmall, color = colors.accent)
         }
         Spacer(Modifier.height(2.dp))
-        Text(
-            text = (item.operator.nickname.ifBlank { "系统" }) + " · " + TimeFormat.relative(item.createdAt),
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.textSecondary,
-        )
+        // C104：操作者 11/500 + 时间 12/400 拆行，时间为完整日期（Figma 审计 12/400 / Web formatDateTime）
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = item.operator.nickname.ifBlank { "系统" },
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = " · " + TimeFormat.dateTime(item.createdAt),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+        }
         val target = item.targetName?.takeIf { it.isNotBlank() } ?: item.targetId
         if (target.isNotBlank()) {
             Text(

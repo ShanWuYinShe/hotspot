@@ -23,6 +23,7 @@ object MediaUrls {
 object TimeFormat {
     private val formatter = DateTimeFormatter.ofPattern("MM-dd HH:mm").withZone(ZoneId.systemDefault())
     private val clockFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
+    private val dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault())
 
     fun relative(iso: String?): String {
         val instant = parse(iso) ?: return ""
@@ -107,6 +108,12 @@ object TimeFormat {
     fun absolute(iso: String?): String {
         val instant = parse(iso) ?: return ""
         return formatter.format(instant)
+    }
+
+    /** 完整日期时间（yyyy-MM-dd HH:mm）：审计日志行/详情（对齐 Web formatDateTime / Figma 审计 12/400）。 */
+    fun dateTime(iso: String?): String {
+        val instant = parse(iso) ?: return ""
+        return dateTimeFormatter.format(instant)
     }
 
     private fun parse(iso: String?): Instant? {
