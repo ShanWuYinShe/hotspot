@@ -1905,6 +1905,14 @@ function checkCrossPlatformControlSurfaces() {
 	mustExclude('Android 发现群卡头像不再用 compact 16dp（群头像圆角统一 12）', androidSearchC116, "imageUrl = item.group.avatarUrl,\n                                size = Dimens.avatarSm,\n                                shape = AppShapes.compact,");
 	mustInclude('Android 通知中心邀请卡群头像改引圆角档 AppShapes.iconTile=r.sm=12dp（值不变，不再引间距 token）', androidNotifyC116, "size = Dimens.avatarRow,\n                shape = AppShapes.iconTile,");
 	mustExclude('Android 通知中心邀请卡群头像不再引间距 token Spacing.md', androidNotifyC116, "shape = RoundedCornerShape(Spacing.md),");
+	// C117：Android「我的群组」3 处群头像由默认圆形（Avatar 默认 shape = CircleShape）收敛为圆角档 12dp——
+	//   锚点：鸿蒙 GroupPage.ets 同上下文 3 处已是 'square'（RADIUS.SM = 12vp，C115 起）+ Android 自身 canonical AppShapes.iconTile(r.sm=12dp)；
+	//   管理员群组列表 / 管理员群组详情 2 处仍为默认圆形（鸿蒙管理后台只有 AdminOverviewPage.ets（不渲染群头像）、80dp 大尺寸档无跨端锚点）→ 登记待画布复核。
+	const androidMyGroupsC117 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MeGroupsScreen.kt'), 'utf8');
+	mustInclude('Android 我的群组·邀请卡群头像圆角 12（AppShapes.iconTile=r.sm，对齐鸿蒙 GroupPage 邀请卡 square 12vp）', androidMyGroupsC117, "imageUrl = invite.group.avatarUrl,\n                                size = Dimens.avatarSm,\n                                // C117：群头像圆角档 12（AppShapes.iconTile = r.sm）；鸿蒙 GroupPage 同上下文邀请卡已是 'square'（RADIUS.SM 12vp）\n                                shape = AppShapes.iconTile,");
+	mustInclude('Android 我的群组·申请卡群头像圆角 12（AppShapes.iconTile=r.sm，对齐鸿蒙 GroupPage 申请卡 square 12vp）', androidMyGroupsC117, "imageUrl = application.group.avatarUrl,\n                                size = Dimens.avatarSm,\n                                // C117：群头像圆角档 12（AppShapes.iconTile = r.sm）；鸿蒙 GroupPage 同上下文申请卡已是 'square'（RADIUS.SM 12vp）\n                                shape = AppShapes.iconTile,");
+	mustInclude('Android 我的群组·群列表行群头像圆角 12（AppShapes.iconTile=r.sm，对齐鸿蒙 GroupPage 群列表行 square 12vp）', androidMyGroupsC117, "imageUrl = item.group.avatarUrl,\n                size = Dimens.avatarSm,\n                // C117：群头像圆角档 12（AppShapes.iconTile = r.sm）；鸿蒙 GroupPage 同上下文群列表行已是 'square'（RADIUS.SM 12vp）\n                shape = AppShapes.iconTile,");
+	expectOccurrences('Android 我的群组 3 处群头像全部显式指定圆角档 AppShapes.iconTile（不再走默认圆形）', androidMyGroupsC117, 'shape = AppShapes.iconTile,', 3);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

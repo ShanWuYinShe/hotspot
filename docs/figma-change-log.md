@@ -4117,6 +4117,16 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 
 
 
+
+## Android「我的群组」3 处群头像 圆形 → 12dp 圆角方（C117）
+
+- **背景**：C116 清点 Android 全站 11 处群头像时登记了 5 处默认圆形；C117 只收敛**有同上下文跨端锚点**的 3 处 —— 鸿蒙 `GroupPage.ets` 群邀请卡 / 申请卡 / 群列表行自 C115 起已是 `'square'`（`RADIUS.SM` = 12vp），Android 同上下文仍走 `Avatar` 默认 `CircleShape`。
+- **改动**：Android `MeGroupsScreen.kt` 3 处群头像补 `shape = AppShapes.iconTile`（12dp）+ `AppShapes` import；收敛后 Android 全站 11 处群头像 = iconTile 9 处 / 圆形 2 处；**C116 登记 ① 同步更正**（3 处已收敛，管理员 2 处仍登记）。
+- **画布**：本轮画布仍不可读（MCP fetch failed + Bridge 未运行 + 桌面 Figma 未启动）→ 画布未改、值未核实；锚点 = 鸿蒙同上下文 12vp + Android canonical 12dp。
+- **门禁**：新增 4 条 C117 断言（3×`mustInclude` + 1×`expectOccurrences` 计数 3）（exit 0）；变异测试实测可红（exit 1 → 还原 exit 0）。
+- **端上实测**：Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，`adb reverse tcp:8888` 联调远程 dev 栈，账号 @qa）「我的群组」页改前 / 改后同页对照（整页 + 特写 4 张）；深色底占位头像 → **不做像素级圆角拟合**，只给前后对照，不给数值；**只取到申请卡 + 群列表行 2 处**（该账号无待处理入群邀请，邀请卡未在端上出现）。
+- **登记**：管理员群组列表（40dp）/ 管理员群组详情（80dp）2 处仍默认圆形（鸿蒙管理后台只有 AdminOverviewPage.ets（不渲染群头像）、80dp 大尺寸档跨端无锚点）→ 另案；Web 群头像比例式 0.28 差额沿用 C115/C116 登记。
+
 ## Android 搜索页群头像圆角 16dp → 12dp（C116）
 
 - **背景**：C115 收敛了鸿蒙 6 处 + Android 群聊页头群头像，但**漏了 Android 搜索页 2 处群头像**（`AppShapes.compact` = 16dp，同页建议行却是 12dp）；C116 先把 Android 全站 11 处群头像逐处清点（4 处 12dp / 2 处 16dp / 5 处未指定 shape 默认圆形；群封面图不计入本口径），再统一到 12dp 圆角档。
