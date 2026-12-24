@@ -1808,6 +1808,8 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Android NotifyScreen 接受邀请走 groupRepository.acceptInvite', androidNotifyC112, 'AppContainer.groupRepository.acceptInvite(invite.inviteId)');
 	mustInclude('Android NotifyScreen 拒绝邀请走 groupRepository.rejectInvite', androidNotifyC112, 'AppContainer.groupRepository.rejectInvite(invite.inviteId)');
 	mustInclude('Android NotifyScreen 处理成功后通知流同步移除同 invite_id（Web removeInvite 同口径）', androidNotifyC112, 'items = items.filterNot { payloadString(it, "invite_id") == invite.inviteId }');
+	mustInclude('Android NotifyScreen 有待处理邀请时通知流为空也不显示空态（邀请分组仍可见，对齐 Web 常驻渲染）', androidNotifyC112, 'items.isEmpty() && invites.isEmpty() -> EmptyState(');
+	mustInclude('Android NotifyScreen 有待处理邀请时分类结果为空也不显示空态', androidNotifyC112, 'filteredItems.isEmpty() && invites.isEmpty() -> EmptyState(');
 	mustInclude('Web InvitesPendingCard 保留「入群邀请」分组（与 Android / 鸿蒙一致）', webInvitesC112, 'SectionHead variant="eyebrow" title="入群邀请"');
 	mustInclude('鸿蒙 NotificationCenter 保留「入群邀请」分组（与 Android / Web 一致）', harmonyNotifyC112, "pushSection('invites', '入群邀请', invites, false);");
 	return problems;
