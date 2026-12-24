@@ -34,7 +34,7 @@
 | 契约/回归 | CI：Frontend（svelte-check + vitest + build）、Android（assembleDebug + 单测）、Go（单测/集成/运行时冒烟） |
 | 纯函数/规则 | Web `lib/chat-reply.test.ts`（11 项）、Android `HistoryPagingRulesTest` / `QuoteJumpRulesTest` / `ReplyRecallRulesTest`，`./gradlew :app:testDebugUnitTest --tests 'com.hotspot.app.util.*'` |
 | 组件失败态 | Web `MessageBubble.image-fallback.test.ts` / `media-fallback.test.ts`（jsdom 触发 error） |
-| 浏览器走查 | 主环境 8888 或 worktree 环境（`.agents/worktrees/<branch>` compose + 端口重映射），逐条断言 DOM（菜单项、`.chat-jump-flash`、引用块文案） |
+| 浏览器走查 | 主环境 8888 或 worktree 环境（worktree 目录内 compose + 端口重映射），逐条断言 DOM（菜单项、`.chat-jump-flash`、引用块文案） |
 | 端上走查 | Android/鸿蒙按 `hotspot-android-device-verify` / `hotspot-harmony-device-verify` 执行；**当前无可用设备，端上视觉与交互走查为未验证项** |
 
 ## 4. 已知差异与阻塞
