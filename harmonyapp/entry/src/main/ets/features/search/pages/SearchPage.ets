@@ -1665,7 +1665,7 @@ export struct SearchPage {
 
   /**
    * 群组结果行：对齐 web SearchResults 的 EntityRow 紧凑行——
-   * 头像 44（squircle 圆角方，web avatarShape="rounded"）+ 名称(MD 14) + 「N 位成员」(SM 12) + 尾部箭头，
+   * 头像 44（圆角方 RADIUS.SM=12，web avatarShape="rounded" 0.28×44=12 / Android AppShapes.iconTile=r.sm=12dp）+ 名称(MD 14) + 「N 位成员」(SM 12) + 尾部箭头，
    * 整行点击进群详情；行高 = 44 + p-3(12)×2 = 68，与用户结果行同密度。
    * web 搜索行不放「加入/详情」次级按钮（加入动作在群详情页完成），此前端上描述 + 双按钮把单行撑到约 200vp。
    */
@@ -1677,7 +1677,7 @@ export struct SearchPage {
         avatarUrl: item.group?.avatar_url ?? '',
         name: item.group?.name ?? '',
         avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,
-        shape: 'squircle'
+        shape: 'square'  // C115：群头像圆角 12（RADIUS.SM），对齐 Android AppShapes.iconTile=r.sm=12dp
       })
 
       Column({ space: DesignConstants.SPACING.HALF }) {

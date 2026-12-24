@@ -40,7 +40,7 @@ export struct ChatPageHeader {
   @Prop presenceOnline: boolean = false;
   /**
    * 群聊模式（对齐前端 GroupChatView 头部）：
-   * - 头像用群头像（圆角方 shape=squircle，对应 web shape="rounded"）+ 类型角标
+   * - 头像用群头像（圆角方 shape=square → RADIUS.SM=12，对应 web shape="rounded" 0.28×44=12 / Android AppShapes.iconTile=r.sm=12dp）+ 类型角标
    * - 副文本 = 「正在输入…」提示（accent 色）/「N 位成员」/「群聊」
    * - 头像 + 标题整体可点进群详情（web avatar-entry button）
    */
@@ -114,8 +114,8 @@ export struct ChatPageHeader {
               avatarUrl: this.isGroup ? this.groupAvatar : this.targetAvatar,
               name: this.title,
               avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL,
-              // 群聊头像圆角方（web shape="rounded"）；私聊保持圆形
-              shape: this.isGroup ? 'squircle' : 'circle',
+              // 群聊头像圆角方 12（RADIUS.SM，对齐 web shape="rounded" 0.28×44=12 / Android AppShapes.iconTile=r.sm=12dp）；私聊保持圆形
+              shape: this.isGroup ? 'square' : 'circle',
               // 私聊头像右下角在线点（web OnlineDot sm = 8）；群聊该位置让给类型角标
               isOnline: !this.isGroup && this.presenceOnline,
               onlineDotSize: DesignConstants.COMPONENT.ONLINE_DOT_SM

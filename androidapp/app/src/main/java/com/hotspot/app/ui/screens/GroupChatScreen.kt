@@ -110,6 +110,7 @@ import com.hotspot.app.ui.components.ChatInputActionTray
 import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.components.hotSpotFocusRing
 import com.hotspot.app.ui.components.HoldToTalkMicButton
+import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -1149,7 +1150,8 @@ private fun GroupChatHeader(
         }
         Spacer(Modifier.width(Spacing.sm))
         Box {
-            Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarSm)
+            // C115：群头像圆角方 12（AppShapes.iconTile=r.sm），对齐 Web Avatar rounded / 鸿蒙 RADIUS.SM=12
+            Avatar(name = name, imageUrl = avatarUrl, size = Dimens.avatarSm, shape = AppShapes.iconTile)
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
