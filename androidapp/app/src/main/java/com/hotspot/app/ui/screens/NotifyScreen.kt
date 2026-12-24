@@ -37,8 +37,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,15 +78,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import com.hotspot.app.R
 import com.hotspot.app.ui.theme.Dimens
+import com.hotspot.app.ui.theme.HotSpotColors
 import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
 import com.hotspot.app.ui.theme.Spacing
 import com.hotspot.app.ui.theme.Tokens
 import com.hotspot.app.util.TimeFormat
+import java.util.Locale
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -483,7 +491,7 @@ fun NotifyScreen(
 @Composable
 private fun NotificationRow(item: NotifyItem, onClick: () -> Unit) {
     val colors = HotSpotTheme.colors
-    val actor = payloadObject(item)?.get("actor")?.jsonObject
+    val actor = actorObject(item)
     val actorName = actor?.get("nickname")?.jsonPrimitive?.contentOrNull.orEmpty()
     val actorAvatar = actor?.get("avatar_url")?.jsonPrimitive?.contentOrNull
     Row(
@@ -557,32 +565,22 @@ private fun NotificationRow(item: NotifyItem, onClick: () -> Unit) {
         }
         Spacer(Modifier.width(Spacing.md))
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = notifyTitle(item),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = if (item.isRead) FontWeight.Normal else FontWeight.SemiBold,
-                    color = colors.textPrimary,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = notifyTimeText(item.createdAt),
-                    // C91：11/400（Figma 通知中心通知时间 11/400；Web NotifyRow text-xs）
-                    style = HotSpotTextStyles.caption,
-                    color = colors.textSecondary,
-                )
-            }
-            val body = notifyBody(item)
-            if (body.isNotBlank()) {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = body,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            // C110：通知行结构对齐 Figma 画布 1299:3575-3578 —— 第一行「发送者名 12/500 + 动作文案 12/400」同行，
+            // 第二行「时间 11/400」左对齐（画布两行同起点 x=1070、y 9561/9562 同行 + 9580 换行）；
+            // Web NotifyRow / 鸿蒙 NotificationCenter 同口径，Android 原为「类型短语 + 时间右对齐 / actor：preview 副行」。
+            Text(
+                text = notifyHeadline(item, colors),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = notifyTimeText(item.createdAt),
+                // C91：11/400（Figma 通知中心通知时间 11/400；Web NotifyRow text-xs）
+                style = HotSpotTextStyles.caption,
+                color = colors.textSecondary,
+            )
         }
     }
 }
@@ -605,37 +603,90 @@ private fun payloadString(item: NotifyItem, key: String): String? = try {
     null
 }
 
-private fun actorNickname(item: NotifyItem): String? = try {
-    payloadObject(item)?.get("actor")?.jsonObject?.get("nickname")?.jsonPrimitive?.contentOrNull
-} catch (_: Exception) {
-    null
+/** 通知发送者对象：契约 payload 的 actor → user → applicant → rejected_by 取值链（对齐 Web useNotifyData 的 actor ?? applicant 与鸿蒙 getActorName）。 */
+private fun actorObject(item: NotifyItem): JsonObject? {
+    val payload = payloadObject(item) ?: return null
+    return (payload["actor"] as? JsonObject)
+        ?: (payload["user"] as? JsonObject)
+        ?: (payload["applicant"] as? JsonObject)
+        ?: (payload["rejected_by"] as? JsonObject)
 }
 
-private fun notifyTitle(item: NotifyItem): String = when (item.type) {
-    "new_follower" -> "有人关注了你"
-    "mutual_follow" -> "你们互相关注了"
-    "moment_commented" -> "你的瞬间收到新评论"
-    "comment_reply" -> "有人回复了你的评论"
-    "mentioned" -> "有人在内容里提到了你"
-    "group_mentioned" -> "群聊里有人 @ 了你"
-    "reaction_added" -> "有人回应了你的内容"
-    "group_invite_received" -> "你收到一条群邀请"
-    "group_application_received" -> "你收到一条群申请"
-    "group_application_accepted" -> "你的群申请已通过"
-    "group_application_rejected" -> "你的群申请被拒绝"
-    "report_resolved" -> "举报处理结果"
-    "system_announcement" -> "系统公告"
-    else -> "新通知"
+/** 嵌套取值：payload.<key1>.<key2>（逐层取字符串，缺任一层返回 null）。 */
+private fun payloadStringPath(item: NotifyItem, vararg keys: String): String? {
+    var cursor: JsonElement? = payloadObject(item) ?: return null
+    for (key in keys) {
+        cursor = (cursor as? JsonObject)?.get(key) ?: return null
+    }
+    return (cursor as? JsonPrimitive)?.contentOrNull
 }
 
-private fun notifyBody(item: NotifyItem): String {
-    val actor = actorNickname(item)
-    val preview = payloadString(item, "comment_preview")
-        ?: payloadString(item, "reply_content_preview")
-        ?: payloadString(item, "content_preview")
-        ?: payloadString(item, "message")
-        ?: payloadString(item, "emoji")
-    return listOfNotNull(actor, preview).joinToString("：")
+/** 通知发送者名（无发送者返回空串：不渲染占位名，对齐契约中 report_* / group_application_accepted / system_announcement 无 actor 的形态）。 */
+private fun notifyActorName(item: NotifyItem): String =
+    payloadStringPath(item, "actor", "nickname")
+        ?: payloadStringPath(item, "user", "nickname")
+        ?: payloadStringPath(item, "applicant", "nickname")
+        ?: payloadStringPath(item, "rejected_by", "nickname")
+        ?: ""
+
+/**
+ * 通知行首行文案：发送者名 12/500（未读 600）+ 动作文案 12/400 同行。
+ * 对齐 Figma 画布 1299:3575（动作文案 12/400）/ 1299:3577（发送者名 12/500）、
+ * Web NotifyRow（actor span + text）与鸿蒙 NotificationCenter（Span(actor) + Span(' ' + 短语)）。
+ */
+private fun notifyHeadline(item: NotifyItem, colors: HotSpotColors): AnnotatedString {
+    val actor = notifyActorName(item)
+    val phrase = notifyPhrase(item)
+    return buildAnnotatedString {
+        if (actor.isNotBlank()) {
+            withStyle(
+                SpanStyle(
+                    fontWeight = if (item.isRead) FontWeight.Medium else FontWeight.SemiBold,
+                    color = if (item.isRead) colors.textSecondary else colors.textPrimary,
+                )
+            ) { append(actor) }
+            if (phrase.isNotBlank()) append(' ')
+        }
+        if (phrase.isNotBlank()) {
+            withStyle(SpanStyle(color = colors.textPrimary)) { append(phrase) }
+        }
+    }
+}
+
+/** 通知动作文案：逐条对齐 spec/api_spec_notify.md 的 NotifyPayload 与 Web useNotifyData.svelte.ts / 鸿蒙 buildNotificationMessage。 */
+private fun notifyPhrase(item: NotifyItem): String {
+    val groupName = payloadString(item, "group_name") ?: "群组"
+    return when (item.type) {
+        "moment_commented" -> payloadString(item, "comment_preview") ?: "评论了你的动态"
+        "comment_reply" -> "回复了你的评论：" + (payloadString(item, "reply_content_preview") ?: "")
+        "new_follower" -> "关注了你"
+        "mutual_follow" -> "和你互相关注了"
+        "group_invite_received" -> "邀请你加入 $groupName"
+        "group_application_received" -> "申请加入「$groupName」，去群管理处理"
+        "group_application_accepted" -> "你加入「$groupName」的申请已通过"
+        "group_application_rejected" ->
+            (payloadStringPath(item, "rejected_by", "nickname") ?: "管理员") + " 拒绝了你的「$groupName」入群申请"
+        "reaction_added" -> "做出了反应 " + (payloadString(item, "emoji") ?: "")
+        "group_mentioned" ->
+            "在「$groupName」群聊中 @ 了你" + (payloadString(item, "content_preview")?.let { "：$it" } ?: "")
+        "report_resolved" -> "你举报的内容已处理" + (payloadString(item, "note")?.let { "：$it" } ?: "")
+        "report_dismissed" -> "你的举报未通过审核" + (payloadString(item, "note")?.let { "：$it" } ?: "")
+        "nearby_new_moment" -> "在附近发布了新瞬间" + notifyDistanceSuffix(item)
+        "system_announcement" -> payloadString(item, "title") ?: "系统公告"
+        "mentioned" ->
+            if (payloadString(item, "target_type") == "comment") "在评论中提到了你" else "在动态中提到了你"
+        else -> payloadString(item, "message") ?: ""
+    }
+}
+
+/** 附近距离后缀：≤1000m 走米、否则走 km（对齐 Web useNotifyData 的距离口径）。 */
+private fun notifyDistanceSuffix(item: NotifyItem): String {
+    val meters = payloadObject(item)?.get("distance")?.jsonPrimitive?.doubleOrNull ?: return ""
+    return if (meters <= 1000) {
+        "（" + meters.toLong() + "m）"
+    } else {
+        "（" + String.format(Locale.US, "%.1f", meters / 1000) + "km）"
+    }
 }
 @Composable
 private fun NotifyGroupHeader(title: String, count: Int, showBell: Boolean) {
