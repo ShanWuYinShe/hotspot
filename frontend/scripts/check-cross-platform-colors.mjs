@@ -1828,7 +1828,7 @@ function checkCrossPlatformControlSurfaces() {
 	// 鸿蒙：待处理入群邀请卡片
 	mustInclude('鸿蒙 NotificationCenter 拉取待处理入群邀请走 fetch_received（与 Web listMyInvites / Android receivedInvites 同源）', harmonyNotifyC113, 'const res = await ApiClient.getGroupInvites({});');
 	mustInclude('鸿蒙 NotificationCenter 渲染「入群邀请」卡片分组（画布 1299:3541）', harmonyNotifyC113, 'this.buildInviteCardsSection()');
-	mustInclude('鸿蒙 NotificationCenter 入群邀请分组独立于通知 List 且置于新消息之前（ArkUI List 内 Button 不响应点击）', harmonyNotifyC113, "if (this.invites.length > 0 && this.selectedFilter !== 'announcement') {");
+	mustInclude('鸿蒙 NotificationCenter 入群邀请分组独立于通知 List 且置于新消息之前（本页 List 内 Button 端上无响应，成因未定位）', harmonyNotifyC113, "if (this.invites.length > 0 && this.selectedFilter !== 'announcement') {");
 	mustInclude('鸿蒙 NotificationCenter 分组标行撑满宽度（左对齐，画布 1299:3541）', harmonyNotifyC113, ".width('100%')\n    // 与下方软岛卡左缘对齐");
 	mustInclude('鸿蒙 NotificationCenter 邀请卡群名 12/500（画布 1299:3550）', harmonyNotifyC113, "Text(invite.group.name || '未命名群组')\n          .fontSize(DesignConstants.FONT.SIZE.SM)\n          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n          .fontColor(this.getPalette().textPrimary)");
 	mustInclude('鸿蒙 NotificationCenter 邀请卡副行 11/400（画布 1299:3551）', harmonyNotifyC113, "Text(`${invite.inviter.nickname || '群主'} 邀请你 · ${this.formatTimestamp(invite.created_at)}`)\n          .fontSize(DesignConstants.FONT.SIZE.XS)\n          .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)");
@@ -1864,6 +1864,14 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙待处理入群邀请加载失败必须可见（行内已无接受/拒绝，静默失败 = 用户无从处理）', harmonyNotifyC113, "SystemToast.showError(res.message || '入群邀请加载失败，请稍后重试', this.getUIContext());");
 	mustInclude('Web 同一次邀请的多条通知行全部落已读（邀请被重复创建时服务端各推一条）', webNotifyDataC113, 'const unreadTargets = targets.filter((n) => !n.read);');
 	mustExclude('鸿蒙 markInviteNotificationRead 不再只标记第一条（旧行会留在「新消息」成死端）', harmonyNotifyC113, 'await this.onMarkRead(notification);\n        return;');
+	// C114：更正 C113 的过宽断言 —— 群页「我的群邀请」为同样的 List → ListItemGroup → ListItem 结构，
+	//   行内「接受 / 拒绝」按钮端上实测**可点**（invites/reject 200/code=0），
+	//   故「List 内 Button 一律不响应」不能推广为通用规律；此处加护栏断言锁住群页既有实现，
+	//   防止后续批次按该误判把群页按钮移出 List（改造前即绿：守的是不该改的既有实现）。
+	const harmonyGroupPageC114 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/groups/pages/GroupPage.ets'), 'utf8');
+	mustInclude('鸿蒙群页「我的群邀请」保留 ListItem 内渲染邀请行（C114 实测行内按钮可点，不得按通知中心的误判移出 List）', harmonyGroupPageC114, 'ListItem() {\n                this.buildMyInviteItem(invite)');
+	mustInclude('鸿蒙群页「我的群邀请」行内保留接受按钮（C114 实测可点）', harmonyGroupPageC114, "label: this.isInviteHandling(invite.invite_id) ? '处理中…' : '接受',");
+	mustInclude('鸿蒙群页「我的群邀请」行内保留拒绝按钮（C114 实测可点）', harmonyGroupPageC114, "onPress: () => { this.handleInviteAction(invite, 'reject'); }");
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
