@@ -1668,6 +1668,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：AdminHome Android-only 无独立画板；黑名单无行样本按三端 11/400；审计时间改完整日期时间且 `TimeFormat.absolute` 其他业务不动；规范页 `Navigation/Dock` 组件 10/500 vs App 画板 11/500；`SectionHead` action 全站生效；`SearchScreen` 1 与 `MomentCard` 3 等保留。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；vitest 2 文件 9 passed；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-audit-mobile.png` / `figma-search-mobile.png`（390×891）+ `probe_c104_screens_out.json` + `probe_c104_nav_screen_out.json` + 红绿日志 + vitest + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 4.99 管理后台列表视觉对齐：名称 12/400 + 状态/级别/权限/标签 Badge 胶囊（Android，C105）· 2026-12-24 08:38
+
+- **问题与证据**：管理后台-用户 `1297:104854` 昵称 12/400、状态 `正常` 10/500 药丸；群组 `1297:104362` 群名/群主/成员数 12/400（表头 11/500）；标签 `1297:104755` `#云龙湖` 10/500；权限 `1297:104460` 角色名/管理员名/`—` 12/400、`7 项/8 项` 与 `superadmin` 10/500；公告 `1268:104159` 级别 `信息/警告/严重`、标题 12/400、级别徽章 10/500。Android 管理后台列表页仍为 `bodyLarge` 14/400 名称、纯文字 10/500 状态、`通知/警告/错误` 文案、`[级别] 标题` 单行；Web 已用 `text-sm` 12/400 + `Badge` 默认 sm（`tone` accent/danger/warning/neutral/online，`truncate`）。`Badge.kt` 已有 `maxLines = 1` 但缺省略号。
+- **修复**：`Badge.kt` 补 `overflow = TextOverflow.Ellipsis`；`AdminUsersScreen` 昵称 12/400 + 状态 `Badge(SM, DANGER/ONLINE)`；`AdminUserDetailScreen` 状态同口径；`AdminTagsScreen` 标签名 `Badge("#"+name, ACCENT, SM)` + 已屏蔽 `Badge(DANGER, SM)`；`AdminAnnouncementsScreen` 级别文案 `信息/警告/严重` + 标题去前缀 12/400 + 级别 `Badge(SM, NEUTRAL/WARNING/DANGER)`；`AdminGroupsScreen` 群名与合并 meta 12/400（对话框 `bodySmall` 保留）；`AdminRbacScreen` `AdminRow` 昵称 12/400 + `superadmin`/`N 项` Badge + 角色列独立 12/400（无角色 `—`，删 `roleSuffix`），`RoleRow` 角色名 12/400 + `N 项` `Badge(NEUTRAL, SM)`。C98/C100 登记的纯文字状态与 14/400 名称差一并收口。Web/鸿蒙已对齐零改动。
+- **Figma 同步与门禁**：画布**不改稿**；跨端 C105 断言（**改造前实测红 40 → 校准 `AdminGroupsScreen bodySmall` 期望为 1（对话框保留）后绿 0**；同步 C98/C100 旧 `micro.copy(Medium)` 断言为 0）；画布门禁 43 / 前端 44 不变；`labelSmall` 保持 **39/18**（本轮未改）。
+- **登记**：AdminUserDetail Android-only 无独立画板；标签已屏蔽无 Figma 行样本按 Web danger；群组 meta 合并一行/公告单行/角色拆行为 Android 版式适配；`AdminTagsScreen` 状态管理开关对应 Web 操作列；剩余 `labelSmall` 39/18 不强行归零。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-users-mobile.png` / `figma-admin-tags-mobile.png` / `figma-admin-rbac-mobile.png` / `figma-admin-announcements-mobile.png` / `figma-admin-groups-mobile.png`（均 390×891）+ `probe_c105_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

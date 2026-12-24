@@ -35,6 +35,9 @@ import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.AdminUserItem
 import com.hotspot.app.ui.components.AmbientCanvas
 import com.hotspot.app.ui.components.Avatar
+import com.hotspot.app.ui.components.Badge
+import com.hotspot.app.ui.components.BadgeSize
+import com.hotspot.app.ui.components.BadgeTone
 import com.hotspot.app.ui.components.ErrorState
 import com.hotspot.app.ui.components.ListGroup
 import com.hotspot.app.ui.components.LoadingState
@@ -115,11 +118,11 @@ fun AdminUserDetailScreen(userId: String, onBack: () -> Unit) {
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
-                                            Text(
+                                            Badge(
                                                 text = if (data.status == "banned") "已封禁" else "正常",
-                                                // C98：10/500（Android-only 详情页，沿用后台状态徽标 10/500 口径）
-                                                style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
-                                                color = if (data.status == "banned") colors.danger else colors.textSecondary,
+                                                // C105：状态徽章 10/500 软底胶囊（online / danger，对齐后台用户列表与 Web Badge）
+                                                tone = if (data.status == "banned") BadgeTone.DANGER else BadgeTone.ONLINE,
+                                                size = BadgeSize.SM,
                                             )
                                             Text(
                                                 text = data.bio?.takeIf { it.isNotBlank() } ?: "暂无简介",

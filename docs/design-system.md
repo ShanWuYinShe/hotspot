@@ -1451,6 +1451,21 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记**：① `AdminHomeScreen` 为 Android-only 管理入口页无独立 Figma 画板（Figma 为管理概览），按 Web `/admin` / Figma 概览 11/400 口径；② 关系画板仅 `黑名单` tab 11/400、无屏蔽用户行样本，三端行 meta 统一 11/400；③ 审计行/详情时间改用完整 `yyyy-MM-dd HH:mm`，`TimeFormat.absolute`（`MM-dd HH:mm`）其他业务保持不动；④ 规范页 `Navigation/Dock` 组件 10/500 vs App 移动画板 Dock 11/500（按 App 画板/Web/鸿蒙口径：未选 500、选中 600，登记组件/画板差）；⑤ `SectionHead` action 改 11/500 作用于全站「查看全部/清除」文字链；⑥ `labelSmall` backlog **42/20 → 39/18**（`BlockedUsersScreen` / `AdminHomeScreen` 2 行移除；表 18 行合计 39）。
 - **验证**：跨端 C104 **红 16 → 绿 0**；`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44 条 / 413 文件）；`bun run check` exit 0；vitest SectionHead/NavTab 2 文件 9 passed；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-audit-mobile.png` / `figma-search-mobile.png` + `probe_c104_screens_out.json` + `probe_c104_nav_screen_out.json`；无 Android/鸿蒙端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 20.46 Android 管理后台列表视觉对齐：名称 12/400 + 状态/级别/权限/标签 Badge 胶囊（C105）
+
+- **Figma 实测**：管理后台-用户 `1297:104854` 昵称 `阿榆` **12/400**、状态 `正常` **10/500** 软底药丸；管理后台-群组 `1297:104362` 群名/群主/成员数单元格 **12/400**（表头 `群主/成员数` 11/500）；管理后台-标签 `1297:104755` `#云龙湖` **10/500**（accent 胶囊）；管理后台-权限 `1297:104460` 角色名/管理员昵称/角色列 `—` **12/400**、`7 项/8 项` 与 `superadmin` **10/500** 徽章；管理后台-公告 `1268:104159` 级别文案 `信息/警告/严重`、行标题 **12/400**、级别 `信息/警告` **10/500**。Web 对应页已对齐（表格 `text-sm` 12/400 + `Badge` 默认 sm：accent/danger/warning/neutral/online，`truncate`）。
+- **修复（Android 7 文件；Web / 鸿蒙已对齐零改动；`labelSmall` 保持 39/18）**：
+  - `components/Badge.kt`：`Text` 补 `overflow = TextOverflow.Ellipsis`（已有 `maxLines = 1`；对齐 Web `truncate`，长昵称/标签在胶囊内省略不撑破）。
+  - `screens/AdminUsersScreen.kt`：昵称 `bodyLarge` 14 → `bodyMedium` **12/400**；状态纯文字 `micro.copy(Medium)` → `Badge(SM, DANGER/ONLINE)` 软底胶囊（对齐 Figma 10/500 状态药丸 / Web Badge sm）。
+  - `screens/AdminUserDetailScreen.kt`：状态 → `Badge(SM, DANGER/ONLINE)`（Android-only 用户详情无独立画板，沿用后台状态徽章口径）。
+  - `screens/AdminTagsScreen.kt`：标签名 `bodyLarge` → `Badge("#" + name, ACCENT, SM)`；`已屏蔽` → `Badge(DANGER, SM)`（Figma 标签画板无已屏蔽行，按 Web Badge danger）。
+  - `screens/AdminAnnouncementsScreen.kt`：`AnnouncementSeverities` 文案 `通知/警告/错误` → `信息/警告/严重`（对齐 Figma/Web）；标题去掉 `[级别] ` 前缀并改 `bodyMedium` **12/400**，级别改 `Badge(SM, NEUTRAL/WARNING/DANGER)` 置于标题与时间之间。
+  - `screens/AdminGroupsScreen.kt`：群名与 meta（成员/群主/创建于，Android 合并一行）`bodyLarge`/`bodySmall` → `bodyMedium` **12/400**；解散确认对话框 `bodySmall` 保留 1 处。
+  - `screens/AdminRbacScreen.kt`：`AdminRow` 昵称 **12/400** + `superadmin` / `N 项` `Badge(SM, ACCENT/NEUTRAL)`，角色列独立成行 **12/400**（无角色显示 `—`，移除 `roleSuffix` 内联拼接）；`RoleRow` 角色名 **12/400** + 权限数 `Badge("N 项", NEUTRAL, SM)`。C98 / C100 登记的「Android 状态纯文字无胶囊」「角色名/管理员昵称 14/400 未改」在本节一并收口。
+- **Figma 同步与门禁**：画布**不改稿**（探针与实拍即 canonical）；跨端 C105 断言（**改造前实测红 40 → 校准 1 条期望后绿 0**，同步更新 C98/C100 旧 `micro.copy(Medium)` 断言 1→0 由 Badge 断言接管）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` 保持 **39/18**（本轮不涉 `labelSmall`）。
+- **登记**：① `AdminUserDetailScreen` 为 Android-only，无 Figma 独立画板；② 标签 `已屏蔽` Figma 无行样本，按 Web Badge danger；③ `AdminGroupsScreen` 成员/群主/创建时合并一行（Android 适配，Web 表格分列）；④ `AdminAnnouncementsScreen` 标题/级别/时间单行排列（Web 表格分列）；⑤ `AdminRbacScreen` 管理员行角色列拆行 + 最近授权/权限键列表为 Android 卡片附加；⑥ `AdminTagsScreen` `状态管理` 为 Web 操作列文案（Android 用开关），不改；⑦ 剩余 `labelSmall` backlog 39/18 不强行归零。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Figma 画板实拍**（真实 PNG 390×891）：`figma-admin-users-mobile.png` / `figma-admin-tags-mobile.png` / `figma-admin-rbac-mobile.png` / `figma-admin-announcements-mobile.png` / `figma-admin-groups-mobile.png` + `probe_c105_admin_out.json`；无端上实拍（无设备：`device-check.txt` adb 空、hdc `[Empty]`）。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

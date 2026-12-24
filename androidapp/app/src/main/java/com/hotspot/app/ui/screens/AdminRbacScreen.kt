@@ -42,6 +42,9 @@ import com.hotspot.app.data.model.AdminPermissionItem
 import com.hotspot.app.data.model.AdminRoleItem
 import com.hotspot.app.data.model.AdminUserItem
 import com.hotspot.app.ui.components.Avatar
+import com.hotspot.app.ui.components.Badge
+import com.hotspot.app.ui.components.BadgeSize
+import com.hotspot.app.ui.components.BadgeTone
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.components.EmptyState
@@ -722,18 +725,38 @@ private fun AdminRow(
         Avatar(name = item.user.nickname, imageUrl = item.user.avatarUrl, size = Dimens.avatarSm)
         Spacer(Modifier.width(Spacing.sm2))
         Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = item.user.nickname.ifBlank { item.user.userId },
+                    // C105：管理员昵称 12/400（Figma 平台管理员列表 12/400 / Web 表格 text-sm）
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(Modifier.width(Spacing.xs))
+                if (hasAll) {
+                    Badge(
+                        text = "superadmin",
+                        // C105：权限徽标 10/500 accent 胶囊（Figma superadmin 药丸 / Web Badge tone=accent）
+                        tone = BadgeTone.ACCENT,
+                        size = BadgeSize.SM,
+                    )
+                } else {
+                    Badge(
+                        text = item.permissions.size.toString() + " 项",
+                        tone = BadgeTone.NEUTRAL,
+                        size = BadgeSize.SM,
+                    )
+                }
+            }
             Text(
-                text = item.user.nickname.ifBlank { item.user.userId },
-                style = MaterialTheme.typography.bodyLarge,
-                color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = if (hasAll) "全部权限" + roleSuffix(item) else (item.permissions.size.toString() + " 项权限" + roleSuffix(item)),
-                style = MaterialTheme.typography.bodySmall,
+                text = if (item.roles.isEmpty()) "—" else item.roles.joinToString("、") { it.name },
+                // C105：角色列 12/400（Figma 角色 12/400 / Web 表格 text-sm；无角色显示 —）
+                style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
@@ -754,9 +777,6 @@ private fun AdminRow(
     }
 }
 
-private fun roleSuffix(item: AdminOperatorItem): String =
-    if (item.roles.isEmpty()) "" else " · 角色：" + item.roles.joinToString("、") { it.name }
-
 @Composable
 private fun RoleRow(
     role: AdminRoleItem,
@@ -768,15 +788,16 @@ private fun RoleRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = role.name,
-                style = MaterialTheme.typography.bodyLarge,
+                // C105：角色名 12/400（Figma 角色权限画板 12/400 / Web 表格 text-sm）
+                style = MaterialTheme.typography.bodyMedium,
                 color = colors.textPrimary,
                 modifier = Modifier.weight(1f),
             )
-            Text(
-                text = role.permissions.size.toString() + " 项权限",
-                // C100：10/500（对齐 Figma 角色「7 项」徽标 10/500 / Web Badge 默认 sm 10/500）
-                style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
-                color = colors.textSecondary,
+            Badge(
+                text = role.permissions.size.toString() + " 项",
+                // C105：角色权限数 10/500 neutral 胶囊（Figma 7 项 / Web Badge 默认 sm）
+                tone = BadgeTone.NEUTRAL,
+                size = BadgeSize.SM,
             )
         }
         role.description?.takeIf { it.isNotBlank() }?.let {

@@ -31,6 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.hotspot.app.AppContainer
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.AdminTagItem
+import com.hotspot.app.ui.components.Badge
+import com.hotspot.app.ui.components.BadgeSize
+import com.hotspot.app.ui.components.BadgeTone
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.components.EmptyState
@@ -211,21 +214,20 @@ private fun TagRow(item: AdminTagItem, onSetBan: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = item.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (item.isBlocked) colors.textSecondary else colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Badge(
+                    text = "#" + item.name,
+                    // C105：标签名 10/500 accent 胶囊（Figma #tag 10/500 / Web Badge tone=accent truncate）
+                    tone = BadgeTone.ACCENT,
+                    size = BadgeSize.SM,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (item.isBlocked) {
-                    Spacer(Modifier.width(Spacing.sm))
-                    Text(
+                    Spacer(Modifier.width(Spacing.xs))
+                    Badge(
                         text = "已屏蔽",
-                        // C98：10/500（对齐 Figma 用户表状态徽标 10/500 / Web Badge sm 10/500）
-                        style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
-                        color = colors.danger,
+                        // C105：已屏蔽 danger 软底胶囊（Web Badge danger；Figma 无已屏蔽行）
+                        tone = BadgeTone.DANGER,
+                        size = BadgeSize.SM,
                     )
                 }
             }

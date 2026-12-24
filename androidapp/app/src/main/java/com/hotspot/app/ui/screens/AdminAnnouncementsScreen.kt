@@ -31,6 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.hotspot.app.AppContainer
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.AdminAnnouncementItem
+import com.hotspot.app.ui.components.Badge
+import com.hotspot.app.ui.components.BadgeSize
+import com.hotspot.app.ui.components.BadgeTone
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.components.EmptyState
@@ -54,7 +57,7 @@ import com.hotspot.app.ui.theme.hotSpotSwitchColors
 import com.hotspot.app.util.TimeFormat
 import kotlinx.coroutines.launch
 
-private val AnnouncementSeverities = listOf("info" to "通知", "warning" to "警告", "error" to "错误")
+private val AnnouncementSeverities = listOf("info" to "信息", "warning" to "警告", "error" to "严重")
 
 private fun severityLabel(value: String): String =
     AnnouncementSeverities.firstOrNull { it.first == value }?.second ?: value
@@ -418,13 +421,26 @@ private fun AnnouncementRow(
     Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.sm2)) { // 外层 ListGroup 8 + 内层 8 = 16
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "[" + severityLabel(item.severity) + "] " + item.title,
-                style = MaterialTheme.typography.bodyLarge,
+                text = item.title,
+                // C105：公告标题 12/400（Figma 系统公告列表 12/400 / Web 表格 text-sm）
+                style = MaterialTheme.typography.bodyMedium,
                 color = colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            Spacer(Modifier.width(Spacing.xs))
+            Badge(
+                text = severityLabel(item.severity),
+                // C105：级别徽章 10/500 软底（Figma 信息/警告/严重；Web Badge neutral/warning/danger）
+                tone = when (item.severity) {
+                    "warning" -> BadgeTone.WARNING
+                    "error" -> BadgeTone.DANGER
+                    else -> BadgeTone.NEUTRAL
+                },
+                size = BadgeSize.SM,
+            )
+            Spacer(Modifier.width(Spacing.xs))
             Text(
                 text = TimeFormat.relative(item.createdAt),
                 style = HotSpotTextStyles.caption,
