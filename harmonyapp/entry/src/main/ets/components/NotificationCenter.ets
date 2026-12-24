@@ -3,7 +3,7 @@
  */
 import { NotificationSyncService } from '../core/services/NotificationSyncService';
 import { ApiClient } from '../core/api/ApiClient';
-import { NotifyItem, NotifyPayload, NotifyType, SystemAnnouncementItem } from '../core/types/api';
+import { NotifyItem, NotifyPayload, NotifyType, SystemAnnouncementItem, UserInfo } from '../core/types/api';
 import { SystemIcon, AppIcon } from './SystemIcon';
 import { SystemButton } from './SystemButton';
 import { TabsPillGroup, TabItem } from './TabsPillGroup';
@@ -1103,12 +1103,14 @@ export struct NotificationCenter {
       Row({ space: DesignConstants.SPACING.MD3 }) {
         // 头像 + 类型图标徽章
         Stack({ alignContent: Alignment.Center }) {
-          if (notification.payload?.actor?.avatar_url) {
+          if (this.getActorObject(notification.payload)?.avatar_url) {
             // R8：统一 Avatar 原语（底层首字母/人形图标占位 + 渐显 + 失败保留占位）
             // 相邻正文已含 actor 姓名 → decorative 移出无障碍树
+            // C111：头像与名称同源取值链（actor → user → applicant → rejected_by），
+            // 群申请通知（契约里 actor 是 applicant）此前不渲染头像 → 与 Web/Android 不一致
             SystemAvatar({
-              avatarUrl: notification.payload.actor.avatar_url,
-              name: notification.payload.actor.nickname ?? '',
+              avatarUrl: this.getActorObject(notification.payload)?.avatar_url ?? '',
+              name: this.getActorName(notification.payload),
               avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL,
               shape: 'circle',
               decorative: true
@@ -1400,25 +1402,18 @@ export struct NotificationCenter {
     }
   }
 
-  private getActorName(payload?: NotifyPayload): string {
+  /** 发送者对象：契约 payload 的 actor → user → applicant → rejected_by 取值链（与 Web notifyActorOf / Android actorObject 同口径）。 */
+  private getActorObject(payload?: NotifyPayload): UserInfo | undefined {
     if (!payload) {
-      return '';
+      return undefined;
     }
-    if (payload.actor?.nickname) {
-      return payload.actor.nickname;
-    }
-    if (payload.user?.nickname) {
-      return payload.user.nickname;
-    }
-    if (payload.applicant?.nickname) {
-      return payload.applicant.nickname;
-    }
-    if (payload.rejected_by?.nickname) {
-      return payload.rejected_by.nickname;
-    }
+    return payload.actor ?? payload.user ?? payload.applicant ?? payload.rejected_by;
+  }
+
+  private getActorName(payload?: NotifyPayload): string {
     // C110：契约里 report_resolved / report_dismissed / group_application_accepted / system_announcement 无发送者
     // （spec/api_spec_notify.md 的 NotifyPayload）→ 无发送者时不渲染占位名，与 Web NotifyRow / Android NotifyScreen 一致
-    return '';
+    return this.getActorObject(payload)?.nickname ?? '';
   }
 
   /**

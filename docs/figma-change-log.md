@@ -4115,6 +4115,14 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **三端改动**：Android `SettingsScreen.kt`（分区标题 12/600 → 14/600；行标题 10 处 12/600 → 12/500；设置页 `ListRow` 11 处 14/500 → 12/500；账号名 14/600 → 12/500；「编辑资料」12/500 accent → 11/400 次色）；Web `settings/+page.svelte`（账号名 12/600 → 12/500）；鸿蒙 `SettingsPage.ets`（账号名 12/600 → 12/500）。
 - **门禁**：跨端 C108 断言（**改造前实测红 9 → 绿 0**，同步更新 C96 `caption 18` → 19、C107 `ListRow titleStyle` 断言措辞）；画布门禁沿用上批 43（本轮 Figma 通道不可用未复跑）/ 前端 44 不变；`labelSmall` **36/17 不变**。
 
+## 通知行细节收口：鸿蒙头像取 applicant + 距离后缀同口径（Android + 鸿蒙，C111）
+
+- **背景**：C110 顾问终审遗留 —— ① 契约里群申请通知的发送者是 `applicant`，鸿蒙端头像只读 `payload.actor` → 群申请通知不渲染头像（Web/Android 已按新链路显示申请人头像）；② Android 距离后缀米分支一律取整（`（800m）`）而 Web 打印原值（`（800.5m）`）；另登记 Web 发送者兜底链路扩大与 `mentioned` 未用 `comment_preview` 两项。
+- **改稿判断**：**不改稿**（本轮为实现侧细节收口，画布无相关样本）。
+- **改动**：Android `NotifyScreen.notifyDistanceSuffix` 米分支改走 `notifyMetersLabel`（整米输出整数、非整米保留原值，与 Web `useNotifyData` 同口径）；鸿蒙 `NotificationCenter` 抽出 `getActorObject`（`actor → user → applicant → rejected_by`），头像与名称同源 → 群申请通知补头像。
+- **门禁**：跨端 C111 断言（4 条）**改造前实测红 4 → 绿 0**；`labelSmall` **36/17 不变**。
+- **登记**：契约 `NotifyPayload` 未定义 `user` / `rejected_by` 两个发送者字段（`rejected_by` 明确不暴露审批者身份），三端取值链兜底项实际不触发，仅为跨端同口径保留；`mentioned` 的 `comment_preview` 三端均未展示（画布无 `mentioned` 样本，三端口径一致），登记不改。
+- **验证**：`check-cross-platform-colors` exit 0（改造前红 4 → 绿 0）；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks 全量）。**无端上实拍**：鸿蒙无设备（`hdc list targets` `[Empty]`）；Android 距离差异仅小数米可见而种子为整米 520 → 端上不可见，故以门禁 + 文档登记为准。
 ## 通知行结构与文案语义对齐画布（Android + Web + 鸿蒙，C110）
 
 - **画布实测（复用 C91 归档探针，画布未改；node 级含 id + 坐标）**：通知中心行第一行 = 发送者名 `1299:3577` `林一` **12/500**（x=1070, y=9562）+ 动作文案 `1299:3575` `关注了你` **12/400**（x=1099, y=9561，同行相邻）；第二行 = 时间 `1299:3578` **11/400**（x=1070, y=9580，与第一行同起点）；公告行 `1299:3624` 标题 12/400 + `1299:3625` 时间 11/400，**无发送者名**。

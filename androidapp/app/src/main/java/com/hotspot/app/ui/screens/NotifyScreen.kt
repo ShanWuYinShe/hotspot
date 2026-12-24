@@ -683,11 +683,18 @@ private fun notifyPhrase(item: NotifyItem): String {
 private fun notifyDistanceSuffix(item: NotifyItem): String {
     val meters = payloadObject(item)?.get("distance")?.jsonPrimitive?.doubleOrNull ?: return ""
     return if (meters <= 1000) {
-        "（" + meters.toLong() + "m）"
+        "（" + notifyMetersLabel(meters) + "m）"
     } else {
         "（" + String.format(Locale.US, "%.1f", meters / 1000) + "km）"
     }
 }
+
+/**
+ * 米制标签：整米输出整数、非整米保留原值（与 Web useNotifyData 的 `（${dist}m）` 口径一致；
+ * C111 之前 Android 一律取整，与 Web 的原值在小数米时不一致）。
+ */
+private fun notifyMetersLabel(meters: Double): String =
+    if (meters % 1.0 == 0.0) meters.toLong().toString() else meters.toString()
 @Composable
 private fun NotifyGroupHeader(title: String, count: Int, showBell: Boolean) {
     val colors = HotSpotTheme.colors
