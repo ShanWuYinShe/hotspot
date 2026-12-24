@@ -4,7 +4,7 @@ import type { BreakpointType } from '../../../core/responsive/Breakpoint';
 import { ApiClient } from '../../../core/api/ApiClient';
 import { ShareListItem, FetchCreatedSharesRequest, ShareType } from '../../../core/types/api';
 import { DefaultConfig, PageNames } from '../../../constants/AppConstants';
-import { DesignConstants, lineHeightFor, textLineHeight } from '../../../constants/DesignConstants';
+import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';
 import { ListEnd } from '../../../components/ListEnd';
 import { SystemToast } from '../../../components/SystemToast';
 import { SearchInput } from '../../../components/SearchInput';
@@ -527,17 +527,19 @@ export struct MySharesPage {
     Column({ space: DesignConstants.SPACING.MD }) {
       Row({ space: DesignConstants.SPACING.SM }) {
         Column({ space: DesignConstants.SPACING.XS }) {
+          // C106：内容标题 12/500（对齐 Figma 我的分享标题 12/500 / Web text-sm font-medium / Android titleSmall）
           Text(share.preview?.title ?? this.defaultShareTitle(share))
-            .fontSize(DesignConstants.FONT.SIZE.LG)
-            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.LG))
+            .fontSize(DesignConstants.FONT.SIZE.SM)
+            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
             .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)
             .fontColor(this.getCurrentThemePalette().textPrimary)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
 
+          // C106：meta 11/400（对齐 Figma 我的分享列表 meta 11/400 / Web text-xs）
           Text(`分享代码 ${share.share_code}`)
-            .fontSize(DesignConstants.FONT.SIZE.SM)
-            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+            .fontSize(DesignConstants.FONT.SIZE.XS)
+            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
             .fontColor(this.getCurrentThemePalette().textSecondary)
         }
         .layoutWeight(1)
@@ -560,11 +562,12 @@ export struct MySharesPage {
       }
 
       if (share.preview?.subtitle) {
+        // C106：副标 11/400（对齐 Figma 我的分享「瞬间 · 鹿鸣」11/400 / Web text-xs）
         Text(share.preview.subtitle)
-          .fontSize(DesignConstants.FONT.SIZE.MD)
+          .fontSize(DesignConstants.FONT.SIZE.XS)
+          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
           .fontColor(this.getCurrentThemePalette().textSecondary)
-          // 多行副标题走比例制行高（SKILL:22-27）
-          .lineHeight(lineHeightFor(DesignConstants.FONT.SIZE.MD, DesignConstants.FONT.LINE_RATIO.CARD))
+          // 副标保留 2 行（Android/Web 可换行，仅字号对齐）
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
@@ -615,19 +618,20 @@ export struct MySharesPage {
       }
 
       Column({ space: DesignConstants.SPACING.XS }) {
+        // C106：类型/创建/有效期 meta 11/400（对齐 Figma 我的分享列表 meta 11/400 / Web text-xs）
         Text(`类型：${this.formatShareType(share.share_type)}`)
-          .fontSize(DesignConstants.FONT.SIZE.SM)
-          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+          .fontSize(DesignConstants.FONT.SIZE.XS)
+          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
           .fontColor(this.getCurrentThemePalette().textSecondary)
 
         Text(`创建：${this.formatDate(share.created_at)}`)
-          .fontSize(DesignConstants.FONT.SIZE.SM)
-          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+          .fontSize(DesignConstants.FONT.SIZE.XS)
+          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
           .fontColor(this.getCurrentThemePalette().textSecondary)
 
         Text(`有效期：${this.formatExpiration(share.expires_at)}`)
-          .fontSize(DesignConstants.FONT.SIZE.SM)
-          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
+          .fontSize(DesignConstants.FONT.SIZE.XS)
+          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
           .fontColor(this.getCurrentThemePalette().textSecondary)
       }
       .padding({
@@ -646,7 +650,7 @@ export struct MySharesPage {
             .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
             .fontColor(this.getCurrentThemePalette().textSecondary)
 
-          Text(share.is_revoked ? '已停止对外访问' : '对外链接可用')
+          Text(share.is_revoked ? '链接已失效' : '对外链接可用')
             .fontSize(DesignConstants.FONT.SIZE.SM)
             .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
             .fontColor(this.getCurrentThemePalette().textPrimary)
@@ -665,7 +669,8 @@ export struct MySharesPage {
             }
           })
         } else {
-          Text('已撤销')
+          // C106：与状态药丸同口径「已失效」（后端 is_revoked 同时覆盖过期与撤销）
+          Text('已失效')
             .fontSize(DesignConstants.FONT.SIZE.SM)
             .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))
             .fontColor(this.getCurrentThemePalette().textTertiary)
@@ -688,20 +693,22 @@ export struct MySharesPage {
   }
 
   private shareStatusText(share: ShareListItem): string {
-    return share.is_revoked ? '已撤销' : '进行中';
+    // C106：可用性文案对齐 Figma 我的分享「有效」/ Web shareAvailabilityLabel（有效/已失效）
+    return share.is_revoked ? '已失效' : '有效';
   }
 
   private shareStatusColor(share: ShareListItem) {
-    // R12：软底状态文字用 on-soft 色（对齐 web text-status-*-on-soft；状态语义保留）
+    // C106：软底状态文字对齐 Web Badge status（有效 on-soft online / 已失效 text-secondary）
     return share.is_revoked
-      ? this.getCurrentThemePalette().textStatusWarningOnSoft
-      : this.getCurrentThemePalette().textStatusInfoOnSoft;
+      ? this.getCurrentThemePalette().textSecondary
+      : this.getCurrentThemePalette().textStatusOnlineOnSoft;
   }
 
   private shareStatusBackground(share: ShareListItem): ResourceColor {
+    // C106：有效 online 软底 / 已失效 neutral 软底（对齐 Web Badge tone online/neutral）
     return share.is_revoked
-      ? AppThemeManager.getSoftStatusBackground('warning')
-      : AppThemeManager.getSoftStatusBackground('info');
+      ? AppThemeManager.getSoftStatusBackground('neutral')
+      : AppThemeManager.getSoftStatusBackground('success');
   }
 
   private formatShareType(type: ShareType): string {

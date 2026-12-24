@@ -176,7 +176,7 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - 跨端 C100 断言 **红 15 → 绿 0**（同步更新 C99 统计断言）；`labelSmall` 82/32 → **73/31**（`AdminRbacScreen` 行移除、`AdminStatsScreen` 3→1；表 31 行合计 73）；Figma 画板实拍 `figma-admin-rbac-mobile.png`。
 - **C101 已收敛（批 10：我的举报 5→1 / 我的分享 3→1 / 会话管理 3→0 + 鸿蒙我的举报时间/会话 meta）**：
   - `screens/ReportsScreen.kt` 5→**1**：条数/提交描述/时间/处理结果说明 → `caption` 11/400；动作标签「未构成违规」保留 `labelSmall` + Medium（11/500，Figma `/Web Badge status`）。
-  - `screens/MySharesScreen.kt` 3→**1**：副标/创建时间 → `caption` 11/400（Figma 11/400 / Web text-xs）；「链接已失效」保留 `labelSmall` 11/500（Figma `有效`/Web Badge status；纯文字无胶囊形态差登记）。
+  - `screens/MySharesScreen.kt` 3→**1**：副标/创建时间 → `caption` 11/400（Figma 11/400 / Web text-xs）；「链接已失效」保留 `labelSmall` 11/500（Figma `有效`/Web Badge status；纯文字无胶囊形态差登记）→ **C106 已收口 1→0（改 `caption` 11/400，状态由上方「已失效」药丸承载）**。
   - `screens/SessionManagementScreen.kt` 3→**0**：提示/设备 meta/最近活跃 → `caption` 11/400（Web 设备行 text-xs；无 Figma 独立画板）。
   - 鸿蒙 `MyReportsPage` 时间 XS2 10/textTertiary → XS 11/textSecondary（字号对齐 Figma 11/400；色对齐 Web/Android）；`SettingsSupport` 会话创建/最近活跃 SM 12 → XS 11；`MySharesPage` 富卡（副标 14/meta 12）差异登记不改。
   - 跨端 C101 断言 **红 17 → 绿 0**；`labelSmall` 73/31 → **64/30**（表 30 行合计 64）；Figma 画板实拍 `figma-reports-mobile.png` / `figma-shares-mobile.png`。
@@ -214,9 +214,14 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `screens/AdminGroupsScreen.kt`：群名与 meta 14/11 → **12/400**（解散确认对话框 `bodySmall` 保留；Figma `1297:104362` 单元格 12/400）。
   - `screens/AdminRbacScreen.kt`：`AdminRow` 昵称 14→**12/400** + `superadmin`/`N 项` `Badge(SM, ACCENT/NEUTRAL)` + 角色列独立 12/400（无角色 `—`，删 `roleSuffix`）；`RoleRow` 角色名 14→**12/400** + 权限数 `Badge("N 项", NEUTRAL, SM)`（Figma `1297:104460`）。
   - C98/C100 登记的「状态纯文字无胶囊」「角色名/管理员昵称 14/400 未改」在此收口；Web/鸿蒙已对齐未改；跨端 C105 断言 **红 40（校准 1 条期望）→ 绿 0**；Figma 画板实拍 `figma-admin-users-mobile.png` / `figma-admin-tags-mobile.png` / `figma-admin-rbac-mobile.png` / `figma-admin-announcements-mobile.png` / `figma-admin-groups-mobile.png`。
-- **未修 backlog**：全仓 **39 处 / 18 个文件**仍用 `typography.labelSmall`（下表；C104 黑名单 2→0 / 管理后台概览 1→0，其余 11/500 多为 Figma canonical 保留项，如 NearbyCards 8 / UserProfile 5 / AdminAudit 6 / MomentCard 3 等；C105 未增减；`AdminAuditScreen` 行数与 `BottomNav` 不变）——按域**逐批**收敛，
+- **C106 已收敛（我的分享状态药丸/文案 + 鸿蒙富卡副标/meta 对齐，Android 1 文件 + 鸿蒙 1 文件）**：
+  - `screens/MySharesScreen.kt` **1→0**：状态药丸由 OUTLINE/WARNING（长期有效/有效期至/已撤销）改 `Badge(status)`：`有效`（ONLINE）/ `已失效`（NEUTRAL），对齐 Figma `1299:2325` 绿色软底 `有效` 11/500 / Web Badge status online·neutral；创建时间行并入 ` · 有效期至 …`（对齐 Web）；失效提示 `链接已失效` 由 `labelSmall` 11/500 改 `caption` 11/400（状态由上方药丸承载，行移除）。
+  - 鸿蒙 `features/share/pages/MySharesPage.ets`：`shareStatusText` `进行中/已撤销` → `有效/已失效`；状态色改 `textStatusOnlineOnSoft + success 软底` / `textSecondary + neutral 软底`；富卡内容标题 `LG` 16 → `SM` 12 Medium（对齐 Figma 标题 12/500 / Web `text-sm font-medium` / Android `titleSmall`）；副标 `MD` 14 → `XS` 11 + `textLineHeight(XS)` + 单行省略；`分享代码` 与类型/创建/有效期 meta 12 → `XS` 11 + `textLineHeight(XS)`（对齐 Figma 我的分享 11/400 / Web text-xs）。
+  - 跨端 C106 断言 **红 22 → 绿 0**（同步 C71 状态药丸断言为 2 分支、C101 MyShares 计数断言）；`labelSmall` 39/18 → **38/17**（`MySharesScreen` 行移除；表 17 行合计 38）；Figma 画板实拍 `figma-shares-mobile.png`（复用 C101 同一未改画板）+ `probe_c106_shares_out.json`。
+  - 登记：鸿蒙富卡版式（封面/分享代码/分享状态独立区/`撤销分享`）与 Figma/Web 列表行版式差、Android 分享卡无缩略图/类型徽章置顶版式差保留；Figma 无已失效样本按 Web `已失效`/neutral；后端 `is_revoked` 覆盖过期与撤销（`repo_postgres_read.go` + 契约测试），鸿蒙动作位/状态说明文案同步改 `已失效`/`链接已失效`；鸿蒙副标保留 2 行、富卡标题 16 → 12/500。
+- **未修 backlog**：全仓 **38 处 / 17 个文件**仍用 `typography.labelSmall`（下表；C104 黑名单 2→0 / 管理后台概览 1→0，C106 我的分享 1→0；其余 11/500 多为 Figma canonical 保留项，如 NearbyCards 8 / UserProfile 5 / AdminAudit 6 / MomentCard 3 等；C105 未增减；`AdminAuditScreen` 行数与 `BottomNav` 不变）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
-- **建议处理顺序**：①–⑨ 已完成域不再扩；下一批 ⑩ 仅处理剩余 18 文件中的新发现真实偏差（先 Figma 探针核实，不强行归零 canonical 11/500）。
+- **建议处理顺序**：①–⑨ 已完成域不再扩；下一批 ⑩ 仅处理剩余 17 文件中的新发现真实偏差（先 Figma 探针核实，不强行归零 canonical 11/500）。
 
 | 文件 | `typography.labelSmall` 用法数 |
 |---|---|
@@ -231,7 +236,6 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `screens/CreateGroupScreen.kt` | 2 |
 | `screens/MomentDetailScreen.kt` | 1 |
 | `screens/NotifyScreen.kt` | 2 |
-| `screens/MySharesScreen.kt` | 1 |
 | `components/BottomNav.kt` | 1 |
 | `components/FullscreenImageViewer.kt` | 1 |
 | `components/MoodChips.kt` | 1 |
