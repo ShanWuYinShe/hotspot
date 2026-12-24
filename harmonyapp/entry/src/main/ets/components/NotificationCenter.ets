@@ -680,8 +680,9 @@ export struct NotificationCenter {
       }
 
 // C113：入群邀请卡片区（画布 1299:3541-3555）
-      // 独立于通知 List：ArkUI 的 List / ListItemGroup 内 Button 不响应点击（端上实测：
-      // 同页页头「全部已读」Button 可点、List 内通知行 onClick 可点，但 List 内 Button 无响应），
+      // 独立于通知 List：本页卡片放在通知 List 内时其 Button 点击无响应（端上实测：
+      // 同页页头「全部已读」Button 可点、List 内通知行 onClick 可点）；
+      // C114 更正：该现象只在本页观察到，群页同结构按钮可点，成因未定位，故不作框架级结论；
       // 故把邀请卡放到 List 之外；Web InvitesPendingCard 与画布亦都是「邀请卡在上、通知列表在下」的独立区块。
       if (this.invites.length > 0 && this.selectedFilter !== 'announcement') {
         this.buildInviteCardsSection()
