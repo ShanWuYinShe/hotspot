@@ -4116,6 +4116,17 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：跨端 C108 断言（**改造前实测红 9 → 绿 0**，同步更新 C96 `caption 18` → 19、C107 `ListRow titleStyle` 断言措辞）；画布门禁沿用上批 43（本轮 Figma 通道不可用未复跑）/ 前端 44 不变；`labelSmall` **36/17 不变**。
 
 
+
+## Android 搜索页群头像圆角 16dp → 12dp（C116）
+
+- **背景**：C115 收敛了鸿蒙 6 处 + Android 群聊页头群头像，但**漏了 Android 搜索页 2 处群头像**（`AppShapes.compact` = 16dp，同页建议行却是 12dp）；C116 先把 Android 全站 11 处群头像逐处清点（4 处 12dp / 2 处 16dp / 5 处未指定 shape 默认圆形；群封面图不计入本口径），再统一到 12dp 圆角档。
+- **同上下文对照**：搜索群结果行 —— Web `EntityRow avatarShape="rounded"`（44px）→ 0.28×44 = **12px**；鸿蒙 `SearchPage.ets` `buildGroupItem` 44vp（C115 后 `'square'`）→ **12vp**；Android → 16dp（C116 前）→ **12dp**（C116 后）。发现群卡 —— Web 推荐群组行 44px → 12px；鸿蒙 `buildDiscoveryGroupRow` 仍 `'circle'`（另案）。
+- **改动**：Android `SearchScreen.kt` 群结果行 + 发现群卡两处 `shape = AppShapes.compact` → `shape = AppShapes.iconTile`（12dp）；Android `NotifyScreen.kt` 邀请卡群头像 `RoundedCornerShape(Spacing.md)` → `AppShapes.iconTile`（**值 12 不变**，引用语义更正：此前引的是间距 token）；**更正 C115 已合并文档的错登记**（C115 登记 ⑥ 称搜索页 `compact`「非群头像、不动」——实为 2 处群头像）。
+- **画布**：本轮画布仍不可读（MCP fetch failed + Bridge 未运行 + 桌面 Figma 未启动）→ 画布未改、值未核实；锚点 = Android 群头像 canonical `iconTile`（`r.sm` = 12dp）+ Web 12px + 鸿蒙 12vp。
+- **门禁**：新增 6 条 C116 断言（exit 0）+ C112 既有 1 条断言 needle 语义更正；变异测试实测可红（exit 1 并同时报出 7 条相关断言 → 还原 exit 0）。
+- **端上实测**：Android 真机（YAL-AL50 / `WQCDU20414003234`，`adb reverse tcp:8888` 联调远程 dev 栈，账号 @qa）搜索页**群组结果行**（整页 + 特写）与**发现态「推荐群组」行**（特写）两处改动点均取到实拍（6 张附件）；占位头像深色底 → **不做像素级圆角拟合**（对比度不足），只给前后对照，取值以代码 token 为准（16dp → 12dp）。取证踩坑：改后包曾漏带调试基址参数导致指向生产 → 重建后正常；复现命令见 PR。
+- **登记**：Android 群头像 5 处未指定 shape（默认圆形，与 Web 群=圆角方形状族不一致）；鸿蒙发现态群行仍 `'circle'`；同屏**用户**瞬间行仍 16dp 圆角方（Web 同上下文为圆形）；Android 搜索头像直径 40dp vs Web/鸿蒙 44 —— 均待画布复核，另案。
+
 ## 群头像圆角三端统一 12（RADIUS.SM / r.sm，C115）
 
 - **背景**：C113 登记 ③「鸿蒙 `SystemAvatar` 用 `'squircle'`（0.22 系数）的 6 处群头像」留待后续批次；C115 收敛为三端统一 12。

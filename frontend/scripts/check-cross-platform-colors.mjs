@@ -1802,7 +1802,7 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Android NotifyScreen 入群邀请分组置于新消息之前且公告档不显示', androidNotifyC112, 'if (invites.isNotEmpty() && filterId != "announcement") {');
 	mustInclude('Android NotifyScreen 邀请卡群名 12/500（画布 1299:3550）', androidNotifyC112, 'text = groupName,\n                    // C112：画布 1299:3550 群名 12/500（titleSmall = 12sp/500）\n                    style = MaterialTheme.typography.titleSmall,');
 	mustInclude('Android NotifyScreen 邀请卡副行 11/400（画布 1299:3551）', androidNotifyC112, 'text = inviterName + " 邀请你 · " + notifyTimeText(invite.createdAt),\n                    // C112：画布 1299:3551「青砚 邀请你 · 12月7日 07:00」11/400（bodySmall = 11sp/400）\n                    style = MaterialTheme.typography.bodySmall,');
-	mustInclude('Android NotifyScreen 邀请卡头像 44dp 圆角方形（Web Avatar lg=44 rounded）', androidNotifyC112, 'size = Dimens.avatarRow,\n                shape = RoundedCornerShape(Spacing.md),');
+	mustInclude('Android NotifyScreen 邀请卡头像 44dp 圆角方形（Web Avatar lg=44 rounded；C116 改引圆角档 AppShapes.iconTile=r.sm=12dp，值不变）', androidNotifyC112, 'size = Dimens.avatarRow,\n                shape = AppShapes.iconTile,');
 	mustInclude('Android NotifyScreen 接受按钮 accent 实底胶囊（画布 1299:3553）', androidNotifyC112, 'text = "接受",\n                    onClick = onAccept,\n                    variant = ButtonVariant.PRIMARY,');
 	mustInclude('Android NotifyScreen 拒绝按钮软底胶囊（画布 1299:3555）', androidNotifyC112, 'text = "拒绝",\n                    onClick = onReject,\n                    variant = ButtonVariant.SOFT,');
 	mustInclude('Android NotifyScreen 接受邀请走 groupRepository.acceptInvite', androidNotifyC112, 'AppContainer.groupRepository.acceptInvite(invite.inviteId)');
@@ -1894,6 +1894,17 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Web 群头像圆角维持比例式 0.28（44 档 = 12 与三端一致；36/40/48/64 档 10/11/13/18 差额登记待画布复核，本轮不改）', webAvatarC115, 'Math.round(px * 0.28)');
 	const harmonySystemAvatarC115 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemAvatar.ets'), 'utf8');
 	mustInclude('鸿蒙 SystemAvatar 的 squircle 档已标注弃用（C115 起群头像统一 12，无调用点）', harmonySystemAvatarC115, 'C115 起三端群头像圆角统一 12');
+	// C116：Android 搜索页 2 处**群**头像由 AppShapes.compact(16dp) 收敛为 AppShapes.iconTile(12dp)——
+	//   对齐 Web 群头像 rounded 0.28×44=12px 与鸿蒙 RADIUS.SM=12vp（Android 其余 5 处群头像本就是 12dp）；
+	//   同屏**用户**瞬间结果行仍 compact（16dp 圆角方；Web 同上下文为圆形）→ 属**用户**头像形状族问题，另案登记。
+	const androidSearchC116 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/SearchScreen.kt'), 'utf8');
+	const androidNotifyC116 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NotifyScreen.kt'), 'utf8');
+	mustInclude('Android 搜索群结果行头像圆角 12（AppShapes.iconTile=r.sm=12dp；对齐 Web 群结果行 44 档 rounded 12px / 鸿蒙 SearchPage 群结果行 RADIUS.SM 12vp）', androidSearchC116, "imageUrl = group.group.avatarUrl,\n                            size = com.hotspot.app.ui.theme.Dimens.avatarSm,\n                            shape = AppShapes.iconTile,");
+	mustInclude('Android 发现群卡头像圆角 12（AppShapes.iconTile=r.sm=12dp；Web 推荐群组行 44 档 rounded 12px；鸿蒙发现态群行为 circle → 形状族另案登记）', androidSearchC116, "imageUrl = item.group.avatarUrl,\n                                size = Dimens.avatarSm,\n                                shape = AppShapes.iconTile,");
+	mustExclude('Android 搜索群结果行头像不再用 compact 16dp（群头像圆角统一 12）', androidSearchC116, "imageUrl = group.group.avatarUrl,\n                            size = com.hotspot.app.ui.theme.Dimens.avatarSm,\n                            shape = AppShapes.compact,");
+	mustExclude('Android 发现群卡头像不再用 compact 16dp（群头像圆角统一 12）', androidSearchC116, "imageUrl = item.group.avatarUrl,\n                                size = Dimens.avatarSm,\n                                shape = AppShapes.compact,");
+	mustInclude('Android 通知中心邀请卡群头像改引圆角档 AppShapes.iconTile=r.sm=12dp（值不变，不再引间距 token）', androidNotifyC116, "size = Dimens.avatarRow,\n                shape = AppShapes.iconTile,");
+	mustExclude('Android 通知中心邀请卡群头像不再引间距 token Spacing.md', androidNotifyC116, "shape = RoundedCornerShape(Spacing.md),");
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
