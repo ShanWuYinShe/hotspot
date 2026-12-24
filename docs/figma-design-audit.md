@@ -1717,7 +1717,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **口径**：第一行「发送者名 12（已读 500 次色 / 未读 600 主色，与 Web/鸿蒙既有约定一致）+ 动作文案 12/400」，第二行「时间 11/400」左对齐同起点；无发送者的通知只渲染文案行（契约 `report_*` / `group_application_accepted` / `system_announcement` 无 actor）。
 - **修复**：Android `NotifyScreen` 行结构重排（`notifyHeadline` / `notifyActorName` / `notifyPhrase` / `notifyDistanceSuffix`，删除旧 `notifyTitle` / `notifyBody` 类型短语表）；Web 文案与发送者映射抽到共享模块 `notify-view.ts`（`notifyActorOf` / `notifyPhraseOf`），`useNotifyData` 走共享映射并补 `mentioned` 分支（契约无 `message` 字段 → 旧实现文案空白），`NotifyRow` 无发送者时不渲染空名，新增 `__tests__/notify-view.test.ts` 契约用例（13 条）+ `NotifyRow.test.ts` 补 2 条渲染断言；鸿蒙 `getActorName` 去掉「有人」占位名兜底。
 - **Figma 同步与门禁**：画布**不改稿**（目标结构画布已表达，偏差全在实现侧）；跨端 C110 断言（22 条）**改造前实测红 22 → 绿 0**（同步 C91 `titleSmall` 措辞、C109 通知行断言改为计数式）。
-- **登记**：发送者名字重画布 500 / 实现未读 600（既有「未读加重」约定，本轮只让三端实现互相一致）；画布入群邀请为独立双按钮卡（`1299:3548`-`1299:3555`）vs 三端列表行 + 行内按钮（结构差不改）；Android 公告走独立 `AnnouncementCard`，与画布公告行非同一形态（另开批次）；群邀请通知行信息量变化（不再显示 payload.message 邀请留言预览，改群名口径，与 Web/鸿蒙一致）；未知类型兜底仍为 `payload.message ?: ''`（契约 15 类全覆盖）。
+- **登记**：发送者名字重画布 500 / 实现未读 600（既有「未读加重」约定，本轮只让三端实现互相一致）；画布入群邀请为独立双按钮卡（`1299:3548`-`1299:3555`）vs 三端列表行 + 行内按钮（结构差不改）；Android 公告走独立 `AnnouncementCard`，与画布**通知行**非同一形态（另开批次；**C112 更正**：画布 `1299:3624`/`1299:3625` 是 `system_announcement` 通知行样本，C110 已对齐，「平台公告卡」在当前画板无样本）；群邀请通知行信息量变化（不再显示 payload.message 邀请留言预览，改群名口径，与 Web/鸿蒙一致）；未知类型兜底仍为 `payload.message ?: ''`（契约 15 类全覆盖）。
 - **验证**：`check-cross-platform-colors` exit 0（改造前红 22 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；**vitest 175 文件 / 1075 用例全通过**（新增 15 条）；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks 全量）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`，深色主题）：`device-01-notify-before.png` / `device-01-notify-after.png`，`uiautomator` 实测首行 48px（12sp）+ 时间第二行 44px（11sp、x 与首行同起点），改前时间在首行右对齐且有 44px 副行。Figma 证据：C91 归档探针（**复用，画布未改**；本轮 `figma-mcp shot`/`get_metadata` 持续 fetch failed 无新实拍）；鸿蒙无设备（`hdc list targets` `[Empty]`）。
 ### 4.105 通知行细节收口：鸿蒙头像取 applicant + 距离后缀同口径（Android + 鸿蒙，C111）· 2026-12-25 02:5x
 
@@ -1726,6 +1726,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **Figma 同步与门禁**：画布**不改稿**（本轮为实现侧细节收口，画布无相关样本）；跨端 C111 断言（4 条）**改造前实测红 4 → 绿 0**。
 - **登记**：契约 `NotifyPayload` 未定义 `user` / `rejected_by` 发送者字段 → 三端兜底项实际不触发，仅为跨端同口径保留；`mentioned` 的 `comment_preview` 三端均未展示（画布无样本，登记不改）。
 - **验证**：`check-cross-platform-colors` exit 0（改造前红 4 → 绿 0）；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks 全量）；**无端上实拍**（鸿蒙无设备；Android 距离差异仅小数米可见，种子为整米 520 → 端上不可见），以门禁断言 + 文档登记为准。
+### 4.106 通知中心「入群邀请」分组：Android 补齐（Android，C112）· 2026-12-25 03:2x
+
+- **画布实测（复用 C91 归档探针 + 归档画板实拍 `light-notify-mobile.png` 390×891，画布未改）**：通知中心板 `1299:*` 中「入群邀请」是**独立分组卡** —— 分组标 `1299:3541` **10/500** 次色、计数 `1299:3542` **11/500** 次色、群头像首字 `1299:3548` **18/500** accent、群名 `1299:3550`「黄楼夜读角」**12/500**、副行 `1299:3551`「青砚 邀请你 · 12月7日 07:00」**11/400**、「接受」`1299:3553` **11/500** 白字 accent 实底胶囊、「拒绝」`1299:3555` **11/500** primary 软底胶囊（右端竖排）。种子数据与画布同款：`group_seed_4` = 黄楼夜读角、`user_seed_chen` = 青砚、`invite_seed_1` 待处理（受邀人 `user_seed_lumos` = `qa@hotspot.local`）。
+- **问题与根因**：三端此前只有 Web（`InvitesPendingCard`）与鸿蒙（`'invites'` 分组）有该分组；**Android 通知中心只有「新消息 / 已读」两组** → 与画布不一致，且 Android 用户无法在通知中心处理入群邀请（功能缺口，只能去「我的群组」页）。
+- **修复**：Android `NotifyScreen` 拉取 `receivedInvites()`（pending，与 Web `listMyInvites` 同源），在「新消息」前渲染「入群邀请」分组（复用 `NotifyGroupHeader`）+ 每条一张 `SystemCard`（44dp 圆角方形头像 / 群名 12/500 `titleSmall` / 副行 11/400 `bodySmall` / 接受·拒绝竖排胶囊）；接受·拒绝接 `acceptInvite` / `rejectInvite`，成功后按 `invite_id` 同步移除邀请分组与通知流条目；有待处理邀请时通知流为空也不显示空态。
+- **Figma 同步与门禁**：**不改稿**（画布已是该结构，偏差全在 Android 实现侧）；跨端 C112 断言（13 条）**改造前实测红 13 → 绿 0**。
+- **登记**：按钮档位画布 11/500 vs Android/鸿蒙共享原语 12/500（登记不改，同「发消息」先例）；邀请通知行仍保留在「新消息 / 已读」（画布 `1299:3615`-`1299:3618` 同）；画板另有 `system_announcement` 通知行 `1299:3624` / `1299:3625`（标题 12/400 + 时间 11/400），**与「平台公告卡」不是同一形态**（C110 已对齐通知行；「平台公告卡」在当前画板无样本）。
+- **验证**：`check-cross-platform-colors` exit 0（改造前红 13 → 绿 0）；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`）：通知中心改前/改后对照（改前 = 基线 `3b46bb730` APK，改后 = C112 APK，`adb reverse tcp:8888 tcp:8888` 联调远程 WSL 正主栈，账号 @qa），见 `.workwork/evidence/c112/`；鸿蒙 / Web 本轮零改动（已与画布同构，无需新实拍）。
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
