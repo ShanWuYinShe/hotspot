@@ -422,7 +422,8 @@ private fun MomentResults(query: String, tag: String?, topics: List<String>, onP
                             name = moment.user.nickname,
                             imageUrl = moment.images.firstOrNull()?.url ?: moment.user.avatarUrl,
                             size = com.hotspot.app.ui.theme.Dimens.avatarSm,
-                            shape = AppShapes.compact,
+                            // C118：瞬间封面缩略图圆角取**圆角档** 12（AppShapes.iconTile = r.sm）；Web 同上下文为 40px 缩略图 + rounded-sm（--radius-sm = 12px）
+                            shape = AppShapes.iconTile,
                         )
                     },
                     onClick = { onOpenMoment(moment.momentId) },
