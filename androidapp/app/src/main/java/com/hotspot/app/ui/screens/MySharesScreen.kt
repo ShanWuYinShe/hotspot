@@ -231,13 +231,11 @@ private fun ShareCard(item: ShareListItem, onCopy: () -> Unit, onRevoke: () -> U
         Row(verticalAlignment = Alignment.CenterVertically) {
             Badge(text = shareTypeLabel(item.shareType), tone = BadgeTone.NEUTRAL)
             Spacer(Modifier.padding(horizontal = Spacing.xs))
-            // C71：可用性状态药丸 20 高 / 11 字号 / 横 10（类型标签保持 SM 紧凑档）
+            // C106：可用性状态药丸对齐 Figma 我的分享「有效」/ Web Badge status（有效 online / 已失效 neutral，20 高 / 11 字号 / 横 10）
             if (item.isRevoked) {
-                Badge(text = "已撤销", tone = BadgeTone.WARNING, size = BadgeSize.STATUS)
-            } else if (!item.expiresAt.isNullOrBlank()) {
-                Badge(text = "有效期至 " + formatShareTime(item.expiresAt), tone = BadgeTone.OUTLINE, size = BadgeSize.STATUS)
+                Badge(text = "已失效", tone = BadgeTone.NEUTRAL, size = BadgeSize.STATUS)
             } else {
-                Badge(text = "长期有效", tone = BadgeTone.OUTLINE, size = BadgeSize.STATUS)
+                Badge(text = "有效", tone = BadgeTone.ONLINE, size = BadgeSize.STATUS)
             }
         }
         Spacer(Modifier.height(Spacing.xs))
@@ -250,9 +248,10 @@ private fun ShareCard(item: ShareListItem, onCopy: () -> Unit, onRevoke: () -> U
             // C101：副标 11/400（Figma 我的分享「瞬间 · 鹿鸣」11/400 / Web text-xs）
             Text(text = subtitle, style = HotSpotTextStyles.caption, color = colors.textSecondary)
         }
+        // C101/C106：创建时间 11/400（Figma 我的分享时间 11/400 / Web text-xs）；有效期并入同一行（对齐 Web）
         Text(
-            text = "创建于 " + formatShareTime(item.createdAt),
-            // C101：创建时间 11/400（Figma 我的分享时间 11/400 / Web text-xs）；链接已失效保留 11/500 状态标签
+            text = "创建于 " + formatShareTime(item.createdAt) +
+                (if (!item.expiresAt.isNullOrBlank()) " · 有效期至 " + formatShareTime(item.expiresAt) else ""),
             style = HotSpotTextStyles.caption,
             color = colors.textSecondary,
         )
@@ -272,7 +271,8 @@ private fun ShareCard(item: ShareListItem, onCopy: () -> Unit, onRevoke: () -> U
                     size = ButtonSize.SM,
                 )
             } else {
-                Text(text = "链接已失效", style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
+                // C106：失效提示为次级说明 11/400（状态由上方「已失效」药丸承载，对齐 Web Badge neutral）
+                Text(text = "链接已失效", style = HotSpotTextStyles.caption, color = colors.textSecondary)
             }
         }
     }

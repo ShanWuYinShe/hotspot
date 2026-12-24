@@ -1639,7 +1639,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 ### 4.95 我的举报/我的分享/会话管理次要文字收敛（Android labelSmall 批 10 + 鸿蒙 2 屏，C101）· 2026-12-24 06:40
 
 - **问题与证据**：我的举报 `1299:2287`：条数/描述/时间/处理结果说明 11/400、动作标签 `未构成违规` 11/500；我的分享 `1299:2325`：副标/创建时间 11/400、状态 `有效` 11/500；会话管理无 Figma 画板，Web `AccountSecuritySection` 设备行 meta `text-xs` 11/400。Android `ReportsScreen` 5 / `MySharesScreen` 3 / `SessionManagementScreen` 3 仍 `labelSmall` 11/500；鸿蒙 `MyReportsPage` 时间为 XS2 10/textTertiary、`SettingsSupport` 会话创建/最近活跃为 SM 12。
-- **修复**：Android `ReportsScreen` 5→1（条数/描述/时间/结果 → `caption` 11/400；动作标签保留 11/500+Medium）；`MySharesScreen` 3→1（副标/创建时间 → `caption`；链接已失效保留 11/500）；`SessionManagementScreen` 3→0（提示/设备 meta/最近活跃 → `caption`）；鸿蒙 `MyReportsPage` 时间 → XS 11（Figma 字号）/textSecondary（色对齐 Web/Android，Figma 探针未测色）、`SettingsSupport` 会话创建/最近活跃 → XS 11。Web 零改动；鸿蒙 `MySharesPage` 富卡差异登记不改。
+- **修复**：Android `ReportsScreen` 5→1（条数/描述/时间/结果 → `caption` 11/400；动作标签保留 11/500+Medium）；`MySharesScreen` 3→1（副标/创建时间 → `caption`；链接已失效保留 11/500 → **C106 已收口**）；`SessionManagementScreen` 3→0（提示/设备 meta/最近活跃 → `caption`）；鸿蒙 `MyReportsPage` 时间 → XS 11（Figma 字号）/textSecondary（色对齐 Web/Android，Figma 探针未测色）、`SettingsSupport` 会话创建/最近活跃 → XS 11。Web 零改动；鸿蒙 `MySharesPage` 富卡差异登记不改。
 - **Figma 同步与门禁**：画布**不改稿**；跨端 C101 断言（**红 17 → 绿 0** 实测）；画布门禁仍 43 条、前端规则仍 44 条；`labelSmall` **73/31 → 64/30**（表 30 行合计 64）。
 - **登记**：① 会话管理无 Figma 画板，提示为 Android helper、设备 meta 对齐 Web text-xs；② 鸿蒙 `MySharesPage` 富卡（副标 14/meta 12）与 Figma 列表 11/400 差登记；③ 鸿蒙会话设备标题 MD 14/Medium vs Web text-sm 12 未改；④ Android 分享状态纯文字无 Badge 胶囊形态差。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-reports-mobile.png` / `figma-shares-mobile.png`（390×891）+ `probe_c101_screens_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
@@ -1675,6 +1675,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **Figma 同步与门禁**：画布**不改稿**；跨端 C105 断言（**改造前实测红 40 → 校准 `AdminGroupsScreen bodySmall` 期望为 1（对话框保留）后绿 0**；同步 C98/C100 旧 `micro.copy(Medium)` 断言为 0）；画布门禁 43 / 前端 44 不变；`labelSmall` 保持 **39/18**（本轮未改）。
 - **登记**：AdminUserDetail Android-only 无独立画板；标签已屏蔽无 Figma 行样本按 Web danger；群组 meta 合并一行/公告单行/角色拆行为 Android 版式适配；`AdminTagsScreen` 状态管理开关对应 Web 操作列；剩余 `labelSmall` 39/18 不强行归零。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-admin-users-mobile.png` / `figma-admin-tags-mobile.png` / `figma-admin-rbac-mobile.png` / `figma-admin-announcements-mobile.png` / `figma-admin-groups-mobile.png`（均 390×891）+ `probe_c105_admin_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
+
+### 4.100 我的分享状态药丸/文案与鸿蒙富卡副标 meta 对齐（Android + 鸿蒙，C106）· 2026-12-24 09:06
+
+- **问题与证据**：我的分享移动 `1299:2325`：状态药丸 `有效` 11/500（绿色软底胶囊），标题 12/500、副标 `瞬间 · 鹿鸣` 11/400、时间 11/400；Web `SharesPage` `shareAvailabilityLabel` = `有效`/`已失效`，`Badge size="status"` tone online/neutral，副标/时间 `text-xs` 11/400，有效期并入时间行。Android `MySharesScreen` 状态药丸为描边 `OUTLINE`（长期有效/有效期至）与 `WARNING`（已撤销），失效提示 `labelSmall` 11/500；鸿蒙 `MySharesPage` 状态文案 `进行中/已撤销`（info/warning 软底），富卡副标 14/400、`分享代码` 与类型/创建/有效期 meta 12/400。
+- **修复**：Android `MySharesScreen` 状态改 `Badge(status)` `有效`/`已失效`（ONLINE/NEUTRAL，删除 OUTLINE/WARNING），创建时间行并入 ` · 有效期至 …`（对齐 Web），失效提示 `链接已失效` 改 `caption` 11/400；鸿蒙 `MySharesPage` `shareStatusText` 改 `有效/已失效`、状态色改 `textStatusOnlineOnSoft + success 软底` / `textSecondary + neutral 软底`，内容标题 `LG` 16 → `SM` 12 Medium（对齐 Figma 12/500 / Web `text-sm font-medium` / Android `titleSmall`），副标 `MD` 14 → `XS` 11 + `textLineHeight(XS)` + 单行省略，`分享代码` 与类型/创建/有效期 meta 12 → `XS` 11 + `textLineHeight(XS)`。Web 已对齐零改动。
+- **Figma 同步与门禁**：画布**不改稿**；跨端 C106 断言（**改造前实测红 22 → 绿 0**，同步更新 C71/C101 旧断言）；画布门禁 43 / 前端 44 不变；`labelSmall` **39/18 → 38/17**（`MySharesScreen` 行移除）。
+- **登记**：鸿蒙 `MySharesPage` 富卡形态（封面/分享代码/分享状态独立区/`撤销分享`）与 Figma/Web 列表行版式差、Android 分享卡无缩略图/类型徽章置顶版式差保留登记；Figma 无已失效样本按 Web `已失效` + neutral；后端 `is_revoked` 覆盖过期与撤销（`repo_postgres_read.go` + 契约测试），三端统一 `已失效` 文案；鸿蒙副标保留 2 行；剩余 `labelSmall` 38/17 逐批处理。
+- **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-shares-mobile.png`（390×891，复用 C101 同一未改画板）+ `probe_c106_shares_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
 
 ## 五、P2：审美改进建议
 

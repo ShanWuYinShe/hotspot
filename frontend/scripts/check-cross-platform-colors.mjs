@@ -905,8 +905,9 @@ function checkCrossPlatformControlSurfaces() {
 	const androidReports = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/ReportsScreen.kt'), 'utf8');
 	mustInclude('Android ReportsScreen 状态药丸使用 STATUS 档', androidReports, 'Badge(text = label, tone = tone, size = BadgeSize.STATUS)');
 	const androidShares = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MySharesScreen.kt'), 'utf8');
-	if ((androidShares.match(/size = BadgeSize\.STATUS/g) || []).length < 3) {
-		problems.push('Android MySharesScreen 状态药丸（已撤销/有效期至/长期有效）须使用 BadgeSize.STATUS（3 处）');
+	// C106：分享可用性收敛为单一状态药丸（有效 online / 已失效 neutral，对齐 Figma 1299:2325 / Web Badge status）
+	if ((androidShares.match(/size = BadgeSize\.STATUS/g) || []).length !== 2) {
+		problems.push('Android MySharesScreen 状态药丸（有效/已失效 两分支）须使用 BadgeSize.STATUS（2 处，C106 对齐 Figma/Web）');
 	}
 	const harmonyReports = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/pages/MyReportsPage.ets'), 'utf8');
 	mustInclude('鸿蒙 MyReportsPage 状态药丸 11 字号', harmonyReports, '.fontSize(DesignConstants.FONT.SIZE.XS)');
@@ -1447,11 +1448,11 @@ function checkCrossPlatformControlSurfaces() {
 	const reportRowC101 = extractFnBlock(androidReportsC101, 'private fun ReportRow(');
 	expectOccurrences('Android Reports ReportRow caption 3 处', reportRowC101, 'style = HotSpotTextStyles.caption,', 3);
 	expectOccurrences('Android Reports ReportRow labelSmall 保留 1（动作标签 + Medium）', reportRowC101, 'typography.labelSmall', 1);
-	expectOccurrences('Android MySharesScreen labelSmall 保留 1（链接已失效状态 11/500）', androidSharesC101, 'typography.labelSmall', 1);
-	expectOccurrences('Android MySharesScreen caption 2 处（副标/创建时间）', androidSharesC101, 'style = HotSpotTextStyles.caption,', 2);
+	expectOccurrences('Android MySharesScreen labelSmall 归零（C106 链接已失效提示改 caption → 0）', androidSharesC101, 'typography.labelSmall', 0);
+	expectOccurrences('Android MySharesScreen caption 3 处（副标/创建时间+有效期/链接已失效提示）', androidSharesC101, 'style = HotSpotTextStyles.caption,', 3);
 	const shareCardC101 = extractFnBlock(androidSharesC101, 'private fun ShareCard(');
-	expectOccurrences('Android MyShares ShareCard caption 2 处', shareCardC101, 'style = HotSpotTextStyles.caption,', 2);
-	expectOccurrences('Android MyShares ShareCard labelSmall 保留 1（链接已失效）', shareCardC101, 'typography.labelSmall', 1);
+	expectOccurrences('Android MyShares ShareCard caption 3 处', shareCardC101, 'style = HotSpotTextStyles.caption,', 3);
+	expectOccurrences('Android MyShares ShareCard labelSmall 归零（C106）', shareCardC101, 'typography.labelSmall', 0);
 	expectOccurrences('Android SessionManagementScreen labelSmall 归零（3→0）', androidSessionC101, 'typography.labelSmall', 0);
 	expectOccurrences('Android SessionManagementScreen caption 3 处（提示/设备详情/最近活跃）', androidSessionC101, 'style = HotSpotTextStyles.caption,', 3);
 	const sessionCardC101 = extractFnBlock(androidSessionC101, 'private fun SessionCard(');
@@ -1648,6 +1649,31 @@ function checkCrossPlatformControlSurfaces() {
 	const roleRowC105 = extractFnBlock(androidAdminRbacC105, 'private fun RoleRow(');
 	expectOccurrences('Android AdminRbac RoleRow 角色名 12/400', roleRowC105, 'style = MaterialTheme.typography.bodyMedium,', 1);
 	expectOccurrences('Android AdminRbac RoleRow 权限数 Badge N 项', roleRowC105, 'text = role.permissions.size.toString() + " 项",', 1);
+	// C106：我的分享状态药丸文案/语义对齐 Figma+Web（有效 online / 已失效 neutral）+ 期限并入时间 meta + 失效提示 11/400 + 鸿蒙富卡副标/meta 11/400
+	const androidSharesC106 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/MySharesScreen.kt'), 'utf8');
+	const shareCardC106 = extractFnBlock(androidSharesC106, 'private fun ShareCard(');
+	mustInclude('Android MyShares ShareCard 有效状态 Badge ONLINE STATUS', shareCardC106, 'Badge(text = "有效", tone = BadgeTone.ONLINE, size = BadgeSize.STATUS)');
+	mustInclude('Android MyShares ShareCard 已失效状态 Badge NEUTRAL STATUS', shareCardC106, 'Badge(text = "已失效", tone = BadgeTone.NEUTRAL, size = BadgeSize.STATUS)');
+	mustInclude('Android MyShares ShareCard 有效期并入创建时间 meta（对齐 Web）', shareCardC106, '" · 有效期至 " + formatShareTime(item.expiresAt)');
+	expectOccurrences('Android MyShares ShareCard 旧 OUTLINE 状态药丸清零', shareCardC106, 'BadgeTone.OUTLINE', 0);
+	expectOccurrences('Android MyShares ShareCard 旧 WARNING 状态药丸清零', shareCardC106, 'BadgeTone.WARNING', 0);
+	mustInclude('Android MyShares ShareCard 失效提示 caption 11/400', shareCardC106, 'Text(text = "链接已失效", style = HotSpotTextStyles.caption, color = colors.textSecondary)');
+	const harmonySharesC106 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/share/pages/MySharesPage.ets'), 'utf8');
+	const harmonyShareCardC106 = extractFnBlock(harmonySharesC106, 'private buildShareCard(');
+	mustInclude('鸿蒙 MySharesPage 状态文案 有效/已失效（对齐 Figma/Web）', harmonySharesC106, "return share.is_revoked ? '已失效' : '有效';");
+	mustInclude('鸿蒙 MySharesPage 已失效中性软底', harmonySharesC106, "return share.is_revoked\n      ? AppThemeManager.getSoftStatusBackground('neutral')\n      : AppThemeManager.getSoftStatusBackground('success');");
+	mustInclude('鸿蒙 MySharesPage 已失效文字 textSecondary', harmonySharesC106, "return share.is_revoked\n      ? this.getCurrentThemePalette().textSecondary\n      : this.getCurrentThemePalette().textStatusOnlineOnSoft;");
+	expectOccurrences('鸿蒙 MySharesPage 状态文案旧 进行中 清零', harmonySharesC106, "'进行中'", 0);
+	mustInclude('鸿蒙 MySharesPage 动作位文案 已失效（与药丸同口径）', harmonySharesC106, "Text('已失效')");
+	mustInclude('鸿蒙 MySharesPage 状态说明文案 链接已失效', harmonySharesC106, "share.is_revoked ? '链接已失效' : '对外链接可用'");
+	expectOccurrences('鸿蒙 MySharesPage 旧文案 已撤销 清零', harmonySharesC106, "'已撤销'", 0);
+	mustInclude('鸿蒙 MySharesPage 副标保留 2 行', harmonyShareCardC106, '.maxLines(2)\n          .textOverflow({ overflow: TextOverflow.Ellipsis })');
+	mustInclude('鸿蒙 MySharesPage 副标 11/400（XS + textLineHeight）', harmonyShareCardC106, 'Text(share.preview.subtitle)\n          .fontSize(DesignConstants.FONT.SIZE.XS)\n          .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))');
+	mustInclude('鸿蒙 MySharesPage 内容标题 12/500（SM + MEDIUM，对齐 Figma/Web/Android）', harmonyShareCardC106, 'Text(share.preview?.title ?? this.defaultShareTitle(share))\n            .fontSize(DesignConstants.FONT.SIZE.SM)\n            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)');
+	mustInclude('Android MyShares ShareCard 内容标题 12/500（titleSmall）', shareCardC106, 'style = MaterialTheme.typography.titleSmall,');
+	mustInclude('Web 我的分享 内容标题 12/500（text-sm font-medium）', readFileSync(join(repoRoot, 'frontend/src/routes/(app)/me/shares/SharesPage.svelte'), 'utf8'), 'text-sm font-medium text-text-primary');
+	expectOccurrences('鸿蒙 MySharesPage 富卡 11 字号 6 处（状态药丸 + 分享代码 + 副标 + 类型/创建/有效期）', harmonyShareCardC106, '.fontSize(DesignConstants.FONT.SIZE.XS)', 6);
+	expectOccurrences('鸿蒙 MySharesPage 富卡 XS 行高 6 处', harmonyShareCardC106, 'textLineHeight(DesignConstants.FONT.SIZE.XS)', 6);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
