@@ -1777,7 +1777,17 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Web notify-view 契约测试覆盖 mentioned 分支', readMaybeC110('frontend/src/routes/(app)/notify/shared/__tests__/notify-view.test.ts'), "it('mentioned 按 target_type 给文案（旧实现为空串）'");
 	mustInclude('Web NotifyRow 契约测试覆盖无发送者不渲染空名', readMaybeC110('frontend/src/routes/(app)/notify/shared/__tests__/NotifyRow.test.ts'), "it('无发送者时不渲染空名与前导空格'");
 	mustInclude('鸿蒙 NotificationCenter 无发送者时不渲染占位名（C110）', harmonyNotifyC110, 'C110：契约里 report_resolved / report_dismissed / group_application_accepted / system_announcement 无发送者');
-	mustExclude('鸿蒙 NotificationCenter 已移除「有人」占位名兜底', harmonyNotifyC110, "return '有人';");	return problems;
+	mustExclude('鸿蒙 NotificationCenter 已移除「有人」占位名兜底', harmonyNotifyC110, "return '有人';");
+// C111：通知行细节收口（顾问终审遗留项）
+	//   ① 鸿蒙通知行头像与名称同源取值链 —— 契约里 group_application_received 的发送者是 applicant，
+	//      此前鸿蒙头像只读 payload.actor → 群申请通知不渲染头像（Web/Android 按新链路显示申请人头像）；
+	//   ② Android 距离后缀与 Web 同口径 —— Web 米分支打印原值（（800.5m）），Android 原先一律取整（（800m））。
+	const androidNotifyC111 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NotifyScreen.kt'), 'utf8');
+	const harmonyNotifyC111 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/NotificationCenter.ets'), 'utf8');
+	mustInclude('Android NotifyScreen 距离后缀米分支与 Web 同口径（整米输出整数 / 非整米保留原值）', androidNotifyC111, 'private fun notifyMetersLabel(meters: Double): String =');
+	mustInclude('Android NotifyScreen 距离后缀走 notifyMetersLabel', androidNotifyC111, '"（" + notifyMetersLabel(meters) + "m）"');
+	mustInclude('鸿蒙 NotificationCenter 通知行头像与名称同源取值链（群申请通知补头像）', harmonyNotifyC111, 'if (this.getActorObject(notification.payload)?.avatar_url) {');
+	mustInclude('鸿蒙 NotificationCenter 发送者对象取值链 actor → user → applicant → rejected_by', harmonyNotifyC111, 'return payload.actor ?? payload.user ?? payload.applicant ?? payload.rejected_by;');	return problems;
 }
 problems.push(...checkPreviewDerivation());
 problems.push(...checkCrossPlatformControlSurfaces());

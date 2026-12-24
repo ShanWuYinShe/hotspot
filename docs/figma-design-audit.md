@@ -1719,6 +1719,13 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **Figma 同步与门禁**：画布**不改稿**（目标结构画布已表达，偏差全在实现侧）；跨端 C110 断言（22 条）**改造前实测红 22 → 绿 0**（同步 C91 `titleSmall` 措辞、C109 通知行断言改为计数式）。
 - **登记**：发送者名字重画布 500 / 实现未读 600（既有「未读加重」约定，本轮只让三端实现互相一致）；画布入群邀请为独立双按钮卡（`1299:3548`-`1299:3555`）vs 三端列表行 + 行内按钮（结构差不改）；Android 公告走独立 `AnnouncementCard`，与画布公告行非同一形态（另开批次）；群邀请通知行信息量变化（不再显示 payload.message 邀请留言预览，改群名口径，与 Web/鸿蒙一致）；未知类型兜底仍为 `payload.message ?: ''`（契约 15 类全覆盖）。
 - **验证**：`check-cross-platform-colors` exit 0（改造前红 22 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；**vitest 175 文件 / 1075 用例全通过**（新增 15 条）；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks 全量）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`，深色主题）：`device-01-notify-before.png` / `device-01-notify-after.png`，`uiautomator` 实测首行 48px（12sp）+ 时间第二行 44px（11sp、x 与首行同起点），改前时间在首行右对齐且有 44px 副行。Figma 证据：C91 归档探针（**复用，画布未改**；本轮 `figma-mcp shot`/`get_metadata` 持续 fetch failed 无新实拍）；鸿蒙无设备（`hdc list targets` `[Empty]`）。
+### 4.105 通知行细节收口：鸿蒙头像取 applicant + 距离后缀同口径（Android + 鸿蒙，C111）· 2026-12-25 02:5x
+
+- **背景**：C110 顾问终审遗留 —— ① 画布/契约里群申请通知的发送者是 `applicant`，鸿蒙端头像只读 `payload.actor` → 群申请通知不渲染头像（与 Web/Android 不一致）；② Android 距离后缀米分支取整而 Web 打印原值。
+- **修复**：鸿蒙 `NotificationCenter.getActorObject` 统一取值链（`actor → user → applicant → rejected_by`），头像与名称同源；Android `notifyMetersLabel` 让米分支与 Web 同口径（整米输出整数 / 非整米保留原值）。
+- **Figma 同步与门禁**：画布**不改稿**（本轮为实现侧细节收口，画布无相关样本）；跨端 C111 断言（4 条）**改造前实测红 4 → 绿 0**。
+- **登记**：契约 `NotifyPayload` 未定义 `user` / `rejected_by` 发送者字段 → 三端兜底项实际不触发，仅为跨端同口径保留；`mentioned` 的 `comment_preview` 三端均未展示（画布无样本，登记不改）。
+- **验证**：`check-cross-platform-colors` exit 0（改造前红 4 → 绿 0）；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks 全量）；**无端上实拍**（鸿蒙无设备；Android 距离差异仅小数米可见，种子为整米 520 → 端上不可见），以门禁断言 + 文档登记为准。
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
