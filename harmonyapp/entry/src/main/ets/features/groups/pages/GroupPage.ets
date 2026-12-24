@@ -839,7 +839,7 @@ export struct GroupPage {
           avatarUrl: invite.group?.avatar_url ?? '',
           name: invite.group?.name ?? '群组',
           avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL,
-          shape: 'squircle'
+          shape: 'square'  // C115：群头像圆角 12（RADIUS.SM），对齐 Android AppShapes.iconTile=r.sm=12dp
         })
         Column({ space: DesignConstants.SPACING.HALF }) {
           Text(invite.group?.name ?? '群组')
@@ -976,7 +976,7 @@ export struct GroupPage {
           avatarUrl: '',
           name: '群组申请',
           avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL,
-          shape: 'squircle'
+          shape: 'square'  // C115：群头像圆角 12（RADIUS.SM），对齐 Android AppShapes.iconTile=r.sm=12dp
         })
         Column({ space: DesignConstants.SPACING.HALF }) {
           Text('群组申请')
@@ -1080,7 +1080,7 @@ export struct GroupPage {
         avatarUrl: group.group.avatar_url || '',
         name: group.group.name,
         avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.MEDIUM,
-        shape: 'squircle'
+        shape: 'square'  // C115：群头像圆角 12（RADIUS.SM），对齐 Android AppShapes.iconTile=r.sm=12dp
       })
 
       Column({ space: DesignConstants.SPACING.HALF }) {

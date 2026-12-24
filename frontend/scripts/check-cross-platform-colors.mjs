@@ -1833,7 +1833,7 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙 NotificationCenter 邀请卡群名 12/500（画布 1299:3550）', harmonyNotifyC113, "Text(invite.group.name || '未命名群组')\n          .fontSize(DesignConstants.FONT.SIZE.SM)\n          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n          .fontColor(this.getPalette().textPrimary)");
 	mustInclude('鸿蒙 NotificationCenter 邀请卡副行 11/400（画布 1299:3551）', harmonyNotifyC113, "Text(`${invite.inviter.nickname || '群主'} 邀请你 · ${this.formatTimestamp(invite.created_at)}`)\n          .fontSize(DesignConstants.FONT.SIZE.XS)\n          .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)");
 	mustInclude('鸿蒙 NotificationCenter 邀请卡群头像 44（AVATAR_SIZE.SMALL_PLUS，对齐 Web lg=44 / Android Dimens.avatarRow）', harmonyNotifyC113, 'avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,');
-	mustInclude('鸿蒙 NotificationCenter 邀请卡群头像圆角 12（RADIUS.SM，对齐 Web 0.28×44 / Android Spacing.md=12dp）', harmonyNotifyC113, "shape: 'square',");
+	mustInclude('鸿蒙 NotificationCenter 邀请卡群头像圆角 12（RADIUS.SM，对齐 Web 0.28×44 / Android AppShapes.iconTile=r.sm=12dp）', harmonyNotifyC113, "shape: 'square',");
 	mustInclude('鸿蒙 NotificationCenter 邀请卡接受按钮 accent 实底胶囊（画布 1299:3553）', harmonyNotifyC113, "label: '接受',\n          variant: 'primary',\n          buttonSize: 'small',\n          pill: true,");
 	mustInclude('鸿蒙 NotificationCenter 邀请卡拒绝按钮软底胶囊（画布 1299:3555）', harmonyNotifyC113, "label: '拒绝',\n          variant: 'surface',\n          buttonSize: 'small',\n          pill: true,");
 	mustInclude('鸿蒙 NotificationCenter 邀请卡内距横 12 / 纵 14（对齐 Web InvitesPendingCard px-3 py-3.5）', harmonyNotifyC113, 'left: DesignConstants.SPACING.MD,\n      right: DesignConstants.SPACING.MD,\n      top: DesignConstants.SPACING.MD3,\n      bottom: DesignConstants.SPACING.MD3');
@@ -1872,6 +1872,28 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙群页「我的群邀请」保留 ListItem 内渲染邀请行（C114 实测行内按钮可点，不得按通知中心的误判移出 List）', harmonyGroupPageC114, 'ListItem() {\n                this.buildMyInviteItem(invite)');
 	mustInclude('鸿蒙群页「我的群邀请」行内保留接受按钮（C114 实测可点）', harmonyGroupPageC114, "label: this.isInviteHandling(invite.invite_id) ? '处理中…' : '接受',");
 	mustInclude('鸿蒙群页「我的群邀请」行内保留拒绝按钮（C114 实测可点）', harmonyGroupPageC114, "onPress: () => { this.handleInviteAction(invite, 'reject'); }");
+	// C115：群头像圆角统一 12（RADIUS.SM / r.sm）—— 鸿蒙 6 处 'squircle'（0.22 系数 → 40 档 8.8vp / 44 档 9.68vp / 48 档 10.56vp）
+	//   改为 'square'（= RADIUS.SM 12vp 圆弧圆角），锚点 = Android AppShapes.iconTile（r.sm = 12dp，固定值）
+	//   + 鸿蒙自身既有群头像 'square'（会话行 / 通知中心邀请卡）+ Web 44 档 0.28×44=12；
+	//   Android 群聊页头群头像由默认圆形改 iconTile 12dp，与 Web / 鸿蒙同上下文同族同值。
+	const harmonyGroupPageC115 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/groups/pages/GroupPage.ets'), 'utf8');
+	const harmonyCreateGroupC115 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/groups/pages/CreateGroupPage.ets'), 'utf8');
+	const harmonySearchC115 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/search/pages/SearchPage.ets'), 'utf8');
+	const harmonyChatHeaderC115 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/ChatPageHeader.ets'), 'utf8');
+	const androidGroupChatC115 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/GroupChatScreen.kt'), 'utf8');
+	const webAvatarC115 = readFileSync(join(repoRoot, 'frontend/src/components/shared/Avatar.svelte'), 'utf8');
+	mustExclude('鸿蒙群页群头像不再用 squircle 0.22 系数（40 档 8.8vp / 48 档 10.56vp），改 RADIUS.SM=12 圆弧圆角', harmonyGroupPageC115, "shape: 'squircle'");
+	mustExclude('鸿蒙创建群组页群头像不再用 squircle 0.22 系数', harmonyCreateGroupC115, "shape: 'squircle'");
+	mustExclude('鸿蒙搜索群结果行头像不再用 squircle 0.22 系数', harmonySearchC115, "shape: 'squircle'");
+	mustExclude('鸿蒙群聊页头群头像不再用 squircle 0.22 系数（私聊仍 circle）', harmonyChatHeaderC115, "'squircle'");
+	mustInclude('鸿蒙群页群头像圆角 12（RADIUS.SM，shape square）', harmonyGroupPageC115, "shape: 'square'");
+	mustInclude('鸿蒙创建群组页群头像圆角 12（RADIUS.SM，shape square）', harmonyCreateGroupC115, "shape: 'square'");
+	mustInclude('鸿蒙搜索群结果行头像圆角 12（RADIUS.SM，shape square）', harmonySearchC115, "shape: 'square'");
+	mustInclude('鸿蒙群聊页头群头像圆角 12（RADIUS.SM，shape square；私聊仍 circle）', harmonyChatHeaderC115, "shape: this.isGroup ? 'square' : 'circle',");
+	mustInclude('Android 群聊页头群头像圆角方 12（AppShapes.iconTile=r.sm，对齐 Web rounded / 鸿蒙 RADIUS.SM）', androidGroupChatC115, 'shape = AppShapes.iconTile');
+	mustInclude('Web 群头像圆角维持比例式 0.28（44 档 = 12 与三端一致；36/40/48/64 档 10/11/13/18 差额登记待画布复核，本轮不改）', webAvatarC115, 'Math.round(px * 0.28)');
+	const harmonySystemAvatarC115 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemAvatar.ets'), 'utf8');
+	mustInclude('鸿蒙 SystemAvatar 的 squircle 档已标注弃用（C115 起群头像统一 12，无调用点）', harmonySystemAvatarC115, 'C115 起三端群头像圆角统一 12');
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

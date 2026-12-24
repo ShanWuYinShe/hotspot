@@ -1095,7 +1095,7 @@ export struct NotificationCenter {
 
 /**
    * C113：待处理入群邀请卡片（画布 1299:3548-3555 + Web InvitesPendingCard / Android InviteCard）：
-   * 44 圆角方形群头像（圆角 12 = Web Avatar rounded 0.28×44 / Android Spacing.md=12dp）
+   * 44 圆角方形群头像（圆角 12 = Web Avatar rounded 0.28×44 / Android AppShapes.iconTile=r.sm=12dp）
    * + 群名 12/500（画布 1299:3550）+ 「邀请人 邀请你 · 时间」11/400（画布 1299:3551）
    * + 右端竖排接受 / 拒绝胶囊（画布 1299:3553 / 1299:3555）。
    */
@@ -1106,7 +1106,7 @@ export struct NotificationCenter {
         avatarUrl: invite.group.avatar_url ?? '',
         name: invite.group.name,
         avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,
-        // C113：圆角 12（RADIUS.SM），对齐 Web Avatar rounded（0.28×44=12）/ Android Spacing.md=12dp
+        // C113：圆角 12（RADIUS.SM），对齐 Web Avatar rounded（0.28×44=12）/ Android AppShapes.iconTile=r.sm=12dp（圆角档 r.sm，勿引间距 token）
         shape: 'square',
         decorative: true
       })

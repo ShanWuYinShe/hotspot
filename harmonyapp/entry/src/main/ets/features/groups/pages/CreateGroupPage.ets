@@ -506,7 +506,7 @@ export struct CreateGroupPage {
                   avatarUrl: this.groupAvatarPreviewUrl,
                   name: this.groupName || '群组',
                   avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.MEDIUM,
-                  shape: 'squircle'
+                  shape: 'square'  // C115：群头像圆角 12（RADIUS.SM），对齐 Android AppShapes.iconTile=r.sm=12dp
                 })
 
                 Column({ space: DesignConstants.SPACING.XS }) {

@@ -31,6 +31,8 @@ export struct SystemAvatar {
   @Prop showBorder: boolean = false;
   /** 行式条头像 1px 描边（C90：对齐 Figma 移动枢纽行式条 1299:3391）：1vp accent-border-soft */
   @Prop ring: boolean = false;
+  /** 头像形状：circle 圆形（用户）/ square 圆角方 RADIUS.SM=12（群）/ squircle 连续超椭圆 0.22 系数。
+   *  C115 起三端群头像圆角统一 12，squircle 已无调用点，仅保留兼容（勿再用于群头像） */
   @Prop shape: 'circle' | 'squircle' | 'square' = 'circle';
   /** 右下角群聊徽标（C89：对齐 Figma 群聊行头像 1299:2699 的 16×16 徽标 / Web GroupChatBadge /
    *  Android ic_badge_group）。默认 false，不改其它调用方 */

@@ -1741,7 +1741,7 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **修复**：鸿蒙 `NotificationCenter.ets` 补「入群邀请」卡片分组（44 群头像 12 圆角 + 群名 12/500 + 副行 11/400 + 右端竖排接受/拒绝胶囊 + 卡内距横 12 纵 14），数据源改 `fetch_received`（pending），卡片**移出通知 `List`**（C113 端上实测：卡在通知 `List` 内时其「接受/拒绝」按钮点击无回调、无请求；成因未定位，见 §4.108），分组标补 `.width('100%')` 保持左对齐，通知行移除行内接受/拒绝、邀请通知行回归「新消息/已读」，公告 `action_url` 补 http(s) 白名单 + `openLink` 外跳；Web `NotifyRow.svelte` 删除行内接受/拒绝与相关 props、`useNotifyData.svelte.ts` 删除 `stripInviteRowActions` 补丁，新增 `InvitesPendingCard.test.ts` + `NotifyRow.test.ts` 契约用例；Android `NotifyScreen.kt` 公告 `action_url` 补 http(s) 白名单、邀请卡内距改横 12 / 纵 14、头像↔文案↔按钮间距统一 14。
 - **终审补强（顾问终审后追加，三端同口径）**：① **邀请加载失败必须可见** —— 行内接受/拒绝收敛到卡片后，邀请列表拉取失败若仍静默，用户将无从处理任何邀请：Web `useNotifyData` 在 `invitesRes.code !== 0` 时提示「入群邀请加载失败，请稍后重试」（一次会话只提示一次，避免刷新反复弹）、Android `NotifyScreen` 拉取失败弹 Toast、鸿蒙 `loadInvites` 失败或业务码非 0 均走 `SystemToast.showError`；② **处理成功后通知落已读** —— 接受/拒绝后三端把对应邀请通知标记已读（Web `removeInvite` → `markRead(scope: ids)`、Android `markRead(notifyId)`、鸿蒙 `markInviteNotificationRead`），避免该行重新进入通知中心时回到「新消息」却已无任何操作入口（画布 `1299:3615-3618` 行内无按钮）；③ **同一次邀请的多条通知行全部落已读** —— 邀请被重复创建时服务端会各推一条通知（真机实测同一 `invite_id` 对应 2 条通知行），只标记第一条会留下一条仍为未读的死端行，三端改为按 `invite_id` 过滤出全部未读行一并落已读。
 - **Figma 同步与门禁**：**不改稿**（画布已是目标结构）；跨端 C113 相关断言共 **34 条**（C113 块 33 + 更新 C112 鸿蒙分组断言 1）**改造前实测红 31 → 绿 0**（3 条改造前即绿：Web `InvitesPendingCard` 保留接受/拒绝 2 条 + 鸿蒙 `markInviteNotificationRead` 早退守卫 1 条——基线尚无该方法）。
-- **登记**：接受/拒绝按钮画布 11/500 vs 三端共享原语 12/500；群头像首字三端 18.48 vs 画布 18；鸿蒙 `SystemAvatar` `'squircle'` 0.22 系数 6 处群头像（留后续批次）；入群申请行内批准/拒绝保留（画布无样本）；**C114 更正**：C113 登记的「ArkUI `List` 内 `Button` 不响应点击」**过宽** —— 群页「我的群邀请」同结构实测**可点**（见 §4.108）；目前**已实测失效的只有通知中心这一处**，其余 `List` 内按钮**未逐处核查**，**成因未定位**；鸿蒙无真机（`hdc list targets -v` 复测 `[Empty]`）→ 本轮鸿蒙证据取自模拟器；Web 无浏览器实拍（线上为远程 WSL 正主栈 C112 版本）→ 以契约测试作证。
+- **登记**：接受/拒绝按钮画布 11/500 vs 三端共享原语 12/500；群头像首字三端 18.48 vs 画布 18；鸿蒙 `SystemAvatar` `'squircle'` 0.22 系数 6 处群头像 → **C115 已收敛**（改 `'square'` = 12vp，见 §4.109）；入群申请行内批准/拒绝保留（画布无样本）；**C114 更正**：C113 登记的「ArkUI `List` 内 `Button` 不响应点击」**过宽** —— 群页「我的群邀请」同结构实测**可点**（见 §4.108）；目前**已实测失效的只有通知中心这一处**，其余 `List` 内按钮**未逐处核查**，**成因未定位**；鸿蒙无真机（`hdc list targets -v` 复测 `[Empty]`）→ 本轮鸿蒙证据取自模拟器；Web 无浏览器实拍（线上为远程 WSL 正主栈 C112 版本）→ 以契约测试作证。
 - **验证**：`check-cross-platform-colors` exit 0（改造前红 31 → 绿 0）；`bun run check` exit 0（svelte-check 0 errors / 1 既有 warning）；notify vitest **5 文件 / 27 用例全绿**；鸿蒙 `assembleApp` BUILD SUCCESSFUL；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）。**鸿蒙模拟器实拍**（Mate X7 / HarmonyOS 7.0.0(26.0.0) / 1080×2444 / density 3.125 / serial `127.0.0.1:5555`）：改前 = 基线 `d8413a8c4` HAP（「入群邀请 3」= 3 条行内邀请行，含已过期项）、改后 = C113 HAP（「入群邀请 1」= 1 张卡片，通知行无行内按钮）；点「拒绝」→ `hilog` 出现 `POST http://10.0.2.2:8888/api/v1/groups/invites/reject` 成功（76ms）→ 分组标 / 卡片 / 按钮 / 对应通知行全部消失。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`）：改前 = C112 APK、改后 = C113 APK，`uiautomator` 实测群名/副行起点 x 240→258（间距 8→14dp）、接受/拒绝 y 726→732 / 876→882（纵向内距 12→14dp）、分组标不变。Figma 证据为 C91 归档探针（**复用，画布未改**；本轮 Figma 远程通道 fetch failed 无新实拍）。
 
 ### 4.108 鸿蒙「List 内按钮」结论复核与更正（仅文档 + 门禁护栏，C114）· 2026-12-25 05:00
@@ -1752,6 +1752,16 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **修复（仅文档 + 门禁，无 UI 行为改动、画布不改）**：更正 design-system §20.54 / figma-design-audit §4.107 / figma-change-log C113 / android-ui-audit C113 的过宽表述；新增 3 条**护栏断言**锁住群页既有实现。
 - **验证**：`check-cross-platform-colors` exit 0（新增 3 条护栏断言改造前即绿；C113 相关断言 34 条 / 改造前红 31 → 绿 0 不变）；护栏断言经**变异测试实测可红**（临时把群页 `ListItem` 改 `Column` + 改按钮文案/动作 → 门禁 exit 1 并精确报出这 3 条；还原后 exit 0）；`bun run check` exit 0；鸿蒙 `assembleApp` BUILD SUCCESSFUL（本轮复跑，未改三端实现代码）。
 - **登记**：通知中心那一处的失效成因未定位；已合并的 PR #853 正文 / 提交信息无法回改，以本节为准。
+
+### 4.109 群头像圆角三端统一 12（RADIUS.SM / r.sm，C115）· 2026-12-25 05:30
+
+- **问题**：鸿蒙 6 处群头像用 `SystemAvatar` 的 `'squircle'`（`avatarSize × 0.22` → 40 / 44 / 48 档 8.8 / 9.68 / 10.56vp，连续超椭圆），与 Web（44 档 0.28×44 = 12px 圆弧）、Android（`AppShapes.iconTile` = `r.sm` = 12dp 圆弧）**圆角值与曲线族都不同**；Android 群聊页头更走默认 `CircleShape`（圆形）→ 同上下文三端形状不一致。
+- **画布**：本轮画布**不可读**（Figma 远程 MCP fetch failed；本地 Bridge 服务未运行、桌面 Figma 未启动）→ **不改稿、不声称画布节点半径**，锚点取仓库内已确立的三端口径（Android `r.sm` = 12dp / 鸿蒙既有 `'square'` 12vp / Web 44 档 12px）。
+- **修复**：鸿蒙 6 处 `'squircle'` → `'square'`（= `RADIUS.SM` 12vp）；Android 群聊页头补 `shape = AppShapes.iconTile`（12dp）；`SystemAvatar` 标注 `'squircle'` 已无调用点；更正 C113 遗留的「Android `Spacing.md`=12dp」引用错误（实为 `AppShapes.iconTile` = `r.sm` = 12dp，`Spacing.md` = 14）。
+- **端上实测**：鸿蒙模拟器**像素级拟合圆角弧**（同页同机位、多行轨迹拟合，density 3.125）—— 群组卡 48vp **10.34vp → 12.00vp**、群聊页头 40vp **8.45vp → 11.58vp**（标称 10.56vp / 8.8vp → 12vp，改后收敛到标称）；Android 真机群聊页头**改前圆形 → 改后 12dp 圆角方**（同页对照；该群头像为占位图，页内「图片加载失败」是种子媒体对象的既有问题，与本批无关）。
+- **门禁**：新增 11 条 C115 断言（exit 0）；**变异测试实测可红**（改回 `'squircle'` + 去掉 Android `shape` → exit 1 报这 2 条；还原 exit 0）。
+- **登记**：Web 群头像圆角按 0.28 比例随尺寸缩放（36→10 / 40→11 / 44→12 / 48→13 / 64→18px），差额 −2 ~ +6px 留待画布复核，本轮不改；Web 群资料 / 创建群组为 64 档、我的群组 tile 走群封面图（无同上下文对照）；鸿蒙 `GroupCard.ets` 群卡头像 `circle` 不动；**画布待办**：通道恢复后复核画布群头像圆角值 / 曲线与 Web 比例式取舍。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
