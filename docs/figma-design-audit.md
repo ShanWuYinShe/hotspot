@@ -1684,6 +1684,15 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **登记**：鸿蒙 `MySharesPage` 富卡形态（封面/分享代码/分享状态独立区/`撤销分享`）与 Figma/Web 列表行版式差、Android 分享卡无缩略图/类型徽章置顶版式差保留登记；Figma 无已失效样本按 Web `已失效` + neutral；后端 `is_revoked` 覆盖过期与撤销（`repo_postgres_read.go` + 契约测试），三端统一 `已失效` 文案；鸿蒙副标保留 2 行；剩余 `labelSmall` 38/17 逐批处理。
 - **验证**：`check-cross-platform-colors` exit 0；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。证据：**Figma 画板实拍** `figma-shares-mobile.png`（390×891，复用 C101 同一未改画板）+ `probe_c106_shares_out.json` + 红绿日志 + 构建输出；无端上实拍（`device-check.txt` adb 空、hdc `[Empty]`）。
 
+### 4.101 个人中心 / 他人主页「分区标题 + 分区计数」跨端档位对齐（Android + 鸿蒙，C107）· 2026-12-25 00:03
+
+- **问题与证据**（复用 C95 归档探针，画布未改）：个人中心移动 `1299:2374`：`我的内容` **14/500**、副标 11/400、统计标签 11/500；他人主页移动 `1299:4095`：`最近瞬间` **14/500** + 计数 `3` **11/500**、`群组` **12/500** + 计数 `3` **12/500**、群组名 12/500；平板 `1302:10045` / 桌面 `1303:19111`：`最近瞬间` 计数 11/500、`群组` 12/500 + 计数 12/500、`反应过的瞬间` 12/500 + 计数 12/500、成员数 11/400。现状：Android `MeScreen` `我的内容` 与 `UserProfileScreen` 三处分区头均为 `titleSmall + SemiBold`(12/600)；Android 群组行标题走共享 `ListRow` 的 14/500；鸿蒙 `ExternalProfileView` `最近瞬间` 计数 11/400（无字重）、`buildSectionHeader`（群组/反应过的瞬间）标题 14/600、计数 11/400；Web `SectionHead` / `UserCollections` 已与画布一致（14/600 + 11/500；12/500 + 12/500）。
+- **口径**：14px 分区头画布 500 = 加权表达 → 代码 14/600（`harmony-rebuild-decisions.md:34` + figma-change-log 搜索 SectionHead 案例）；12px 次级分区头与行标题画布 500 → 代码 12/500（design-system §20.37 设置页实测「分区标题 14/500、行标题 12/500」）。
+- **修复**：Android `MeScreen` `我的内容` 头 → `bodyLarge + SemiBold` 14/600；Android `UserProfileScreen` `最近瞬间` 头 → 14/600、`群组`/`反应过的瞬间` 头 → `titleSmall` 12/500、两处分区计数 `labelSmall` → `HotSpotTextStyles.numeric` 12/500、群组行标题经 `ListRow` 新增 `titleStyle` 覆盖为 12/500（默认 14/500 不变，其余 30 处调用点不受影响，消除分区头低于行标题的倒挂）；鸿蒙 `ExternalProfileView` `最近瞬间` 计数补 `MEDIUM` 11/500、`buildSectionHeader` 标题 `SM + MEDIUM` 12/500 + 计数 `SM + MEDIUM` 12/500。Web 零改动。
+- **Figma 同步与门禁**：画布**不改稿**（目标档位画布已表达）；跨端 C107 断言（**改造前实测红 12 → 绿 0**，同步更新 C95 `Android UserProfileScreen labelSmall 保留 5` → 3）；画布门禁 43 / 前端 44 不变；`labelSmall` **38/17 → 36/17**。
+- **登记**：平板/桌面画板「最近瞬间」无标题文本样本（仅计数 11/500），14/600 标题证据只有移动画板；移动画板无「反应过的瞬间」分区头样本；分区头图标色三端不一（鸿蒙 accent / Android textPrimary / Web accent-default）本轮未改；design-system §21.6「count 12 次级」口径过时（实际 SectionHead 计数 11/500）；设置页行标题 12/600 vs 画布 12/500 属设置页域差异。
+- **验证**：`check-cross-platform-colors` exit 0（改造前红 12 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`）：个人中心与他人主页改前/改后对照图（`device-04-me-before.png`→`device-01-me-top.png`、`device-05-profile-before.png`→`device-03-profile-groups.png`），`uiautomator` 文本盒高实测 `我的内容` 48→55px、`最近瞬间` 48→55px、群组计数 39→42px、群组行标题 55→48px。Figma 证据：C95 归档探针（**复用，画布未改**；本轮 `figma-mcp shot` fetch failed 无新实拍）；鸿蒙无设备（`hdc list targets` `[Empty]`）。
+
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。

@@ -269,7 +269,7 @@ fun UserProfileScreen(
                             Spacer(Modifier.width(Spacing.sm))
                             Text(
                                 text = "最近瞬间",
-                                style = MaterialTheme.typography.titleSmall,
+                                style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.textPrimary,
                             )
@@ -317,13 +317,12 @@ fun UserProfileScreen(
                                 Text(
                                     text = "群组",
                                     style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
                                     color = colors.textPrimary,
                                 )
                                 Spacer(Modifier.width(Spacing.sm))
                                 Text(
                                     text = groups.size.toString(),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = HotSpotTextStyles.numeric,
                                     color = colors.textSecondary,
                                 )
                             }
@@ -333,6 +332,7 @@ fun UserProfileScreen(
                             ListRow(
                                 title = group.group.name.ifBlank { "未命名群组" },
                                 subtitle = group.group.membersCount.toString() + " 成员",
+                                titleStyle = MaterialTheme.typography.titleSmall,
                                 leading = {
                                     Avatar(
                                         name = group.group.name,
@@ -362,13 +362,12 @@ fun UserProfileScreen(
                                 Text(
                                     text = "反应过的瞬间",
                                     style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
                                     color = colors.textPrimary,
                                 )
                                 Spacer(Modifier.width(Spacing.sm))
                                 Text(
                                     text = reactedMoments.size.toString(),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = HotSpotTextStyles.numeric,
                                     color = colors.textSecondary,
                                 )
                             }
