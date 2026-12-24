@@ -4123,8 +4123,8 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **背景**：C116 把该前导登记成「用户头像形状族（Web 同上下文为圆形）」—— 有误：它是**瞬间封面缩略图**（`moment.images[0].url`，无图才回退作者头像），Web 同上下文是 `media-placeholder size-10 rounded-sm`（`--radius-sm` = `--cst-shape-sm` = **12px**）的缩略图。Android 侧为 `AppShapes.compact`（16dp）→ C118 收敛到圆角档 12dp。
 - **改动**：Android `SearchScreen.kt` 瞬间结果行前导 `AppShapes.compact` → `AppShapes.iconTile`（12dp）；**更正 C116 两处登记**（§20.56 ⑥、§20.57 ③）。`AppShapes.compact` 在输入框/气泡/地图/骨架等处仍是合法 16dp 档，断言按上下文限定。
 - **画布**：本轮画布仍不可读（MCP fetch failed + Bridge 未运行 + 桌面 Figma 未启动）→ 画布未改、值未核实。
-- **门禁**：新增 **4 条** C118 断言（exit 0）；变异测试实测可红（**4 个变异体均 exit 1**：回退 `compact`、重复插入 `iconTile`、Web 改 `rounded-full` → 还原 exit 0）。
-- **端上实测**：Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，`adb reverse tcp:8888` 联调远程 dev 栈，账号 @qa）搜索页「瞬间」tab 改前 / 改后同页对照（整页 + 特写 4 张）；深色底缩略图 → 不做像素级圆角拟合、不给数值。
+- **门禁**：新增 **5 条** C118 断言（含 1 条作用域守卫断言：`MomentResults` 函数块提取成功，函数改名须同步改断言；exit 0）；变异测试实测可红（**5 个变异体均 exit 1**：回退 `compact`（保留 / 删除注释）均报 **3 条**、重复插入 `iconTile` 报 **1 条**、**函数改名**（作用域失配）报 **2 条**、Web 改 `rounded-full` 报 **1 条** → 还原 exit 0）。
+- **端上实测**：Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，`adb reverse tcp:8888` 联调远程 dev 栈，账号 @qa）搜索页「瞬间」tab 改前 / 改后同页对照（整页 + 特写 4 张）；深色底缩略图 → 不做像素级圆角拟合、不给数值。 **端上取数口径（本组实拍覆盖的是**无图回退**分支）**：dev 栈 `POST /api/v1/moments/search`（`tag=胶片`）确实返回 `images`（moment_seed_11 1 张 / moment_seed_09 2 张），但 nginx 访问日志 60 分钟内**媒体路径请求数 = 0**（`GET /(s3|public/v1/media|uploads)` 计数 0，同期 `moments/search` 16 次）→ **设备端从未发起图片请求**，前导 tile 渲染为**无图回退**的首字占位；圆角档位由同一 `Avatar(shape=…)` 决定，故改前 / 改后对照仍成立，**封面缩略图分支需 dev 媒体恢复后另案取证**。
 - **登记**：鸿蒙同上下文是卡片形态（`buildMomentSearchCard`），无紧凑行前导缩略图 → 无同上下文对照，待画布复核。
 
 ## Android「我的群组」3 处群头像 圆形 → 12dp 圆角方（C117）
@@ -4144,7 +4144,7 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **画布**：本轮画布仍不可读（MCP fetch failed + Bridge 未运行 + 桌面 Figma 未启动）→ 画布未改、值未核实；锚点 = Android 群头像 canonical `iconTile`（`r.sm` = 12dp）+ Web 12px + 鸿蒙 12vp。
 - **门禁**：新增 6 条 C116 断言（exit 0）+ C112 既有 1 条断言 needle 语义更正；变异测试实测可红（exit 1 并同时报出 7 条相关断言 → 还原 exit 0）。
 - **端上实测**：Android 真机（YAL-AL50 / `WQCDU20414003234`，`adb reverse tcp:8888` 联调远程 dev 栈，账号 @qa）搜索页**群组结果行**（整页 + 特写）与**发现态「推荐群组」行**（特写）两处改动点均取到实拍（6 张附件）；占位头像深色底 → **不做像素级圆角拟合**（对比度不足），只给前后对照，取值以代码 token 为准（16dp → 12dp）。取证踩坑：改后包曾漏带调试基址参数导致指向生产 → 重建后正常；复现命令见 PR。
-- **登记**：Android 群头像 5 处未指定 shape（默认圆形，与 Web 群=圆角方形状族不一致）；鸿蒙发现态群行仍 `'circle'`；同屏**用户**瞬间行仍 16dp 圆角方（Web 同上下文为圆形）；Android 搜索头像直径 40dp vs Web/鸿蒙 44 —— 均待画布复核，另案。
+- **登记**：Android 群头像 5 处未指定 shape（默认圆形，与 Web 群=圆角方形状族不一致）；鸿蒙发现态群行仍 `'circle'`；Android 搜索头像直径 40dp vs Web/鸿蒙 44 —— 均待画布复核，另案。**C118 更正**：原登记「同屏**用户**瞬间行仍 16dp 圆角方（Web 同上下文为圆形）」**有误** —— 该前导是**瞬间封面缩略图**（`moment.images[0].url`，缺图才回退作者头像），Web 同上下文是 `size-10 rounded-sm`（12px）缩略图，**不是圆形头像**；**C118 已收敛为 `AppShapes.iconTile`（12dp）**。
 
 ## 群头像圆角三端统一 12（RADIUS.SM / r.sm，C115）
 
