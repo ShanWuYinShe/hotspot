@@ -1811,7 +1811,7 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Android NotifyScreen 有待处理邀请时通知流为空也不显示空态（邀请分组仍可见，对齐 Web 常驻渲染）', androidNotifyC112, 'items.isEmpty() && invites.isEmpty() -> EmptyState(');
 	mustInclude('Android NotifyScreen 有待处理邀请时分类结果为空也不显示空态', androidNotifyC112, 'filteredItems.isEmpty() && invites.isEmpty() -> EmptyState(');
 	mustInclude('Web InvitesPendingCard 保留「入群邀请」分组（与 Android / 鸿蒙一致）', webInvitesC112, 'SectionHead variant="eyebrow" title="入群邀请"');
-	mustInclude('鸿蒙 NotificationCenter 保留「入群邀请」分组（与 Android / Web 一致；C113 起为卡片形态）', harmonyNotifyC112, "label: '入群邀请',");
+	mustInclude('鸿蒙 NotificationCenter 保留「入群邀请」分组（与 Android / Web 一致；C113 起为卡片形态）', harmonyNotifyC112, "this.buildGroupHeader('入群邀请', this.invites.length, false)");
 // C113：通知中心「入群邀请」三端对齐画布卡片形态（画布 1299:3541-3555 + 1299:3615-3618，画布未改）
 	//   画布口径：分组标「入群邀请」10/500 次色（1299:3541）+ 计数 11/500 次色（1299:3542）；
 	//   群头像首字 18/500 accent（1299:3548）+ 群名 12/500（1299:3550）+「青砚 邀请你 · 12月7日 07:00」11/400（1299:3551）
@@ -1827,8 +1827,9 @@ function checkCrossPlatformControlSurfaces() {
 	const readMaybeC113 = (rel) => { try { return readFileSync(join(repoRoot, rel), 'utf8'); } catch { return ''; } };
 	// 鸿蒙：待处理入群邀请卡片
 	mustInclude('鸿蒙 NotificationCenter 拉取待处理入群邀请走 fetch_received（与 Web listMyInvites / Android receivedInvites 同源）', harmonyNotifyC113, 'const res = await ApiClient.getGroupInvites({});');
-	mustInclude('鸿蒙 NotificationCenter 渲染「入群邀请」卡片分组（画布 1299:3541）', harmonyNotifyC113, "kind: 'inviteCards',");
-	mustInclude('鸿蒙 NotificationCenter 入群邀请分组置于新消息之前（公告档在更早分支已单独返回）', harmonyNotifyC113, 'if (this.invites.length > 0) {');
+	mustInclude('鸿蒙 NotificationCenter 渲染「入群邀请」卡片分组（画布 1299:3541）', harmonyNotifyC113, 'this.buildInviteCardsSection()');
+	mustInclude('鸿蒙 NotificationCenter 入群邀请分组独立于通知 List 且置于新消息之前（ArkUI List 内 Button 不响应点击）', harmonyNotifyC113, "if (this.invites.length > 0 && this.selectedFilter !== 'announcement') {");
+	mustInclude('鸿蒙 NotificationCenter 分组标行撑满宽度（左对齐，画布 1299:3541）', harmonyNotifyC113, ".width('100%')\n    // 与下方软岛卡左缘对齐");
 	mustInclude('鸿蒙 NotificationCenter 邀请卡群名 12/500（画布 1299:3550）', harmonyNotifyC113, "Text(invite.group.name || '未命名群组')\n          .fontSize(DesignConstants.FONT.SIZE.SM)\n          .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n          .fontColor(this.getPalette().textPrimary)");
 	mustInclude('鸿蒙 NotificationCenter 邀请卡副行 11/400（画布 1299:3551）', harmonyNotifyC113, "Text(`${invite.inviter.nickname || '群主'} 邀请你 · ${this.formatTimestamp(invite.created_at)}`)\n          .fontSize(DesignConstants.FONT.SIZE.XS)\n          .fontWeight(DesignConstants.FONT.WEIGHT.REGULAR)");
 	mustInclude('鸿蒙 NotificationCenter 邀请卡群头像 44（AVATAR_SIZE.SMALL_PLUS，对齐 Web lg=44 / Android Dimens.avatarRow）', harmonyNotifyC113, 'avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,');
