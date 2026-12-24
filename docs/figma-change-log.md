@@ -4108,4 +4108,13 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **登记**：平板/桌面画板无「最近瞬间」标题文本样本；移动画板无「反应过的瞬间」分区头样本；分区头图标色三端不一；§21.6「count 12 次级」口径过时；设置页行标题 12/600 vs 画布 12/500 未改（设置页域差异）。
 - **验证**：`check-cross-platform-colors` exit 0（改造前红 12 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（首次全量 44 tasks；pre-commit 复跑 42 tasks = 20 executed + 22 up-to-date）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`，改前/改后同屏对照）；Figma 证据为 C95 归档探针（**复用，画布未改**；本轮 `figma-mcp` 通道 fetch failed）；鸿蒙无设备。
 
+## 设置页「分区标题 + 行标题 + 账号名 + 编辑资料动作」跨端档位对齐（Android + Web + 鸿蒙，C108）
+
+- **画布实测（复用 C96 归档探针，画布未改）**：设置移动 `1299:3818` / 平板 `1302:9713` / 桌面 `1303:18493` 三断点一致——分区标题 14/500、分区副标 11/400、行标题与账号名 12/500、`编辑资料` 11/400 次色、账号邮箱 11/400、`已登录` pill 10/500。
+- **改稿判断**：**不改稿**。画布已用「14px 分区头 Medium(500) 表达加权标题 + 12px 行标题/账号名 Medium(500) + 11px 次级文字 Regular(400)」表达目标档位，代码按既有口径映射：14px 分区头 → 600（`harmony-rebuild-decisions.md:34` + figma-change-log 搜索 SectionHead 案例同源）、12px 行标题与账号名 → 500（design-system §20.37 设置页实测同源）、11px 次级文字 → 400。三端均为画布的离群端，代码向画布收口。
+- **三端改动**：Android `SettingsScreen.kt`（分区标题 12/600 → 14/600；行标题 10 处 12/600 → 12/500；设置页 `ListRow` 11 处 14/500 → 12/500；账号名 14/600 → 12/500；「编辑资料」12/500 accent → 11/400 次色）；Web `settings/+page.svelte`（账号名 12/600 → 12/500）；鸿蒙 `SettingsPage.ets`（账号名 12/600 → 12/500）。
+- **门禁**：跨端 C108 断言（**改造前实测红 9 → 绿 0**，同步更新 C96 `caption 18` → 19、C107 `ListRow titleStyle` 断言措辞）；画布门禁沿用上批 43（本轮 Figma 通道不可用未复跑）/ 前端 44 不变；`labelSmall` **36/17 不变**。
+- **登记**：无稿内直接样本的行按行标题角色类推 12/500；Android 地图区内容与画布差（锚点位置 vs 地图源）保留；鸿蒙 `ThemeSheet` 大图预览补充弹层 18/500 画布无样本不改；Android `ListRow` 默认仍 14/500（其余 18 处调用点不变）；design-system §21.6「count 12 次级 / 查看全部 12 accent」过时口径本轮更正为 11/500。
+- **验证**：`check-cross-platform-colors` exit 0（改造前红 9 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`，改前/改后同滚动区段对照 3 组（改后分区标题变大、其后内容整体下移约 35px））：分区标题 48→55px、账号名 55→48px、编辑资料 48→44px、ListRow 行标题 55→48px，编辑资料主色 accent 蓝 → 次色灰。Figma 证据为 C96 归档探针 + 归档画板实拍（**复用，画布未改**；本轮 `figma-mcp` 通道 fetch failed）；鸿蒙无设备。
+
 

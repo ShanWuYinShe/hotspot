@@ -1325,7 +1325,7 @@ function checkCrossPlatformControlSurfaces() {
 	const androidSettingsC96 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/SettingsScreen.kt'), 'utf8');
 	mustInclude('Android SettingsScreen 导入 HotSpotTextStyles', androidSettingsC96, 'import com.hotspot.app.ui.theme.HotSpotTextStyles');
 	expectOccurrences('Android SettingsScreen labelSmall 归零（20→0）', androidSettingsC96, 'typography.labelSmall', 0);
-	expectOccurrences('Android SettingsScreen caption 18 处（说明/辅助/错误 11/400）', androidSettingsC96, 'style = HotSpotTextStyles.caption,', 18);
+	expectOccurrences('Android SettingsScreen caption 19 处（说明/辅助/错误 11/400；C108「编辑资料」由 labelMedium 12/500 改 caption 11/400）', androidSettingsC96, 'style = HotSpotTextStyles.caption,', 19);
 	expectOccurrences('Android SettingsScreen 选项标签 caption+SemiBold 2 处（11/600）', androidSettingsC96, 'style = HotSpotTextStyles.caption.copy(fontWeight = FontWeight.SemiBold),', 2);
 	expectOccurrences('Android SettingsScreen 不再显式 FontWeight.Medium', androidSettingsC96, 'FontWeight.Medium', 0);
 	const themeOptionC96 = extractFnBlock(androidSettingsC96, 'private fun ThemeOptionCard(');
@@ -1691,7 +1691,7 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Android UserProfileScreen 分区计数 numeric 12/500（群组 + 反应过的瞬间）', androidUserProfileC107, 'style = HotSpotTextStyles.numeric,', 2);
 	expectOccurrences('Android UserProfileScreen labelSmall 保留 3（最近瞬间分区计数 + 标签 + 统计标签 11/500）', androidUserProfileC107, 'typography.labelSmall', 3);
 	mustInclude('Android UserProfileScreen 群组行标题 12/500（ListRow titleStyle 覆盖）', androidUserProfileC107, 'titleStyle = MaterialTheme.typography.titleSmall,');
-	mustInclude('Android ListRow titleStyle 默认 14/500（bodyLarge + Medium，其余调用点不变）', androidSurfacesC107, 'titleStyle: TextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),');
+	mustInclude('Android ListRow titleStyle 默认 14/500（bodyLarge + Medium；C108 起设置页行覆盖为 12/500，默认值本身不变）', androidSurfacesC107, 'titleStyle: TextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),');
 	mustInclude('Android ListRow 行标题走 titleStyle', androidSurfacesC107, 'style = titleStyle,');
 	mustInclude('鸿蒙 ExternalProfileView 最近瞬间分区计数 11/500（XS + MEDIUM）', harmonyExternalC107, 'Text(`${this.moments.length}`)\n            .fontSize(DesignConstants.FONT.SIZE.XS)\n            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n            .fontColor(this.getPalette().textSecondary)');
 	mustInclude('鸿蒙 ExternalProfileView 分区头 12/500（SM + MEDIUM，群组/反应过的瞬间）', harmonyExternalC107, 'Text(title)\n        .fontSize(DesignConstants.FONT.SIZE.SM)\n        .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n        .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n        .fontColor(this.getPalette().textPrimary)');
@@ -1700,6 +1700,26 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('Web SectionHead 分区计数 11/500（text-xs font-medium）', webSectionHeadC107, 'text-xs font-medium tabular-nums text-text-secondary');
 	expectOccurrences('Web UserCollections 群组/反应过的瞬间 分区头 12/500（text-sm font-medium）', webUserCollectionsC107, 'mb-2 flex items-center gap-2 text-sm font-medium text-text-primary', 2);
 	expectOccurrences('Web UserCollections 分区计数随标题 12/500（text-text-secondary）', webUserCollectionsC107, '<span class="text-text-secondary">', 2);
+	// C108：设置页「分区标题 + 行标题 + 账号名 + 编辑资料动作」跨端档位对齐
+	// 画布口径（复用 C96 归档探针 `probe_c96_settings_all_out.json`，画布未改；三断点一致）：
+	//   分区标题 14/500 → 代码 600（14px 分区标题加权口径，C95/C107 已锁）；
+	//   行标题 / 账号名 12/500 → 代码 500；
+	//   编辑资料 11/400 次色；「已登录」pill 10/500（三端已合规，本轮只锁口径）。
+	const androidSettingsC108 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/SettingsScreen.kt'), 'utf8');
+	const webSettingsPageC108 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/settings/+page.svelte'), 'utf8');
+	const harmonySettingsPageC108 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/settings/pages/SettingsPage.ets'), 'utf8');
+	mustInclude('Android SettingsScreen 分区标题 14/600（bodyLarge + SemiBold）', androidSettingsC108, 'private fun SettingsSectionTitle(title: String, subtitle: String) {\n    val colors = HotSpotTheme.colors\n    Column {\n        Text(\n            text = title,\n            style = MaterialTheme.typography.bodyLarge,\n            fontWeight = FontWeight.SemiBold,');
+	expectOccurrences('Android SettingsScreen titleSmall 样式 11 处（行标题 9 + VisibilityToggle 1 + 账号名 1，均 12/500）', androidSettingsC108, 'style = MaterialTheme.typography.titleSmall,', 11);
+	expectOccurrences('Android SettingsScreen 显式 SemiBold 仅 3 处（分区标题 1 + 选项标签 2）', androidSettingsC108, 'fontWeight = FontWeight.SemiBold', 3);
+	expectOccurrences('Android SettingsScreen ListRow titleStyle 覆盖 11 处（设置行标题 12/500）', androidSettingsC108, 'titleStyle = MaterialTheme.typography.titleSmall,', 11);
+	mustInclude('Android SettingsScreen 账号名 12/500（titleSmall 无显式 SemiBold）', androidSettingsC108, 'text = account?.nickname?.ifBlank { "未设置昵称" } ?: "加载中…",\n                                style = MaterialTheme.typography.titleSmall,');
+	mustInclude('Android SettingsScreen「编辑资料」11/400 次色（对齐画布 + Web + 鸿蒙）', androidSettingsC108, 'text = "编辑资料",\n                            style = HotSpotTextStyles.caption,\n                            color = colors.textSecondary,');
+	expectOccurrences('Android SettingsScreen「已登录」pill 走默认 SM（10sp Medium，画布 10/500）', androidSettingsC108, 'Badge(text = "已登录", tone = BadgeTone.ONLINE)', 1);
+	mustInclude('Web 设置页账号名 12/500（text-sm font-medium）', webSettingsPageC108, '<p class="text-sm font-medium text-text-primary truncate">{page.accountName || \'用户\'}</p>');
+	expectOccurrences('Web 设置页 font-semibold 清零（账号名 12/600 → 12/500）', webSettingsPageC108, 'font-semibold', 0);
+	expectOccurrences('Web 设置页「已登录」badge 默认 sm（10px text-xxs + font-medium）', webSettingsPageC108, '<Badge tone="solid">已登录</Badge>', 1);
+	mustInclude('鸿蒙 SettingsPage 账号名 12/500（SM + MEDIUM）', harmonySettingsPageC108, "Text(this.currentUser?.nickname ?? '未命名用户')\n            .fontSize(DesignConstants.FONT.SIZE.SM)\n            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.SM))\n            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)");
+	mustInclude('鸿蒙 SettingsPage「已登录」pill 10/500（XS2 + MEDIUM）', harmonySettingsPageC108, "Text('已登录')\n            .fontSize(DesignConstants.FONT.SIZE.XS2)\n            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))\n            .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)");
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

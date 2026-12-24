@@ -142,7 +142,7 @@
 									/>
 									<div class="min-w-0 flex-1">
 										<div class="flex items-center gap-2">
-											<p class="text-sm font-semibold text-text-primary truncate">{page.accountName || '用户'}</p>
+											<p class="text-sm font-medium text-text-primary truncate">{page.accountName || '用户'}</p>
 											<Badge tone="solid">已登录</Badge>
 										</div>
 										<p class="text-xs text-text-secondary mt-0.5 truncate">{page.accountEmail || '未绑定邮箱'}</p>

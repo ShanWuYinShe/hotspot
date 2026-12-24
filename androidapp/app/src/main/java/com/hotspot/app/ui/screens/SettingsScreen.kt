@@ -268,8 +268,7 @@ fun SettingsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = account?.nickname?.ifBlank { "未设置昵称" } ?: "加载中…",
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.titleSmall,
                                 color = colors.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -293,14 +292,14 @@ fun SettingsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = "编辑资料",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.accent,
+                            style = HotSpotTextStyles.caption,
+                            color = colors.textSecondary,
                         )
                         Icon(
                             painter = painterResource(R.drawable.ic_chevron_right),
                             contentDescription = null,
                             modifier = Modifier.size(12.dp),
-                            tint = colors.accent,
+                            tint = colors.textSecondary,
                         )
                     }
                 }
@@ -312,7 +311,6 @@ fun SettingsScreen(
                 Text(
                     text = "附近新瞬间通知",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
                     color = colors.textPrimary,
                 )
                 Spacer(Modifier.height(Spacing.xs))
@@ -336,7 +334,6 @@ fun SettingsScreen(
                 Text(
                     text = "账号可见性",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
                     color = colors.textPrimary,
                 )
                 Spacer(Modifier.height(Spacing.xs))
@@ -364,7 +361,6 @@ fun SettingsScreen(
                 Text(
                     text = "位置共享",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
                     color = colors.textPrimary,
                 )
                 Spacer(Modifier.height(Spacing.xs))
@@ -388,7 +384,6 @@ fun SettingsScreen(
                 Text(
                     text = "允许被搜索",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
                     color = colors.textPrimary,
                 )
                 Spacer(Modifier.height(Spacing.xs))
@@ -408,7 +403,6 @@ fun SettingsScreen(
                 Text(
                     text = "允许关注",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
                     color = colors.textPrimary,
                 )
                 Spacer(Modifier.height(Spacing.xs))
@@ -428,7 +422,6 @@ fun SettingsScreen(
                 Text(
                     text = "允许私信",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
                     color = colors.textPrimary,
                 )
                 Spacer(Modifier.height(Spacing.xs))
@@ -485,11 +478,13 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(Spacing.md))
                 ListRow(
+                    titleStyle = MaterialTheme.typography.titleSmall,
                     title = "我的举报",
                     subtitle = "查看举报处理进度与结果",
                     onClick = onOpenReports,
                 )
                 ListRow(
+                    titleStyle = MaterialTheme.typography.titleSmall,
                     title = "我的分享",
                     subtitle = "管理已创建的分享链接与撤销记录",
                     onClick = onOpenShares,
@@ -501,6 +496,7 @@ fun SettingsScreen(
             SystemCard(contentPadding = PaddingValues(vertical = Spacing.xs)) {
                 if (account?.userType == "temp") {
                     ListRow(
+                        titleStyle = MaterialTheme.typography.titleSmall,
                         title = "升级为正式账号",
                         subtitle = "设置用户名与密码，保留访客期间的内容",
                         onClick = {
@@ -513,6 +509,7 @@ fun SettingsScreen(
                     )
                 }
                 ListRow(
+                    titleStyle = MaterialTheme.typography.titleSmall,
                     title = "修改密码",
                     subtitle = "定期更换密码，保护账号安全",
                     onClick = {
@@ -524,11 +521,13 @@ fun SettingsScreen(
                     },
                 )
                 ListRow(
+                    titleStyle = MaterialTheme.typography.titleSmall,
                     title = "登录设备",
                     subtitle = "查看活跃会话并下线陌生设备",
                     onClick = onOpenSessions,
                 )
                 ListRow(
+                    titleStyle = MaterialTheme.typography.titleSmall,
                     title = "删除账号",
                     subtitle = "永久注销账号，公开内容将匿名化保留",
                     onClick = {
@@ -554,7 +553,6 @@ fun SettingsScreen(
                         Text(
                             text = "应用主题",
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary,
                         )
                         Text(
@@ -588,7 +586,6 @@ fun SettingsScreen(
                         Text(
                             text = "外观模式",
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary,
                         )
                         Text(
@@ -626,7 +623,6 @@ fun SettingsScreen(
                         Text(
                             text = anchor?.label ?: (fallbackLocationName?.ifBlank { null } ?: "默认位置"),
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -697,11 +693,13 @@ fun SettingsScreen(
             Spacer(Modifier.height(Spacing.sm))
             SystemCard(contentPadding = PaddingValues(vertical = Spacing.xs)) {
                 ListRow(
+                    titleStyle = MaterialTheme.typography.titleSmall,
                     title = "版本",
                     subtitle = BuildConfig.VERSION_NAME + " · " + BuildConfig.BUILD_TYPE,
                     onClick = null,
                 )
                 ListRow(
+                    titleStyle = MaterialTheme.typography.titleSmall,
                     title = "检查更新",
                     subtitle = if (updateChecking) "正在检查新版本…" else "当前版本 " + BuildConfig.VERSION_NAME + " · 点击检查",
                     onClick = {
@@ -725,18 +723,21 @@ fun SettingsScreen(
                     },
                 )
                 ListRow(
+                    titleStyle = MaterialTheme.typography.titleSmall,
                     title = "屏蔽名单",
                     subtitle = "管理你屏蔽的用户，解除后可重新互动",
                     onClick = onOpenBlocked,
                 )
                 if (isAdmin) {
                     ListRow(
+                        titleStyle = MaterialTheme.typography.titleSmall,
                         title = "管理后台",
                         subtitle = "举报、用户/群组治理、公告与统计",
                         onClick = onOpenAdmin,
                     )
                 }
                 ListRow(
+                    titleStyle = MaterialTheme.typography.titleSmall,
                     title = "退出登录",
                     subtitle = "退出后需要重新登录才能继续使用",
                     onClick = { showLogoutConfirm = true },
@@ -1100,7 +1101,6 @@ private fun VisibilityToggle(
     Text(
         text = title,
         style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
         color = colors.textPrimary,
     )
     Spacer(Modifier.height(Spacing.xs))
@@ -1124,7 +1124,7 @@ private fun SettingsSectionTitle(title: String, subtitle: String) {
     Column {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
             color = colors.textPrimary,
         )
