@@ -1203,7 +1203,7 @@ function checkCrossPlatformControlSurfaces() {
 	// 通知：通知行时间 11/400（Figma 11/400）；公告时间 10/400（Web text-xxs / 鸿蒙 XS2）；分组计数保留 labelSmall 11/500（Figma/SectionHead count 11/500）
 	expectOccurrences('Android NotifyScreen labelSmall 保留 2 处分组计数（11/500）', androidNotifyC91, 'typography.labelSmall', 2);
 	expectOccurrences('Android NotifyScreen 分组标题（新消息/平台公告）走 eyebrow（10/500）', androidNotifyC91, 'style = HotSpotTextStyles.eyebrow,', 2);
-	expectOccurrences('Android NotifyScreen typography.titleSmall 3 处（tab 标签 + 公告卡标题 + 通知行标题 12/400，C109 对齐画布动作文案 12/400）', androidNotifyC91, 'typography.titleSmall', 3);
+	expectOccurrences('Android NotifyScreen typography.titleSmall 3 处（tab 标签 + 公告卡标题 + 通知行首行 12，C110 起首行 = 发送者名 + 动作文案同行）', androidNotifyC91, 'typography.titleSmall', 3);
 	expectOccurrences('Android NotifyScreen 通知行时间走 HotSpotTextStyles.caption', androidNotifyC91, 'style = HotSpotTextStyles.caption,', 1);
 	expectOccurrences('Android NotifyScreen 公告时间走 HotSpotTextStyles.micro', androidNotifyC91, 'style = HotSpotTextStyles.micro,', 1);
 	// 关系：tab 计数 10/400（Figma 关系画板 10/400）；说明/屏蔽 meta/副文/在线离线 11/400（Figma 关系画板 11/400；Web text-xs）
@@ -1734,7 +1734,7 @@ function checkCrossPlatformControlSurfaces() {
 	const harmonyTabsC109 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/TabsPillGroup.ets'), 'utf8');
 	const harmonyRelPageC109 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/settings/pages/RelationshipHubPage.ets'), 'utf8');
 	const harmonyReportsPageC109 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/pages/MyReportsPage.ets'), 'utf8');
-	mustInclude('Android NotifyScreen 通知行标题 12（titleSmall，画布动作文案 12/400）', androidNotifyC109, 'text = notifyTitle(item),\n                    style = MaterialTheme.typography.titleSmall,');
+	expectOccurrences('Android NotifyScreen titleSmall 共 3 处（tab 标签 + 公告卡标题 + 通知行文案 12/400，C110 起与发送者名同行）', androidNotifyC109, 'style = MaterialTheme.typography.titleSmall,', 3);
 	expectOccurrences('Android RelationshipsScreen 关系行昵称 12/500（titleSmall，2 处）', androidRelC109, 'typography.titleSmall', 2);
 	mustInclude('Android RelationshipsScreen 关系 tab 标签 11（bodySmall）且选中标签用 accent（画布 39,82,154）', androidRelC109, 'style = MaterialTheme.typography.bodySmall,\n                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,\n                        color = if (selected) colors.accent else colors.textSecondary,');
 	mustInclude('Android ReportsScreen 筛选 tab 标签 11（bodySmall，画布 11/500 选中）', androidReportsC109, 'style = MaterialTheme.typography.bodySmall,\n                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,\n                        color = if (selected) colors.accent else colors.textSecondary,');
@@ -1743,7 +1743,41 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙 TabsPillGroup 标签走 labelSize', harmonyTabsC109, 'Text(tab.label)\n          .fontSize(this.labelSize)');
 	mustInclude('鸿蒙 关系页 tab 标签 11（XS，画布 11/500）', harmonyRelPageC109, 'labelSize: DesignConstants.FONT.SIZE.XS,');
 	mustInclude('鸿蒙 我的举报 tab 标签 11（XS，画布 11/500）', harmonyReportsPageC109, 'labelSize: DesignConstants.FONT.SIZE.XS,');
-	return problems;
+// C110：通知行结构与文案语义对齐画布（复用 C91 归档探针，画布未改；node 级含 id + 坐标）
+	// 画布口径：通知行第一行 = 发送者名 1299:3577（12/500，x=1070,y=9562）+ 动作文案 1299:3575（12/400，x=1099,y=9561，同行相邻）；
+	// 第二行 = 时间 1299:3578（11/400，x=1070,y=9580）；公告行 = 标题 1299:3624（12/400）+ 时间 1299:3625（11/400），无发送者名。
+	const androidNotifyC110 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/NotifyScreen.kt'), 'utf8');
+	const webNotifyRowC110 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/notify/shared/NotifyRow.svelte'), 'utf8');
+	const webNotifyDataC110 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/notify/shared/useNotifyData.svelte.ts'), 'utf8');
+	const harmonyNotifyC110 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/NotificationCenter.ets'), 'utf8');
+	mustInclude('Android NotifyScreen 通知行首行 = 发送者名 + 动作文案同行（titleSmall 12，画布 1299:3575/3577）', androidNotifyC110, 'text = notifyHeadline(item, colors),\n                style = MaterialTheme.typography.titleSmall,\n                maxLines = 1,\n                overflow = TextOverflow.Ellipsis,');
+	mustInclude('Android NotifyScreen 通知时间移到第二行（11/400 caption，画布 1299:3578）', androidNotifyC110, 'Text(\n                text = notifyTimeText(item.createdAt),\n                // C91：11/400（Figma 通知中心通知时间 11/400；Web NotifyRow text-xs）');
+	mustInclude('Android NotifyScreen 发送者名取值链含 applicant（契约 group_application_received 的 actor 是 applicant）', androidNotifyC110, '?: payloadStringPath(item, "applicant", "nickname")');
+	mustExclude('Android NotifyScreen 旧类型短语表已移除（有人关注了你）', androidNotifyC110, '有人关注了你');
+	mustExclude('Android NotifyScreen 旧类型短语表已移除（你的瞬间收到新评论）', androidNotifyC110, '你的瞬间收到新评论');
+	mustInclude('Android NotifyScreen 通知短语「关注了你」对齐画布/Web/鸿蒙', androidNotifyC110, '"new_follower" -> "关注了你"');
+	mustInclude('Android NotifyScreen 通知短语「做出了反应」对齐 Web/鸿蒙', androidNotifyC110, '"reaction_added" -> "做出了反应 "');
+	mustInclude('Android NotifyScreen 通知短语「邀请你加入」对齐 Web/鸿蒙', androidNotifyC110, '"group_invite_received" -> "邀请你加入 $groupName"');
+	mustInclude('Android NotifyScreen 通知短语「在评论中提到了你 / 在动态中提到了你」对齐鸿蒙（契约 mentioned 无 message 字段）', androidNotifyC110, '"在评论中提到了你" else "在动态中提到了你"');
+	mustInclude('Android NotifyScreen 通知短语「你举报的内容已处理」对齐 Web/鸿蒙', androidNotifyC110, '"report_resolved" -> "你举报的内容已处理"');
+	mustInclude('Android NotifyScreen 通知短语「在附近发布了新瞬间」对齐 Web/鸿蒙', androidNotifyC110, '"nearby_new_moment" -> "在附近发布了新瞬间"');
+	mustInclude('Web NotifyRow 首行 12（text-sm）发送者名 + 动作文案同行', webNotifyRowC110, '<p class="truncate text-text-primary text-sm">');
+	mustInclude('Web NotifyRow 无发送者时不渲染空名与前导空格', webNotifyRowC110, '{#if notif.user.name}');
+	mustInclude('Web NotifyRow 时间第二行 11（text-xs）', webNotifyRowC110, '<p class="mt-0.5 text-xs text-text-secondary">{notif.time}</p>');
+	// 新增文件在改造前不存在 → 用容错读取（缺失即视为断言不满足，避免脚本报错中断）
+	const readMaybeC110 = (rel) => { try { return readFileSync(join(repoRoot, rel), 'utf8'); } catch { return ''; } };
+	const webNotifyViewC110 = readMaybeC110('frontend/src/routes/(app)/notify/shared/notify-view.ts');
+	mustInclude('Web notify-view mentioned 分支（契约无 message → 旧实现落到 else 取空串）', webNotifyViewC110, "case 'mentioned':");
+	mustInclude('Web notify-view 发送者取值链含 applicant（契约 group_application_received 的 actor 是 applicant）', webNotifyViewC110, 'payload?.actor ?? payload?.user ?? payload?.applicant ?? payload?.rejected_by');
+	mustInclude('Web notify-view 群申请文案带群名', webNotifyViewC110, "case 'group_application_received':");
+	mustInclude('Web notify-view 举报文案对齐契约', webNotifyViewC110, "case 'report_resolved':");
+	mustInclude('Web notify-view 附近距离后缀', webNotifyViewC110, "case 'nearby_new_moment':");
+	mustInclude('Web useNotifyData 走共享文案映射 notifyPhraseOf', webNotifyDataC110, 'notifyPhraseOf(');
+	mustInclude('Web useNotifyData 走共享发送者映射 notifyActorOf', webNotifyDataC110, 'notifyActorOf(');
+	mustInclude('Web notify-view 契约测试覆盖 mentioned 分支', readMaybeC110('frontend/src/routes/(app)/notify/shared/__tests__/notify-view.test.ts'), "it('mentioned 按 target_type 给文案（旧实现为空串）'");
+	mustInclude('Web NotifyRow 契约测试覆盖无发送者不渲染空名', readMaybeC110('frontend/src/routes/(app)/notify/shared/__tests__/NotifyRow.test.ts'), "it('无发送者时不渲染空名与前导空格'");
+	mustInclude('鸿蒙 NotificationCenter 无发送者时不渲染占位名（C110）', harmonyNotifyC110, 'C110：契约里 report_resolved / report_dismissed / group_application_accepted / system_announcement 无发送者');
+	mustExclude('鸿蒙 NotificationCenter 已移除「有人」占位名兜底', harmonyNotifyC110, "return '有人';");	return problems;
 }
 problems.push(...checkPreviewDerivation());
 problems.push(...checkCrossPlatformControlSurfaces());

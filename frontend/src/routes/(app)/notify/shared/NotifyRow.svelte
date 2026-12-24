@@ -71,10 +71,8 @@
 
 	<!-- Text -->
 	<div class="min-w-0 flex-1">
-		<p class="truncate text-text-primary text-sm">
-			<span class={notif.read ? 'font-medium text-text-secondary' : 'font-semibold text-text-primary'}>{notif.user.name}</span>
-			{' '}{notif.text}
-		</p>
+		<!-- C110：发送者名 + 动作文案同行（画布 1299:3577 + 1299:3575）；无发送者（report_* / group_application_accepted / system_announcement）时不渲染空名与前导空格 -->
+		<p class="truncate text-text-primary text-sm">{#if notif.user.name}<span class={notif.read ? 'font-medium text-text-secondary' : 'font-semibold text-text-primary'}>{notif.user.name}</span>{' '}{/if}{notif.text}</p>
 		<p class="mt-0.5 text-xs text-text-secondary">{notif.time}</p>
 	</div>
 

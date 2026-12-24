@@ -1402,7 +1402,7 @@ export struct NotificationCenter {
 
   private getActorName(payload?: NotifyPayload): string {
     if (!payload) {
-      return '有人';
+      return '';
     }
     if (payload.actor?.nickname) {
       return payload.actor.nickname;
@@ -1416,7 +1416,9 @@ export struct NotificationCenter {
     if (payload.rejected_by?.nickname) {
       return payload.rejected_by.nickname;
     }
-    return '有人';
+    // C110：契约里 report_resolved / report_dismissed / group_application_accepted / system_announcement 无发送者
+    // （spec/api_spec_notify.md 的 NotifyPayload）→ 无发送者时不渲染占位名，与 Web NotifyRow / Android NotifyScreen 一致
+    return '';
   }
 
   /**

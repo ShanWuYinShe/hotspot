@@ -23,6 +23,7 @@ import {
 	resolveNotifHref,
 	type NotifyViewItem
 } from './notify-data';
+import { notifyActorOf, notifyPhraseOf } from './notify-view';
 
 export const FILTER_TABS = [
 	{ id: 'all', label: '全部' },
@@ -108,37 +109,18 @@ export function useNotifyData() {
 			String(b.created_at ?? '').localeCompare(String(a.created_at ?? ''))
 		);
 		return sorted.map((n, i) => {
-			const actor = n.payload?.actor ?? n.payload?.applicant ?? { user_id: '', nickname: '', avatar_url: null };
-			const groupName = n.payload?.group_name ?? '群组';
-			let text = '';
-			if (n.type === 'moment_commented') text = n.payload?.comment_preview ?? '评论了你的动态';
-			else if (n.type === 'comment_reply') text = `回复了你的评论：${n.payload?.reply_content_preview ?? ''}`;
-			else if (n.type === 'new_follower') text = '关注了你';
-			else if (n.type === 'mutual_follow') text = '和你互相关注了';
-			else if (n.type === 'group_invite_received') text = `邀请你加入 ${groupName}`;
-			else if (n.type === 'group_application_received') text = `申请加入「${groupName}」，去群管理处理`;
-			else if (n.type === 'group_application_accepted') text = `你加入「${groupName}」的申请已通过`;
-			else if (n.type === 'group_application_rejected') text = `${n.payload?.rejected_by?.nickname ?? '管理员'} 拒绝了你的「${groupName}」入群申请`;
-			else if (n.type === 'reaction_added') text = `做出了反应 ${n.payload?.emoji ?? ''}`;
-			else if (n.type === 'group_mentioned') text = `在「${groupName}」群聊中 @ 了你${n.payload?.content_preview ? `：${n.payload.content_preview}` : ''}`;
-			else if (n.type === 'report_resolved') text = `你举报的内容已处理${n.payload?.note ? `：${n.payload.note}` : ''}`;
-			else if (n.type === 'report_dismissed') text = `你的举报未通过审核${n.payload?.note ? `：${n.payload.note}` : ''}`;
-			else if (n.type === 'nearby_new_moment') {
-				const dist = typeof n.payload?.distance === 'number' ? n.payload.distance : null;
-				const distText = dist === null ? '' : dist <= 1000 ? `（${dist}m）` : `（${(dist / 1000).toFixed(1)}km）`;
-				text = `在附近发布了新瞬间${distText}`;
-			}
-			else if (n.type === 'system_announcement') text = n.payload?.title ?? '系统公告';
-			else text = n.payload?.message ?? '';
+			// C110：发送者与文案映射抽到共享模块 notify-view.ts（与鸿蒙 NotificationCenter / Android NotifyScreen 同口径）
+			const actor = notifyActorOf(n.payload);
+			const text = notifyPhraseOf(n.type ?? 'reaction_added', n.payload);
 
-			const actorId = String(actor.user_id ?? '');
+			const actorId = actor.id;
 			const href = resolveNotifHref(n.type ?? '', n.payload ?? {}, actorId);
 			return {
 				id: n.notify_id ?? String(offset + i + 1),
 				type: normalizeNotifType(n.type ?? 'reaction_added'),
 				read: n.is_read ?? false,
 				time: formatMomentTime(n.created_at),
-				user: { id: actor.user_id ?? '', name: actor.nickname ?? '', avatar: actor.avatar_url ?? '' },
+				user: { id: actor.id, name: actor.name, avatar: actor.avatar },
 				text,
 				momentImage: n.payload?.moment_summary?.cover_url ?? undefined,
 				inviteId: n.type === 'group_invite_received' ? (n.payload as { invite_id?: string })?.invite_id : undefined,

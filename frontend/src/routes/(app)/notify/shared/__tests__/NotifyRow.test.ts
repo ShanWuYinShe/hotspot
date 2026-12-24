@@ -61,4 +61,28 @@ describe('NotifyRow', () => {
 		expect(screen.queryByText('未读')).toBeNull();
 		expect(screen.getByRole('button').getAttribute('aria-label')).not.toContain('未读');
 	});
-});
+
+// C110：发送者名与动作文案同行（画布 1299:3577 + 1299:3575），时间在第二行。
+	it('发送者名与动作文案同行', () => {
+		const { container } = render(NotifyRow, {
+			props: { notif, onRead: () => {}, onRemove: () => {} }
+		});
+		expect(container.querySelector('p')?.textContent).toBe('鹿鸣 赞了你的动态');
+	});
+
+	// C110：契约里 report_resolved / group_application_accepted / system_announcement 无发送者
+	// → 不渲染空名与前导空格（只渲染动作文案）。
+	it('无发送者时不渲染空名与前导空格', () => {
+		const noActor = {
+			id: 'n2',
+			type: 'event',
+			read: false,
+			time: '3分钟前',
+			user: { name: '', avatar: '' },
+			text: '你举报的内容已处理'
+		} as never;
+		const { container } = render(NotifyRow, {
+			props: { notif: noActor, onRead: () => {}, onRemove: () => {} }
+		});
+		expect(container.querySelector('p')?.textContent).toBe('你举报的内容已处理');
+	});});
