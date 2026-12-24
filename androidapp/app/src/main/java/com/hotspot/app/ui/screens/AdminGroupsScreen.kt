@@ -242,7 +242,8 @@ private fun AdminGroupRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = item.group.name.ifBlank { "未命名群组" },
-                style = MaterialTheme.typography.bodyLarge,
+                // C105：群组名 12/400（Figma 群组管理 12/400 / Web 表格 text-sm）
+                style = MaterialTheme.typography.bodyMedium,
                 color = colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -251,7 +252,8 @@ private fun AdminGroupRow(
                 text = item.group.membersCount.toString() + " 成员 · 群主 " +
                     item.owner.nickname.ifBlank { "—" } +
                     " · 创建于 " + TimeFormat.relative(item.createdAt),
-                style = MaterialTheme.typography.bodySmall,
+                // C105：群主/成员/创建于 meta 12/400（Figma 群主/成员数列 12/400；Android 合并一行已登记）
+                style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

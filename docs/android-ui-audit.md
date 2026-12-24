@@ -205,7 +205,16 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
   - `components/BottomNav.kt` 1→**1**：未选中 `Normal`→`Medium` 500（Figma Dock 11/500 / Web NavTab 500 / 鸿蒙 PhoneLayout 500）；选中仍 SemiBold 600 + 指示条。
   - Web `SectionHead.svelte` action 加 `font-medium`（11/500，对齐 Figma 搜索/附近 查看全部）；鸿蒙 `SearchPage.ets`「查看全部」加 `MEDIUM` 500；`SearchScreen` 1、`MomentCard` 3 等 canonical 项保留。
   - 跨端 C104 断言 **红 16 → 绿 0**（同步 C97 AdminHome 断言）；`labelSmall` 42/20 → **39/18**（2 行移除；表 18 行合计 39）；Figma 审计/搜索画板实拍 `figma-admin-audit-mobile.png` / `figma-search-mobile.png`。
-- **未修 backlog**：全仓 **39 处 / 18 个文件**仍用 `typography.labelSmall`（下表；C104 黑名单 2→0 / 管理后台概览 1→0，其余 11/500 多为 Figma canonical 保留项，如 NearbyCards 8 / UserProfile 5 / AdminAudit 6 / MomentCard 3 等；`AdminAuditScreen` 行数与 `BottomNav` 不变）——按域**逐批**收敛，
+- **C105 已收敛（管理后台列表视觉对齐：名称 12/400 + 状态/级别/权限/标签 Badge 胶囊，Android 7 文件；本轮不涉 `labelSmall`，计数保持 39/18）**：
+  - `components/Badge.kt`：`Text` 补 `overflow = TextOverflow.Ellipsis`（已有 `maxLines = 1`，对齐 Web `truncate`）。
+  - `screens/AdminUsersScreen.kt`：昵称 14→**12/400**；状态纯文字 → `Badge(SM, DANGER/ONLINE)` 软底胶囊（Figma `1297:104854` 状态 10/500 / Web Badge sm）。
+  - `screens/AdminUserDetailScreen.kt`：状态 → `Badge(SM, DANGER/ONLINE)`（Android-only 详情页沿用后台口径）。
+  - `screens/AdminTagsScreen.kt`：标签名 → `Badge("#" + name, ACCENT, SM)`；已屏蔽 → `Badge(DANGER, SM)`（Figma `1297:104755` `#tag` 10/500）。
+  - `screens/AdminAnnouncementsScreen.kt`：级别文案 `通知/警告/错误` → `信息/警告/严重`；标题去 `[级别] ` 前缀改 **12/400**；级别 → `Badge(SM, NEUTRAL/WARNING/DANGER)` 置于标题与时间之间（Figma `1268:104159`）。
+  - `screens/AdminGroupsScreen.kt`：群名与 meta 14/11 → **12/400**（解散确认对话框 `bodySmall` 保留；Figma `1297:104362` 单元格 12/400）。
+  - `screens/AdminRbacScreen.kt`：`AdminRow` 昵称 14→**12/400** + `superadmin`/`N 项` `Badge(SM, ACCENT/NEUTRAL)` + 角色列独立 12/400（无角色 `—`，删 `roleSuffix`）；`RoleRow` 角色名 14→**12/400** + 权限数 `Badge("N 项", NEUTRAL, SM)`（Figma `1297:104460`）。
+  - C98/C100 登记的「状态纯文字无胶囊」「角色名/管理员昵称 14/400 未改」在此收口；Web/鸿蒙已对齐未改；跨端 C105 断言 **红 40（校准 1 条期望）→ 绿 0**；Figma 画板实拍 `figma-admin-users-mobile.png` / `figma-admin-tags-mobile.png` / `figma-admin-rbac-mobile.png` / `figma-admin-announcements-mobile.png` / `figma-admin-groups-mobile.png`。
+- **未修 backlog**：全仓 **39 处 / 18 个文件**仍用 `typography.labelSmall`（下表；C104 黑名单 2→0 / 管理后台概览 1→0，其余 11/500 多为 Figma canonical 保留项，如 NearbyCards 8 / UserProfile 5 / AdminAudit 6 / MomentCard 3 等；C105 未增减；`AdminAuditScreen` 行数与 `BottomNav` 不变）——按域**逐批**收敛，
   不做「一次性全局替换」（每处的 canonical 可能不同：有的是次要说明，有的是计数徽标）。
 - **建议处理顺序**：①–⑨ 已完成域不再扩；下一批 ⑩ 仅处理剩余 18 文件中的新发现真实偏差（先 Figma 探针核实，不强行归零 canonical 11/500）。
 

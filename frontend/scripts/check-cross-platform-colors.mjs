@@ -1367,14 +1367,14 @@ function checkCrossPlatformControlSurfaces() {
 	}
 	expectOccurrences('Android AdminTagsScreen labelSmall 归零（2→0）', androidAdminTagsC98, 'typography.labelSmall', 0);
 	expectOccurrences('Android AdminTagsScreen caption 1 处（使用/创建 meta 11/400）', androidAdminTagsC98, 'style = HotSpotTextStyles.caption,', 1);
-	expectOccurrences('Android AdminTagsScreen 已屏蔽状态 10/500（micro+Semi/M）', androidAdminTagsC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android AdminTagsScreen 已屏蔽状态 micro.copy（C105 已替换 Badge → 0）', androidAdminTagsC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 0);
 	const adminTagRowC98 = extractFnBlock(androidAdminTagsC98, 'private fun TagRow(');
 	expectOccurrences('Android AdminTags TagRow caption 1', adminTagRowC98, 'style = HotSpotTextStyles.caption,', 1);
-	expectOccurrences('Android AdminTags TagRow micro.copy(Medium) 1', adminTagRowC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android AdminTags TagRow micro.copy（C105 已替换 Badge → 0）', adminTagRowC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 0);
 	expectOccurrences('Android AdminUsersScreen labelSmall 归零（1→0）', androidAdminUsersC98, 'typography.labelSmall', 0);
-	expectOccurrences('Android AdminUsersScreen 正常/已封禁 10/500', androidAdminUsersC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android AdminUsersScreen 正常/已封禁 micro.copy（C105 已替换 Badge → 0）', androidAdminUsersC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 0);
 	expectOccurrences('Android AdminUserDetailScreen labelSmall 归零（1→0）', androidAdminUserDetailC98, 'typography.labelSmall', 0);
-	expectOccurrences('Android AdminUserDetailScreen 正常/已封禁 10/500', androidAdminUserDetailC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android AdminUserDetailScreen 正常/已封禁 micro.copy（C105 已替换 Badge → 0）', androidAdminUserDetailC98, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 0);
 	const harmonyProfileAtomsC98 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/me/components/ProfileHeaderAtoms.ets'), 'utf8');
 	mustInclude('鸿蒙 ProfileHeaderAtoms 导入 textLineHeight', harmonyProfileAtomsC98, "import { DesignConstants, textLineHeight } from '../../../constants/DesignConstants';");
 	mustInclude('鸿蒙 ProfileStatsRow 统计标签 11/500（XS + 行高 + MEDIUM）', harmonyProfileAtomsC98, 'Text(stat.label)\n              .fontSize(DesignConstants.FONT.SIZE.XS)\n              .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))\n              .fontWeight(DesignConstants.FONT.WEIGHT.MEDIUM)\n              .fontColor(AppThemeManager.getPaletteById(this.resolvedThemeId).accentBackground)');
@@ -1423,13 +1423,13 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Android AdminRbacScreen labelSmall 归零（7→0）', androidAdminRbacC100, 'typography.labelSmall', 0);
 	expectOccurrences('Android AdminRbacScreen caption 5 处（已选/搜索中/candidate ID/最近授权/权限列表）', androidAdminRbacC100, 'style = HotSpotTextStyles.caption,', 5);
 	expectOccurrences('Android AdminRbacScreen micro 1 处（权限描述 10/400，Web text-xxs）', androidAdminRbacC100, 'style = HotSpotTextStyles.micro,', 1);
-	expectOccurrences('Android AdminRbacScreen N 项权限 10/500（micro+Medium，对齐 Figma 7 项徽标 / Web Badge sm）', androidAdminRbacC100, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android AdminRbacScreen 权限数 micro.copy（C105 已替换 Badge → 0）', androidAdminRbacC100, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 0);
 	const adminRowC100 = extractFnBlock(androidAdminRbacC100, 'private fun AdminRow(');
 	expectOccurrences('Android AdminRbac AdminRow caption 1（最近授权 meta）', adminRowC100, 'style = HotSpotTextStyles.caption,', 1);
 	expectOccurrences('Android AdminRbac AdminRow labelSmall 0', adminRowC100, 'typography.labelSmall', 0);
 	const roleRowC100 = extractFnBlock(androidAdminRbacC100, 'private fun RoleRow(');
 	expectOccurrences('Android AdminRbac RoleRow caption 1（权限列表）', roleRowC100, 'style = HotSpotTextStyles.caption,', 1);
-	expectOccurrences('Android AdminRbac RoleRow micro.copy(Medium) 1（N 项权限 10/500）', roleRowC100, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 1);
+	expectOccurrences('Android AdminRbac RoleRow micro.copy（C105 已替换 Badge → 0）', roleRowC100, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 0);
 	expectOccurrences('Android AdminRbac RoleRow labelSmall 0', roleRowC100, 'typography.labelSmall', 0);
 	const webAdminRbacC100 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/admin/rbac/+page.svelte'), 'utf8');
 	expectOccurrences('Web 权限页 管理员用户 ID 11/400 mono', webAdminRbacC100, 'max-sm:hidden text-xs text-text-secondary font-mono', 1);
@@ -1606,6 +1606,48 @@ function checkCrossPlatformControlSurfaces() {
 	expectOccurrences('Web NavTab 未选中 font-medium 500', webNavTabC104, 'font-medium text-text-secondary group-hover:text-text-primary', 1);
 	const webAdminAuditC104 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/admin/audit/+page.svelte'), 'utf8');
 	expectOccurrences('Web 审计行时间 formatDateTime（完整日期时间）', webAdminAuditC104, '<td class={TD}>{formatDateTime(log.created_at)}</td>', 1);
+	// C105：管理后台列表视觉对齐 —— 名称 12/400 + 状态/级别/权限/标签徽章胶囊（Badge 原语）+ 公告级别文案 信息/警告/严重
+	const androidBadgeC105 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Badge.kt'), 'utf8');
+	mustInclude('Android Badge.kt 导入 TextOverflow（C105）', androidBadgeC105, 'import androidx.compose.ui.text.style.TextOverflow');
+	expectOccurrences('Android Badge.kt Text 单行省略（对齐 Web truncate）', androidBadgeC105, 'overflow = TextOverflow.Ellipsis,', 1);
+	const androidAdminUsersC105 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminUsersScreen.kt'), 'utf8');
+	const androidAdminUserDetailC105 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminUserDetailScreen.kt'), 'utf8');
+	const androidAdminTagsC105 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminTagsScreen.kt'), 'utf8');
+	const androidAdminAnnC105 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminAnnouncementsScreen.kt'), 'utf8');
+	const androidAdminGroupsC105 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminGroupsScreen.kt'), 'utf8');
+	const androidAdminRbacC105 = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/AdminRbacScreen.kt'), 'utf8');
+	for (const [name, txt] of [['AdminUsersScreen', androidAdminUsersC105], ['AdminUserDetailScreen', androidAdminUserDetailC105], ['AdminTagsScreen', androidAdminTagsC105], ['AdminAnnouncementsScreen', androidAdminAnnC105], ['AdminRbacScreen', androidAdminRbacC105]]) {
+		mustInclude(`Android ${name} 导入 Badge（C105）`, txt, 'import com.hotspot.app.ui.components.Badge');
+	}
+	expectOccurrences('Android AdminUsersScreen 昵称 12/400', androidAdminUsersC105, 'style = MaterialTheme.typography.bodyMedium,', 1);
+	expectOccurrences('Android AdminUsersScreen 状态 Badge SM（封禁 DANGER / 正常 ONLINE）', androidAdminUsersC105, 'tone = if (banned) BadgeTone.DANGER else BadgeTone.ONLINE,', 1);
+	expectOccurrences('Android AdminUsersScreen 状态旧 micro.copy 清零', androidAdminUsersC105, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 0);
+	expectOccurrences('Android AdminUserDetailScreen 状态 Badge SM（封禁 DANGER / 正常 ONLINE）', androidAdminUserDetailC105, 'tone = if (data.status == "banned") BadgeTone.DANGER else BadgeTone.ONLINE,', 1);
+	expectOccurrences('Android AdminUserDetailScreen 状态旧 micro.copy 清零', androidAdminUserDetailC105, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 0);
+	expectOccurrences('Android AdminTagsScreen 标签名 Badge ACCENT SM', androidAdminTagsC105, 'tone = BadgeTone.ACCENT,', 1);
+	expectOccurrences('Android AdminTagsScreen 标签名 # 前缀', androidAdminTagsC105, 'text = "#" + item.name,', 1);
+	expectOccurrences('Android AdminTagsScreen 已屏蔽 Badge DANGER SM', androidAdminTagsC105, 'tone = BadgeTone.DANGER,', 1);
+	expectOccurrences('Android AdminTagsScreen 状态旧 micro.copy 清零', androidAdminTagsC105, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 0);
+	expectOccurrences('Android AdminTagsScreen bodyLarge 清零（标签名改 Badge）', androidAdminTagsC105, 'typography.bodyLarge', 0);
+	mustInclude('Android AdminAnnouncementsScreen 级别标签 信息/警告/严重', androidAdminAnnC105, 'private val AnnouncementSeverities = listOf("info" to "信息", "warning" to "警告", "error" to "严重")');
+	expectOccurrences('Android AdminAnnouncementsScreen 标题 12/400（bodyMedium）', androidAdminAnnC105, 'style = MaterialTheme.typography.bodyMedium,', 1);
+	expectOccurrences('Android AdminAnnouncementsScreen 标题不再带 [级别] 前缀', androidAdminAnnC105, 'text = item.title,', 1);
+	expectOccurrences('Android AdminAnnouncementsScreen 级别 Badge 使用 severityLabel', androidAdminAnnC105, 'text = severityLabel(item.severity),', 1);
+	expectOccurrences('Android AdminAnnouncementsScreen 级别 tone 三档映射', androidAdminAnnC105, '"error" -> BadgeTone.DANGER', 1);
+	expectOccurrences('Android AdminAnnouncementsScreen bodyLarge 清零', androidAdminAnnC105, 'typography.bodyLarge', 0);
+	expectOccurrences('Android AdminGroupsScreen 群名+meta 12/400（2 处 bodyMedium）', androidAdminGroupsC105, 'style = MaterialTheme.typography.bodyMedium,', 2);
+	expectOccurrences('Android AdminGroupsScreen bodyLarge 清零', androidAdminGroupsC105, 'typography.bodyLarge', 0);
+	expectOccurrences('Android AdminGroupsScreen bodySmall 保留 1 处（解散确认对话框）', androidAdminGroupsC105, 'typography.bodySmall', 1);
+	expectOccurrences('Android AdminRbacScreen 权限徽标 accent 1 处（superadmin）', androidAdminRbacC105, 'tone = BadgeTone.ACCENT,', 1);
+	expectOccurrences('Android AdminRbacScreen neutral 徽标 2 处（AdminRow N 项 + RoleRow N 项）', androidAdminRbacC105, 'tone = BadgeTone.NEUTRAL,', 2);
+	expectOccurrences('Android AdminRbacScreen 旧 micro.copy 清零', androidAdminRbacC105, 'style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),', 0);
+	const adminRowC105 = extractFnBlock(androidAdminRbacC105, 'private fun AdminRow(');
+	expectOccurrences('Android AdminRbac AdminRow 名称/角色 12/400（2 处 bodyMedium）', adminRowC105, 'style = MaterialTheme.typography.bodyMedium,', 2);
+	expectOccurrences('Android AdminRbac AdminRow superadmin 文案', adminRowC105, 'text = "superadmin",', 1);
+	expectOccurrences('Android AdminRbac AdminRow 无角色显示 —', adminRowC105, 'text = if (item.roles.isEmpty()) "—" else item.roles.joinToString("、") { it.name },', 1);
+	const roleRowC105 = extractFnBlock(androidAdminRbacC105, 'private fun RoleRow(');
+	expectOccurrences('Android AdminRbac RoleRow 角色名 12/400', roleRowC105, 'style = MaterialTheme.typography.bodyMedium,', 1);
+	expectOccurrences('Android AdminRbac RoleRow 权限数 Badge N 项', roleRowC105, 'text = role.permissions.size.toString() + " 项",', 1);
 	return problems;
 }
 problems.push(...checkPreviewDerivation());

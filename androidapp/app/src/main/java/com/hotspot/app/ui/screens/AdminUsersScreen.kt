@@ -33,6 +33,9 @@ import com.hotspot.app.AppContainer
 import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.data.model.AdminUserItem
 import com.hotspot.app.ui.components.Avatar
+import com.hotspot.app.ui.components.Badge
+import com.hotspot.app.ui.components.BadgeSize
+import com.hotspot.app.ui.components.BadgeTone
 import com.hotspot.app.ui.components.ButtonSize
 import com.hotspot.app.ui.components.ButtonVariant
 import com.hotspot.app.ui.components.EmptyState
@@ -329,18 +332,19 @@ private fun AdminUserRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = item.user.nickname.ifBlank { "用户" },
-                    style = MaterialTheme.typography.bodyLarge,
+                    // C105：用户昵称 12/400（Figma 用户表 12/400 / Web 表格 text-sm）
+                    style = MaterialTheme.typography.bodyMedium,
                     color = colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(Modifier.width(Spacing.xs))
-                Text(
+                Badge(
                     text = if (banned) "已封禁" else "正常",
-                    // C98：10/500（对齐 Figma 用户表状态徽标 10/500 / Web Badge sm 10/500；无胶囊底色差异登记）
-                    style = HotSpotTextStyles.micro.copy(fontWeight = FontWeight.Medium),
-                    color = if (banned) colors.danger else colors.textSecondary,
+                    // C105：后台状态徽章 10/500 软底胶囊（对齐 Figma 状态列 10/500 / Web Badge sm online·danger）
+                    tone = if (banned) BadgeTone.DANGER else BadgeTone.ONLINE,
+                    size = BadgeSize.SM,
                 )
             }
             Text(
