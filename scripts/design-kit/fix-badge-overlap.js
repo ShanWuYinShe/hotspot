@@ -20,9 +20,7 @@
 //         会让徽章右移量偏大（移动端 +16px、平板端 +24px、桌面端 +284px）。
 //
 // 幂等：徽章位置与对齐方式按目标值判定，已达目标则跳过（action = already-correct）。
-// 用法：
-//   node scripts/design-kit/figma-bridge.mjs eval -f scripts/design-kit/fix-badge-overlap.js
-//   figma-mcp use <fileKey> scripts/design-kit/fix-badge-overlap.js "修正徽章压字"
+// 用法：通过当前会话的官方 Figma MCP `use_figma` 执行本文件。
 // ============================================================================
 var TARGETS = [
   { end: '移动端', textId: '1299:3531', badgeId: '1299:3532', numId: '1299:3533', badgeX: 44 },

@@ -7,9 +7,7 @@
 // 实测：108 屏 5153 个文本节点中，转义泄漏 151 处 + QA 残留 116 处（共 267 处）。
 // 幂等：按当前文案内容匹配替换，重复执行不会二次改动。
 //
-// 用法：
-//   node scripts/design-kit/figma-bridge.mjs eval -f scripts/design-kit/sanitize-copy.js
-//   figma-mcp use <fileKey> scripts/design-kit/sanitize-copy.js "文案无菌化"
+// 用法：通过当前会话的官方 Figma MCP `use_figma` 执行本文件。
 // ============================================================================
 await figma.loadFontAsync({ family: 'Noto Sans SC', style: 'Regular' });
 await figma.loadFontAsync({ family: 'Noto Sans SC', style: 'Medium' });

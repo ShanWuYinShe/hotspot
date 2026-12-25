@@ -11,9 +11,7 @@
 // 坑：直接写 fontSize 会抛 "Cannot write to node with unloaded font"，
 //     必须逐节点 loadFontAsync(node.fontName)（画板里 Noto Sans SC 与 Inter 混排）。
 //
-// 用法：
-//   node scripts/design-kit/figma-bridge.mjs eval -f scripts/design-kit/normalize-type-scale.js
-//   figma-mcp use <fileKey> scripts/design-kit/normalize-type-scale.js "字号吸附刻度"
+// 用法：通过当前会话的官方 Figma MCP `use_figma` 执行本文件。
 // ============================================================================
 var TOL = 0.05;
 var SCALE = [8, 10, 11, 12, 14, 15, 16, 18, 20, 24, 30, 32, 36];

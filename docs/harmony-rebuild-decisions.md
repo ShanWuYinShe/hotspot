@@ -21,7 +21,7 @@
 | 底部 Dock 形态 | 圆角矩形，圆角 20（与内容卡同档）；手机与平板同形态（平板只保留更大的最大宽度 680）；桌面侧栏不变 | 鸿蒙 `PhoneLayout.ets`（`LAYOUT.FLOATING_DOCK_HEIGHT` / `SHAPE.CARD`）、Android `BottomNav.kt`（`Dimens.bottomNavHeight` / `AppShapes.card`）、Web `MobilePortrait` / `TabletLayout` / `MobileLandscape`（`h-[60px]` / `rounded-lg`） |
 | 底部 Dock 尺寸 | 面板高 60；左右缩 14；底部 max(12, 系统安全区)；中央发布钮 48 在面板内垂直居中 | 同上 |
 | 分段控件 `segmented` | 轨道高 34，选中块填满轨道内高、不留纵向内距，按钮与外框只隔一层发丝描边；热区纵向外扩到 ≥44 | 鸿蒙 `TabsPillGroup.ets`（`COMPONENT.SEGMENTED_TRACK_HEIGHT`）、Android `Tabs.kt`（`Dimens.tabBar`）、Web `TabBar.svelte`（`h-[34px]`）；`pills` / `underline` 形态不变 |
-| 设计稿 | 底部导航主组件 `87:668` 与各画板「底部导航」；流切换分段栏 `755:22` / `755:82` | 改稿经 Figma Local Bridge，记录见 `docs/figma-change-log.md` |
+| 设计稿 | 底部导航主组件 `87:668` 与各画板「底部导航」；流切换分段栏 `755:22` / `755:82` | 改稿经官方 Figma MCP，记录见 `docs/figma-change-log.md` |
 
 取数口径：Web 用 `getBoundingClientRect`（轨道与选中块高相等、面板高 60 圆角 20px）；Android 用 `uiautomator dump`（选中块 34dp、面板 60dp）；鸿蒙用 `uitest dumpLayout`（选中块 34vp、外框 36vp = 34 + 两层发丝描边，面板 60vp；密度按屏幕像素宽 ÷ vp 宽现算）。三端差异已知项：Web 与鸿蒙轨道有发丝描边、Android 与设计稿没有；首页分段栏 Android 通栏、Web / 鸿蒙 / 设计稿限宽 220 居中（留待首页批次定）。
 

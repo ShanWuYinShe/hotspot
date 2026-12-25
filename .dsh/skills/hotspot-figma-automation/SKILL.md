@@ -1,6 +1,6 @@
 ---
 name: hotspot-figma-automation
-description: Figma 设计稿自动化同步工作流（本地桌面 Local Bridge 写画布 + 官方桌面 MCP 只读）：桥接连通检查、脚本执行约定（语句块 + 顶层 return、幂等、读回核对）、字体安全加载防崩溃、数学级中心线重构公式、移动端去系统化与无菌化准则、图片叠字卡片的主题玻璃条（浅色/深色自适应）、侧边栏导航项对齐、卡片内文案溢出与方形行带治理、设计规范页分区块整理与生成器字体/排版修正、全站配色 token 化（叠字卡片玻璃条/管理后台/图标随 6 个颜色模式自适应）、细节巡检（中文缺字/文字重叠/文字溢出/顶部与底部安全区）、平板页面一致性对齐、三端审美一致性（字号/圆角/文案/字体基线）、可交互原型演示（变体组件 + 原型反应）、截图视觉闭环验证、同步后巡检门禁（基线比对不新增）。触发：自动化审查/修改 Figma 设计稿；同步后跑巡检、排查同行标签基线或页头居中偏差；状态栏/时钟清理；图层错位重构；脚本写入不生效或返回 undefined；同步设计稿至 Figma；Figma 桌面桥 / MCP 调试。
+description: Figma 设计稿自动化同步工作流（官方 MCP）：脚本执行约定（幂等、读回核对）、字体安全、对齐公式、视觉与主题规范、三端一致性、截图验收、同步后巡检和命名版本记录。触发：自动化审查或修改 Figma 设计稿；同步后跑巡检、排查标签基线或页头居中；状态栏清理；图层错位；脚本写入不生效；设计稿同步与版本记录。
 ---
 
 # hotspot-figma-automation
@@ -19,10 +19,9 @@ Figma 设计稿云端自动化修改、清洗与同步规程。基于 Figma MCP 
 
 ## 规则 / 做法
 
-### 1. 执行通道（按读写分工）
-- **写画布 / 巡检 / 打里程碑：桌面 Local Bridge**。桌面端 Figma 打开目标设计稿并运行「Figma Local Bridge」插件窗口后，本机执行 `node scripts/design-kit/figma-bridge.mjs status` 应同时看到「服务状态: 运行中」与「桌面插件: 已连接」；CLI 在守护进程未起时会自动后台拉起服务，但不会替你打开桌面插件——插件未连接时如实告知需要打开 Figma 桌面端，不要绕道别的通道。
-- **读画布：Figma 官方桌面本地 MCP server**（`http://127.0.0.1:3845/mcp`，无凭据、只读）：`get_metadata` 看结构、`get_design_context` 看样式与变量绑定、`get_screenshot` 取节点截图、`get_variable_defs` 取变量；调用只需要 nodeId。连接方式见用户级 skill `figma-mcp-dsh`（DSH 专属，桌面 server 无凭据）。
-- **桌面桥不可用时的兜底：远程 MCP 命令行** `~/.agents/bin/figma-mcp`（`use <fileKey> <code.js>` 写画布、`shot` 截图），依赖本机已授权的 Figma OAuth token，配置、续期与远程沙盒限制见用户级 skill `figma-mcp-dsh`（仅 DSH 加载）；桌面桥协议见用户级 skill `figma-local-bridge`（仅 DSH 加载）。
+### 1. 执行通道
+- 读写画布统一使用当前 harness 已接入的官方 Figma MCP：读取用 `get_metadata`、`get_design_context`、`get_variable_defs`、`get_screenshot`；写入用 `use_figma`；命名版本用 `save_file_version`。不再维护桌面 Local Bridge 或静态 token CLI。
+- 工具没有出现时，先核对当前 profile 的 MCP 状态和授权；没有可用写工具就报告缺口，不切换回兼容脚本。远程 MCP 负责跨端写入，官方桌面 MCP 可作为只读参照；两者不要同时写同一文件。
 - 脚本落 `.workwork/`（不入库），统计类输出先落 JSON 再用脚本分析。
 - **动态页面节点加载（必读）**：文档可能处于 dynamic-page 模式，`page.children` / `findOne` 只返回已加载节点，直接遍历会漏掉状态稿等顶层画板，导致误判“缺稿”并重复新建、坐标压叠。读取/统计前先 `await figma.setCurrentPageAsync(page); await page.loadAsync();`，或直接 `await figma.getNodeByIdAsync(id)`；新建画板前必须用加载后的 `page.children` 计算页面底部与相交检测。
 
@@ -296,64 +295,34 @@ Figma 设计稿云端自动化修改、清洗与同步规程。基于 Figma MCP 
 
 ## 命令 / 脚本通道
 
-### 1. 确认桥接连通
+### 1. 执行 Figma 脚本（写画布或只读统计）
 
-```bash
-node scripts/design-kit/figma-bridge.mjs status
-```
+先把脚本写入任务临时目录，再把代码交给官方 MCP 的 `use_figma`，显式传入目标文件。脚本写成可重复执行的语句块，先读取现状再按名称或几何特征判断是否已迁移；修改后读回尺寸、位置和绑定。
 
-三项都要对：服务状态运行中、桌面插件已连接、当前打开文件是目标设计稿。
-
-### 2. 执行 Figma 脚本（写画布或只读统计）
-
-```bash
-node scripts/design-kit/figma-bridge.mjs eval -f <script.js>   # 脚本文件
-node scripts/design-kit/figma-bridge.mjs eval "<单行表达式>"     # 取单个属性
-```
-
-- 脚本文件写成**语句块 + 顶层 `return`**（顶层 `await` 可用）。整文件只是一个表达式（如 IIFE）时只会返回 Promise，结果打印 `undefined`。
-- **返回对象不要同时含 `type` 与 `id` 两个键**：桥接会把这种对象当成节点，序列化成 `[node:TYPE:ID]` 占位，统计数据被吃掉；统计行用 `nodeId` / `nodeType` 命名。
 - 批量修改脚本必须**幂等**（按名称 / 几何特征识别「已迁移」并跳过），改完再跑一遍应全部是 skip；**写完必须读回核对几何**（尺寸、位移是否真的生效），不能只看脚本没报错。
 - 改尺寸的脚本把「尺寸」与「位置补偿」分两步落：先确认尺寸生效，再做位移；贴合内容型的框直接赋 `height` 不生效（见陷阱）。
 
-### 3. 读取与截图
+### 2. 读取与截图
 
 官方桌面 MCP（只读）：`get_metadata` → `get_design_context`（样式、变量绑定）→ `get_screenshot`（返回 base64 PNG，立即落盘到 `.workwork/`）。批量截图就是循环调用 `get_screenshot`；拼图用 `~/.agents/bin/img-hstack` 等高横排，裁剪用 `sips --cropToHeightWidth <高> <宽> --cropOffset <y> <x>`。三端并排约定顺序 Figma | Android | 鸿蒙（Web 另拼）。
 
-### 4. 同步后巡检（质量门禁）
+### 3. 同步后巡检（质量门禁）
 
-```bash
-node scripts/design-kit/figma-bridge.mjs eval -f scripts/design-kit/audit-figma-design.js > <输出.json>
-```
-
-- 返回 `{ summary, violations, warnings }`；脚本只读，会逐页 `setCurrentPageAsync`（桌面端当前页会被切走，属预期）。
+- 把 `scripts/design-kit/audit-figma-design.js` 通过 `use_figma` 只读执行，返回 `{ summary, violations, warnings }`。脚本会逐页加载节点；返回结果过大时按页或规则分批取回。
 - **同步前先跑一次取基线，同步后再跑一次逐条比对**：以 `(rule, screen, samples)` 为键做差集，**新增必须为 0**。
 - 设计稿存在与本轮无关的历史违规时，如实记录「同步前 / 同步后条数与规则分布」，不得声称「0 违规」，也不得为凑 0 去改本轮范围外的画板；历史违规的清理另立事项。
 - 违规条目含 `rule`、`page`、`screen`、`count`、`samples`、`hint`，按 `hint` 修完再重跑。
 
 
-### 5. 打里程碑标记（每次改动后必须执行，用户硬性要求）
+### 4. 打里程碑标记（每次改动后必须执行，用户硬性要求）
 
 每次修改设计稿（哪怕只改一个节点）后，都要打一条**带名字和描述**的 version history。
 
-- **云端沙盒限制**：`use_figma` 远程沙盒内调用 `figma.saveVersionHistoryAsync` 会直接报错抛出 `Error: in saveVersionHistoryAsync: figma.saveVersionHistoryAsync is not yet supported`（Figma 官方云端沙盒未开放写入命名版本里程碑权限）；Figma REST API `/v1/files/:file_key/versions` 也仅为只读（GET only）。
-- **自动化通道：Figma Local Bridge 自动化控制台（首选，秒级静默完成；写画布的同一通道）**：
-  保持桌面端打开设计稿并运行「Figma Local Bridge」插件窗口，直接执行 CLI：
-  ```bash
-  node scripts/design-kit/figma-bridge.mjs save-version \
-    -t "细节精修版 · <主题> (M月D日 HH:MM)" \
-    -d "【改动内容摘要】\n1. 模块：要点..."
-  ```
-  （服务未启动时 CLI 会自动后台拉起，无需手动启停）。
-- **备用通道：Figma 桌面端快速操作手动录入**：
-  若桌面插件未开启，在桌面端按快捷键 `Cmd+/` 输入 `save to version history` 回车，填入标题与描述后保存。
-- **双通道协同分工**：
-  1. 画布日常修改、对齐排版、批量样式走桌面 Local Bridge `eval -f`，读取与高清截图走官方桌面 MCP（只读）；
-  2. 命名版本里程碑（Version History）打标走 Figma Local Bridge（驱动桌面端插件执行原生 `saveVersionHistoryAsync`），或在桌面客户端手动按快捷键 `Cmd+Opt+S` 保存。
+- 画布写入读回并完成截图验收后，调用当前 MCP 的 `save_file_version`，传入目标文件、标题和本轮完整摘要。不要等待另一个桌面会话补打。
 - 标题沿用 design-kit 插件同步时的命名：`细节精修版 · <主题> (M月D日 HH:MM)`；描述用「1. 模块：要点」结构，一条记录覆盖本轮全部改动，含巡检结论（同步前 / 同步后条数与是否新增）。
 
 
-### 6. 走查截图与拼图
+### 5. 走查截图与拼图
 
 - 规则巡检不新增 ≠ 视觉正确：改完的节点逐个截图，与本轮同步前的截图同条件并排核对（见「命令 / 脚本通道 3」）。
 - 走查基线：三端主题：实测 108 屏全部解析为 \`vibrant-light\`，其余 5 个模式在功能页零覆盖——三端并非各用一套主题；浅红条 = destructive 危险操作区（注销账号/退出登录）是合规设计；滚动画板内容延伸出屏底属正常滚动表现，「没有更多了」类列表尾提示应锚定内容流末尾而非屏内固定点。
@@ -361,8 +330,6 @@ node scripts/design-kit/figma-bridge.mjs eval -f scripts/design-kit/audit-figma-
 ## 陷阱 / 限制
 
 - **陷阱：贴合内容型的框直接赋 `height` 不生效**：生成端产出的 FRAME / COMPONENT 多为旧式贴合尺寸（`primaryAxisSizingMode === 'AUTO'`，即使 `layoutMode` 是 NONE），`node.height = 60` 会被静默忽略，而同一脚本里的位移补偿照常生效，结果是「位置挪了、尺寸没变」。写法：`node.primaryAxisSizingMode = 'FIXED'; node.resize(w, h);`，子矩形用 `child.resize(w, h)`；写完读回 `height` 核对。
-- **陷阱：脚本文件只写了一个表达式**：桥接先按「单行表达式自动 return」求值，IIFE 之类的表达式只返回 Promise，终端打印 `undefined`。要结果就写成语句块并以顶层 `return` 结尾。
-- **陷阱：返回值里的节点对象被吞**：返回对象同时带 `type` 与 `id` 键时会被序列化成 `[node:TYPE:ID]` 占位字符串。统计行改用 `nodeId` / `nodeType`。
 - **陷阱：巡检不是「跑到 0」而是「不新增」**：设计稿带着历史违规时，以改前一次巡检为基线做差集；只看 `summary.pass === false` 就断定本轮改坏，或为了让它变 true 去改范围外画板，都是错的。
 - **陷阱：`figma.mixed` Symbol 类型与数值比较**：Figma 中多角不同的矩形其 `cornerRadius` 为 `Symbol(figma.mixed)`。执行 `n.cornerRadius > 3` 会触发致命异常 `cannot convert symbol to number`。筛选条件必须加类型防御：`typeof n.cornerRadius === 'number' && n.cornerRadius > 3`。
 - **陷阱：`textAlignVertical` 触发字体未加载报错**：很多人误以为只有改 `characters` 才需要加载字体，实际上修改 `textAlignVertical` 也会促使引擎重算排版，遇到未加载字形会直接抛错。必须在修改前先为文本赋值已加载的字体（`Noto Sans SC`）。
@@ -374,13 +341,12 @@ node scripts/design-kit/figma-bridge.mjs eval -f scripts/design-kit/audit-figma-
 - **陷阱：语义绑定张冠李戴**：`content-inverse` 只允许出现在深色承托（黑胶囊/深玻璃条）内；位置标签、时间戳等浅底辅助文字必须绑 `text-secondary`。生成端常把反白误用到浅底元素上（位置标签白字在白卡上完全不可见），修复时按「绑定变量 + 几何宿主底色」双向核对，不要只看 fallback 色渲染。
 - **陷阱：截图坐标 vs 文档坐标混用**：放大裁剪验证时，桌面端截图宽 1024 对应文档 1440（比例 0.711），移动端 1:1。从截图读出的坐标换算回文档坐标再定位节点，避免找错元素。
 - **陷阱：并发编辑回退**：桌面端开着同一文件时，脚本改过的属性可能被另一处未同步的编辑回退。**每轮批量修改后必须复跑巡检并读回几何**；发现偏离直接重跑对应脚本（脚本按特征幂等）。与他人同时编辑同一画板的时段尽量错开。
-- **用户指令红线：能脚本/插件完成的不走 CUA**：设计修改与巡检一律走桌面 Local Bridge `eval -f`，读取与截图走官方桌面 MCP（只读），打 version history 走 `node scripts/design-kit/figma-bridge.mjs save-version`（桌面插件 `saveVersionHistoryAsync` 原生接口）；批量截图落盘、拼图对比均为本地脚本。禁止绕道 CUA。
+- **可重复操作走 API**：画布修改、巡检和版本记录通过 Figma MCP 完成；只有 MCP 无法表达、明确需要桌面界面操作时才使用 CUA。
 
 ## 权威源
 
-- **桌面桥与版本控制 CLI**：`scripts/design-kit/figma-bridge.mjs`（守护进程 `scripts/design-kit/plugins/bridge/server.mjs`，插件侧 `scripts/design-kit/plugins/bridge/code.js`）
 - **同步后巡检脚本**：`scripts/design-kit/audit-figma-design.js`
-- **只读通道**：Figma 官方桌面本地 MCP server（`http://127.0.0.1:3845/mcp`）；远程兜底 CLI `~/.agents/bin/figma-mcp`（配置见用户级 skill `figma-mcp-dsh`，仅 DSH 加载）
+- **执行通道**：当前 harness 已接入的官方 Figma MCP；读写工具名和参数以该会话的实际工具定义为准
 - **Figma 设计稿目标**：HotSpot UI Design Kit（`fileKey` 取自设计稿链接的 `/design/<fileKey>/` 段，不写入仓库）
 
 ### 29. 计数徽章不得压住标签文字（badge-overlap-text）

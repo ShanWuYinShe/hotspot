@@ -87,10 +87,10 @@
               → node scripts/design-kit/capture-screens.mjs      # 抓页面盒模型/文字/图片/阴影
               → node scripts/design-kit/build-design-spec.mjs   # 生成设计规格（.workwork，不入库）
               → node scripts/design-kit/build-figma-plugin.mjs  # 打包 Figma 插件
-              → 在 Figma 桌面端运行插件刷新画板（需桌面端在跑）→ docs/figma-change-log.md 记录
+              → 通过当前官方 Figma MCP 执行生成脚本，或运行生成的设计规范插件 → docs/figma-change-log.md 记录
 ```
 
-前四步在本地可完成；最后一步需 Figma 桌面端打开并运行「Figma Local Bridge / 设计规范」插件。
+前四步在本地可完成；最后一步使用当前会话的官方 Figma MCP（`use_figma` + `save_file_version`）。脚本超过 MCP 单次长度上限时按页面或区块拆分，不恢复兼容桥。
 
 ## 五、跨端节奏
 
