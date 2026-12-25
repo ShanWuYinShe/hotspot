@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -54,7 +56,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -148,8 +153,7 @@ import java.util.UUID
  * 其余间距走 Spacing 刻度（28/24/12/8），不引入近邻档。
  */
 private val GroupCoverHeight = 156.dp
-private val GroupNameBandHeight = 64.dp
-private val GroupHeaderCardHeight = GroupCoverHeight + GroupNameBandHeight
+private val GroupHeaderCardHeight = GroupCoverHeight
 private val GroupNavButtonSize = Dimens.backButton
 private val GroupAvatarStackSize = 32.dp
 private val GroupAvatarStackStep = 24.dp
@@ -457,102 +461,8 @@ fun GroupDetailScreen(
         }
         inviteSearching = false
     }
-    Column(Modifier.fillMaxSize()) {
-        GroupTopNavBar(
-            onBack = onBack,
-            moreEnabled = canShareGroup || canManageGroup || canLeaveGroup || canReportGroup,
-            canShareGroup = canShareGroup,
-            onShareGroup = {
-                val name = currentDetail?.group?.name.orEmpty().ifBlank { "HotSpot 群组" }
-                scope.launch {
-                    val fallback = "https://chaoset.com/groups/" + groupId
-                    val url = when (val result = AppContainer.profileRepository.createGroupShare(groupId)) {
-                        is ApiResult.Ok -> result.data.shareCode.takeIf { it.isNotBlank() }
-                            ?.let { "https://chaoset.com/share/" + it }
-                            ?: fallback
-                        is ApiResult.Err -> fallback
-                    }
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, name + "的群组")
-                        putExtra(Intent.EXTRA_TEXT, "「" + name + "」的群组：" + url)
-                    }
-                    context.startActivity(Intent.createChooser(send, "分享群组"))
-                }
-            },
-            canLeaveGroup = canLeaveGroup,
-            canReportGroup = canReportGroup,
-            onLeaveGroup = {
-                exitError = null
-                showExitDialog = true
-            },
-            onReportGroup = { showReportDialog = true },
-            canManageGroup = canManageGroup,
-            onEditGroupInfo = {
-                groupInfoError = null
-                showGroupInfoEditor = true
-            },
-            onOpenApplications = {
-                applications = null
-                applicationsError = null
-                showApplications = true
-                scope.launch {
-                    applicationsLoading = true
-                    when (val result = repository.applications(groupId)) {
-                        is ApiResult.Ok -> applications = result.data
-                        is ApiResult.Err -> applicationsError = result.error.userMessage
-                    }
-                    applicationsLoading = false
-                }
-            },
-            onOpenBanned = {
-                bannedMembers = null
-                bannedError = null
-                showBanned = true
-                scope.launch {
-                    bannedLoading = true
-                    when (val result = repository.bannedMembers(groupId)) {
-                        is ApiResult.Ok -> bannedMembers = result.data
-                        is ApiResult.Err -> bannedError = result.error.userMessage
-                    }
-                    bannedLoading = false
-                }
-            },
-            onOpenInvite = {
-                showInvite = true
-                inviteQuery = ""
-                inviteResults = emptyList()
-                inviteError = null
-                invitedIds = emptySet()
-            },
-            onOpenSentInvites = {
-                showSentInvites = true
-                sentInvites = null
-                sentInvitesError = null
-                scope.launch {
-                    sentInvitesLoading = true
-                    when (val result = repository.sentInvites(groupId, status = "all")) {
-                        is ApiResult.Ok -> sentInvites = result.data.items
-                        is ApiResult.Err -> sentInvitesError = result.error.userMessage
-                    }
-                    sentInvitesLoading = false
-                }
-            },
-            onOpenGroupSettings = {
-                groupSettings = null
-                groupSettingsError = null
-                groupSettingsSaveError = null
-                showGroupSettings = true
-                scope.launch {
-                    groupSettingsLoading = true
-                    when (val result = repository.settings(groupId)) {
-                        is ApiResult.Ok -> groupSettings = result.data
-                        is ApiResult.Err -> groupSettingsError = result.error.userMessage
-                    }
-                    groupSettingsLoading = false
-                }
-            },
-        )
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 currentDetail == null && detailError != null -> ErrorState(
@@ -614,6 +524,105 @@ fun GroupDetailScreen(
                 onJoin = { requestJoin() },
                 onOpenGroupChat = { onOpenGroupChat(currentDetail) },
             )
+        }
+        }
+        // C128：顶部导航浮在通栏封面上（不再占流内高度，返回/更多压在图上）
+        Box(Modifier.align(Alignment.TopCenter)) {
+                    GroupTopNavBar(
+                        onBack = onBack,
+                        moreEnabled = canShareGroup || canManageGroup || canLeaveGroup || canReportGroup,
+                        canShareGroup = canShareGroup,
+                        onShareGroup = {
+                            val name = currentDetail?.group?.name.orEmpty().ifBlank { "HotSpot 群组" }
+                            scope.launch {
+                                val fallback = "https://chaoset.com/groups/" + groupId
+                                val url = when (val result = AppContainer.profileRepository.createGroupShare(groupId)) {
+                                    is ApiResult.Ok -> result.data.shareCode.takeIf { it.isNotBlank() }
+                                        ?.let { "https://chaoset.com/share/" + it }
+                                        ?: fallback
+                                    is ApiResult.Err -> fallback
+                                }
+                                val send = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_SUBJECT, name + "的群组")
+                                    putExtra(Intent.EXTRA_TEXT, "「" + name + "」的群组：" + url)
+                                }
+                                context.startActivity(Intent.createChooser(send, "分享群组"))
+                            }
+                        },
+                        canLeaveGroup = canLeaveGroup,
+                        canReportGroup = canReportGroup,
+                        onLeaveGroup = {
+                            exitError = null
+                            showExitDialog = true
+                        },
+                        onReportGroup = { showReportDialog = true },
+                        canManageGroup = canManageGroup,
+                        onEditGroupInfo = {
+                            groupInfoError = null
+                            showGroupInfoEditor = true
+                        },
+                        onOpenApplications = {
+                            applications = null
+                            applicationsError = null
+                            showApplications = true
+                            scope.launch {
+                                applicationsLoading = true
+                                when (val result = repository.applications(groupId)) {
+                                    is ApiResult.Ok -> applications = result.data
+                                    is ApiResult.Err -> applicationsError = result.error.userMessage
+                                }
+                                applicationsLoading = false
+                            }
+                        },
+                        onOpenBanned = {
+                            bannedMembers = null
+                            bannedError = null
+                            showBanned = true
+                            scope.launch {
+                                bannedLoading = true
+                                when (val result = repository.bannedMembers(groupId)) {
+                                    is ApiResult.Ok -> bannedMembers = result.data
+                                    is ApiResult.Err -> bannedError = result.error.userMessage
+                                }
+                                bannedLoading = false
+                            }
+                        },
+                        onOpenInvite = {
+                            showInvite = true
+                            inviteQuery = ""
+                            inviteResults = emptyList()
+                            inviteError = null
+                            invitedIds = emptySet()
+                        },
+                        onOpenSentInvites = {
+                            showSentInvites = true
+                            sentInvites = null
+                            sentInvitesError = null
+                            scope.launch {
+                                sentInvitesLoading = true
+                                when (val result = repository.sentInvites(groupId, status = "all")) {
+                                    is ApiResult.Ok -> sentInvites = result.data.items
+                                    is ApiResult.Err -> sentInvitesError = result.error.userMessage
+                                }
+                                sentInvitesLoading = false
+                            }
+                        },
+                        onOpenGroupSettings = {
+                            groupSettings = null
+                            groupSettingsError = null
+                            groupSettingsSaveError = null
+                            showGroupSettings = true
+                            scope.launch {
+                                groupSettingsLoading = true
+                                when (val result = repository.settings(groupId)) {
+                                    is ApiResult.Ok -> groupSettings = result.data
+                                    is ApiResult.Err -> groupSettingsError = result.error.userMessage
+                                }
+                                groupSettingsLoading = false
+                            }
+                        },
+                    )
         }
     }
 
@@ -1476,7 +1485,22 @@ private fun GroupDetailContent(
             .verticalScroll(scrollState)
             .padding(horizontal = Spacing.lg),
     ) {
-        GroupHeaderCard(group = group)
+        // C128：通栏封面 + 群名带（满宽）—— Compose 的 offset 只位移不加宽，
+        // 必须用 requiredWidth 突破父级 16dp 内边距（BoxWithConstraints 取可用宽 + 2×gutter）；
+        // 注意 requiredWidth 要直接挂在封面/名称带本体上（挂在包裹 Column 上时，
+        // 子节点的 fillMaxWidth 仍会被父级约束压回 328dp，实测少 16dp）
+        //
+        // 坑：BoxWithConstraints 的内容作用域是 **BoxScope** —— 直接并列的两个子块会**叠在一起**
+        // （群名带的 surface 底会盖住封面上部，标题压在图上），故必须再套一层 Column 纵向排列。
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val bleedWidth = maxWidth + Spacing.lg * 2
+            // requiredWidth 突破父级内边距时，子节点以**父级左缘**为基准落位（实测），
+            // 故不再叠加负 offset（叠加会左移 16dp，右侧反缺 16dp）
+            val bleedModifier = Modifier.requiredWidth(bleedWidth)
+            Column(Modifier.fillMaxWidth()) {
+                GroupCoverBlock(group = group, modifier = bleedModifier)
+            }
+        }
         Spacer(Modifier.height(GroupHeaderToTabsGap))
         TabPills(
             options = GROUP_TABS,
@@ -1527,79 +1551,88 @@ private fun GroupDetailContent(
     }
 }
 
-/** 封面主卡：封面 358x156（头像铺满 / 无头像主题软底 + 群名首字）+ 白底群名带 64，圆角 20。 */
+/**
+ * C128：通栏封面（满宽、无卡片圆角/阴影）+ 封面左下叠字（分类胶囊 + 群名）。
+ *
+ * 改前是「封面主卡」：358×220 圆角 20 + 阴影（封面可见高 156 + 白底群名带 64），
+ * 左右各留 16 内距。按「群组详情的图片要铺满宽度、顶到屏幕最上方才有沉浸感」，
+ * 本批把封面改为**满宽贴边**（无圆角、无阴影），并把群名从「封面下方的白底群名带」
+ * 改为**叠在封面左下**（对齐 Web GroupHero 封面分支与画布 canonical：分类胶囊在上、
+ * 群名在下；白字 + 底部压暗 scrim 保证照片上的文字可读）。
+ * 无封面图时走软底兜底，此时**不加 scrim**、群名用主文字色（对齐 Web 无 banner 分支）。
+ */
 @Composable
-private fun GroupHeaderCard(group: GroupItem) {
+private fun GroupCoverBlock(group: GroupItem, modifier: Modifier = Modifier) {
     val colors = HotSpotTheme.colors
-    val shape = AppShapes.card
-    Column(
-        modifier = Modifier
+    val coverHeightPx = with(LocalDensity.current) { GroupCoverHeight.toPx() }
+    Box(
+        modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 1.dp,
-                shape = shape,
-                ambientColor = colors.shadowDark,
-                spotColor = colors.shadowDark,
-            )
-            .clip(shape),
+            .height(GroupCoverHeight),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(GroupCoverHeight),
-        ) {
-            val coverUrl = MediaUrls.absolute(group.group.avatarUrl)
-            if (coverUrl != null) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(coverUrl)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = (group.group.name.ifBlank { "群组" }) + " 封面",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                // 无头像：主题软底 + 群名首字（不造假图片）
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(colors.accentSoftBg),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = group.group.name.trim().take(1).ifEmpty { "群" },
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = colors.textAccentOnSoft,
-                    )
-                }
-            }
-            val firstTag = group.tags.firstOrNull { it.isNotBlank() }
-            if (firstTag != null) {
-                MediaBadge(
-                    text = firstTag,
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = Spacing.lg),
+        val coverUrl = MediaUrls.absolute(group.group.avatarUrl)
+        val hasCover = coverUrl != null
+        if (hasCover) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(coverUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = (group.group.name.ifBlank { "群组" }) + " 封面",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+        } else {
+            // 无头像：主题软底 + 群名首字（不造假图片）
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.accentSoftBg),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = group.group.name.trim().take(1).ifEmpty { "群" },
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = colors.textAccentOnSoft,
                 )
             }
         }
-        Box(
+        // C128：封面压暗 scrim —— 对齐 Web --cst-surface-cover-scrim
+        // （底部 rgba(0,0,0,0.7)，向上 35% 渐隐为透明），保证封面左下白字可读
+        if (hasCover) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)),
+                            startY = coverHeightPx * 0.35f,
+                            endY = coverHeightPx,
+                        )
+                    )
+            )
+        }
+        // C128：封面左下叠字（分类胶囊在上、群名在下）
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(GroupNameBandHeight)
-                .background(colors.surface)
-                .padding(horizontal = Spacing.lg),
-            contentAlignment = Alignment.CenterStart,
+                .align(Alignment.BottomStart)
+                .padding(start = Spacing.lg, bottom = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md2),
         ) {
+            val firstTag = group.tags.firstOrNull { it.isNotBlank() }
+            if (firstTag != null) {
+                MediaBadge(text = firstTag)
+            }
             Text(
                 text = group.group.name.ifBlank { "未命名群组" },
                 style = TextStyle(
                     fontSize = GroupNameSize,
                     lineHeight = GroupNameLineHeight,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
+                    // C128：仅压图（白字）时加投影；无封面图的软底兜底用深色标题，不加黑晕
+                    shadow = if (hasCover) Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 1f), 4f) else null,
                 ),
-                color = colors.textPrimary,
+                color = if (hasCover) colors.contentInverse else colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

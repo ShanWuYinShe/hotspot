@@ -14,7 +14,9 @@ import { GroupApplicationRow } from '../components/GroupApplicationRow';
 import { AnnouncementEditorSheet } from '../components/AnnouncementEditorSheet';
 import { GroupMemberListSheet } from '../components/GroupMemberListSheet';
 import { GroupApplicationListSheet } from '../components/GroupApplicationListSheet';
-import { PageShellContainer } from '../../../components/PageShellContainer';
+import { PageShellContainer, resolvePageGutter } from '../../../components/PageShellContainer';
+import { CardScrimBottom } from '../../../components/media/MediaOverlay';
+import { MediaUrlUtil } from '../../../core/utils/MediaUrlUtil';
 import type { BreakpointType } from '../../../core/responsive/Breakpoint';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
 import { EmptyState, ErrorState } from '../../../components/EmptyState';
@@ -206,6 +208,22 @@ export struct GroupDetailPage {
 
   private getCurrentThemePalette() {
     return AppThemeManager.getPaletteById(this.resolvedThemeId);
+  }
+
+  /**
+   * C128：页面 gutter（与 Web --cst-page-gutter 同源：<600 → 16，600~1279 → 24，≥1280 → 28）。
+   * 通栏封面用它算「可用宽 + 2×gutter」的 calc 宽度与负 margin。
+   */
+  private heroGutter(): number {
+    return resolvePageGutter(this.currentBreakpoint);
+  }
+
+  /**
+   * C128：群封面图 URL（对齐 web GroupHero 封面分支 / Android group.avatarUrl）。
+   * 空串 = 无封面图 → 走 surface-island 占位（对齐 web 无 banner 分支）。
+   */
+  private getGroupCoverUrl(): string {
+    return MediaUrlUtil.normalize(this.groupInfo?.group?.avatar_url ?? '');
   }
 
   /** 封面返回按钮顶部安全区避让（对齐 SystemPageHeader 内聚逻辑） */
@@ -1518,11 +1536,39 @@ export struct GroupDetailPage {
         // 通栏封面：用负 margin 抵消容器 gutter（对齐前端 -mx-page-gutter），
         // 而不是让页面另写一层 padding——否则正文会比页头窄一截
         Stack({ alignContent: Alignment.BottomStart }) {
-          Column()
-            .width('100%')
-            .height(DesignConstants.LAYOUT.COVER_HEIGHT)
-            // 对齐 web GroupHero 无 banner 分支：surface-island 浅色卡 + 深色标题
-            .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
+          // C128：群封面图（对齐 web GroupHero 封面分支：满宽图片 + 底部压暗 scrim + 浅色叠字）
+          if (this.getGroupCoverUrl() !== '') {
+            Image(this.getGroupCoverUrl())
+              .width('100%')
+              .height(DesignConstants.LAYOUT.COVER_HEIGHT)
+              .objectFit(ImageFit.Cover)
+              // 图片未加载时回落到浅色占位底（不出现空白洞）
+              .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
+          } else {
+            // 无封面图：surface-island 浅色占位（对齐 web GroupHero 无 banner 分支）
+            Column()
+              .width('100%')
+              .height(DesignConstants.LAYOUT.COVER_HEIGHT)
+              .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
+          }
+
+          // C128：封面底部压暗 scrim（仅在有封面图时，保证左下叠字可读）。
+          // Web/Android 用线性渐变（web --cst-surface-cover-scrim / Android Brush.verticalGradient，
+          // 底边 70% 黑、自下而上 65% 渐隐）。ArkUI 实测：本页自绘的 linearGradient **实测不渲染**
+          // （直挂 Stack 子节点 / 嵌套 + rgba() 止点 / 嵌套 + hex 止点等组合逐条实测均「看不见」），
+          // 而**复用既有 MediaOverlay.CardScrimBottom 组件**（首页动态卡底部渐变实测可见）
+          // 渲染正常 → 鸿蒙直接复用该组件，渐变区间取封面底部 65%，与 Web/Android 对齐。
+          // 复现：构建安装后进「群组详情」，对比封面底部是否有压暗带；对照首页动态卡底部渐变。
+          if (this.getGroupCoverUrl() !== '') {
+            Column() {
+              Blank()
+              CardScrimBottom({ heightRatio: '65%' })
+            }
+              .width('100%')
+              .height(DesignConstants.LAYOUT.COVER_HEIGHT)
+              .hitTestBehavior(HitTestMode.None)
+              .accessibilityLevel('no')
+          }
 
           // 右上：群组图标（对齐 web 无 banner 分支的 accent-soft Users 方块）
           // 固定高度内层 Stack：避免 height('100%') 参与父 Stack 测量把 hero 撑满整页
@@ -1539,7 +1585,7 @@ export struct GroupDetailPage {
             .justifyContent(FlexAlign.Center)
             .borderRadius(DesignConstants.RADIUS.LG)
             .backgroundColor(this.getCurrentThemePalette().accentMuted)
-            .margin({ right: DesignConstants.SPACING.LG })
+            .margin({ right: this.heroGutter() })
             // 下移避开右上浮层更多钮（Stack TopEnd 下 margin-top 实测不生效，用 translate）
             .translate({ y: DesignConstants.SPACING.XXL + DesignConstants.SPACING.XXL + DesignConstants.SPACING.XXL })
           }
@@ -1564,15 +1610,23 @@ export struct GroupDetailPage {
                 .fontSize(DesignConstants.FONT.SIZE.XXL)
                 .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XXL))
                 .fontWeight(DesignConstants.FONT.WEIGHT.BOLD)
-                .fontColor(this.getCurrentThemePalette().textPrimary)
+                // C128：有封面图时用媒体反色文字（压在 scrim 上），无图时用主文字色
+                .fontColor(this.getGroupCoverUrl() !== '' ? DesignConstants.COLOR.MEDIA_CHROME_TEXT : this.getCurrentThemePalette().textPrimary)
+                // C128：压图白字加投影（对齐 Android Shadow(black 45%, offset 0,1, radius 4)）；
+                // 无封面图时（浅色占位 + 深色标题）不加投影，避免深色字上出现黑晕
+                .textShadow(
+                  this.getGroupCoverUrl() !== ''
+                    ? { radius: 4, color: '#73000000', offsetX: 0, offsetY: 1 }
+                    : undefined
+                )
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
             }
           }
           .alignItems(HorizontalAlign.Start)
           .width('100%')
-          // 封面内文字沿用容器 gutter（这里不再自加，避免与容器叠加）
-          .padding({ bottom: DesignConstants.SPACING.LG })
+          // C128：封面通栏后，封面内文字按页面 gutter 自留内距（与 Web 封面包内距一致）
+          .padding({ left: this.heroGutter(), bottom: DesignConstants.SPACING.LG })
         }
         .width('100%')
 
@@ -1587,17 +1641,11 @@ export struct GroupDetailPage {
         .margin({ top: this.getHeaderTopPadding() })
         .hitTestBehavior(HitTestMode.Transparent)
       }
-      .width('100%')
-      // 封面与下方 Tab/卡片同宽（都落在容器 gutter 内）。
-      // 注：这里**不能**用「负 margin 抵消 gutter」做通栏——ArkUI 下子元素
-      // width('100%') 相对父内容盒解析，负 margin 只会位移不会加宽，实测仍是
-      // 左右各内缩一个 gutter（本机 2026-10-11 实测：封面 x=70..1186 / 屏宽 1256）。
-      // 真要通栏需把本页改为 noHorizontalPadding + 各区块自加 gutter（已登记例外），
-      // 或改用 calc 宽度；当前选择与下方内容对齐的「收束式 hero」，视觉更一致。
-      // r4 hero：去描边（本无）、圆角 24 + 阴影 + 裁剪（媒体 hero 例外：描边已去、圆角/阴影/占位保留）
-      .borderRadius(DesignConstants.SHAPE.HERO_CARD)
-      .clip(true)
-      .shadow(this.getCurrentThemePalette().surfaceShadow)
+      // C128：通栏封面 —— ArkUI 里负 margin 只位移不加宽（实测），故用 calc 宽度
+      // （可用宽 + 2×gutter）配负 margin 抵消容器留白，得到真正贴边的通栏。
+      // 通栏后不再有卡片圆角/阴影（对齐 Web 移动/平板：封面直角贴边）。
+      .width(`calc(100% + ${this.heroGutter() * 2}vp)`)
+      .margin({ left: -this.heroGutter(), right: -this.heroGutter() })
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
 
       // 举报确认弹窗（更多操作 sheet → 举报群组；danger 确认，对齐 ChatPage 举报范式）。

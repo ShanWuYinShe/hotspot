@@ -13,7 +13,9 @@
 </script>
 
 {#if detail.banner}
-	<div class="media-placeholder relative h-cover-height overflow-hidden rounded-xl shadow-raised-sm">
+	<!-- C128：沉浸式通栏封面 —— 移动/平板铺满宽度（父级 -mx 抵消 gutter）且顶到屏幕最上方，
+	     直角无卡片阴影；桌面（≥1024）保持内容列宽 + 圆角卡不变。 -->
+	<div class="media-placeholder relative h-cover-height overflow-hidden rounded-none lg:rounded-xl lg:shadow-raised-sm">
 		<img
 			src={presetImageUrl(detail.banner, 'cover', 1600)}
 			srcset={presetSrcSet(detail.banner, 'cover')}
@@ -37,7 +39,7 @@
 		</div>
 	</div>
 {:else}
-	<div class="relative h-cover-height overflow-hidden rounded-xl bg-surface-island p-6 flex flex-col justify-between shadow-raised-sm">
+	<div class="relative h-cover-height overflow-hidden rounded-none bg-surface-island p-6 flex flex-col justify-between lg:rounded-xl lg:shadow-raised-sm">
 		<div class="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-accent-soft/50 blur-3xl" aria-hidden="true"></div>
 		<div class="pointer-events-none absolute -left-10 -bottom-10 size-48 rounded-full bg-surface-subtle blur-2xl" aria-hidden="true"></div>
 
