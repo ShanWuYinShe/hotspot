@@ -129,8 +129,7 @@ Figma 设计稿云端自动化修改、清洗与同步规程。基于 Figma MCP 
   - `card-text-overflow`：圆角卡片内左对齐文案渲染超出卡片右缘，或压住同行右侧小图标（10-16px）→ 违规，按 §19 修复。
   - `card-inner-band`：圆角卡片内出现方形（圆角 0）行带矩形 → 警告，按 §19 处理。
   - `audit-scrim-fit.js`（独立只读）：`scrim-overshoot` —— 图片卡片上的压图实底（深色实底/渐变）高度不得超出「文字块墨迹高 + 2×24px 容差」。
-    实测修复前 83 处超出，群详情三端是**整张照片被压黑**（卡高 220/234/340，实底 100% 高，文字仅 57~61px）；已按「文字块 + 上下各 14px、下缘对齐卡片底」修复 65 处。
-    观感判据：实底的作用是保证文字可读，不是给卡片压暗；实底应贴合文字墨迹范围。
+    修法：实底高度取「文字块墨迹高 + 上下各 14px」，下缘对齐卡片底；实底用于保证文字可读，不得把整张照片压黑。
   - `audit-layers-icons.js`（独立只读）：D1 `z-order-occlusion` 顶部浮动操作被全出血媒体遮挡（违规）；D2 `icon-size-outlier` 图标尺寸双轨；D3 `generic-name` 自动命名图层（聚合统计，不逐条报）。
     修复铁律：应按「媒体 → 胶囊底 → 图标/文字」的语义顺序 insertChild，切勿一律 appendChild 到最上层（会反过来盖住图标）。
   - `audit-design-consistency.js`（独立只读门禁，不属形状类规则）：覆盖四类「不成体系」问题 —— C1 `font-off-scale`字号不在刻度（违规）、C2 `avatar-diameter-outlier`头像直径近邻双轨、C3 `radius-off-scale`圆角不在刻度、C4 `title-size-mixed`同端页头标题字号不统一。
