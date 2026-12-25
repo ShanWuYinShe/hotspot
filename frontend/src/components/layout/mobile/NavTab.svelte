@@ -11,27 +11,30 @@
 	//   实测槽位宽：320px 视口 56px / 360px 视口 66px / 390px 及以上 73px（触控热区恒 ≥44px）。
 	// - 高度填满 Dock 面板内高（面板 60 = 描边 1 + 内距 6 + 内容 58），
 	//   本身不再加纵向内距——三端统一规格：面板高度由容器固定，图标 + 文字 + 指示条整体垂直居中
+	//   （C124 节奏：上 6 + 图标 24 + 5 + 标签 12 + 5 + 指示条 3 + 下 6 = 60）
 	// - 触控热区充实稳健（触控高度 ≥44px）
 	// - 纯净优雅的 Content-First 选中态：
 	//   * 废除沉重方正的背景方块/圆圈贴片，保持悬浮 Dock 通透呼吸感
 	//   * 选中项图标与文字统一为高凝聚力品牌主色 text-accent-default
-	//   * 图标 scale-110 微放大 + strokeWidth 2.25 笔画加粗，提供充实视觉锚点
+	//   * C124：取消 scale-110 放大——选中只靠「主色 + 描边 2.25 加粗 + 指示条」表达；
+	//     图标尺寸三端恒定 24（Android Dimens.iconMd / 鸿蒙 ICON_SIZE_MD），选中不再忽大忽小
 	//   * 底部精致水平微胶囊指示条（h-0.75 w-3.5 rounded-full bg-accent-default），切换时平滑淡入展开
-	// - count：可选未读数气泡，悬挂图标右上角
+	// - count：可选未读数气泡，C124 改为 16 高小胶囊「外挂图标右缘外侧」——与图标主体零重叠，
+	//   宽度上限 24（「99+」不越 73 槽位）
 
 	let {
 		label,
 		isActive,
 		onClick,
 		Icon,
-		iconSize = 25,
+		iconSize = 24,
 		count = 0
 	}: {
 		label: string;
 		isActive: boolean;
 		onClick: () => void;
 		Icon: Component;
-		/** 图标尺寸 px（移动/平板统一基准 25px，充实饱满） */
+		/** 图标尺寸 px（三端统一基准 24px/dp/vp，Android Dimens.iconMd / 鸿蒙 ICON_SIZE_MD） */
 		iconSize?: number;
 		count?: number;
 	} = $props();
@@ -45,7 +48,7 @@
 	onclick={onClick}
 >
 	<div
-		class="relative flex flex-col items-center justify-center gap-1 rounded-xl px-2 sm:px-3 transition-colors duration-standard hover:bg-surface-primary/40"
+		class="relative flex flex-col items-center justify-center gap-1.25 rounded-xl px-2 sm:px-3 transition-colors duration-standard hover:bg-surface-primary/40"
 	>
 		<!-- 图标区 -->
 		<span class="relative flex items-center justify-center">
@@ -54,14 +57,15 @@
 				class={cn(
 					'transition-all duration-snappy',
 					isActive
-						? 'scale-110 -translate-y-0.5 text-accent-default'
+						? 'scale-100 text-accent-default'
 						: 'scale-100 text-text-secondary group-hover:text-text-primary'
 				)}
-				strokeWidth={isActive ? 2.25 : 1.75}
+				strokeWidth={isActive ? 2.25 : 2}
 			/>
 			{#if count > 0}
-				<span class="absolute -right-2.5 -top-1">
-					<UnreadBadge {count} />
+				<!-- C124：角标外挂图标右缘外侧（left-full + ml-0.5），与图标主体零重叠 -->
+				<span class="absolute left-full top-0 ml-0.5">
+					<UnreadBadge {count} size="dock" />
 				</span>
 			{/if}
 		</span>

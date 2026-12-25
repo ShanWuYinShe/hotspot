@@ -81,7 +81,7 @@
 						{#if composer.composerOpen}
 							<X class="size-5 text-text-on-accent" strokeWidth={2.25} />
 						{:else}
-							<Plus class="size-5.5 text-text-on-accent" strokeWidth={2.25} />
+							<Plus class="size-5 text-text-on-accent" strokeWidth={2.25} />
 						{/if}
 					</button>
 				</div>

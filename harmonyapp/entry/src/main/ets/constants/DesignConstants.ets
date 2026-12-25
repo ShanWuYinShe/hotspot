@@ -486,6 +486,13 @@ export interface LayoutSystem {
   DOCK_SLOT_WIDTH: number;
   /** FAB 块宽（C123）：56vp = 48 圆钮 + 左右各 4；与 Web px-1 / Android 56dp 同口径。 */
   DOCK_FAB_BLOCK_WIDTH: number;
+  /** C124：Dock 未读角标 16 高小胶囊（外挂图标右缘外侧、与图标主体零重叠；宽度上限 24 保证「99+」不越 73 槽位） */
+  DOCK_BADGE_HEIGHT: number;
+  DOCK_BADGE_MIN_WIDTH: number;
+  DOCK_BADGE_MAX_WIDTH: number;
+  DOCK_BADGE_PADDING: number;
+  /** C124：角标左缘相对图标右缘的外挂间距（vp） */
+  DOCK_BADGE_GAP: number;
   /** 中央发布 FAB 尺寸（对齐前端 MobilePortrait size-12 = 48，2026-10-17 实测核正：原注释 52 为过时值） */
   FAB_SIZE: number;
   /** 圆形图标按钮尺寸（36，对齐 Android Dimens.iconButton：36 视觉圆 + 44 热区） */
@@ -869,6 +876,11 @@ const LAYOUT: LayoutSystem = {
   DOCK_PANEL_MAX_WIDTH: 360,
   DOCK_SLOT_WIDTH: 73,
   DOCK_FAB_BLOCK_WIDTH: 56,
+  DOCK_BADGE_HEIGHT: 16,
+  DOCK_BADGE_MIN_WIDTH: 16,
+  DOCK_BADGE_MAX_WIDTH: 24,
+  DOCK_BADGE_PADDING: 4,
+  DOCK_BADGE_GAP: 2,
   FAB_SIZE: 48,
   ICON_BUTTON_SIZE: 36,
   BACK_BUTTON_SIZE: 42,

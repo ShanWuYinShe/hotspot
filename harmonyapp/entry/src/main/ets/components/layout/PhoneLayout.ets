@@ -346,7 +346,7 @@ export struct PhoneLayout {
       Column() {
         // Stack 不设固定尺寸 → 跟随图标 Text 尺寸，图标居中撑满；
         // 未读 badge 由 TopEnd 钉到图标右上角，不再把图标挤偏。
-        Stack({ alignContent: Alignment.TopEnd }) {
+        Stack({ alignContent: Alignment.TopStart }) {
           LucideIcon({
             icon: TAB_ITEMS[index].icon,
             iconSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
@@ -354,18 +354,13 @@ export struct PhoneLayout {
           })
           // 消息 tab（index 3）未读角标，对齐前端 inbox badge
           if (index === 3 && this.unreadCount > 0) {
-            SystemBadge({ count: this.unreadCount })
+            SystemBadge({ count: this.unreadCount, badgeSize: 'dock' })
+              .position({ x: DesignConstants.COMPONENT.ICON_SIZE_MD + DesignConstants.LAYOUT.DOCK_BADGE_GAP, y: 0 })
           }
         }
-        // 对齐 web NavTab：图标选中微放大 1.1、文字选中 semibold，不再用整块选中底色
-        .scale(this.currentTabIndex === index ? { x: 1.1, y: 1.1 } : { x: 1, y: 1 })
-        .animation({
-          duration: DesignConstants.ANIMATION.DURATION_FAST,
-          curve: DesignConstants.ANIMATION.CURVE_EASE_OUT
-        })
 
         Text(TAB_ITEMS[index].label)
-          .fontSize(DesignConstants.FONT.SIZE.XS)
+          .fontSize(DesignConstants.FONT.SIZE.SM)
           .fontColor(
             this.currentTabIndex === index
               ? this.getPalette().accentBackground
@@ -380,6 +375,7 @@ export struct PhoneLayout {
         Column()
           .width(DesignConstants.SPACING.MD3)
           .height(DesignConstants.SPACING.THREE)
+          .margin({ top: DesignConstants.SPACING.XS })
           .borderRadius(DesignConstants.RADIUS.FULL)
           .backgroundColor(this.getPalette().accentBackground)
           .shadow({
@@ -472,24 +468,20 @@ export struct PhoneLayout {
 
   @Builder MobileDockItem(index: number) {
     Column() {
-      Stack({ alignContent: Alignment.TopEnd }) {
+      Stack({ alignContent: Alignment.TopStart }) {
         LucideIcon({
           icon: TAB_ITEMS[index].icon,
           iconSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
           paletteRole: this.currentTabIndex === index ? 'tabActive' : 'tabInactive'
         })
         if (index === 3 && this.unreadCount > 0) {
-          SystemBadge({ count: this.unreadCount })
+          SystemBadge({ count: this.unreadCount, badgeSize: 'dock' })
+            .position({ x: DesignConstants.COMPONENT.ICON_SIZE_MD + DesignConstants.LAYOUT.DOCK_BADGE_GAP, y: 0 })
         }
       }
-      .scale(this.currentTabIndex === index ? { x: 1.1, y: 1.1 } : { x: 1, y: 1 })
-      .animation({
-        duration: DesignConstants.ANIMATION.DURATION_FAST,
-        curve: DesignConstants.ANIMATION.CURVE_EASE_OUT
-      })
 
       Text(TAB_ITEMS[index].label)
-        .fontSize(DesignConstants.FONT.SIZE.XS)
+        .fontSize(DesignConstants.FONT.SIZE.SM)
         .fontColor(
           this.currentTabIndex === index
             ? this.getPalette().accentBackground
@@ -498,11 +490,12 @@ export struct PhoneLayout {
         .fontWeight(
           this.currentTabIndex === index ? DesignConstants.FONT.WEIGHT.SEMIBOLD : DesignConstants.FONT.WEIGHT.MEDIUM
         )
-        .margin({ top: DesignConstants.SPACING.HALF })
+        .margin({ top: DesignConstants.SPACING.XS })
 
       Column()
         .width(DesignConstants.SPACING.MD3)
         .height(DesignConstants.SPACING.THREE)
+        .margin({ top: DesignConstants.SPACING.XS })
         .borderRadius(DesignConstants.RADIUS.FULL)
         .backgroundColor(this.getPalette().accentBackground)
         .opacity(this.currentTabIndex === index ? 1 : 0)
@@ -560,7 +553,7 @@ export struct PhoneLayout {
 
   @Builder FloatingTabItem(index: number) {
     Column() {
-      Stack({ alignContent: Alignment.TopEnd }) {
+      Stack({ alignContent: Alignment.TopStart }) {
         LucideIcon({
           icon: TAB_ITEMS[index].icon,
           iconSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
@@ -568,11 +561,12 @@ export struct PhoneLayout {
         })
         // 消息 tab 未读角标，与手机端 TabBarBuilder 一致
         if (index === 3 && this.unreadCount > 0) {
-          SystemBadge({ count: this.unreadCount })
+          SystemBadge({ count: this.unreadCount, badgeSize: 'dock' })
+            .position({ x: DesignConstants.COMPONENT.ICON_SIZE_MD + DesignConstants.LAYOUT.DOCK_BADGE_GAP, y: 0 })
         }
       }
       Text(TAB_ITEMS[index].label)
-        .fontSize(DesignConstants.FONT.SIZE.XS)
+        .fontSize(DesignConstants.FONT.SIZE.SM)
         .fontColor(
           this.currentTabIndex === index
             ? this.getPalette().accentBackground
@@ -581,12 +575,13 @@ export struct PhoneLayout {
         .fontWeight(
           this.currentTabIndex === index ? DesignConstants.FONT.WEIGHT.SEMIBOLD : DesignConstants.FONT.WEIGHT.MEDIUM
         )
-        .margin({ top: DesignConstants.SPACING.HALF })
+        .margin({ top: DesignConstants.SPACING.XS })
 
       // 对齐 Web NavTab：底部 14×3 水平微胶囊指示条（占位常驻，仅淡入/缩放，去除选中态方形底贴片）
       Column()
         .width(DesignConstants.SPACING.MD3)
         .height(DesignConstants.SPACING.THREE)
+        .margin({ top: DesignConstants.SPACING.XS })
         .borderRadius(DesignConstants.RADIUS.FULL)
         .backgroundColor(this.getPalette().accentBackground)
         .opacity(this.currentTabIndex === index ? 1 : 0)

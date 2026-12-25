@@ -15,6 +15,8 @@ export struct SystemBadge {
   @Prop maxCount: number = 99;
   /** count<=0 时是否降级为红点 */
   @Prop dotOnly: boolean = false;
+  /** C124：default = 20 高常规徽标；dock = 16 高小胶囊（Dock 图标右缘外挂、零重叠） */
+  @Prop badgeSize: string = 'default';
 
   @StorageProp(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
 
@@ -43,9 +45,12 @@ export struct SystemBadge {
           .minFontScale(0.8)
           .maxLines(1)
       }
-      .constraintSize({ minWidth: DesignConstants.LAYOUT.UNREAD_BADGE_SIZE })
-      .height(DesignConstants.LAYOUT.UNREAD_BADGE_SIZE)
-      .padding({ left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM })
+      // C124：dock 档 16 高 / min 16 / max 24（99+ 限宽）/ 横 4；default 档保持 20 高 / 横 8
+      .constraintSize(this.badgeSize === 'dock'
+        ? { minWidth: DesignConstants.LAYOUT.DOCK_BADGE_MIN_WIDTH, maxWidth: DesignConstants.LAYOUT.DOCK_BADGE_MAX_WIDTH }
+        : { minWidth: DesignConstants.LAYOUT.UNREAD_BADGE_SIZE })
+      .height(this.badgeSize === 'dock' ? DesignConstants.LAYOUT.DOCK_BADGE_HEIGHT : DesignConstants.LAYOUT.UNREAD_BADGE_SIZE)
+      .padding({ left: this.badgeSize === 'dock' ? DesignConstants.LAYOUT.DOCK_BADGE_PADDING : DesignConstants.SPACING.SM, right: this.badgeSize === 'dock' ? DesignConstants.LAYOUT.DOCK_BADGE_PADDING : DesignConstants.SPACING.SM })
       .borderRadius(DesignConstants.RADIUS.FULL)
       .backgroundColor(this.getPalette().accentBackground)
       .justifyContent(FlexAlign.Center)

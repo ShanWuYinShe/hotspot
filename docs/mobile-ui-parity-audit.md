@@ -43,4 +43,17 @@
 
 ### 真机媒体图预检
 
-无线 hdc 重连后若未建立 `hdc rport tcp:8888 tcp:8888`，后端预签名图片 URL 的 `127.0.0.1` 在手机上不可达，卡片会全部落到无图 fallback，表现为「鸿蒙首页与 Android 差距很大」。本轮已确认并恢复 rport，图片正常加载。
+无线 hdc 重连后若未建立 `hdc rport tcp:8888 tcp:8888`，后端预签名图片 URL 的 `127.0.0.1` 在手机上不可达，卡片会全部落到无图 fallback，表现为「鸿蒙首页与 Android 差距很大」。本轮已确认并恢复 rport，图片正常加载。## C124 Dock 图标 / 角标 / 选中态三端 parity（Web + 鸿蒙 + Android）
+
+
+
+- **图标边长**：Web 25 → **24px**、Android `Dimens.iconMd` **24dp**、鸿蒙 `ICON_SIZE_MD` **24vp** → 三端恒定 24；选中态三端**一致地不再放大**（Web 去 `scale-110`、Android 去 `scale(1.1f)`、鸿蒙去 `scale 1.1`），改以主色 + 指示条表达。
+
+- **未读角标**：三端统一为 **16 高 / min 16 / 限宽 24** 的小胶囊，且**一律外挂图标右缘外侧 2px**（Web `left-full + ml-0.5`、Android `offset(iconMd + 2dp)`、鸿蒙 `.position(x = ICON_SIZE_MD + DOCK_BADGE_GAP)`）→ 改前「角标压在图标内」在 Web 盖住图标 15/28px、在鸿蒙直接叠在图标右上角，现三端均**零重叠**。Android 本批**补齐角标**（此前只有 Web/鸿蒙有），数据源走 spec `POST /api/v1/system/bootstrap` 的 `unread_summary`（私聊 + 群聊未读），与 Web `unread.chat`、鸿蒙 `unreadCount` 同口径。
+
+- **标签与 FAB**：标签字号三端统一 **12**（Web text-xs / Android 12sp / 鸿蒙 `FONT.SIZE.SM`）；中心 FAB **48 圆钮 + 20 加号**（Web 加号 `size-5.5` → `size-5`，Android/鸿蒙沿用 48/20）。
+
+- **实测**：Web 390 视口 DOM 图标 24×24 @803、角标 16×16 @273,804（图标 247..271，零重叠）；Android 真机（YAL-AL50）角标 48px = 16dp（x 765..812，气泡描边止于 752）、FAB 144px = 48dp；鸿蒙模拟器（Mate X7）角标数字 6.1×9.9vp、起点在消息图标框（1269..1344px）之外。
+
+- **门禁**：`frontend/scripts/check-cross-platform-dock.mjs` 增 27 条断言（图标 24 / 角标 16·限宽 24·间距 2 / 选中不放大 / 标签 12 / 加号 20 / Android 角标 parity 与数据源 / 三端同值），另加 `check-cross-platform-colors.mjs` 与 `check-component-consistency.mjs` 各 1 条 → **29 条变异体实测可红**。
+

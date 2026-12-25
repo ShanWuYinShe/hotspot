@@ -747,6 +747,22 @@ data class UnreadSummary(
     val total: Int = 0,
 )
 
+/** C124：spec system/bootstrap 的 unread_summary（仅取 Dock 角标需要的聊天未读）。 */
+@Serializable
+data class BootstrapUnreadSummary(
+    @SerialName("notify_total") val notifyTotal: Int = 0,
+    @SerialName("private_chat_unread_count") val privateChatUnreadCount: Int = 0,
+    @SerialName("group_chat_unread_count") val groupChatUnreadCount: Int = 0,
+) {
+    /** 聊天未读合计（私聊 + 群聊），与 Web unread.chat / 鸿蒙 unreadCount 同口径。 */
+    val chatUnreadCount: Int get() = privateChatUnreadCount + groupChatUnreadCount
+}
+
+@Serializable
+data class BootstrapData(
+    @SerialName("unread_summary") val unreadSummary: BootstrapUnreadSummary? = null,
+)
+
 /** spec/share create → ShareCreated。 */
 @Serializable
 data class ShareCreated(

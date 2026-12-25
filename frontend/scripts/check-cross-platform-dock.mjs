@@ -204,8 +204,75 @@ if (!(androidFabBlock === harmonyFabBlock)) {
 	fail(`三端 Dock FAB 块宽不一致：Android ${androidFabBlock}dp / 鸿蒙 ${harmonyFabBlock}vp`);
 }
 
+// ────────────────────────────────────────────────────────────────────────────
+// 5) C124：Dock 图标 / 角标 / 选中态规格（图标恒 24、角标外挂零重叠、选中不放大）
+// ────────────────────────────────────────────────────────────────────────────
+const CANONICAL_ICON = 24;
+const CANONICAL_BADGE = 16;
+const CANONICAL_BADGE_MAX = 24;
+const CANONICAL_BADGE_GAP = 2;
+
+// Web：图标 24 + 选中不放大 + 角标外挂零重叠
+mustInclude('Web Dock 导航图标边长 24（三端统一）', webNavTab, 'iconSize = 24');
+mustExclude('Web Dock 选中图标不再 scale-110 放大（与角标糊成一团）', codeOnly(webNavTab), 'scale-110');
+mustInclude('Web Dock 角标外挂图标右缘外侧（left-full + ml-0.5，与图标主体零重叠）', webNavTab, 'absolute left-full top-0 ml-0.5');
+mustInclude('Web Dock 角标使用 dock 档小胶囊（16 高 / 限宽 24）', webNavTab, 'size="dock"');
+mustInclude('Web Dock 选中描边 2.25 / 未选 2（描边加粗，不放大）', webNavTab, 'strokeWidth={isActive ? 2.25 : 2}');
+mustInclude('Web Dock 槽位内节奏 gap 5（图标—标签—指示条）', webNavTab, 'gap-1.25');
+const unreadBadge = readFileSync(join(frontendRoot, 'src/components/shared/UnreadBadge.svelte'), 'utf8');
+mustInclude('Web 未读角标 dock 档：h-4 min-w-4 max-w-6 px-1（16 高，99+ 限宽 24）', unreadBadge, "'h-4 min-w-4 max-w-6 px-1 text-xxs'");
+for (const [label, rel] of WEB_DOCKS) {
+	const src = readFileSync(join(frontendRoot, rel), 'utf8');
+	mustInclude(`${label}：导航图标 24`, src, 'iconSize={24}');
+	mustExclude(`${label}：不再用 iconSize={25}`, codeOnly(src), 'iconSize={25}');
+	mustInclude(`${label}：中心 FAB 的加号 20（与 24 图标协调）`, src, '<Plus class="size-5 text-text-on-accent"');
+}
+
+// Android：图标恒 24（不再选中放大）+ 角标外挂 + 标签 12sp + 与 Web/鸿蒙 parity
+mustExclude('Android Dock 选中图标不再 scale(1.1f) 放大', codeOnly(bottomNav), '.scale(if (selected) 1.1f else 1f)');
+mustInclude('Android Dock 图标取 Dimens.iconMd（24dp）', bottomNav, 'Modifier.size(Dimens.iconMd)');
+mustInclude('Android Dock 消息 tab 挂未读角标（与 Web/鸿蒙 parity）', bottomNav, 'badgeCount = if (item.route == Routes.MESSAGES) chatUnread else 0');
+mustInclude('Android Dock 角标用 DOCK 档（16 高）', bottomNav, 'size = BadgeSize.DOCK');
+mustInclude('Android Dock 角标外挂图标右缘外侧（offset = 图标 24dp + 2dp）', bottomNav, '.offset(x = Dimens.iconMd + DockBadgeGap)');
+mustInclude('Android Dock 角标与图标右缘间距 2dp（零重叠）', bottomNav, 'private val DockBadgeGap = 2.dp');
+mustInclude('Android Dock 标签字号 12（对齐 Web text-xs / 鸿蒙 FONT.SIZE.SM）', bottomNav, 'fontSize = Tokens.FontSize.sm.sp');
+const badgeKt = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Badge.kt'), 'utf8');
+mustInclude('Android Badge 新增 DOCK 档（16 高 / 横 4 / 10 字）', badgeKt, 'DOCK(16.dp, Spacing.xs,');
+const endpointsKt = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/data/api/Endpoints.kt'), 'utf8');
+mustInclude('Android 角标数据源走 spec system/bootstrap（unread_summary）', endpointsKt, 'SYSTEM_BOOTSTRAP');
+const reposKt = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/data/repo/Repositories.kt'), 'utf8');
+mustInclude('Android 仓库提供 bootstrapChatUnread（私聊 + 群聊未读）', reposKt, 'suspend fun bootstrapChatUnread()');
+
+// 鸿蒙：图标不放大 + 角标外挂零重叠 + 标签 12
+mustExclude('鸿蒙 Dock 选中图标不再 scale 1.1 放大', codeOnly(phoneLayout), '{ x: 1.1, y: 1.1 }');
+expectOccurrences('鸿蒙 Dock 角标改用 dock 档（16 高小胶囊）', phoneLayout, "SystemBadge({ count: this.unreadCount, badgeSize: 'dock' })", 3);
+expectOccurrences('鸿蒙 Dock 角标按图标右缘外挂（position x = 图标 24 + 间距 2）', phoneLayout, '.position({ x: DesignConstants.COMPONENT.ICON_SIZE_MD + DesignConstants.LAYOUT.DOCK_BADGE_GAP, y: 0 })', 3);
+expectOccurrences('鸿蒙 Dock 图标与角标改 TopStart 叠放（角标显式定位，不再压图标）', phoneLayout, 'Stack({ alignContent: Alignment.TopStart })', 3);
+const harmonyBadge = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemBadge.ets'), 'utf8');
+mustInclude('鸿蒙 SystemBadge 支持 dock 档（16 高小胶囊）', harmonyBadge, "badgeSize === 'dock'");
+
+// 跨端一致性：图标边长与角标规格三端同值
+const webIcon = Number((webNavTab.match(/iconSize = ([0-9.]+)/) || [])[1]);
+const androidIcon = Number((dimens.match(/val iconMd = ([0-9.]+)\.dp/) || [])[1]);
+const harmonyIcon = Number((designConstants.match(/ICON_SIZE_MD: ([0-9.]+)/) || [])[1]);
+if (!(webIcon === androidIcon && androidIcon === harmonyIcon && webIcon === CANONICAL_ICON)) {
+	fail(`三端 Dock 图标边长不一致：Web ${webIcon}px / Android ${androidIcon}dp / 鸿蒙 ${harmonyIcon}vp（canonical ${CANONICAL_ICON}）`);
+}
+const harmonyBadgeH = Number((designConstants.match(/DOCK_BADGE_HEIGHT: ([0-9.]+)/) || [])[1]);
+const harmonyBadgeMax = Number((designConstants.match(/DOCK_BADGE_MAX_WIDTH: ([0-9.]+)/) || [])[1]);
+const harmonyBadgeGap = Number((designConstants.match(/DOCK_BADGE_GAP: ([0-9.]+)/) || [])[1]);
+const androidBadgeH = Number((badgeKt.match(/DOCK\(([0-9.]+)\.dp/) || [])[1]);
+if (!(harmonyBadgeH === androidBadgeH && harmonyBadgeH === CANONICAL_BADGE)) {
+	fail(`三端 Dock 角标高度不一致：Android ${androidBadgeH}dp / 鸿蒙 ${harmonyBadgeH}vp（canonical ${CANONICAL_BADGE}）`);
+}
+if (harmonyBadgeMax !== CANONICAL_BADGE_MAX) {
+	fail(`鸿蒙 DOCK_BADGE_MAX_WIDTH 应为 ${CANONICAL_BADGE_MAX}（99+ 限宽，不越 73 槽位），实际 ${harmonyBadgeMax}`);
+}
+if (harmonyBadgeGap !== CANONICAL_BADGE_GAP) {
+	fail(`鸿蒙 DOCK_BADGE_GAP 应为 ${CANONICAL_BADGE_GAP}（角标与图标零重叠），实际 ${harmonyBadgeGap}`);
+}
 if (problems.length > 0) {
-	console.error('Dock 宽度未按内容决定 / 三端刻度不一致（漂移即 CI 红）：');
+	console.error('Dock 宽度未按内容决定 / 图标角标规格漂移 / 三端刻度不一致（漂移即 CI 红）：');
 	for (const p of problems) console.error(`  - ${p}`);
 	console.error(
 		'修正方向：面板宽 = 内容宽（画布 Navigation/Dock 组件 ' + CANONICAL_PANEL + '×60 = 内距 ' + CANONICAL_PANEL_PADDING + '×2 + 槽位 ' + CANONICAL_SLOT + '×4 + FAB 块 ' + CANONICAL_FAB_BLOCK + '）；禁止 w-full/fillMaxWidth/SpaceEvenly 把固定规格控件摊到整屏宽。'
@@ -213,5 +280,5 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	'跨端 Dock 几何一致 OK：面板宽 ' + CANONICAL_PANEL + '（Web px / Android dp / 鸿蒙 vp）+ 槽位节度 ' + CANONICAL_SLOT + ' + FAB 块 ' + CANONICAL_FAB_BLOCK + '（面板内距 ' + CANONICAL_PANEL_PADDING + '×2），宽度由内容决定、不随分辨率拉长。'
+	'跨端 Dock 几何与图标角标一致 OK：面板宽 ' + CANONICAL_PANEL + '（Web px / Android dp / 鸿蒙 vp）+ 槽位节度 ' + CANONICAL_SLOT + ' + FAB 块 ' + CANONICAL_FAB_BLOCK + '（面板内距 ' + CANONICAL_PANEL_PADDING + '×2），宽度由内容决定、不随分辨率拉长；图标恒 ' + CANONICAL_ICON + '、角标 ' + CANONICAL_BADGE + ' 高外挂零重叠、选中不放大。'
 );

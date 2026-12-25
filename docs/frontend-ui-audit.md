@@ -1420,3 +1420,11 @@ Round 20 只策展三处（整卡标题 / 整卡顶部作者行 span / 群组封
 - **验证**：`bun run check` exit 0（svelte-check 0 error；主题/色彩/刻度/头像/氛围/遮罩/水印/标题字号/Android token/组件一致性/对比度 全绿）；改前/改后 DOM 几何取自 worktree 独立 dev server（5199，临时代理配置，取证后删除，不入库）与主树 dev 栈（8888）。
 - **登记（全量审计结论）**：Web 28 条命中「宽度被容器绑定」→ **保留**：沉浸式/全出血媒体、单枚主 CTA 占满表单列、列表行/卡片/输入框/分段轨道/统计刻度/骨架；**待整改**：并排固定规格按钮被均分拉宽（桌面灵动岛 `flex-1 hit-slop h-8` 扁宽按钮、聊天输入栏动作按钮宽屏 330–380px）、`IdentityHero` 的 `lg:[&>*]:w-full` 把 60–100px 内容按钮撑成 240px 全宽。
 
+## C124 Dock 图标 / 角标 / 选中态规格统一（Web + 鸿蒙 + Android）
+
+- **改动**：`NavTab.svelte` 导航图标 **25 → 24**（三处壳 `iconSize={24}`）、选中态**取消 `scale-110`**（改为描边 2.25 + 主色 + 指示条表达）、未选描边 1.75 → 2；未读角标由「压在图标右上角内侧」改为**外挂图标右缘外侧 2px**（`left-full top-0 ml-0.5`），`UnreadBadge` 新增 dock 档（16 高 / min 16 / max-w-6 限宽 24，99+ 不越 73 槽位）；槽位内节奏 `gap-1` → `gap-1.25`（6 + 24 + 5 + 12 + 5 + 3 + 6 = 60）；中心 FAB 加号 `size-5.5` → `size-5`（20）。
+- **浏览器实测（真实渲染 DOM，非截图估算；390×891 视口，worktree 独立 dev server 5199 + 代理到远程 dev 栈）**：改前 图标 25×25（选中 28×28）且角标 22×20 @259,800 **压在**图标 246..274 上（盖住 15/28px）；改后 图标恒 **24×24** @803（46/119/247/320）、角标 **16×16 @273,804**（图标 247..271 → **零重叠**，间距 2px）、标签 21×11 @832、指示条 14×3 @848（选中）、FAB 48@171 + 加号 20×20@185、面板 360×60 @15 不变。截图 `.workwork/evidence/c124/web-dock-before-full.png` / `web-dock-before-crop.png`（改前）与 `web-dock-after-full.png` / `web-dock-after-crop.png`（改后）、几何 JSON `web-dock-before-dock-geom.json` / `web-dock-after-home.json`。
+- **画布同步**：8 块含 Dock 的画板 + 规范组件「Navigation/Dock」（此前只有文字层）一并对齐到 24 / 16 / 48 口径（详见 figma-design-audit §4.117）。
+- **门禁**：`check-cross-platform-dock.mjs` 新增 27 条断言（含 Web 图标 24 / 选中不放大 / 角标外挂零重叠 / 加号 20），`check-cross-platform-colors.mjs` 与 `check-component-consistency.mjs` 各同步 1 条 → **29 条变异体实测可红**。
+- **验证**：`bun run check` exit 0（svelte-check 0 error；主题/色彩/刻度/头像/氛围/遮罩/水印/标题字号/Dock/Android token/组件一致性/对比度 全绿）。
+- **登记**：桌面灵动岛内 `flex-1 hit-slop h-8` 的扁宽按钮、聊天输入栏动作按钮宽屏摊到 330–380px、`IdentityHero` 的 `lg:[&>*]:w-full` → 属「并排固定规格按钮被均分拉宽」，留待下一批。

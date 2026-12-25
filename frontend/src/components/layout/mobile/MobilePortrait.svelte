@@ -145,7 +145,7 @@
 						isActive={isPrimaryRouteActive(pathname, NAV_ITEMS[0].path)}
 						onClick={() => goto(NAV_ITEMS[0].path)}
 						Icon={NAV_ITEMS[0].icon}
-						iconSize={25}
+						iconSize={24}
 					/>
 
 					<!-- Slot 2: 附近 -->
@@ -154,7 +154,7 @@
 						isActive={isPrimaryRouteActive(pathname, NAV_ITEMS[1].path)}
 						onClick={() => goto(NAV_ITEMS[1].path)}
 						Icon={NAV_ITEMS[1].icon}
-						iconSize={25}
+						iconSize={24}
 					/>
 
 					<!-- Slot 3: Centre FAB (发布) -->
@@ -169,7 +169,7 @@
 							{#if composer.composerOpen}
 								<X class="size-5 text-text-on-accent" strokeWidth={2.25} />
 							{:else}
-								<Plus class="size-5.5 text-text-on-accent" strokeWidth={2.25} />
+								<Plus class="size-5 text-text-on-accent" strokeWidth={2.25} />
 							{/if}
 						</button>
 					</div>
@@ -180,7 +180,7 @@
 						isActive={isPrimaryRouteActive(pathname, NAV_ITEMS[2].path)}
 						onClick={() => goto(NAV_ITEMS[2].path)}
 						Icon={NAV_ITEMS[2].icon}
-						iconSize={25}
+						iconSize={24}
 						count={unread.chat}
 					/>
 
@@ -190,7 +190,7 @@
 						isActive={isPrimaryRouteActive(pathname, NAV_ITEMS[3].path)}
 						onClick={() => goto(NAV_ITEMS[3].path)}
 						Icon={NAV_ITEMS[3].icon}
-						iconSize={25}
+						iconSize={24}
 					/>
 				</div>
 			</nav>
