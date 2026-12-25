@@ -220,7 +220,7 @@ mustInclude('Web Dock 角标使用 dock 档小胶囊（16 高 / 限宽 24）', w
 mustInclude('Web Dock 选中描边 2.25 / 未选 2（描边加粗，不放大）', webNavTab, 'strokeWidth={isActive ? 2.25 : 2}');
 mustInclude('Web Dock 槽位内节奏 gap 5（图标—标签—指示条）', webNavTab, 'gap-1.25');
 const unreadBadge = readFileSync(join(frontendRoot, 'src/components/shared/UnreadBadge.svelte'), 'utf8');
-mustInclude('Web 未读角标 dock 档：h-4 min-w-4 max-w-6 px-1（16 高，99+ 限宽 24）', unreadBadge, "'h-4 min-w-4 max-w-6 px-1 text-xxs'");
+mustInclude('Web 未读角标 dock 档：h-4 min-w-4 max-w-6 px-1（16 高，99+ 限宽 24）', unreadBadge, "'h-4 min-w-4 max-w-6 items-center justify-center rounded-full px-1 text-xxs font-semibold leading-none tabular-nums'");
 for (const [label, rel] of WEB_DOCKS) {
 	const src = readFileSync(join(frontendRoot, rel), 'utf8');
 	mustInclude(`${label}：导航图标 24`, src, 'iconSize={24}');

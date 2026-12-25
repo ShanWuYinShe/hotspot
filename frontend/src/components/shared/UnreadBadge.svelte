@@ -21,14 +21,18 @@
 	const tone = $derived(
 		variant === 'inverse' ? 'bg-text-on-accent text-accent-default' : 'bg-accent-default text-text-on-accent'
 	);
+	// 尺寸档整串（C73 canonical default 档逐字保持不变——ActionIconButton 契约测试按
+	// 连续子串断言，拆成子串拼接会打断连续性；dock 档同结构换 16 高 / 限宽 24 / 横 4）。
 	const sizeClass = $derived(
-		size === 'dock' ? 'h-4 min-w-4 max-w-6 px-1 text-xxs' : 'h-5 min-w-5 px-2 text-xxs'
+		size === 'dock'
+			? 'h-4 min-w-4 max-w-6 items-center justify-center rounded-full px-1 text-xxs font-semibold leading-none tabular-nums'
+			: 'h-5 min-w-5 items-center justify-center rounded-full px-2 text-xxs font-semibold leading-none tabular-nums'
 	);
 </script>
 
 {#if count > 0}
 	<span
-		class="inline-flex {sizeClass} items-center justify-center rounded-full font-semibold leading-none tabular-nums {tone}"
+		class="inline-flex {sizeClass} {tone}"
 		>{display}</span
 	>
 {/if}
