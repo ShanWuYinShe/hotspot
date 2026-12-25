@@ -45,6 +45,10 @@ function mustInclude(label, text, needle) {
 function mustExclude(label, text, needle) {
 	if (text.includes(needle)) fail(`${label}：不应出现 ${JSON.stringify(needle)}`);
 }
+/** 布尔断言：条件不成立即红（用于顺序 / 存在性这类非 needle 断言） */
+function assertThat(label, ok, message) {
+	if (!ok) fail(`${label}：${message}`);
+}
 /** 作用域提取：提取成功才继续，失败记问题（防止改名后断言静默放行）。 */
 function extractScope(label, text, startMarker, endMarker) {
 	const start = text.indexOf(startMarker);
@@ -196,6 +200,31 @@ mustExclude(
 	'Android 群详情封面块不得自带水平内边距（通栏后由 requiredWidth 统一处理）',
 	androidCover,
 	'padding(horizontal = Spacing.lg)'
+);
+// 坑：BoxWithConstraints 的内容作用域是 **BoxScope** —— 直接并列的封面与群名带会**叠在一起**
+// （群名带底色压住封面上部，真机实测照片只露出下半段），故必须套一层 Column 纵向排列。
+const androidBleedScope = extractScope(
+	'Android 群详情通栏容器（BoxWithConstraints）',
+	androidDetail,
+	'BoxWithConstraints(Modifier.fillMaxWidth()) {',
+	'\n        }'
+);
+mustInclude(
+	'Android 群详情通栏容器内须用 Column 纵向排列（BoxScope 直接并列会使群名带压住封面）',
+	androidBleedScope,
+	'Column(Modifier.fillMaxWidth()) {'
+);
+const androidBleedColumn = extractScope(
+	'Android 群详情通栏 Column（封面 + 群名带）',
+	androidBleedScope,
+	'Column(Modifier.fillMaxWidth()) {',
+	'\n            }'
+);
+assertThat(
+	'Android 群详情封面与群名带须纵向排列（封面在上、群名带在下）',
+	androidBleedColumn.indexOf('GroupCoverBlock(') >= 0 &&
+		androidBleedColumn.indexOf('GroupNameBand(') > androidBleedColumn.indexOf('GroupCoverBlock('),
+	'封面与群名带未按顺序纵向排列（BoxScope 并列会重叠）'
 );
 
 // ── 3) 鸿蒙：calc 宽度 + 负 margin 抵消 gutter ─────────────────────────────
@@ -407,16 +436,17 @@ if (CANONICAL.desktop.w === CANONICAL.mobile.w) {
 	fail('桌面封面不应与移动端同为通栏宽（桌面保持内容列宽）');
 }
 
-// ── 7) 汇总 ────────────────────────────────────────────────────────────────
 // ── 7) 门禁自检：断言总数与文档登记一致 ──────────────────────────────────────
-// 断言总数 = 本脚本内的断言调用点（mustInclude / mustExclude / fail / extractScope
-// 调用点，减去 4 个函数定义与 4 个内部报告调用）。docs/design-system.md §20.68
-// 登记的「共 N 条断言」必须与之一致，否则 CI 红 —— 杜绝「文档写 34、脚本实际 55」
+// 断言总数 = 本脚本内的**真实断言调用点**：mustInclude / mustExclude / assertThat /
+// extractScope / fail 的调用点，减去 5 个函数定义与 5 个内部报告调用
+// （内部报告调用：mustInclude 1、mustExclude 1、assertThat 1、extractScope 2 ——
+//  它们只在断言失败时触发，本身不是断言）。docs/design-system.md §20.68
+// 登记的「共 N 条断言」必须与之一致，否则 CI 红 —— 杜绝「文档写 34、脚本实际 60」
 // 这类数字漂移（文档数字不可信 = 门禁证据不可信）。
 const selfSource = readFileSync(fileURLToPath(import.meta.url), 'utf8');
 const assertionCallSites = (selfSource.match(/\b(?:mustInclude|mustExclude|assertThat|extractScope|fail)\s*\(/g) || []).length;
-// 减去 4 个函数定义 + 4 个内部报告调用（mustInclude 1、mustExclude 1、extractScope 2）
-const assertionTotal = assertionCallSites - 8;
+// 减去 5 个函数定义 + 5 个内部报告调用（mustInclude 1、mustExclude 1、assertThat 1、extractScope 2）
+const assertionTotal = assertionCallSites - 10;
 // 台账里的断言数必须**全文档唯一**且与脚本自报一致：
 // 只判「包含」会被「旧数字残留 + 新数字并存」绕过，故同时判数量为 1。
 const docPatterns = ledger.match(/共 \*\*\d+ 条断言\*\*/g) || [];

@@ -1487,13 +1487,18 @@ private fun GroupDetailContent(
         // 必须用 requiredWidth 突破父级 16dp 内边距（BoxWithConstraints 取可用宽 + 2×gutter）；
         // 注意 requiredWidth 要直接挂在封面/名称带本体上（挂在包裹 Column 上时，
         // 子节点的 fillMaxWidth 仍会被父级约束压回 328dp，实测少 16dp）
+        //
+        // 坑：BoxWithConstraints 的内容作用域是 **BoxScope** —— 直接并列的两个子块会**叠在一起**
+        // （群名带的 surface 底会盖住封面上部，标题压在图上），故必须再套一层 Column 纵向排列。
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val bleedWidth = maxWidth + Spacing.lg * 2
             // requiredWidth 突破父级内边距时，子节点以**父级左缘**为基准落位（实测），
             // 故不再叠加负 offset（叠加会左移 16dp，右侧反缺 16dp）
             val bleedModifier = Modifier.requiredWidth(bleedWidth)
-            GroupCoverBlock(group = group, modifier = bleedModifier)
-            GroupNameBand(group = group, modifier = bleedModifier)
+            Column(Modifier.fillMaxWidth()) {
+                GroupCoverBlock(group = group, modifier = bleedModifier)
+                GroupNameBand(group = group, modifier = bleedModifier)
+            }
         }
         Spacer(Modifier.height(GroupHeaderToTabsGap))
         TabPills(

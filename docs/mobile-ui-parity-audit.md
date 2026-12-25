@@ -95,14 +95,14 @@
 - **三端改前 → 改后**：
   - **Web**：390 视口封面 **358×220 r24 @y=56 → 390×220 r0 @0,0**；834 视口 **786×234 r24 @y=60 → 834×234 r0 @0,0**；1440 视口 **1116×340 r24 @284,64 不变**（分档，非一刀切）。页头从「流内占据高度」改为「浮在封面上」且**保持 sticky 吸顶**（初版 absolute 会让滚动后返回键失联，已修）。
   - **鸿蒙**：hero **659vp 宽 / 左右各 24vp / 顶 39vp（内缩） → 707.2vp 满宽 / x=0 / 顶 39vp**（模拟器 Mate X7 展开 2210×2416 @3.125 = 707vp 实测：通栏节点 x=0、宽 2210px = 全屏宽）。同时去掉卡片圆角 / `clip` / 阴影，封面内文字按页面 gutter 自留内距。
-  - **Android**：封面卡 **358×220 r20 内缩 → 360dp 满宽直角**（真机 YAL-AL50 / Android 10 / `WQCDU20414003234`，1080×2340 / density 3 实测：封面 ImageView 0..1080px = 360dp，top 36dp），顶部导航由流内改为 `align(Alignment.TopCenter)` 浮层压在封面上。
+  - **Android**：封面卡 **358×220 r20 内缩 → 360dp 满宽直角**（真机 YAL-AL50 / Android 10 / `WQCDU20414003234`，1080×2340 / density 3 实测：封面 ImageView 0..1080px = 360dp，top 36dp），顶部导航由流内改为 `align(Alignment.TopCenter)` 浮层压在封面上；群名带落在封面**下方**（Android 沿用自身「封面 + 群名带」结构；Web / 鸿蒙把群名叠在封面内）→ 三端**群名位置**存在既有差异，本批只统一封面通栏口径，不外推标题位置。
 - **三端实现差异（各按平台约束落地，非各行其是）**：
   - Web 用 `-mx-[var(--cst-page-gutter)]` 抵消 `ContentColumn` 的 gutter；
   - Android 用 `requiredWidth(maxWidth + 2×Spacing.lg)` **破出父级内边距**（Compose `offset` 只位移不加宽；破出时以**父级左缘**落位，**不可再叠负 offset**）；
   - 鸿蒙用 `calc(100% + 2×gutter)` **宽度** + 左右负 margin（ArkUI 负 margin **只位移不加宽**，单靠负 margin 仍是内缩）。
   - 三端均把「顶部导航浮在图上」落地为各自的浮层机制；页头**高度口径**统一：Web 用 sticky + 负外边距（与既有 `SplitPageLayout.overlayHeaderMobile` 同源），Android/鸿蒙用各自浮层容器。
 - **画布**：本批**已回写画布**（移动板 + 平板板封面改通栏、页头组 z 序上提、内容整体上移 56/60px；桌面板不动），改前 / 改后巡检 `audit-figma-design.js` 均 **violations 0 / warnings 0**（108 屏），无新增违规；详见 `docs/figma-design-audit.md` §4.121。
-- **门禁**：新增 `frontend/scripts/check-cross-platform-group-cover.mjs`（共 **56 条断言**，含 5 处作用域提取守卫），挂入 `bun run check:theme`；脚本**自报断言总数**并反查 `docs/design-system.md` §20.68 的登记数字（对不上即 CI 红）；**33 条变异体逐条实测可红**（24 条基础 + Web breakout class 整串 3 条 + 文档登记数字/画布 canonical 数值 6 条）（还原后 exit 0、逐文件字节级还原校验）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-group-cover.mjs`（共 **60 条断言**，含 7 处作用域提取守卫），挂入 `bun run check:theme`；脚本**自报断言总数**并反查 `docs/design-system.md` §20.68 的登记数字（对不上即 CI 红）；**35 条变异体逐条实测可红**（24 条基础 + Web breakout class 整串 3 条 + 文档登记数字/画布 canonical 数值 6 条 + Android 通栏容器 Column 2 条）（还原后 exit 0、逐文件字节级还原校验）。
 - **登记（自动选中项 + 边界）**：① 「页头浮在封面图上」与 ② 「桌面 ≥1024 保持主列宽 1116 + 圆角卡」是**自动选中的默认值**（非用户逐项选择）；③ 通栏口径**只**适用于「群组详情首屏主视觉」，**不外推**到群卡 / 列表图 / 他人主页图位；④ Android / 鸿蒙无桌面形态，其宽屏目前亦按通栏实现，**待按平台断档另行收敛**（登记待办）；⑤ 三端封面顶边统一为「**应用内容区顶部**」（紧贴状态栏下沿），Web 因浏览器无系统状态栏故从 y=0 起——语义等价、像素不同，PR 正文已如实说明。
 - **顶边口径实测（三端）**：Android 真机封面 ImageView 顶边 **36dp**（紧贴状态栏下沿）、鸿蒙模拟器 **39vp**（122px @3.125）、Web 浏览器无系统状态栏故 y=0 —— 统一表述为「紧贴系统状态栏下沿 / 应用内容区顶部」，**不等于物理屏顶**，PR 正文按此口径表述。
 
