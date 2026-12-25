@@ -60,9 +60,12 @@
 			aria-label="主导航"
 			class="fixed bottom-0 inset-x-0 z-[var(--cst-z-fixed)] pointer-events-none flex justify-center px-6 pb-[max(20px,env(safe-area-inset-bottom,20px))]"
 		>
-			<!-- 与手机同形态的悬浮 Dock 面板：圆角矩形 20、面板高 60（三端统一规格），仅保留更宽的最大宽度 -->
+			<!-- 悬浮 Dock 面板：圆角矩形 20、面板高 60（三端统一规格）。
+			     面板宽度由内容决定：宽度上限 = --cst-tablet-dock-max（360px，画布 Navigation/Dock 组件口径），
+			     内部 4 个导航槽位等分（73px/槽，= 360 − 面板内距 12 − FAB 块 56 ÷ 4），
+			     平板上不再把面板与菜单间距拉长（此前 max-w-lg 512px / 槽位 110px）。 -->
 			<div
-				class="pointer-events-auto flex items-center justify-between w-full max-w-lg rounded-lg border border-border-default/70 bg-surface-island/95 px-1.5 h-[60px] shadow-raised-lg backdrop-blur-xl"
+				class="pointer-events-auto flex items-center justify-center w-full max-w-[var(--cst-tablet-dock-max)] rounded-lg border border-border-default/70 bg-surface-island/95 px-1.5 h-[60px] shadow-raised-lg backdrop-blur-xl"
 			>
 				<!-- Slot 1: 首页 -->
 				<NavTab
@@ -83,7 +86,8 @@
 				/>
 
 				<!-- Slot 3: Centre FAB (发布) -->
-				<div class="flex items-center justify-center shrink-0 px-1.5">
+				<!-- FAB 块 56（48 圆钮 + 左右各 4），与手机端同口径，保证槽位节度 73 三端一致 -->
+				<div class="flex items-center justify-center shrink-0 px-1">
 					<button
 						type="button"
 						class="hover-btn scale-btn flex items-center justify-center rounded-full focus-ring select-none size-12 shadow-[0_4px_16px_var(--cst-shadow-accent-soft)] active:scale-95 transition-all duration-rapid {composer.composerOpen ? 'bg-text-secondary' : 'bg-accent-default'}"

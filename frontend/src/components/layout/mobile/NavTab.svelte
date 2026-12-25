@@ -4,7 +4,11 @@
 	import UnreadBadge from '@/components/shared/UnreadBadge.svelte';
 
 	// 移动/平板底部悬浮孤岛导航项（Floating Dock Tab）：
-	// - flex-1 均分可用宽度；高度填满 Dock 面板内高（面板 60 = 描边 1 + 内距 6 + 内容 58），
+	// - flex-1 等分「已被内容封顶」的 Dock 面板宽度：面板宽度上限 360px（--cst-tablet-dock-max），
+	//   内含 4 个导航槽位 + FAB 块 56 → 每槽位 73px（= (360 − 面板内距 12 − 56) ÷ 4，与画布
+	//   Navigation/Dock 组件、鸿蒙/Android 刻度一致）。槽位节度固定，不随屏幕变宽而拉长；
+	//   窄屏时面板整体收缩，槽位等分缩小（min-w-0 允许压缩，不换行、不裁字）。
+	// - 高度填满 Dock 面板内高（面板 60 = 描边 1 + 内距 6 + 内容 58），
 	//   本身不再加纵向内距——三端统一规格：面板高度由容器固定，图标 + 文字 + 指示条整体垂直居中
 	// - 触控热区充实稳健（触控高度 ≥44px）
 	// - 纯净优雅的 Content-First 选中态：

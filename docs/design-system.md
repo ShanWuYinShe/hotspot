@@ -512,7 +512,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 | | `--cst-context-rail-inset` | `1rem` | rail 内边距 |
 | | `--cst-desktop-sidebar-width` / `-collapsed` | `14rem` / `4.5rem`（224 / 72px） | 桌面侧栏展开 / 折叠 |
 | | `--cst-desktop-header-height` | `3.25rem`（52px） | 桌面顶栏高 |
-| | `--cst-tablet-dock-max` | `42.5rem`（680px） | 平板浮动 dock 最大宽 |
+| | `--cst-tablet-dock-max` | `22.5rem`（360px） | 悬浮 Dock 面板宽度上限（手机竖屏 / 手机横屏 / 平板三形态共用；**由内容决定**，360 = 内距 6×2 + 槽位 73×4 + FAB 块 56，见 §20.63） |
 | 移动壳 | `--cst-mobile-rail-width` / `-item` | `4rem` / `3.25rem`（64 / 52px） | 横屏左侧 rail |
 | | `--cst-bottom-nav-pad-top` / `-bottom` | `0.5rem` / `2.125rem`（8 / 34px） | 竖屏底栏留白下限（与 safe-area 取大；宽平板 Dock 下限 20px 独立档） |
 | 封面 | `--cst-cover-height-sm` | `clamp(7.5rem, 18vw, 10rem)` | 编辑资料小封面 |
@@ -1664,6 +1664,20 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **端上实测**：Mate X7 模拟器（`const.product.model` = `emulator` / `const.ohos.fullname` = OpenHarmony-7.0.0.105 / API 26 / 截图 2210×2416 / 密度 **3.125** 由头像容器 138px ÷ 44vp 反推 / target `127.0.0.1:5555`）发现态页**同机位**对照：改前群头像为**圆形**，改后为**12vp 圆角方**。像素判据（IoU 网格拟合 r = 0..69px，对照圆形模型 r = 69px）：改前最佳拟合 **r ≈ 62px**（≈ 半框 → 圆形；圆形模型 IoU 0.9582），改后最佳拟合 **r = 33px（10.56vp）**、同一圆形模型 IoU 降至 **0.8261 被否决**。截图取的是**真实群图**（头像中心像素 (153,115,79)、饱和像素占比 ≈50%），非首字占位；占位分支复拍结论一致（改前圆形 IoU 0.9743 / 改后 r = 34px IoU 0.9945）。
 - **取证环境坑（与 C119 同源）**：`hdc rport tcp:8888 tcp:8888` 报 `[Fail]TCP Port listen failed at 8888` 时是**热启动残留转发**（`hdcd` 占着 8888 却不转发），头像会静默回退首字占位 —— 必须 `hdc shell reboot`（约 40s 转 `Connected`）后重设 rport 才能拿到真实图。模拟器启动另有独立坑：`"$EMULATOR" -start "Mate X7"`（**不带** `-instancePath` / `-imageRoot`）才能连上；带路径参数时进程必退（`Deployed path is empty` / `can not read sn`）—— 受控 A/B 实测：带参形式 `procs=0` + hdc `Offline`，裸形式 48s 转 `Connected`。
 - **画布**：本轮画布通道不可读（远程 MCP fetch failed；Bridge 未运行、桌面 Figma 未启动）→ **画布未改、12vp 值未在画布核实**。
+### 20.63 固定规格控件宽度由内容决定：悬浮 Dock 收成内容宽小岛（C123）
+
+- **出发点（用户口径，别做成一刀切）**：UI 的宽度应由**内容与审美**决定，不是「屏越大就越大」。但**不是所有东西都要收窄**——为沉浸感服务的**全出血元素就该铺满**（群详情封面图铺满宽度并顶到屏顶是正确设计）。要收的只有一类：**固定规格控件被容器摊开**（出现「很宽很宽的按钮」、菜单分得很开的导航条）。本条只给判定口径，不替设计做决定。
+- **判定规则**：固定规格交互控件（按钮 / 胶囊 / chip / 图标钮 / **导航槽** / 工具条项）的宽度 = 其内容宽度；容器型导航条宽度 = 内容宽 + 内距。屏变宽时**不拉伸**（`w-full` / `fillMaxWidth` / `flex-1` 均摊 / `SpaceEvenly` 摊开都算摊开）；屏变窄时允许整体收缩到可读可点下限（触控 ≥44px）。显式设计成等分刻度的（分段控件轨道、统计刻度行、表格列）不受此限。
+- **canonical（悬浮 Dock）**：画布规范页「Navigation/Dock」组件 **360×60**（本轮实测 `522:2`：背景 360×60、标签中心 44/118/196/266/340）= 面板内距 6×2 + 导航槽位 **73**×4 + FAB 块 **56**；槽位 73 = (360 − 12 − 56) ÷ 4 = 菜单节度。移动端画板实测同为 362×60（槽位 73），两者一致 → **360 是三端 canonical 面板宽**。
+- **改动（三端 + 画布）**：
+  - **Web**：`layout.css` `--cst-tablet-dock-max` **42.5rem（680px）→ 22.5rem（360px）**（该 token 此前**声明但未被任何代码引用**，是死 token；本批启用为面板宽度上限）→ `TabletLayout` / `MobilePortrait` / `MobileLandscape` 三处 Dock 面板由 `max-w-lg` / `max-w-md` 改为 `max-w-[var(--cst-tablet-dock-max)]`，FAB 块统一 `px-1`（56）、横屏 FAB 由 44 收为 48；槽位仍是 `flex-1`，但**等分的是已封顶的面板**，故节度恒为 73。
+  - **Android**：`Dimens` 新增 `dockPanelWidth = 360.dp` / `dockSlotWidth = 73.dp` / `dockFabBlockWidth = 56.dp`；`BottomNav` 的 Row 由 `fillMaxWidth()` 改为 `widthIn(max = Dimens.dockPanelWidth)`、FAB 项定宽 56dp、其余 4 槽 `weight(1f)` 等分、外层 Box `contentAlignment = Alignment.Center`（平板上居中而非通栏），去掉 `Arrangement.SpaceEvenly`。
+  - **鸿蒙**：`DesignConstants.LAYOUT` 新增 `DOCK_PANEL_MAX_WIDTH = 360` / `DOCK_SLOT_WIDTH = 73` / `DOCK_FAB_BLOCK_WIDTH = 56`，废止 `TABLET_NAV_MAX_WIDTH`（680）与 `MOBILE_DOCK_MAX_WIDTH`（448）；`PhoneLayout` 手机/平板两个 Dock builder：Row 由 `width('100%')` + `SpaceAround` 改为 `constraintSize(maxWidth: DOCK_PANEL_MAX_WIDTH)` + `justifyContent(Center)` + 槽位 `layoutWeight(1)`，FAB 包 56vp 容器（`FloatingFabBlock`），平板 Dock 内距由 12 改 6（与手机同口径）。
+  - **画布**：规范页组件本已是 360×60（canonical 来源，不改）；**平板端 4 块 + 移动端 4 块有 Dock 的画板**按改后实测几何重排（画板由 Web DOM 抓取生成，改前平板画板忠实记录着被拉伸的 512/110），其余 32 块/页为二级页或后台页、本就没有 Dock。
+- **实测（端上/浏览器）**：Web 平板 834 视口 Dock **512 → 360**、槽位 **110 → 73**（手机 390 视口 362 → 360、槽位 73 不变 → 手机观感无变化）；鸿蒙 Mate X7 模拟器（2210×2416 / 密度 3.125）槽位节距 **132.5vp → 72.6vp**；Android 真机 YAL-AL50（`WQCDU20414003234`）+ `wm size` 模拟 720dp 平板：Dock 由**通栏 720dp** 收成 **360dp 居中小岛**。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-dock.mjs`（Web/Android/鸿蒙 Dock 几何 + 三端刻度互相一致，**14 条变异体实测可红**），挂入 `bun run check:theme` → CI `Frontend (SvelteKit)` 覆盖。
+- **全量审计结论（本批只整改 Dock，其余按设计意图分类登记）**：Web 28 条 / 鸿蒙 35 行 / Android 13 条命中「宽度被容器绑定」；分类为 **保留**（有明确设计意图，不得收窄）：沉浸式/全出血媒体（群详情封面图、整卡图片）、单枚主 CTA 占满表单列（登录/发布/保存）、列表行 / 卡片 / 输入框 / 分段控件轨道 / 统计刻度 / 骨架占位；**待整改**（下一批）：并排固定规格按钮被均分拉宽（取消/确认、编辑资料/设置、接受/拒绝、关注/私信）、有明确画布宽度却被通栏（Android 群组卡「加入」48×32、群详情底部 CTA 358 宽、「发布公告」/「加载更多」SM 按钮）、桌面灵动岛内 `flex-1 hit-slop h-8` 的扁宽按钮、聊天输入栏动作按钮在宽屏被摊到 330–380px。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

@@ -432,14 +432,16 @@ export struct PhoneLayout {
       Row() {
         this.MobileDockItem(0)
         this.MobileDockItem(1)
-        this.FloatingFab()
+        this.FloatingFabBlock()
         this.MobileDockItem(3)
         this.MobileDockItem(4)
       }
       .width('100%')
       .height(DesignConstants.LAYOUT.FLOATING_DOCK_HEIGHT)
-      .constraintSize({ maxWidth: DesignConstants.LAYOUT.MOBILE_DOCK_MAX_WIDTH })
-      .justifyContent(FlexAlign.SpaceAround)
+      // C123：面板宽度由内容决定——上限 DOCK_PANEL_MAX_WIDTH（360vp），窄屏收缩、宽屏不长；
+      // 槽位 layoutWeight(1) 等分剩余宽度（每槽 73vp），不再用 SpaceAround 把固定规格图标摊开。
+      .constraintSize({ maxWidth: DesignConstants.LAYOUT.DOCK_PANEL_MAX_WIDTH })
+      .justifyContent(FlexAlign.Center)
       .alignItems(VerticalAlign.Center)
       .padding({ left: DesignConstants.SPACING.SM2, right: DesignConstants.SPACING.SM2 })
       .borderRadius(DesignConstants.SHAPE.CARD)
@@ -527,16 +529,18 @@ export struct PhoneLayout {
       Row() {
         this.FloatingTabItem(0)
         this.FloatingTabItem(1)
-        this.FloatingFab()
+        this.FloatingFabBlock()
         this.FloatingTabItem(3)
         this.FloatingTabItem(4)
       }
       .width('100%')
       .height(DesignConstants.LAYOUT.FLOATING_DOCK_HEIGHT)
       .alignItems(VerticalAlign.Center)
-      .constraintSize({ maxWidth: DesignConstants.LAYOUT.TABLET_NAV_MAX_WIDTH })
-      .justifyContent(FlexAlign.SpaceAround)
-      .padding({ left: DesignConstants.SPACING.MD, right: DesignConstants.SPACING.MD })
+      // C123：平板 Dock 与手机同形态同宽度（面板 360vp 上限，槽位 73vp），
+      // 此前 680vp 上限 + SpaceAround 把 288vp 内容甩到容器两端（菜单分得很开、点着不便）。
+      .constraintSize({ maxWidth: DesignConstants.LAYOUT.DOCK_PANEL_MAX_WIDTH })
+      .justifyContent(FlexAlign.Center)
+      .padding({ left: DesignConstants.SPACING.SM2, right: DesignConstants.SPACING.SM2 })
       .borderRadius(DesignConstants.SHAPE.CARD)
       .backgroundColor(AppThemeVisuals.withAlphaFactor(this.getPalette().surfaceIsland, 0.95))
       .onClick(() => {})
@@ -592,7 +596,8 @@ export struct PhoneLayout {
           curve: DesignConstants.ANIMATION.CURVE_EASE_OUT
         })
     }
-    .width(DesignConstants.LAYOUT.LABEL_WIDTH)
+    // C123：槽位等分「已封顶的面板宽」（每槽 73vp），不再固定 LABEL_WIDTH 后被 SpaceAround 甩开
+    .layoutWeight(1)
     .padding({ top: DesignConstants.SPACING.XS, bottom: DesignConstants.SPACING.XS })
     // 按压差异：选中 tab 按压不缩放（accent 底已表达选中），未选中按压缩放预览
     .scale(
@@ -617,6 +622,16 @@ export struct PhoneLayout {
       this.tabsController.changeIndex(index);
       this.currentTabIndex = index;
     })
+  }
+
+  /** FAB 块（C123）：56vp 宽容器内居中 48vp 圆钮（左右各 4），保证槽位节度 73vp 与 Web/Android 同口径 */
+  @Builder FloatingFabBlock() {
+    Row() {
+      this.FloatingFab()
+    }
+    .width(DesignConstants.LAYOUT.DOCK_FAB_BLOCK_WIDTH)
+    .justifyContent(FlexAlign.Center)
+    .alignItems(VerticalAlign.Center)
   }
 
   @Builder FloatingFab() {

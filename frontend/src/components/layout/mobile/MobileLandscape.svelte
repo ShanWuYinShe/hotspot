@@ -46,9 +46,10 @@
 			aria-label="主导航"
 			class="fixed bottom-0 inset-x-0 z-[var(--cst-z-fixed)] pointer-events-none flex justify-center px-4 pb-[max(10px,env(safe-area-inset-bottom,10px))]"
 		>
-			<!-- 悬浮 Dock 面板：圆角矩形 20、面板高 60（三端统一规格，同 MobilePortrait） -->
+			<!-- 悬浮 Dock 面板：圆角矩形 20、面板高 60（三端统一规格，同 MobilePortrait）。
+			     面板宽度上限 = --cst-tablet-dock-max（360px）：宽度由内容决定，横屏不再拉长成 512px。 -->
 			<div
-				class="pointer-events-auto flex items-center justify-between w-full max-w-lg rounded-lg border border-border-default/70 bg-surface-island/95 px-1.5 h-[60px] shadow-raised-lg backdrop-blur-xl"
+				class="pointer-events-auto flex items-center justify-center w-full max-w-[var(--cst-tablet-dock-max)] rounded-lg border border-border-default/70 bg-surface-island/95 px-1.5 h-[60px] shadow-raised-lg backdrop-blur-xl"
 			>
 				<!-- Slot 1: 首页 -->
 				<NavTab
@@ -72,15 +73,15 @@
 				<div class="flex items-center justify-center shrink-0 px-1">
 					<button
 						type="button"
-						class="hover-btn scale-btn flex items-center justify-center rounded-full focus-ring select-none size-11 shadow-[0_4px_16px_var(--cst-shadow-accent-soft)] active:scale-95 transition-all duration-rapid"
+						class="hover-btn scale-btn flex items-center justify-center rounded-full focus-ring select-none size-12 shadow-[0_4px_16px_var(--cst-shadow-accent-soft)] active:scale-95 transition-all duration-rapid"
 						style="background:{composer.composerOpen ? 'var(--cst-text-secondary)' : 'var(--cst-accent-default)'};"
 						onclick={toggleComposer}
 						aria-label={composer.composerOpen ? '关闭' : '发布'}
 					>
 						{#if composer.composerOpen}
-							<X class="size-4.5 text-text-on-accent" strokeWidth={2.25} />
+							<X class="size-5 text-text-on-accent" strokeWidth={2.25} />
 						{:else}
-							<Plus class="size-5 text-text-on-accent" strokeWidth={2.25} />
+							<Plus class="size-5.5 text-text-on-accent" strokeWidth={2.25} />
 						{/if}
 					</button>
 				</div>

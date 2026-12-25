@@ -476,8 +476,16 @@ export interface LayoutSystem {
   RIGHT_SIDEBAR_WIDTH: number;
   /** 移动端通栏底栏高度（对齐前端 MobileBottomNav） */
   MOBILE_BOTTOM_NAV_HEIGHT: number;
-  /** 平板浮动玻璃药丸底栏最大宽度（对齐前端 --cst-tablet-dock-max 680px） */
-  TABLET_NAV_MAX_WIDTH: number;
+  /**
+   * 悬浮 Dock 面板宽度上限（C123）：360vp —— 宽度由内容决定而非屏幕宽。
+   * 口径 = Figma 画布「Navigation/Dock」组件 360×60；构成：面板内距 6×2 + 导航槽位 73×4 + FAB 块 56。
+   * 平板上不再把 Dock 摊到 680vp 容器里（此前 SpaceAround 把 288vp 内容甩到两端）。
+   */
+  DOCK_PANEL_MAX_WIDTH: number;
+  /** 单个导航槽位节度（C123）：73vp = (360 − 12 − 56) ÷ 4；窄屏等分收缩，宽屏不长。 */
+  DOCK_SLOT_WIDTH: number;
+  /** FAB 块宽（C123）：56vp = 48 圆钮 + 左右各 4；与 Web px-1 / Android 56dp 同口径。 */
+  DOCK_FAB_BLOCK_WIDTH: number;
   /** 中央发布 FAB 尺寸（对齐前端 MobilePortrait size-12 = 48，2026-10-17 实测核正：原注释 52 为过时值） */
   FAB_SIZE: number;
   /** 圆形图标按钮尺寸（36，对齐 Android Dimens.iconButton：36 视觉圆 + 44 热区） */
@@ -511,8 +519,6 @@ export interface LayoutSystem {
   FILTER_PANEL_WIDTH: number;
   /** 登录卡片最大宽度（对齐前端 /login max-w-100=400px） */
   LOGIN_CARD_MAX_WIDTH: number;
-  /** 手机悬浮 Dock 最大宽度（对齐前端 nav max-w-md=448px） */
-  MOBILE_DOCK_MAX_WIDTH: number;
   /** 悬浮 Dock 面板高度（60，手机与平板同形态；三端统一，对齐设计稿「底部导航」522:2 面板高） */
   FLOATING_DOCK_HEIGHT: number;
   /** 悬浮 Dock 覆盖内容时，滚动内容底部需要预留的视觉净空（避让 dock 高度） */
@@ -860,7 +866,9 @@ const LAYOUT: LayoutSystem = {
   DESKTOP_SIDEBAR_WIDTH: 224,
   RIGHT_SIDEBAR_WIDTH: 220,
   MOBILE_BOTTOM_NAV_HEIGHT: 56,
-  TABLET_NAV_MAX_WIDTH: 680,
+  DOCK_PANEL_MAX_WIDTH: 360,
+  DOCK_SLOT_WIDTH: 73,
+  DOCK_FAB_BLOCK_WIDTH: 56,
   FAB_SIZE: 48,
   ICON_BUTTON_SIZE: 36,
   BACK_BUTTON_SIZE: 42,
@@ -880,7 +888,6 @@ const LAYOUT: LayoutSystem = {
   HOME_COLUMN_WIDTH: 420,
   FILTER_PANEL_WIDTH: 180,
   LOGIN_CARD_MAX_WIDTH: 400,
-  MOBILE_DOCK_MAX_WIDTH: 448,
   FLOATING_DOCK_HEIGHT: 60,
   MOBILE_DOCK_CONTENT_INSET: 88,
 };

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -92,10 +93,14 @@ fun BottomNav(
                 end = DockSideInset,
                 bottom = bottomGap,
             ),
+        // C123：Dock 面板宽度由内容决定（≤ Dimens.dockPanelWidth），不再随屏宽拉长——
+        // 面板在屏宽方向居中，宽屏（平板）上仍是 360dp 孤岛，而不是 806dp 通栏。
+        contentAlignment = Alignment.Center,
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
+                // 宽度上限 = 内容推导的面板宽（360dp）；窄屏时收缩到可用宽，槽位等分缩小。
+                .widthIn(max = Dimens.dockPanelWidth)
                 .shadow(
                     elevation = 12.dp,
                     shape = AppShapes.card,
@@ -108,14 +113,20 @@ fun BottomNav(
                 .height(Dimens.bottomNavHeight)
                 .padding(horizontal = DockIslandPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly,
+            // C123：槽位由 weight 等分「已封顶的面板宽」，不再用 SpaceEvenly 把固定规格图标摊到整屏宽。
         ) {
             items.forEach { item ->
                 BottomNavItemView(
                     item = item,
                     selected = Routes.isTabActive(item.route, currentRoute),
                     onClick = { onNavigate(item.route) },
-                    modifier = Modifier.weight(1f),
+                    // C123：FAB 为固定 56 块（48 圆钮 + 左右各 4），其余 4 个导航槽位等分剩余宽度
+                    // （面板 360 → 每槽 73），槽位节度三端一致。
+                    modifier = if (item.primary) {
+                        Modifier.width(Dimens.dockFabBlockWidth)
+                    } else {
+                        Modifier.weight(1f)
+                    },
                 )
             }
         }
