@@ -365,7 +365,7 @@ mustInclude(
 	"import { CardScrimBottom } from '../../../components/media/MediaOverlay'"
 );
 mustInclude(
-	'鸿蒙 群详情 hero 压暗区间 = 封面底部 65%（对齐 Web transparent 65% / Android 距底 65%）',
+	'鸿蒙 群详情 hero 压暗区间 = 封面底部 65%（同 Web transparent 65% / Android 距底 65% 区间；黑度分平台）',
 	harmonyDetail,
 	"CardScrimBottom({ heightRatio: '65%' })"
 );
@@ -400,6 +400,27 @@ mustExclude(
 const harmonyConstants = readFileSync(
 	join(harmonyRoot, 'constants/DesignConstants.ets'),
 	'utf8'
+);
+// 鸿蒙压暗复用 MediaOverlay.CardScrimBottom → 底边黑度由主题 token cardScrimBottomStrong
+// 决定（浅色 #F00A120C / 深色 #F5080F0A，即 0.94 alpha），与 Web / Android 群封面遮罩
+// （--cst-surface-cover-scrim / rgba(0,0,0,0.7)）**黑度分平台**（区间同为底部 65%）。
+// token **取值**漂移由兄弟门禁 check-cross-platform-card-scrim.mjs 拦截（web scrim rgba
+// ↔ 鸿蒙 cardScrim 预合成 ARGB，6 组合 × 5 字段）；本门禁负责保证那个守卫**不会被
+// 悄悄删掉或摘出 check:theme 链**——否则 token 漂移会无人拦截。
+const cardScrimGateSource = readFileSync(
+	join(frontendRoot, 'scripts/check-cross-platform-card-scrim.mjs'),
+	'utf8'
+);
+mustInclude(
+	'跨端遮罩守卫在位：check-cross-platform-card-scrim.mjs 须锁 cardScrimBottomStrong（鸿蒙群封面压暗底边黑度取该 token）',
+	cardScrimGateSource,
+	"['cardScrimBottomStrong', bottom[0]]"
+);
+const frontendPackageJson = readFileSync(join(frontendRoot, 'package.json'), 'utf8');
+mustInclude(
+	'跨端遮罩守卫已接入 check:theme 链（check-cross-platform-card-scrim.mjs 不得被摘出）',
+	frontendPackageJson,
+	'check-cross-platform-card-scrim.mjs'
 );
 mustExclude(
 	'反向护栏：鸿蒙 已删除的 COVER_SCRIM 常量不得复活（压暗改用 MediaOverlay.CardScrimBottom）',
