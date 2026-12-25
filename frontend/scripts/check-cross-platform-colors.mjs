@@ -1925,6 +1925,16 @@ function checkCrossPlatformControlSurfaces() {
 	mustExclude('Android 搜索瞬间结果行（MomentResults 函数体内）不再用 compact 16dp（缩略图圆角档统一 12）', androidMomentResultsC118, 'AppShapes.compact');
 	expectOccurrences('Android 搜索瞬间结果行前导缩略图圆角档唯一（iconTile 恰 1 处）', androidMomentResultsC118, 'shape = AppShapes.iconTile,', 1);
 	mustInclude('Web 搜索瞬间结果行前导缩略图为 40px rounded-sm（--radius-sm=12px，对齐 Android iconTile 12dp）', webSearchResultsC118, 'media-placeholder flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-sm');
+	// C121：鸿蒙搜索页「发现」区群行群头像由 'circle' 收敛为 'square'（RADIUS.SM = 12vp）——
+	//   锚点：同页 buildGroupItem（C115 起已是 'square'，同为 AVATAR_SIZE.SMALL_PLUS 44vp 群头像）
+	//        + Android 同上下文 AppShapes.iconTile（r.sm = 12dp，C116 起）+ Web 推荐群组行 44px → 12px；
+	//   注意：同页 buildDiscoveryUserRow / buildUserItem 的 'circle' 是**用户**头像（形状族：群 = 圆角方、用户 = 圆形），保持不动。
+	const harmonySearchC121 = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/features/search/pages/SearchPage.ets'), 'utf8');
+	const harmonyDiscoveryGroupRowC121 = extractFnBlock(harmonySearchC121, 'private buildDiscoveryGroupRow(');
+	mustInclude('鸿蒙 搜索页发现态群行函数块提取成功（C121 门禁作用域；函数改名须同步改断言，否则作用域断言会静默放行）', harmonyDiscoveryGroupRowC121, 'private buildDiscoveryGroupRow(');
+	mustInclude('鸿蒙 搜索页发现态群头像圆角 12（RADIUS.SM，shape square，对齐同页 buildGroupItem 与 Android AppShapes.iconTile）', harmonyDiscoveryGroupRowC121, "shape: 'square'");
+	mustExclude('鸿蒙 搜索页发现态群头像不再用 circle（RADIUS.SM 12vp 圆角方；用户头像行不受影响）', harmonyDiscoveryGroupRowC121, "shape: 'circle'");
+
 	return problems;
 }
 problems.push(...checkPreviewDerivation());
