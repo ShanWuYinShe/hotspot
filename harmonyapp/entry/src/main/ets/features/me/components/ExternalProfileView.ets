@@ -662,7 +662,8 @@ export struct ExternalProfileView {
               SystemAvatar({
                 avatarUrl: group.group?.avatar_url ?? '',
                 name: group.group?.name ?? '',
-                avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,
+                // C127：画布该位群头像 = 36×36 圆形（移动 1299:4172 / 平板 1302:10115，r=9999），对齐 Web size-9 36px
+                avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.GROUP_ROW,
                 shape: 'circle'
               })
               Column({ space: DesignConstants.SPACING.HALF }) {

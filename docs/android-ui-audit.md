@@ -341,3 +341,19 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 - **断点边界**：Android 判定是 `screenWidthDp >= 600`（= `sw600dp` 平板阈值），端上取到 **720dp** 与 **360dp** 两档实测（宽屏内容宽 / 窄屏各半）；**600dp 整**未单独取一档（真机无 600dp 视口，模拟 `wm size` 取整像素只能落到 599/601dp），故该档由常量断言覆盖。
 - **口径注记**：`LocalConfiguration.screenWidthDp` 是**屏幕**宽 dp（不是窗口宽 dp）→ 分屏 / 自由窗口下判定可能与实际窗口不符（Web 用视口宽、鸿蒙用窗口宽）。本批按屏幕宽实现（全屏平板等价），分屏差异**登记待办**。
 - **登记（本批不改）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；Android `labelSmall` 36 处逐域收敛（另一批次）。
+
+## C127 他人主页群组行群头像 40dp 圆角方 → 36dp 圆形（Android + 鸿蒙）
+
+- **问题**：C121 / C126 登记的待办「他人主页群组行群头像三端不一致」——Android 他人主页「群组」分区的行内群头像用 `Dimens.avatarSm`（40dp）+ `AppShapes.iconTile`（12dp 圆角方），鸿蒙用 `AVATAR_SIZE.SMALL_PLUS`（44vp）+ 圆形，Web 是 36px 圆形；当时画布该位无样本，无法定 canonical。
+- **canonical（画布实测 + 目视 + Web 实测三重印证）**：群头像 = **36×36 圆形**，行左内边距 12（移动板 `1299:4172` / 平板板 `1302:10115`，cornerRadius 9999；Web 390 / 834 视口实测 36×36、`border-radius: 9999px`、x = 行左缘 + 12）。
+- **改动**：
+  - `Dimens.kt` 新增 `val avatarGroupRow = 36.dp`（注释写明画布节点与 Web 对照）。
+  - `UserProfileScreen.kt` 他人主页群组行：`Avatar(size = Dimens.avatarGroupRow, shape = CircleShape)`（原 `size = Dimens.avatarSm` + `shape = AppShapes.iconTile`）。
+  - 鸿蒙 `DesignConstants.ets`：`AvatarSizes` 接口新增 `GROUP_ROW: number;` + `AVATAR_SIZE.GROUP_ROW = 36`；`ExternalProfileView.ets` 群组行改 `AVATAR_SIZE.GROUP_ROW`。
+- **端上实测（YAL-AL50 / Android 10 / serial `WQCDU20414003234`，1080×2340 / density 3）**：他人主页「群组」分区首行「黄楼夜读角」群头像节点（`content-desc=黄楼夜读角` 的 `android.view.View`）改前 **72..192 × 989..1109 = 120×120px = 40dp**（实拍为 12dp 圆角方）→ 改后 **72..180 × 1548..1656 = 108×108px = 36dp**（实拍**圆形**，与画布 canonical 一致）；同行标题 x 由 228px 移到 216px（头像缩 4dp 后标题随之后移，行内距 12dp 未变）。截图 `.workwork/evidence/c127/android-profile-group-avatar-before.png` / `-after.png`（取数口径：`uiautomator dump` 节点 bounds ÷ density 3）。
+- **鸿蒙端上实测（模拟器 Mate X7，展开 2210×2416 @3.125 = 707vp）**：群组行头像节点改前 **138×138px = 44.16vp** → 改后 **113×113px = 36.16vp**（36vp @3.125 取整）；截图 `harmony-profile-group-avatar-before.jpeg` / `-after.jpeg`。**鸿蒙无真机**（`hdc list targets -v` 仅 `127.0.0.1:5555` 模拟器），不得当真机结论。
+- **鸿蒙实拍说明（更正此前误判）**：鸿蒙截图里群头像**出的是真实群图**（圆形照片，改前改后皆然）；布局树里同位置另有首字占位节点「黄」——那是 `SystemAvatar` 的**常驻底层占位**（图片覆盖其上），**不是**「图片没加载」（此前一度误判为占位回退，已更正）。**本批在鸿蒙端只改尺寸不改形状**（改前改后均为圆形），尺寸档实测 138px → 113px 即为佐证。
+- **族边界**：§20.56「群头像 12 圆角方」族覆盖群卡 / 群聊页头 / 搜索群行 / 我的群组行，**不含**他人主页群组行；本处按画布取圆形，且不外推到其它群头像位。
+- **门禁**：`frontend/scripts/check-cross-platform-profile-group-avatar.mjs`（Android 侧 5 处断言：常量值 36dp、调用点用该档、`shape = CircleShape`、不再用 `AppShapes.iconTile`、不再用 `avatarSm`）+ 鸿蒙侧 5 处 + Web 3 处 + 三端同值 3 处；**12 条变异体逐条实测可红**。
+- **登记（本批不改）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；Android `screenWidthDp` 是屏幕宽而非窗口宽（分屏差异）；Android `labelSmall` 36 处逐域收敛。
+

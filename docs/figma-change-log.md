@@ -4281,3 +4281,18 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：新增 `frontend/scripts/check-cross-platform-profile-actions.mjs`（**21 处断言**，含 2 处作用域提取守卫），挂入 `bun run check:theme`；**17 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验）。
 - **踩坑（ArkTS / ArkUI，已写进门禁）**：`private get` 访问器在 `@Component` 结构体里**静默求值 undefined**（宽窄分支永远走窄屏）；ArkUI 的 `Column` **默认撑满父容器宽**（包裹动作 → 两枚各 968px 半槽）；ArkUI `@Reusable` 组件**跨结构切换会串位**（宽窄两棵树 → 折叠后「私信 / 已关注」图标互换）→ 改单树后消失。
 - **登记（另开批次）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题（组件内 `AppStorage.get` 直读实测 707 正常）；Android `screenWidthDp` 是屏幕宽而非窗口宽（分屏差异登记待办）。
+
+## 他人主页群组行群头像三端一致：36×36 圆形（Android + 鸿蒙 + 画布复核，C127）
+
+- **背景**：C121 / C126 登记的待办「他人主页群组行群头像三端不一致」——Web 36px 圆形、Android 40dp + 12dp 圆角方、鸿蒙 44vp 圆形；当时画布该位无样本，无法定 canonical。本批画布通道恢复，先取证再改。
+- **画布实测（canonical）**：移动板 `1299:4095` 群头像 Frame `1299:4172` = **36×36 r9999** @1000,11995（行底板 `1299:4163` 358×52 r16 @988,11987，行左缘 +12）；平板板 `1302:10045` 群头像 Frame `1302:10115` = **36×36 r9999** @966,22113（行底板 `1302:10113` 786×52 r16 @954,22105）→ canonical = **36×36 圆形**；截图目视复核（平板板可见圆形照片贴「黄楼夜读角」左侧）。
+- **Web 交叉验证**：dev 栈 8888 实测 `/users/user_seed_sophia` → 390 视口群头像 36×36 @28、行 358×52 @16；834 视口 36×36 @36、行 786×52 @24；`border-radius: 9999px` → 与画布逐值一致，**Web 0 处改动**。
+- **三端改动**：
+  - **Android**：`Dimens.kt` 新增 `val avatarGroupRow = 36.dp`；`UserProfileScreen.kt` 他人主页群组行 `Avatar(size = Dimens.avatarGroupRow, shape = CircleShape)`（原 `Dimens.avatarSm` 40dp + `AppShapes.iconTile` 12dp 圆角方）。
+  - **鸿蒙**：`DesignConstants.ets` 的 `AvatarSizes` 接口新增 `GROUP_ROW: number;` + `AVATAR_SIZE.GROUP_ROW = 36`（接口不补字段 ArkTS 编译不过）；`ExternalProfileView.ets` 群组行 `avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.GROUP_ROW`（原 `SMALL_PLUS` 44vp），`shape: 'circle'` 保持。
+  - **Web**：**0 处**（`UserCollections.svelte` 已是 `size-9` + `rounded-full` + 行 `px-3`）。
+- **画布**：**未改动**（canonical 与画布一致，改的是实现）；详见 figma-design-audit §4.120。
+- **端上实测**：Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，density 3）改前 **120×120px = 40dp**（圆角方）→ 改后 **108×108px = 36dp**（圆形），行标题 x 228 → 216px；鸿蒙模拟器（Mate X7 展开 707vp）改前 **138px = 44.16vp** → 改后 **113px = 36.16vp**。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-profile-group-avatar.mjs`（**16 处断言**，含 2 处作用域提取守卫），挂入 `bun run check:theme`；**12 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验）。
+- **登记**：① 「群头像 12 圆角方」族不覆盖他人主页群组行（该处按画布取圆形），不得外推；② Android 他人主页动作顺序（已关注在前）与 Web / 鸿蒙不一致；③ 鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题；④ Android `screenWidthDp` 为屏幕宽（分屏差异）。
+

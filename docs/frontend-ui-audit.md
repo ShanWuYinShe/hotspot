@@ -1459,4 +1459,14 @@ Round 20 只策展三处（整卡标题 / 整卡顶部作者行 span / 群组封
 - **画布同步**：平板画板 `1302:10045` 动作底板 → **私信 82×42 @978,21799（r=16）** / **已关注 96×42 @1068,21799（r=16）**，与 Web 834 实测逐值一致（详见 figma-design-audit §4.119），写后截图 `canvas-profile-tablet-after.png`。
 - **鸿蒙 / Android 同步**：见 android-ui-audit C126 段与 mobile-ui-parity-audit C126 段；鸿蒙端上实测 707vp 私信 84vp @125 / 已关注 98vp @413（gap 8、靠左），折叠 346vp 各占一半。
 - **门禁**：新增 `frontend/scripts/check-cross-platform-profile-actions.mjs`（**21 处断言**，含 2 处作用域提取守卫），挂入 `bun run check:theme`；**17 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验）。
-- **登记（本批不改）**：Web 平板视口（600–1023）动作行靠左、桌面（≥1024）右对齐——鸿蒙 / Android 无桌面形态，本批只做「≥600 内容宽 + 靠左」，不外推右对齐；他人主页群组行群头像三端不一致（另批）。
+- **登记（本批不改）**：Web 平板视口（600–1023）动作行靠左、桌面（≥1024）右对齐——鸿蒙 / Android 无桌面形态，本批只做「≥600 内容宽 + 靠左」，不外推右对齐；他人主页群组行群头像三端不一致（另批 → **C127 已收敛**）。
+
+## C127 他人主页群组行群头像三端一致（Web 0 改动 + 门禁 + 画布复核）
+
+- **问题**：他人主页「群组」分区的行内群头像三端不一致（Web 36px 圆形 / Android 40dp 12dp 圆角方 / 鸿蒙 44vp 圆形），C121 登记为待办（当时画布该位无样本）。
+- **Web 取证（canonical 交叉验证）**：dev 栈 8888 实测 `/users/user_seed_sophia` → 390 视口：群组行 `x=16, w=358, h=52`，群头像 **36×36 @x=28**（= 行左缘 + 12）、`border-radius: 9999px`；834 视口：行 `x=24, w=786, h=52`，群头像 **36×36 @x=36**（+12）→ **与画布逐值一致**（画布移动板行 358×52 @988、头像 36×36 @1000；平板板行 786×52 @954、头像 36×36 @966）。取数口径：`agent-browser eval` 取 `getBoundingClientRect` + `getComputedStyle().borderRadius`。
+- **改动**：**Web 0 处**（`UserCollections.svelte` 已是 `size-9` + `rounded-full` + 行 `px-3`）。Android / 鸿蒙改动见 android-ui-audit C127 段。
+- **画布**：canonical 与画布一致 → **画布未改动**（节点几何 + 目视截图 + Web 实测三重印证，详见 figma-design-audit §4.120）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-profile-group-avatar.mjs`（**16 处断言**：Web 直径 / 形状 / 行内距 3 处 + Android 5 处 + 鸿蒙 5 处 + 三端同值 3 处，含 2 处作用域提取守卫），挂入 `bun run check:theme`；**12 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验）。其中 Web 的行内距断言用**整串 class**（`hover-btn flex items-center gap-3 rounded-md bg-surface-primary px-3 py-2 shadow-xs`）而非 `px-3 py-2`——后者在同文件出现 6 次（隐私提示段落也用它），单值断言会漏放行。
+- **登记（本批不改）**：他人主页群组行群头像三端不一致一项**本批已收敛**（见 mobile-ui-parity-audit C127 段）；Web 平板视口（600–1023）动作行靠左、桌面（≥1024）右对齐——鸿蒙 / Android 无桌面形态，不外推右对齐。
+
