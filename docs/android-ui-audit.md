@@ -357,3 +357,21 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 - **门禁**：`frontend/scripts/check-cross-platform-profile-group-avatar.mjs`（Android 侧 5 处断言：常量值 36dp、调用点用该档、`shape = CircleShape`、不再用 `AppShapes.iconTile`、不再用 `avatarSm`）+ 鸿蒙侧 5 处 + Web 3 处 + 三端同值 3 处；**12 条变异体逐条实测可红**。
 - **登记（本批不改）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；Android `screenWidthDp` 是屏幕宽而非窗口宽（分屏差异）；Android `labelSmall` 36 处逐域收敛。
 
+## C128 群组详情封面沉浸式通栏（Android 满宽破出 + 顶部导航浮层）
+
+- **问题**：群组详情首屏封面此前是**内缩圆角卡**（358×220 r20，左右各留 16dp），用户明确要求「图片铺满宽度、高度顶到屏幕最上方才有沉浸感」，并提醒**不要一刀切**（出发点是审美与用户体验，不是减少宽度）。故本批只对「群组详情首屏主视觉」放开通栏，**桌面断档不参与**。
+- **canonical（画布回写后实测 + 目视 + Web 实测三重印证）**：移动群详情板 `1298:2` 封面 = **390×220 r0 @0,47**；平板群详情板 `1301:5534` = **834×234 r0 @0,24**；桌面板 `1303:12362` = **1116×340 r24 @284,64**（保持内缩）。
+- **改动（`GroupDetailScreen.kt`）**：
+  - 原「封面主卡」拆为 `GroupCoverBlock`（封面图本体）/ `GroupNameBand`（群名带），两者各带 `modifier: Modifier = Modifier` 参数以接受通栏宽度。
+  - 内容列改用 `BoxWithConstraints(Modifier.fillMaxWidth())` 取 `maxWidth`，通栏宽 = `maxWidth + Spacing.lg * 2`，以 `Modifier.requiredWidth(bleedWidth)` **破出父级 16dp 内边距**。
+  - 页面壳由 `Column` 改为**外层 `Box` + 内层 `Column`**：顶部导航 `GroupTopNavBar` 从流内首位移到内容 `Box` 之后，以 `Box(Modifier.align(Alignment.TopCenter))` 浮层压在封面上（返回 / 更多按钮不再把封面往下挤）。
+- **踩坑（已写进门禁）**：
+  - Compose 的 `offset` **只位移不加宽** → 通栏必须用 `requiredWidth`。
+  - `requiredWidth` 破出父级内边距时，子节点以**父级左缘**落位 → **不可再叠负 offset**（叠加会左移 16dp、右侧反缺 16dp）。
+  - `requiredWidth` 必须直接挂在封面**本体**上；挂包裹 `Column` 上时，子节点 `fillMaxWidth` 仍被父级约束压回 328dp（实测少 16dp）。
+  - `(-Spacing.lg).dp` 编译失败（`Spacing.lg` 已是 `Dp`）→ 用 `-Spacing.lg`。
+- **端上实测（YAL-AL50 / Android 10 / serial `WQCDU20414003234`，1080×2340 / density 3）**：封面 ImageView **0..1080px = 360dp 满宽**，top 36dp（紧贴状态栏下）；返回钮 @84..144px、更多钮 @936..996px 均浮在封面顶部。截图 `.workwork/evidence/c128/android-group-cover-after.png`（取数口径：`uiautomator dump` 节点 bounds ÷ density 3）。
+- **门禁**：`frontend/scripts/check-cross-platform-group-cover.mjs` 的 Android 侧 **10 条断言**（8 条内容断言：BoxWithConstraints 取宽 / `bleedWidth = maxWidth + Spacing.lg * 2` / `requiredWidth(bleedWidth)` / 顶部导航 `align(Alignment.TopCenter)` / 封面块接 modifier / 不得自带圆角阴影壳 / 不得自带水平内距 / 不得叠负 offset；**2 处作用域提取守卫**：顶部导航浮层 + 封面块）+ 计入反向护栏 3 条（不得回到 `fillMaxWidth`、封面必须经 `bleedModifier` 传入、封面不得改回受父级内边距约束的 `fillMaxWidth`）；全脚本共 **56 条断言**（脚本自报并反查 `docs/design-system.md` §20.68 登记数字，对不上即 CI 红）；**33 条变异体逐条实测可红**（24 条基础 + Web breakout class 整串 3 条 + 文档登记数字/画布 canonical 数值 6 条）（含 Android 专属 4 条：去 requiredWidth / 叠负 offset / 顶部导航不浮层 / 去 BoxWithConstraints）。
+- **重建复核（顾问要求：stash 恢复后必须重跑）**：`./gradlew --no-daemon :app:compileDebugKotlin --rerun-tasks -PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888` → **7 tasks executed / BUILD SUCCESSFUL**（31s），确认从 dangling stash 恢复的 `GroupDetailScreen.kt`（`GroupCoverBlock` / `GroupNameBand` 拆分 + `BoxWithConstraints` 通栏 + `GroupTopNavBar` TopCenter 浮层）可编译；产物 dex 自证含新实现（`GroupNameBand` 命中），旧 `GroupHeaderCard` **函数**已消失（仅保留 `GroupHeaderCardHeight` 常量）。
+- **登记**：Android 无桌面形态，故「桌面 ≥1024 保持内容列宽」一项仅在 Web / 画布生效，**不外推**到 Android / 鸿蒙（其宽屏亦按通栏口径实现，待后续按平台断档另行收敛）。
+

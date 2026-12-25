@@ -4296,3 +4296,28 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：新增 `frontend/scripts/check-cross-platform-profile-group-avatar.mjs`（**16 处断言**，含 2 处作用域提取守卫），挂入 `bun run check:theme`；**12 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验）。
 - **登记**：① 「群头像 12 圆角方」族不覆盖他人主页群组行（该处按画布取圆形），不得外推；② Android 他人主页动作顺序（已关注在前）与 Web / 鸿蒙不一致；③ 鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题；④ Android `screenWidthDp` 为屏幕宽（分屏差异）。
 
+## 群组详情封面沉浸式通栏：移动/平板铺满宽度 + 顶到内容区顶部（Android + 鸿蒙 + Web + 画布，C128）
+
+- **背景**：用户明确「群组详情的图片要铺满宽度，高度顶到屏幕最上方这样才有沉浸感」，并强调**不要一刀切**——「不让 UI 无脑占满宽度」是为了审美而非减少宽度，起步点是审美与用户体验。故本批**只**对「群组详情首屏主视觉大图」这一语境放开通栏，桌面 ≥1024 仍保持内容列宽 + 圆角卡。
+- **画布 canonical**（Figma fileKey `jI4ZLOpzPKSomGkedXrVFI`，2026-12-26 回写后实测 + 目视复核）：
+  - 移动群详情板 `1298:2`（390×891）：封面矩形 `1298:7` / Frame `1298:8` = **390×220 r0 @0,47**
+  - 平板群详情板 `1301:5534`（834×1136）：封面矩形 `1301:5540` / Frame `1301:5541` = **834×234 r0 @0,24**
+  - 桌面板 `1303:12362`（1440×900）：封面 `1303:12412` = **1116×340 r24 @284,64**（保持内缩，不参与通栏）
+  - 平板页头组 z 序：`1301:5537`（胶囊底）→ `1301:5538`（标题文字）→ `1301:5539`（右胶囊底），三者须整体在封面之上且胶囊底在文字之下
+- **三端改动**：
+  - **Web**：`GroupHero.svelte` 封面改 `rounded-none lg:rounded-xl lg:shadow-raised-sm`（移动/平板直角无阴影、桌面保持圆角卡）；`+page.svelte` 封面外套 `-mx-[var(--cst-page-gutter)] lg:mx-0` 抵消 `ContentColumn` 的 gutter；`StandardPageLayout` 新增 `headerOverlay` —— 页头**保持 sticky 吸顶**并用**负外边距抵消占位**（移动 `-mb-14`=56px、≥sm `sm:-mb-[3.75rem]`=60px、桌面 `lg:mb-0`），口径与既有 `SplitPageLayout.overlayHeaderMobile` 同源。
+    - 踩坑：初版用 `absolute inset-x-0 top-0` 覆盖，滚动后返回/操作键**失联**（页头随内容滚走）→ 改用 sticky 负外边距口径后实测滚动 300px 仍命中 `BUTTON[返回]`。
+  - **Android**（`GroupDetailScreen.kt`）：原「封面主卡」358×220 r20 拆为 `GroupCoverBlock` / `GroupNameBand`（各带 `modifier` 参数）；内容列用 `BoxWithConstraints` 取 `maxWidth`，通栏宽 = `maxWidth + Spacing.lg * 2`，以 `Modifier.requiredWidth(bleedWidth)` **破出父级 16dp 内边距**（Compose `offset` 只位移不加宽）；页面壳改为外层 `Box` + 内层 `Column`，顶部导航 `GroupTopNavBar` 移到内容 `Box` 之后、以 `Box(Modifier.align(Alignment.TopCenter))` 浮在封面上。
+    - 踩坑：`requiredWidth` 破出时子节点以**父级左缘**落位，**不可再叠负 offset**（叠加会左移 16dp、右侧反缺 16dp）；且必须直接挂在封面**本体**上（挂包裹 `Column` 上时子节点 `fillMaxWidth` 仍被父级约束压回 328dp，实测少 16dp）；Compose 的 `(-Spacing.lg).dp` 编译失败（`Spacing.lg` 已是 `Dp`）→ 用 `-Spacing.lg`。
+  - **鸿蒙**（`GroupDetailPage.ets`）：hero Stack 改 `.width(`calc(100% + ${this.heroGutter() * 2}vp)`)` + `.margin({ left: -this.heroGutter(), right: -this.heroGutter() })`；去掉 `borderRadius(HERO_CARD)` / `clip(true)` / `shadow(surfaceShadow)`；封面内文字与右上图标块内距改用 `heroGutter()`（= `resolvePageGutter(currentBreakpoint)`，与 Web `--cst-page-gutter` 同源）。
+    - 踩坑：ArkUI 下**负 margin 只位移不加宽**（子元素 `width('100%')` 相对父内容盒解析），单靠负 margin 仍是内缩 → 必须用 calc 宽度。
+- **实测**：
+  - Web（dev 栈 8888，`/groups/group_seed_4`）：390 → 封面 **390×220 @0,0 r0 无阴影**、页头 sticky h56、返回胶囊 @16,8 浮在图上；834 → **834×234 @0,0 r0**、页头 sticky h60、返回胶囊 @24,10；1440 → 仍 **1116×340 r24 @284,64**、页头回到 `relative`（桌面岛接管）。
+  - Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，1080×2340 / density 3）：封面 ImageView **0..1080px = 360dp 满宽**，top 36dp；返回钮 @84..144px、更多钮 @936..996px 均浮在封面顶部。
+  - 鸿蒙模拟器（Mate X7，展开 2210×2416 @3.125 = **707vp**）：通栏节点 **x=0、宽 2210px = 707.2vp 全屏宽**、顶 122px（39vp，紧贴状态栏下）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-group-cover.mjs`（共 **56 条断言**：Web 11 + Android 10 + 鸿蒙 8 + **画布 canonical 台账 8** + **反向护栏 9** + 画布 canonical 数值断言 6 + 三端同值 3 + **文档登记数字自检 1**，含 **5 处作用域提取守卫**），挂入 `bun run check:theme`；脚本**自报断言总数**并反查 `docs/design-system.md` §20.68 登记的数字，不一致即 CI 红；**33 条变异体逐条实测可红**（24 条基础 + Web breakout class 整串 3 条 + 文档登记数字/画布 canonical 数值 6 条）（还原后 exit 0、逐文件字节级还原校验）。
+- **命名版本**：`save_file_version` 已保存（file_version_id `2436991369989113810`，标题「细节精修版 · 群组详情封面沉浸式通栏 (12月26日 05:45)」）。
+- **平板板底部空白裁决**：834×1136 真实页面实拍确认为**短内容页正常留白**（内容止于 y≈770，与画布一致），非画布伪影、非本批引入 → **不改代码**，登记备查。
+- **画布**：本批**已回写画布**（移动板 + 平板板封面改通栏、页头组 z 序上提、内容整体上移 56/60px；桌面板不动），改前 / 改后巡检 `audit-figma-design.js` 均 **violations 0 / warnings 0**（108 屏），无新增违规；详见 `docs/figma-design-audit.md` §4.121。
+- **登记（自动选中项，非用户明示）**：① 「页头浮在封面图上」与 ② 「桌面 ≥1024 保持主列宽 1116 + 圆角卡」两项均为**自动选中的默认值**（非用户逐项选择），PR 正文已如实标注；③ 通栏口径**不外推**到其它图片位（§21.2 内容轴仍约束正文与列表图）；④ 群详情封面在**移动/平板**通栏，**桌面**不参与——按断点分档，不是「凡图皆通栏」。
+

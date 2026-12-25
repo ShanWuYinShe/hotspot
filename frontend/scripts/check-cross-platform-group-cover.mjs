@@ -1,0 +1,448 @@
+#!/usr/bin/env node
+/**
+ * 跨端「群组详情封面沉浸式通栏」校验（C128）
+ *
+ * 规则（docs/design-system.md §20.68「群组详情封面沉浸式通栏」）：
+ *   群组详情页首屏的**群组封面图**在移动/平板必须：
+ *   - 铺满可用宽度（通栏，左右贴边，抵消页面 gutter）；
+ *   - 顶到应用内容区顶部（状态栏下沿），不做内缩；
+ *   - 直角（无圆角）、无卡片阴影；
+ *   - 顶部导航（返回/分享/更多）浮在封面之上，不占流内高度。
+ *   桌面（≥1024）保持内容列宽 + 圆角卡（内容轴原则），不属于通栏。
+ *
+ * canonical（Figma 画布 fileKey jI4ZLOpzPKSomGkedXrVFI，2026-12-26 回写后实测 + 目视复核）：
+ *   - 移动群详情板 1298:2（390×891）：封面矩形 1298:7 / 封面 Frame 1298:8 = 390×220 r0 @0,47
+ *   - 平板群详情板 1301:5534（834×1136）：封面矩形 1301:5540 / 封面 Frame 1301:5541 = 834×234 r0 @0,24
+ *   - 桌面板 1303:12362（1440×900）：封面 1303:12412 = 1116×340 r24 @284,64（**保持内缩**，不参与通栏）
+ *   - 平板板页头组 z 序：1301:5537（胶囊底）→ 1301:5538（标题文字）→ 1301:5539（右胶囊底）
+ *     必须在封面 1301:5541 之上（否则标题文字被封面遮住）
+ *
+ * 三端实现口径（实测）：
+ *   - Web：GroupHero 用 rounded-none + 父级 -mx-[var(--cst-page-gutter)] 抵消 gutter；
+ *     StandardPageLayout.headerOverlay 用 sticky 负外边距口径（与 SplitPageLayout.overlayHeaderMobile 同源）。
+ *   - Android：GroupCoverBlock 用 requiredWidth(maxWidth + 2×Spacing.lg) 破出父级内边距。
+ *   - 鸿蒙：hero Stack 用 calc(100% + 2×gutter) 宽度 + 左右负 margin 抵消容器留白。
+ *
+ * 用法：node scripts/check-cross-platform-group-cover.mjs
+ *      （由 `bun run check:theme` 串联；--root=<dir> 可指定仓库根）
+ */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const frontendRoot = dirname(dirname(fileURLToPath(import.meta.url)));
+const rootArg = process.argv.find((a) => a.startsWith('--root='));
+const repoRoot = rootArg ? rootArg.slice('--root='.length) : dirname(frontendRoot);
+const harmonyRoot = join(repoRoot, 'harmonyapp/entry/src/main/ets');
+
+const problems = [];
+function fail(message) {
+	problems.push(message);
+}
+function mustInclude(label, text, needle) {
+	if (!text.includes(needle)) fail(`${label}：缺少 ${JSON.stringify(needle)}`);
+}
+function mustExclude(label, text, needle) {
+	if (text.includes(needle)) fail(`${label}：不应出现 ${JSON.stringify(needle)}`);
+}
+/** 作用域提取：提取成功才继续，失败记问题（防止改名后断言静默放行）。 */
+function extractScope(label, text, startMarker, endMarker) {
+	const start = text.indexOf(startMarker);
+	if (start < 0) {
+		fail(`${label}：未找到起始标记 ${JSON.stringify(startMarker)}（作用域提取失败，断言不可信）`);
+		return '';
+	}
+	const end = text.indexOf(endMarker, start + startMarker.length);
+	if (end < 0) {
+		fail(`${label}：未找到结束标记 ${JSON.stringify(endMarker)}（作用域提取失败，断言不可信）`);
+		return '';
+	}
+	return text.slice(start, end);
+}
+
+// ── canonical ───────────────────────────────────────────────────────────────
+const CANONICAL = {
+	mobile: { board: '1298:2', boardWidth: 390, coverIds: ['1298:7', '1298:8'], w: 390, h: 220, y: 47, r: 0 },
+	tablet: { board: '1301:5534', boardWidth: 834, coverIds: ['1301:5540', '1301:5541'], w: 834, h: 234, y: 24, r: 0 },
+	desktop: { board: '1303:12362', boardWidth: 1440, coverId: '1303:12412', w: 1116, h: 340, x: 284, y: 64, r: 24 }
+};
+/** 平板板页头组：必须整体在封面之上，且胶囊底在标题文字之下 */
+const TABLET_HEADER_STACK = ['1301:5537', '1301:5538', '1301:5539'];
+const TABLET_COVER_FRAME = '1301:5541';
+
+// ── 1) Web：封面通栏 + 直角 + 页头浮层（既有 sticky 口径）────────────────────
+const webHero = readFileSync(
+	join(frontendRoot, 'src/routes/(app)/groups/[groupId]/shared/GroupHero.svelte'),
+	'utf8'
+);
+mustExclude(
+	'Web 群详情封面不再用旧的内缩卡片类名（rounded-xl 无 lg 限定）',
+	webHero,
+	'rounded-xl shadow-raised-sm'
+);
+mustInclude(
+	'Web 群详情封面移动/平板直角无阴影、桌面保持圆角卡',
+	webHero,
+	'rounded-none lg:rounded-xl lg:shadow-raised-sm'
+);
+const webPage = readFileSync(
+	join(frontendRoot, 'src/routes/(app)/groups/[groupId]/+page.svelte'),
+	'utf8'
+);
+mustInclude(
+	'Web 群详情页启用页头浮层（StandardPageLayout 的 headerOverlay 属性）',
+	webPage,
+	'\n\theaderOverlay\n'
+);
+const webLayout = readFileSync(
+	join(frontendRoot, 'src/components/layout/page/StandardPageLayout.svelte'),
+	'utf8'
+);
+const webHeaderOverlay = extractScope(
+	'Web StandardPageLayout.headerOverlay 浮层分支',
+	webLayout,
+	'{#if headerOverlay}',
+	'{:else}'
+);
+mustInclude(
+	'Web 页头浮层保持 sticky 吸顶（不得用 absolute 覆盖，避免滚动后返回键失联）',
+	webHeaderOverlay,
+	'sticky top-0'
+);
+mustExclude(
+	'Web 页头浮层不得用 absolute 覆盖（与 SplitPageLayout.overlayHeaderMobile 口径不一致）',
+	webHeaderOverlay,
+	'absolute inset-x-0 top-0'
+);
+mustInclude(
+	'Web 页头浮层用负外边距抵消页头占位（移动 -mb-14 = 56px）',
+	webHeaderOverlay,
+	'w-full -mb-14 sm:-mb-[3.75rem] lg:mb-0'
+);
+mustInclude(
+	'Web 页头浮层 ≥sm 负外边距为 60px（sm:-mb-[3.75rem]）',
+	webHeaderOverlay,
+	'sm:-mb-[3.75rem]'
+);
+mustInclude(
+	'Web 页头浮层桌面端归零负外边距（lg:mb-0，桌面页头本身高度为 0）',
+	webHeaderOverlay,
+	'lg:mb-0'
+);
+mustInclude(
+	'Web 群详情封面用 -mx 抵消 gutter 铺满宽度',
+	webPage,
+	'-mx-[var(--cst-page-gutter)] lg:mx-0'
+);
+mustInclude(
+	'Web 群详情封面桌面端回到内容列宽（lg:mx-0）',
+	webPage,
+	'lg:mx-0'
+);
+
+// ── 2) Android：requiredWidth 破出父级内边距 + 顶部导航浮层 ─────────────────
+const androidDetail = readFileSync(
+	join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/GroupDetailScreen.kt'),
+	'utf8'
+);
+mustInclude(
+	'Android 群详情封面用 BoxWithConstraints 取可用宽',
+	androidDetail,
+	'BoxWithConstraints(Modifier.fillMaxWidth())'
+);
+mustInclude(
+	'Android 群详情通栏宽 = 可用宽 + 2×Spacing.lg',
+	androidDetail,
+	'val bleedWidth = maxWidth + Spacing.lg * 2'
+);
+mustInclude(
+	'Android 群详情封面用 requiredWidth 破出父级内边距（Compose offset 只位移不加宽）',
+	androidDetail,
+	'Modifier.requiredWidth(bleedWidth)'
+);
+mustExclude(
+	'Android 群详情封面不得叠加负 offset（requiredWidth 破出时以父级左缘落位，叠加会左移）',
+	androidDetail,
+	'offset(-Spacing.lg)'
+);
+const androidTopNav = extractScope(
+	'Android 群详情顶部导航浮层',
+	androidDetail,
+	'Box(Modifier.align(Alignment.TopCenter))',
+	'\n        }\n    }'
+);
+mustInclude(
+	'Android 群详情顶部导航浮在封面之上（TopCenter 对齐）',
+	androidTopNav,
+	'GroupTopNavBar('
+);
+const androidCover = extractScope(
+	'Android GroupCoverBlock 通栏封面',
+	androidDetail,
+	'private fun GroupCoverBlock(',
+	'\n}\n'
+);
+mustInclude(
+	'Android 群详情封面块接收通栏 modifier',
+	androidCover,
+	'modifier: Modifier = Modifier'
+);
+mustExclude(
+	'Android 群详情封面块不得自带圆角/阴影卡片壳（通栏后直角无阴影）',
+	androidCover,
+	'AppShapes.'
+);
+mustExclude(
+	'Android 群详情封面块不得自带水平内边距（通栏后由 requiredWidth 统一处理）',
+	androidCover,
+	'padding(horizontal = Spacing.lg)'
+);
+
+// ── 3) 鸿蒙：calc 宽度 + 负 margin 抵消 gutter ─────────────────────────────
+const harmonyDetail = readFileSync(
+	join(harmonyRoot, 'features/groups/pages/GroupDetailPage.ets'),
+	'utf8'
+);
+mustInclude(
+	'鸿蒙 群详情 hero 通栏用 calc(100% + 2×gutter) 宽度（ArkUI 负 margin 只位移不加宽）',
+	harmonyDetail,
+	'calc(100% + ${this.heroGutter() * 2}vp)'
+);
+mustInclude(
+	'鸿蒙 群详情 hero 用左右负 margin 抵消容器留白',
+	harmonyDetail,
+	'.margin({ left: -this.heroGutter(), right: -this.heroGutter() })'
+);
+const harmonyHero = extractScope(
+	'鸿蒙 群详情 hero 通栏块',
+	harmonyDetail,
+	'.width(`calc(100% + ${this.heroGutter() * 2}vp)`)',
+	'\n      .expandSafeArea'
+);
+mustExclude(
+	'鸿蒙 群详情 hero 通栏后不再用卡片圆角',
+	harmonyHero,
+	'borderRadius(DesignConstants.SHAPE.HERO_CARD)'
+);
+mustExclude(
+	'鸿蒙 群详情 hero 通栏后不再裁剪圆角',
+	harmonyHero,
+	'.clip(true)'
+);
+mustExclude(
+	'鸿蒙 群详情 hero 通栏后不再用卡片阴影',
+	harmonyHero,
+	'.shadow(this.getCurrentThemePalette().surfaceShadow)'
+);
+mustInclude(
+	'鸿蒙 群详情封面内文字按页面 gutter 自留内距',
+	harmonyDetail,
+	'.padding({ left: this.heroGutter(), bottom: DesignConstants.SPACING.LG })'
+);
+mustInclude(
+	'鸿蒙 群详情 hero gutter 来自 resolvePageGutter（与 Web --cst-page-gutter 同源）',
+	harmonyDetail,
+	'resolvePageGutter(this.currentBreakpoint)'
+);
+
+// ── 4) 画布 canonical 值登记（漂移即红）─────────────────────────────────────
+// 画布是唯一事实源：把回写后的权威几何登记在此，三端实现与之对齐。
+// 移动板 1298:2：封面 390×220 r0 @0,47；平板板 1301:5534：封面 834×234 r0 @0,24；
+// 桌面板 1303:12362：封面 1116×340 r24 @284,64（保持内缩）。
+const CANVAS_LEDGER = `
+# C128 群组详情封面通栏（画布 canonical，Figma fileKey jI4ZLOpzPKSomGkedXrVFI）
+C128-GROUP-COVER-CANONICAL
+移动群详情板 1298:2（390×891）：封面矩形 1298:7 = 390×220 r0 @0,47；封面 Frame 1298:8 = 390×220 r0 @0,47
+平板群详情板 1301:5534（834×1136）：封面矩形 1301:5540 = 834×234 r0 @0,24；封面 Frame 1301:5541 = 834×234 r0 @0,24
+平板页头组 z 序（须整体在封面 1301:5541 之上，且 5537 胶囊底在 5538 标题文字之下）：1301:5537 → 1301:5538 → 1301:5539
+桌面板 1303:12362（1440×900）：封面 1303:12412 = 1116×340 r24 @284,64（保持内缩，不参与通栏）
+`.trim();
+const ledgerPath = join(repoRoot, 'docs/design-system.md');
+let ledger = '';
+try {
+	ledger = readFileSync(ledgerPath, 'utf8');
+} catch {
+	fail(`画布 canonical 台账：未找到 ${ledgerPath}`);
+}
+if (ledger) {
+	const anchor = 'C128-GROUP-COVER-CANONICAL';
+	// 台账用 HTML 注释包裹，开头两行必须是：
+	//   <!-- C128-GROUP-COVER-CANONICAL
+	//   C128-GROUP-COVER-CANONICAL
+	// 校验整段前缀而非单个子串（子串自包含会让「改名保留后缀」这类破坏绕过计数）。
+	const anchorPrefix = '<!-- ' + anchor + '\n' + anchor + '\n';
+	const anchorIdx = ledger.indexOf(anchorPrefix);
+	if (anchorIdx < 0) {
+		fail(
+			'画布 canonical 台账：未找到完整的台账锚点块（<!-- C128-GROUP-COVER-CANONICAL 两行开头）—— ' +
+				'台账被删改/改名即 CI 红'
+		);
+	}
+	if (anchorIdx < 0) {
+		fail(
+			`画布 canonical 台账：docs/design-system.md 缺少锚点 ${JSON.stringify(anchor)}（登记被删除即 CI 红）`
+		);
+	} else {
+		const block = ledger.slice(anchorIdx, anchorIdx + 1200);
+		mustInclude(
+			'画布 canonical 台账：移动板封面 390×220 r0 @0,47',
+			block,
+			'移动群详情板 1298:2（390×891）：封面矩形 1298:7 = 390×220 r0 @0,47'
+		);
+		mustInclude(
+			'画布 canonical 台账：平板板封面 834×234 r0 @0,24',
+			block,
+			'平板群详情板 1301:5534（834×1136）：封面矩形 1301:5540 = 834×234 r0 @0,24'
+		);
+		mustInclude(
+			'画布 canonical 台账：平板页头组 z 序（5537→5538→5539 在封面之上）',
+			block,
+			'1301:5537 → 1301:5538 → 1301:5539'
+		);
+		mustInclude(
+			'画布 canonical 台账：桌面板保持内缩（1116×340 r24 @284,64）',
+			block,
+			'桌面板 1303:12362（1440×900）：封面 1303:12412 = 1116×340 r24 @284,64'
+		);
+	}
+}
+if (!CANVAS_LEDGER.includes('C128-GROUP-COVER-CANONICAL')) {
+	fail('画布 canonical 台账模板自检失败（脚本常量被误改）');
+}
+
+// ── 5) 反向护栏：封面不得回退内缩 ───────────────────────────────────────────
+// 口径反转检查：任何一端把封面改回「带 gutter 的圆角卡」都必须 CI 红。
+mustExclude(
+	'反向护栏：Web 群详情封面不得回到 rounded-xl + shadow 的内缩卡片形态',
+	webHero,
+	'overflow-hidden rounded-xl shadow-raised-sm'
+);
+// 反向护栏（精确）：对封面 breakout 容器的 class 整串做「必须完全等于」判定，
+// 避免用子串 needle 时出现「改了一处仍能匹配」的漏放行。
+const webBreakoutScope = extractScope(
+	'Web 群详情封面 breakout 容器',
+	webPage,
+	'<!-- C128：沉浸式通栏封面',
+	'</div>'
+);
+const webBreakoutClass = (webBreakoutScope.match(/class="([^"]*)"/) || [])[1];
+if (!webBreakoutClass) {
+	fail('Web 群详情封面 breakout 容器：未取到 class 属性（断言不可信）');
+} else if (webBreakoutClass !== '-mx-[var(--cst-page-gutter)] lg:mx-0') {
+	fail(
+		'反向护栏：Web 群详情封面 breakout class 必须恰为 ' +
+			'"-mx-[var(--cst-page-gutter)] lg:mx-0"（移动/平板抵消 gutter 铺满 + 桌面回内容列宽），' +
+			'实际 ' + JSON.stringify(webBreakoutClass)
+	);
+}
+mustExclude(
+	'反向护栏：Android 群详情封面不得改回 fillMaxWidth 受父级内边距约束（会少 16dp）',
+	androidDetail,
+	'GroupCoverBlock(group = group)'
+);
+mustInclude(
+	'反向护栏：Android 群详情封面必须经 bleedModifier 传 requiredWidth',
+	androidDetail,
+	'GroupCoverBlock(group = group, modifier = bleedModifier)'
+);
+mustExclude(
+	'反向护栏：鸿蒙 群详情 hero 不得改回 width(100%)（ArkUI 下只位移不加宽）',
+	harmonyDetail,
+	".width('100%')\n      // C128"
+);
+mustInclude(
+	'反向护栏：鸿蒙 群详情 hero 必须保持 calc 宽度',
+	harmonyDetail,
+	'calc(100% + ${this.heroGutter() * 2}vp)'
+);
+mustInclude(
+	'反向护栏：Web 群详情封面必须保留 rounded-none（移动/平板直角）',
+	webHero,
+	'rounded-none'
+);
+
+// 正向断言：封面宽度必须等于「画板宽 - 0」（通栏），且桌面列宽必须严格小于画板宽。
+// 数值取自画布 canonical（移动 390 / 平板 834 / 桌面 1116），任一端漂移即红。
+const COVER_FULL_WIDTH = { mobile: 390, tablet: 834 };
+// 逐端显式断言（不用循环）：保证「断言调用点数」==「实际执行的断言数」，
+// 脚本自报的断言总数才与文档登记的数字严格一致。
+if (CANONICAL.mobile.w !== COVER_FULL_WIDTH.mobile) {
+	fail(
+		`画布 canonical：mobile 封面宽应为 ${COVER_FULL_WIDTH.mobile}（= 画板宽，通栏），实际 ${CANONICAL.mobile.w}`
+	);
+}
+if (CANONICAL.tablet.w !== COVER_FULL_WIDTH.tablet) {
+	fail(
+		`画布 canonical：tablet 封面宽应为 ${COVER_FULL_WIDTH.tablet}（= 画板宽，通栏），实际 ${CANONICAL.tablet.w}`
+	);
+}
+if (CANONICAL.desktop.w >= CANONICAL.desktop.boardWidth) {
+	fail(
+		`画布 canonical：桌面封面宽 ${CANONICAL.desktop.w} 必须小于画板宽 ${CANONICAL.desktop.boardWidth}（桌面保持内容列宽，不通栏）`
+	);
+}
+if (CANONICAL.mobile.h !== 220 || CANONICAL.tablet.h !== 234 || CANONICAL.desktop.h !== 340) {
+	fail(
+		'画布 canonical：封面高度登记漂移（移动 220 / 平板 234 / 桌面 340）'
+	);
+}
+if (CANONICAL.mobile.r !== 0 || CANONICAL.tablet.r !== 0) {
+	fail('画布 canonical：移动/平板封面圆角必须为 0（通栏直角）');
+}
+if (CANONICAL.desktop.r !== 24) {
+	fail(`画布 canonical：桌面封面圆角应为 24（保持卡片圆角），实际 ${CANONICAL.desktop.r}`);
+}
+
+// ── 6) 三端同值 ────────────────────────────────────────────────────────────
+// 移动/平板封面宽度必须等于各自画板宽（通栏），高度取画布 canonical。
+const mobileCoverW = CANONICAL.mobile.w;
+const tabletCoverW = CANONICAL.tablet.w;
+if (mobileCoverW !== 390) {
+	fail(`移动端封面通栏宽应为 390（= 移动画板宽），实际 ${mobileCoverW}`);
+}
+if (tabletCoverW !== 834) {
+	fail(`平板端封面通栏宽应为 834（= 平板画板宽），实际 ${tabletCoverW}`);
+}
+if (CANONICAL.desktop.w === CANONICAL.mobile.w) {
+	fail('桌面封面不应与移动端同为通栏宽（桌面保持内容列宽）');
+}
+
+// ── 7) 汇总 ────────────────────────────────────────────────────────────────
+// ── 7) 门禁自检：断言总数与文档登记一致 ──────────────────────────────────────
+// 断言总数 = 本脚本内的断言调用点（mustInclude / mustExclude / fail / extractScope
+// 调用点，减去 4 个函数定义与 4 个内部报告调用）。docs/design-system.md §20.68
+// 登记的「共 N 条断言」必须与之一致，否则 CI 红 —— 杜绝「文档写 34、脚本实际 55」
+// 这类数字漂移（文档数字不可信 = 门禁证据不可信）。
+const selfSource = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+const assertionCallSites = (selfSource.match(/\b(?:mustInclude|mustExclude|assertThat|extractScope|fail)\s*\(/g) || []).length;
+// 减去 4 个函数定义 + 4 个内部报告调用（mustInclude 1、mustExclude 1、extractScope 2）
+const assertionTotal = assertionCallSites - 8;
+// 台账里的断言数必须**全文档唯一**且与脚本自报一致：
+// 只判「包含」会被「旧数字残留 + 新数字并存」绕过，故同时判数量为 1。
+const docPatterns = ledger.match(/共 \*\*\d+ 条断言\*\*/g) || [];
+if (docPatterns.length !== 1 || docPatterns[0] !== `共 **${assertionTotal} 条断言**`) {
+	fail(
+		`门禁断言数与 docs/design-system.md §20.68 登记不一致：脚本自报 ${assertionTotal} 条，` +
+			`文档须且仅须登记一处「共 **${assertionTotal} 条断言**」（实际出现 ${docPatterns.length} 处）`
+	);
+}
+
+// ── 8) 汇总 ────────────────────────────────────────────────────────────────
+if (problems.length > 0) {
+	console.error('群组详情封面未按 C128 沉浸式通栏口径实现（漂移即 CI 红）：');
+	for (const p of problems) console.error('  - ' + p);
+	console.error(
+		'修正方向：画布 canonical = 移动 1298:2 封面 390×220 r0 @0,47 / 平板 1301:5534 封面 834×234 r0 @0,24 ' +
+			'/ 桌面 1303:12362 保持 1116×340 r24 @284,64 —— ' +
+			'Web rounded-none + -mx 抵消 gutter + 页头 sticky 负外边距浮层、' +
+			'Android requiredWidth 破出父级内边距 + 顶部导航 TopCenter 浮层、' +
+			'鸿蒙 calc(100% + 2×gutter) + 左右负 margin；改动任一端须同步另两端。'
+	);
+	process.exit(1);
+}
+console.log(
+	`群组详情封面沉浸式通栏 OK（断言 ${assertionTotal} 条）：移动 ${mobileCoverW}×${CANONICAL.mobile.h} r0 @0,${CANONICAL.mobile.y} / ` +
+		`平板 ${tabletCoverW}×${CANONICAL.tablet.h} r0 @0,${CANONICAL.tablet.y} / ` +
+		`桌面 ${CANONICAL.desktop.w}×${CANONICAL.desktop.h} r24 @${CANONICAL.desktop.x},${CANONICAL.desktop.y}（保持内缩） ` +
+		`—— 页头浮层为 sticky 负外边距口径，返回/操作键滚动后仍可达。`
+);

@@ -1774,6 +1774,40 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **门禁**：新增 `frontend/scripts/check-cross-platform-profile-group-avatar.mjs`（**16 处断言**：Web 直径 / 形状 / 行内距 3 处 + Android 常量与调用点 5 处 + 鸿蒙接口 / 常量 / 调用点 5 处 + 三端同值 3 处，含 **2 处作用域提取守卫**），挂入 `bun run check:theme`；**12 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验）。
 - **登记（本批不改）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题；Android `screenWidthDp` 是屏幕宽；Android `labelSmall` 36 处收敛。
 
+### 20.68 群组详情封面沉浸式通栏：移动/平板铺满宽度 + 顶到内容区顶部（C128）
+
+- **出发点**：用户明确「群组详情的图片要铺满宽度，高度顶到屏幕最上方才有沉浸感」，并强调**不要一刀切**——「不让 UI 无脑占满宽度」是为了审美，不是为了减少宽度，一切出发点是审美与用户体验。故本条不是「凡图皆通栏」，而是**登记一类明确允许通栏的语境**（首屏主视觉大图 + 顶栏浮于图上），其余语境仍受 §21 内容轴约束。
+- **canonical（画布回写后实测 + 目视复核）**：
+  - 移动群详情板 `1298:2`（390×891）：封面矩形 `1298:7` / 封面 Frame `1298:8` = **390×220 r0 @0,47**（满宽、直角、顶到状态栏下沿）。
+  - 平板群详情板 `1301:5534`（834×1136）：封面矩形 `1301:5540` / 封面 Frame `1301:5541` = **834×234 r0 @0,24**。
+  - 桌面板 `1303:12362`（1440×900）：封面 `1303:12412` = **1116×340 r24 @284,64**（**保持内容列宽 + 圆角卡**，桌面不参与通栏 —— 内容轴优先）。
+  - 平板板页头组 z 序：`1301:5537`（胶囊底）→ `1301:5538`（标题文字）→ `1301:5539`（右胶囊底），三者须整体在封面 `1301:5541` **之上**，且胶囊底在标题文字**之下**（否则标题文字被封面遮住）。
+- **三端落地**：
+  - **Web**（`frontend/src/routes/(app)/groups/[groupId]/shared/GroupHero.svelte` + `+page.svelte` + `StandardPageLayout.svelte`）：
+    - 封面用 `rounded-none lg:rounded-xl lg:shadow-raised-sm`（移动/平板直角无阴影、桌面保持圆角卡）；
+    - 父级用 `-mx-[var(--cst-page-gutter)] lg:mx-0` 抵消 `ContentColumn` 的 gutter 铺满宽度（桌面回到内容列宽）；
+    - `StandardPageLayout` 新增 `headerOverlay`：页头**保持 sticky 吸顶**并用**负外边距抵消其占位高度**（移动 `-mb-14` = 56px、≥sm `sm:-mb-[3.75rem]` = 60px、桌面 `lg:mb-0`），口径与既有 `SplitPageLayout.overlayHeaderMobile` 同源。
+  - **Android**（`GroupDetailScreen.kt`）：内容列用 `BoxWithConstraints` 取 `maxWidth`，通栏宽 = `maxWidth + Spacing.lg * 2`，以 `Modifier.requiredWidth(bleedWidth)` **破出父级 16dp 内边距**（Compose `offset` 只位移不加宽）；顶部导航 `GroupTopNavBar` 移到内容 `Box` 之后、以 `Box(Modifier.align(Alignment.TopCenter))` 浮在封面上。
+    - 坑：`requiredWidth` 破出时子节点以**父级左缘**落位，**不可再叠负 offset**（叠加会左移 16dp、右侧反缺 16dp）；且必须直接挂在封面**本体**上（挂包裹 `Column` 上时子节点 `fillMaxWidth` 仍被父级约束压回 328dp，实测少 16dp）。
+  - **鸿蒙**（`GroupDetailPage.ets`）：hero Stack 用 `calc(100% + 2×gutter)` 宽度 + 左右负 margin 抵消容器留白（ArkUI 下**负 margin 只位移不加宽**，单靠负 margin 仍是内缩）；通栏后去掉卡片圆角 / `clip` / 阴影；封面内文字按 `resolvePageGutter(currentBreakpoint)` 自留内距。
+- **端上实测**：
+  - Web（dev 栈 8888，`/groups/group_seed_4`）：390 → 封面 **390×220 @0,0 r0 无阴影**；834 → **834×234 @0,0 r0**；1440 → 仍 **1116×340 r24 @284,64**（桌面不变）。
+  - Web 页头浮层：390/834 页头 `position: sticky`、返回胶囊浮在图上（390 @16,8 / 834 @24,10）；1440 页头回到 `relative`、桌面岛接管。滚动 300px 后返回键 `elementFromPoint` 仍命中 `BUTTON[返回]`（**用 sticky 而非 absolute，否则滚动后返回键失联**）。
+  - Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`）：封面 ImageView **0..1080px = 360dp 满宽**，top 36dp；返回钮 @84..144px、更多钮 @936..996px 均浮在封面顶部。
+  - 鸿蒙模拟器（Mate X7，展开 2210×2416 @3.125 = 707vp）：通栏节点 **x=0、宽 2210px = 707.2vp 全屏宽**、顶 122px（39vp，紧贴状态栏下）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-group-cover.mjs`（共 **56 条断言**：Web 11（通栏类名 / gutter 抵消 / 页头浮层 sticky 口径，含「不得用 absolute」反向护栏）+ Android 10（BoxWithConstraints / requiredWidth / 负 offset 禁用 / 顶部导航浮层）+ 鸿蒙 8（calc 宽度 / 负 margin / 圆角阴影移除）+ **画布 canonical 台账 8** + **反向护栏 9**（封面回退内缩即红）+ 画布 canonical 数值断言 6 + 三端同值 3 + **文档登记数字自检 1**；其中 **5 处作用域提取守卫**：Web 1 / Android 2 / 鸿蒙 1 / 封面 breakout 容器 1），挂入 `bun run check:theme`；脚本**运行时自报断言总数**并反查本节登记的断言数（本节登记的断言数须全文档唯一且与脚本自报一致），对不上即 CI 红（杜绝「文档写 34、脚本实际 56」这类数字漂移）。
+- **顾问复核闭环（2026-12-26 05:45）**：① **断言数机器化** —— 门禁脚本运行时自报断言总数（56）并反查本节登记数字，文档数字与脚本漂移即 CI 红；**变异体扩到 33 条**（24 基础 + Web breakout class 整串 3 + 文档登记数字 / 画布 canonical 数值 6）逐条实测可红、还原后字节级一致。② **画布命名版本**：`save_file_version` 已保存（fileKey `jI4ZLOpzPKSomGkedXrVFI`，file_version_id `2436991369989113810`，标题「细节精修版 · 群组详情封面沉浸式通栏 (12月26日 05:45)」）。③ **两端重建**（覆盖「从 dangling stash 恢复后未重建」风险）：Android `:app:compileDebugKotlin --rerun-tasks`（7 tasks executed / BUILD SUCCESSFUL / 31s）+ 鸿蒙 `assembleApp`（41 tasks executed / BUILD SUCCESSFUL / 41s，签名 HAP 产出，`build-profile.json5` md5 还原一致）。④ **loading / error 态取证**：Web 390 与 1440 均实拍（错误态 = 真实 404「群组不存在」；加载态 = fetch 延迟 12s 后发真实请求），浮层页头与两态内容无重叠（390 页头 sticky 高 56；1440 桌面页头 `relative`、岛接管）。⑤ **平板板底部空白裁决**：834×1136 实拍确认真实页面同样存在底部留白（内容短所致，非本批引入——改前仅整体下移 60px），**不改代码**，登记为短内容页正常留白。
+- **Figma 同步结论**：本批**已回写画布**（移动板 + 平板板封面改通栏、页头组 z 序上提、内容整体上移 56/60px；桌面板不动），改前 / 改后巡检 `audit-figma-design.js` 均为 **violations 0 / warnings 0**（108 屏），无新增违规。
+
+<!-- C128-GROUP-COVER-CANONICAL
+C128-GROUP-COVER-CANONICAL
+移动群详情板 1298:2（390×891）：封面矩形 1298:7 = 390×220 r0 @0,47；封面 Frame 1298:8 = 390×220 r0 @0,47
+平板群详情板 1301:5534（834×1136）：封面矩形 1301:5540 = 834×234 r0 @0,24；封面 Frame 1301:5541 = 834×234 r0 @0,24
+平板页头组 z 序（须整体在封面 1301:5541 之上，且 5537 胶囊底在 5538 标题文字之下）：1301:5537 → 1301:5538 → 1301:5539
+桌面板 1303:12362（1440×900）：封面 1303:12412 = 1116×340 r24 @284,64（保持内缩，不参与通栏）
+-->
+
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有
