@@ -30,6 +30,8 @@ enum class BadgeSize(val height: Dp, val horizontalPadding: Dp, val fontSp: Floa
     SM(20.dp, Spacing.sm, com.hotspot.app.ui.theme.Tokens.FontSize.xxs),
     MD(24.dp, Spacing.md2, com.hotspot.app.ui.theme.Tokens.FontSize.xs),
     STATUS(20.dp, Spacing.md2, com.hotspot.app.ui.theme.Tokens.FontSize.xs),
+    /** C124：dock 档 16 高 / 横 4 / 10 字（Dock 图标右缘外挂小胶囊，宽度上限 24 由调用方 defaultMinSize 约束） */
+    DOCK(16.dp, Spacing.xs, com.hotspot.app.ui.theme.Tokens.FontSize.xxs),
 }
 
 /**

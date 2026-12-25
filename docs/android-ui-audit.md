@@ -308,3 +308,13 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 - **验证**：`assembleDebug` BUILD SUCCESSFUL（改前/改后各一次，含 `-PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888` 联调基址）；`bun run check` exit 0；真机 `wm size` 已 `reset` 复原（Physical size: 1080x2340）。
 - **登记（本批不改，下一批）**：Android 清单 13 条命中中，「群组卡加入胶囊通栏（设计 48×32）」「群详情底部 CTA（设计 358 宽）」「发布公告 / 加载更多 SM 按钮通栏」「关注 / 私信各占半卡宽」「并排 `weight(1f)` 按钮」属待整改；「登录 / 发布 / 保存 单枚主 CTA 占满表单列」按设计意图保留（沉浸式/表单范式，非摊开）。
 
+## C124 Dock 图标 / 角标 / 选中态规格统一（Web + 鸿蒙 + Android）
+
+- **改动**：
+  - **Web**：`NavTab.svelte` 图标 25 → **24**（三处壳 `iconSize={24}`）、选中态**取消 `scale-110`**（只保留描边 2.25 + 主色）、未选描边 1.75 → 2、角标由压在图标内（`-right-2.5 -top-1`）改为**外挂图标右缘外侧**（`left-full top-0 ml-0.5`，间距 2px）、`UnreadBadge` 新增 **dock 档**（h-4 / min-w-4 / max-w-6 / px-1 / text-xxs，99+ 限宽 24）、槽位列 gap 4 → 5（凑满 60 高节奏）、中心 FAB 加号 22 → **20**。
+  - **Android**：`BottomNav.kt` 去掉选中 `scale(1.1f)`（图标恒 `Dimens.iconMd` 24dp）、标签 11 → **12sp**；**新增消息未读角标**（此前 Android Dock 无角标，Web/鸿蒙都有）：`BadgeSize.DOCK`（16 高 / 横 4 / 10 字）经 `offset(x = Dimens.iconMd + DockBadgeGap)` 外挂图标右缘（`DockBadgeGap = 2.dp`）；`Badge.kt` 徽章原语新增 `DOCK` 档；数据源新增 spec `POST /api/v1/system/bootstrap` 的 `unread_summary`（私聊 + 群聊未读）+ `SystemRepository.bootstrapChatUnread()`，与 Web `unread.chat` / 鸿蒙 `unreadCount` 同口径。
+  - **鸿蒙**：`SystemBadge.ets` 新增 **dock 档**（16 高 / min 16 / max 24 / 横 4；prop 命名 `badgeSize` 以避开 `CustomComponent` 基类的 `size` 属性）；`PhoneLayout.ets` 三个 Dock builder 的 `Stack(TopEnd)` → **`Stack(TopStart)`**、角标 `.position({ x: ICON_SIZE_MD + DOCK_BADGE_GAP, y: 0 })`（图标右缘外挂、零重叠）、去掉选中 `scale 1.1`、标签 `FONT.SIZE.XS` → `FONT.SIZE.SM`（12）、指示条上补 4vp 间距；`DesignConstants.LAYOUT` 新增 `DOCK_BADGE_HEIGHT/MIN_WIDTH/MAX_WIDTH/PADDING/GAP` = 16/16/24/4/2。
+- **端上实测（YAL-AL50 / Android 10 / serial `WQCDU20414003234`，1080×2340 / density 3）**：未读角标像素实测 **48px = 16dp**（x 765..812），消息气泡图标描边止于 x=752、角标自 x=766 起 → **零重叠**（间隙约 4dp）；中心 FAB **144px = 48dp**（x 468..611，中心 539.5px = 179.8dp = 面板中线）；选中态首页图标描边 67px（24dp 图标框内笔画），**不再随选中放大**。平板视口（`adb shell wm size 2502x3412`，实际截图 2160×3412 = 720dp）同口径。截图 `.workwork/evidence/c124/android-after-phone.png` / `android-after-phone-dock.png` / `android-after-tablet.png`。
+- **门禁**：`frontend/scripts/check-cross-platform-dock.mjs` 新增 27 条断言（图标 24 三端同值 / 角标 16·限宽 24·间距 2 / 选中不放大 / 标签 12 / 加号 20 / Android 角标 parity + bootstrap 数据源），连同 `check-cross-platform-colors.mjs`、`check-component-consistency.mjs` 各 1 条 → **29 条变异体实测可红**。
+- **验证**：`assembleDebug` BUILD SUCCESSFUL（含 `-PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888`）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（42 tasks）；`bun run check` exit 0；真机 `wm size` 已 `reset` 复原（Physical size: 1080x2340）。
+- **登记**：Android 侧选中态以主色 + 指示条表达（向量图标描边固定，不再 1.1 放大）；角标数据依赖 spec `system/bootstrap`（此前 Android 未调用该端点，本批新增）。

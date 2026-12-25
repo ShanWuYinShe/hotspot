@@ -4248,3 +4248,12 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **三端同步**：Web `--cst-tablet-dock-max` 680→360 并启用为面板上限；Android `Dimens.dockPanelWidth/dockSlotWidth/dockFabBlockWidth` = 360/73/56dp；鸿蒙 `LAYOUT.DOCK_PANEL_MAX_WIDTH/DOCK_SLOT_WIDTH/DOCK_FAB_BLOCK_WIDTH` = 360/73/56vp（废止 680/448 两个旧上限）。详见 design-system §20.63。
 - **通道说明**：原生 Figma App 插件对本文件返回 `figma_not_found` 且能力只读，本轮读写走 mcp.figma.com 远程 MCP（写通道新建会话 + 写后回读校验）。
 
+## Dock 图标 / 角标 / 选中态规格统一：图标恒 24、角标外挂零重叠、选中不放大（Web + 鸿蒙 + Android，C124）
+
+- **画布实测（canonical）**：移动端画板 `1298:114` 的 Dock 面板 (15, 360×60)、图标帧 25×25（选中 28×28）、`BadgeBg` 24×20 @1232,3833 **压在**消息图标 25×25 @1219,3837 上、FAB 矩形 44×44、加号 22×22；规范组件 `1268:104135` 只有文字层（标签中心 44/118/266/340、FAB 椭圆 48 @172），与 360/73 槽位口径矛盾。
+- **改稿判断**：**改稿**——规范组件与 8 块画板一起对齐到「图标 24 / 角标 16 外挂右缘 2px / 标签 12 / 指示条 14×3 / FAB 48 + 加号 20」。
+- **画布改动**：8 块画板（移动 4 + 平板 4）图标帧 25/28 → 24×24（面板相对 +31/+104/+232/+305，y +6）、标签 y +35、FAB 44 → 48×48（+156，y +6）、加号 22 → 20×20、角标 24×20 → 16×16（+258/+7，数字居中）；规范组件补齐 4 个图标层 + 角标样例并对齐标签/FAB/指示条位置。
+- **三端改动**：Web `NavTab` 图标 25→24、去掉 `scale-110`、角标改 `left-full + ml-0.5` 外挂、`UnreadBadge` 新增 dock 档（16 高 / 限宽 24）、三处壳 `iconSize={24}` + 加号 20；Android `BottomNav` 去掉 `scale(1.1f)`、标签 12sp、新增消息未读角标（`BadgeSize.DOCK` + `offset(iconMd + 2dp)`）与 `POST /api/v1/system/bootstrap` 未读数据源；鸿蒙 `SystemBadge` 新增 dock 档（prop `badgeSize`，避开基类 `size`）、三个 Dock builder 改 `Stack(TopStart)` + `.position(x = ICON_SIZE_MD + DOCK_BADGE_GAP)`、去掉选中 scale、标签 12vp。
+- **门禁**：`check-cross-platform-dock.mjs` 扩 27 条断言（含 Android 角标 parity 与 bootstrap 数据源），加 `check-cross-platform-colors.mjs` / `check-component-consistency.mjs` 各 1 条 → **29 条变异体实测可红**。
+- **验证**：`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL；鸿蒙 `assembleApp` BUILD SUCCESSFUL（42 tasks）；**三端实拍**：Web 角标 16×16 与图标零重叠（间距 2px）、Android 真机角标 16dp 且与气泡描边零重叠（x 765..812 vs 图标止于 752）、鸿蒙模拟器角标 10vp 字号且起点在图标右缘之外。画布截图 `canvas-mobile-dock-after.png` / `canvas-spec-dock-after.png`。
+- **登记**：鸿蒙/鸿蒙图标为静态 SVG 素材，描边不可运行时切换 → 选中以主色 + 指示条表达；Web 另有描边 2.25 的加粗提示。

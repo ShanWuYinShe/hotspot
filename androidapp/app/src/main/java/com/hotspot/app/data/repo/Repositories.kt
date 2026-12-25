@@ -9,6 +9,7 @@ import com.hotspot.app.data.auth.TokenStore
 import com.hotspot.app.data.model.AccountData
 import com.hotspot.app.data.model.AuthTokenPair
 import com.hotspot.app.data.model.BlockedUserItem
+import com.hotspot.app.data.model.BootstrapData
 import com.hotspot.app.data.model.ClientConfig
 import com.hotspot.app.data.model.CommentItem
 import com.hotspot.app.data.model.DefaultLocation
@@ -1912,6 +1913,22 @@ class ReportsRepository(private val api: ApiClient) {
  * （spec/api_spec_types.md「reference_point 解析规则」第 3 级）。
  */
 class SystemRepository(private val api: ApiClient) {
+    /** C124：Dock 消息角标数据源——spec system/bootstrap 的 unread_summary（私聊 + 群聊未读）。 */
+    suspend fun bootstrapChatUnread(): ApiResult<Int> =
+        api.post(
+            ApiEndpoint.SYSTEM_BOOTSTRAP,
+            buildJsonObject {
+                put("client_type", JsonPrimitive("app"))
+                put("device_id", JsonNull)
+            },
+            BootstrapData.serializer(),
+        ).let { result ->
+            when (result) {
+                is ApiResult.Ok -> ApiResult.Ok(result.data.unreadSummary?.chatUnreadCount ?: 0)
+                is ApiResult.Err -> result
+            }
+        }
+
     suspend fun clientConfig(): ApiResult<ClientConfig> =
         api.post(ApiEndpoint.SYSTEM_CLIENT_CONFIG, emptyObject(), ClientConfig.serializer())
 

@@ -84,6 +84,7 @@ CI 覆盖不到、必须本地/端上验证的：鸿蒙端 `harmonyapp/` 的构�
 **Docker 执行端**：默认 daemon 在 WSL（`win-docker` / `DOCKER_HOST=ssh://dsh-arch`），本机 OrbStack 仅 fallback（手动开启，用完退出）。接远程 dev 栈时 Mac 的 `8888/8025/5432/8081/8333/6379` 由 `win-hotspot-tunnel` 转发，没有该隧道就没有 `http://localhost:8888`；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。带 bind mount 的 compose 必须在 WSL 内执行（`offloadctl sync` 后 `ssh dsh-arch`），详见 `docker-workflow` skill。
 
 **每轮开工先确认 8888 通到哪套栈**（`~/.agents/bin/win-status` 只读体检，或 `curl -s localhost:8888/healthz` + 核对容器挂载）：本机栈与隧道都占 8888，两者同时在跑时探针命中的未必是正主栈——`/healthz` 通过只说明 8888 有服务应答，不证明命中的是正主栈，须用 `win-status` 核对容器挂载判断归属。正主栈 = 远程 WSL 的 `/home/liyou/work/hotspot`（源码以 `git pull --ff-only` 同步，compose 在远端执行）；本机 OrbStack 起栈前先 `win-hotspot-tunnel stop`，用完退出。
+**dsh-arch 的仓库访问**（C124 实测）：该机 GitHub **SSH key 未授权**（`Permission denied (publickey)`），origin 须用 `https://github.com/ShanWuYinShe/hotspot.git`（仓库 public，匿名可拉）；偶发 `git fetch` 卡在 `expected flush after ref listing`（中间链路问题），重试或改用 bundle 兜底：`git bundle create /tmp/x.bundle main ^<远端已有 commit>` → `scp` 到 dsh-arch → 远端 `git fetch /tmp/x.bundle refs/heads/main:refs/remotes/origin/main && git merge --ff-only origin/main`。
 
 | 项目 | 调试方式 | 入口 |
 |------|----------|------|

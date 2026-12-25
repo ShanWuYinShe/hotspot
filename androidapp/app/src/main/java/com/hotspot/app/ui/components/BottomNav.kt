@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,21 +28,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.hotspot.app.AppContainer
 import com.hotspot.app.R
+import com.hotspot.app.data.api.ApiResult
 import com.hotspot.app.navigation.Routes
 import com.hotspot.app.ui.theme.AppShapes
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTheme
+import com.hotspot.app.ui.theme.Tokens
 import com.hotspot.app.ui.theme.Spacing
 
 private data class BottomNavItem(
@@ -57,6 +66,8 @@ private val DockIslandPadding = 6.dp
 private val DockIndicatorWidth = 14.dp
 private val DockIndicatorHeight = 3.dp
 private val DockFabSize = 48.dp
+private val DockBadgeGap = 2.dp
+private val DockBadgeMinWidth = 16.dp
 
 /**
  * 底部 5 tab：首页 / 附近 / 发布(+) / 消息 / 我的。
@@ -74,6 +85,13 @@ fun BottomNav(
     val colors = HotSpotTheme.colors
     // 线框图标（Lucide 语义 home / compass / plus / message-circle / circle-user），
     // 与设计稿「底部导航」522:2 及 Web MobilePortrait 的图标族一致；禁止用 Material Filled 图标。
+    var chatUnread by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        when (val result = AppContainer.systemRepository.bootstrapChatUnread()) {
+            is ApiResult.Ok -> chatUnread = result.data
+            is ApiResult.Err -> Unit
+        }
+    }
     val items = listOf(
         BottomNavItem(Routes.HOME, "首页", R.drawable.ic_nav_home),
         BottomNavItem(Routes.NEARBY, "附近", R.drawable.ic_nav_nearby),
@@ -117,6 +135,7 @@ fun BottomNav(
         ) {
             items.forEach { item ->
                 BottomNavItemView(
+                    badgeCount = if (item.route == Routes.MESSAGES) chatUnread else 0,
                     item = item,
                     selected = Routes.isTabActive(item.route, currentRoute),
                     onClick = { onNavigate(item.route) },
@@ -139,6 +158,7 @@ private fun BottomNavItemView(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    badgeCount: Int = 0,
 ) {
     val colors = HotSpotTheme.colors
     val tint = if (selected) colors.accent else colors.navContent
@@ -177,18 +197,31 @@ private fun BottomNavItemView(
                 )
             }
         } else {
-            Icon(
-                painter = painterResource(item.iconRes),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(Dimens.iconMd)
-                    .scale(if (selected) 1.1f else 1f),
-                tint = tint,
-            )
-            Spacer(Modifier.height(2.dp))
+            Box(modifier = Modifier.size(Dimens.iconMd)) {
+                Icon(
+                    painter = painterResource(item.iconRes),
+                    contentDescription = null,
+                    modifier = Modifier.size(Dimens.iconMd),
+                    tint = tint,
+                )
+                if (badgeCount > 0) {
+                    Badge(
+                        text = if (badgeCount > 99) "99+" else badgeCount.toString(),
+                        tone = BadgeTone.SOLID,
+                        size = BadgeSize.DOCK,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .offset(x = Dimens.iconMd + DockBadgeGap)
+                            .defaultMinSize(minWidth = DockBadgeMinWidth),
+                    )
+                }
+            }
+            Spacer(Modifier.height(Spacing.xs))
             Text(
                 text = item.label,
                 style = MaterialTheme.typography.labelSmall,
+                fontSize = Tokens.FontSize.sm.sp,
+                lineHeight = Tokens.FontSize.sm.sp,
                 // C104：未选中 500（Figma Dock 11/500 / Web NavTab font-medium / 鸿蒙 PhoneLayout MEDIUM）；选中保持 600 + 指示条
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 color = tint,
@@ -196,7 +229,7 @@ private fun BottomNavItemView(
             )
             // 选中指示条在「图标 + 文字」下方（设计稿 底部导航 522:2：label 下方 14x3 短横条），
             // 形状线索不依赖颜色（design-system §18）；未选中保留同尺寸占位避免文字跳动。
-            Spacer(Modifier.height(Spacing.half))
+            Spacer(Modifier.height(Spacing.xs))
             Box(
                 modifier = Modifier
                     .width(DockIndicatorWidth)

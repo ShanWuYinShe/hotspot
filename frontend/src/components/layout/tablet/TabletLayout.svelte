@@ -70,7 +70,7 @@
 				<!-- Slot 1: 首页 -->
 				<NavTab
 					label={NAV_ITEMS[0].label}
-					iconSize={25}
+					iconSize={24}
 					Icon={NAV_ITEMS[0].icon}
 					isActive={isPrimaryRouteActive(pathname, NAV_ITEMS[0].path)}
 					onClick={() => goto(NAV_ITEMS[0].path)}
@@ -79,7 +79,7 @@
 				<!-- Slot 2: 附近 -->
 				<NavTab
 					label={NAV_ITEMS[1].label}
-					iconSize={25}
+					iconSize={24}
 					Icon={NAV_ITEMS[1].icon}
 					isActive={isPrimaryRouteActive(pathname, NAV_ITEMS[1].path)}
 					onClick={() => goto(NAV_ITEMS[1].path)}
@@ -97,7 +97,7 @@
 						{#if composer.composerOpen}
 							<X class="size-5 text-text-on-accent" strokeWidth={2.25} />
 						{:else}
-							<Plus class="size-5.5 text-text-on-accent" strokeWidth={2.25} />
+							<Plus class="size-5 text-text-on-accent" strokeWidth={2.25} />
 						{/if}
 					</button>
 				</div>
@@ -105,7 +105,7 @@
 				<!-- Slot 4: 消息 -->
 				<NavTab
 					label={NAV_ITEMS[2].label}
-					iconSize={25}
+					iconSize={24}
 					Icon={NAV_ITEMS[2].icon}
 					isActive={isPrimaryRouteActive(pathname, NAV_ITEMS[2].path)}
 					onClick={() => goto(NAV_ITEMS[2].path)}
@@ -115,7 +115,7 @@
 				<!-- Slot 5: 我的 -->
 				<NavTab
 					label={NAV_ITEMS[3].label}
-					iconSize={25}
+					iconSize={24}
 					Icon={NAV_ITEMS[3].icon}
 					isActive={isPrimaryRouteActive(pathname, NAV_ITEMS[3].path)}
 					onClick={() => goto(NAV_ITEMS[3].path)}
