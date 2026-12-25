@@ -7,7 +7,7 @@
  * absolute inset-0 同 specificity,且 Tailwind 工具类生成顺序 .relative 在
  * .absolute 之后——后者胜出,覆盖按钮塌缩 0×0,真实点击全部落在内容上,
  * 整行/整卡「点了没反应」(线上实测 P0:ListItem 2026-09、NearbyImageCard
- * 2026-09;jsdom 不应用样式表,测试只能靠类串断言,见 NearbyImageCard.test.ts)。
+ * 2026-09;jsdom 不应用样式表,测试只能靠类串断言,见 MediaCard.test.ts)。
  *
  * 覆盖按钮统一带 data-cover 属性;本规则禁止出现未排除的
  * [&_button]:relative / [&_button]:z-N 形态(a/input/select 抬升无需排除,
