@@ -36,10 +36,6 @@
 
 ## CI 门禁与本地验证分工
 
-重活（全量测试、构建、打包、E2E、集成测试、镜像构建）一律交给 GitHub Actions，本地只跑秒级检查。
-完整流程见全局 skill `github-ci-flow`：开发分支推送 → `gh pr create` → `gh pr checks --watch`
-全绿 → `gh pr merge --rebase --delete-branch` → 本地 `git pull --ff-only` 并清理 worktree。
-
 - 本地（提交前，秒级）：`git commit` 的 husky 钩子按改动路径跑对应门禁（`frontend/` → `bun run check`；`backend-go/` → gofmt + 受影响包 `go build`/`go vet`/`go test -short`；`harmonyapp/` → hvigor `assembleApp`，工具链缺失时告警跳过），另有 `gofmt -l backend-go`、`go vet -C backend-go ./...` 等秒级复核命令。**不跑**：`go test ./...`（全量/含 `-race`）、生产镜像构建（`docker compose --profile prod build`）；前端 `bun run test`/`bun run build` 仅在本地复现失败或截图取证需要时允许、**不作为合并门禁**，全量以 CI 为准；本地 dev 容器（`docker-compose.dev.yml`）仅在交互式调试时按需构建/启动。
 - CI 覆盖（`.github/workflows/ci.yml`，`push: main` + `pull_request: main`；job 列表与数量以该文件 `jobs:` 段为准，不在此写死）：
   - `证据图不得入库（no-evidence-images）`：禁止一次性证据图（如 `pr-evidence/`）提交进仓库，PR 截图用 `gh --attach`。
@@ -55,25 +51,6 @@
 
 CI 覆盖不到、必须本地/端上验证的：鸿蒙端 `harmonyapp/` 的构建与类型检查（hvigor `assembleApp`，依赖本机 DevEco 工具链与签名材料，CI 无对应 job，见 `harmonyapp/AGENTS.md`）；端上走查（见 skill `hotspot-android-device-verify`、`hotspot-harmony-device-verify`）——**先枚举已连接设备，优先用符合条件的真机，无合格真机才用模拟器**，选中设备后在 PR 证据与走查记录里写明型号 + 系统版本 + serial/target；前端浏览器巡检与质量门禁（`bun run browser:qa` / `audit:ui` 等依赖 dev 环境与 agent-browser，CI 无浏览器，见 `frontend/AGENTS.md`）。
 - 发版/发布门禁：日常验证以 CI 为准；打 tag 前只需确认 `origin/main` 最近一次 CI 全绿（含 `Docker Build + Runtime Smoke`），镜像构建与容器内集成由 CI 在 PR/main 上覆盖，本地不再构建生产镜像、不再核对本地镜像指纹。详见下节「版本号与发布」。
-
-### PR 描述：排查记录与证据（固定结构）
-
-每个 PR 的描述要让 reviewer **不打开代码仓库就能核对「问题 → 改动 → 证据」**，固定包含四段：
-
-1. **背景 / 问题**：现象 → 根因；实现过程中发现的问题、关键 `log` / 命令输出贴 fenced 代码块（不要只给结论）；
-   设计对齐类 PR 标注设计稿节点号（如 `87:3617`）。
-2. **改动**：按模块列点，标注关键文件。
-3. **证据（截图）**：端上 / 浏览器走查截图与设计稿对照贴进 PR body，用 `gh` 的 `--attach` 上传：
-   大小上限以 GitHub 附件为准（图片 10MB / 视频 100MB / 单次 50 个），压到 540 宽只为加快加载；
-   body 里照常写本地路径 `![改前](./before.png)`，建 PR 时 `gh pr create --body-file body.md --attach 'before.png#改前' --attach 'after.png#改后'`，
-   gh 会把本地路径替换成附件地址。**证据图不提交进仓库，`.github/pr-evidence/` 不再使用**。
-   ⚠️ **正文里的路径必须与 `--attach` 传的路径逐字一致**（同相对形式或同绝对路径）：gh 按**字符串精确匹配**
-   替换，不一致就会原样留在正文里 → GitHub 上显示破图（实测：正文写 `./x.png`、
-   `--attach` 传 `/tmp/.../x.png` → 证据图会全部裂开）。建 PR 后用
-   `gh pr view <n> --json body --jq .body | grep -cE '\]\(\./'` 自检：应为 0。
-4. **验证**：CI 结论（job 数 / 是否全绿）+ 本地构建/单测结论 + 端上走查要点。
-
-纯文档/注释类 PR 可省略截图，但「背景/问题」与「验证」两段不可省。
 
 ## 版本号与发布
 
