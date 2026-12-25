@@ -1,6 +1,6 @@
 ---
 name: hotspot-android-device-verify
-description: hotspot Android 端实测流程（真机优先、模拟器兜底）：设备选择判据、Windows 原生 AVD（win-adb）启动、adb reverse 联调（含平台限定的 10.0.2.2 可达判据）、登录与页面走查（uiautomator dump + input + screencap）、造数与清理。触发：需要在 Android 真机/模拟器上安装运行 hotspot Android 客户端并截图走查；验证 androidapp 某页面 UI（首页/详情/评论/我的/设置）；排查模拟器网络不通、请求超时、登录失败；需要端上复现设计稿契约。
+description: hotspot Android 端实测流程（真机优先、模拟器兜底）：设备选择判据、Windows 原生 AVD（win-adb）启动、adb reverse 联调（含平台限定的 10.0.2.2 可达判据）、登录与页面走查（uiautomator dump + input + screencap）、走查前置网络检查（设备无网络 → Coil 不发图 → 头像/封面只呈现首字占位）、造数与清理。触发：需要在 Android 真机/模拟器上安装运行 hotspot Android 客户端并截图走查；验证 androidapp 某页面 UI（首页/详情/评论/我的/设置）；排查模拟器网络不通、请求超时、登录失败；排查真机图片不加载、头像只显示首字占位（先查设备网络）；需要端上复现设计稿契约。
 ---
 
 # hotspot Android 端实测（真机优先 + 模拟器兜底；emulator + adb + uiautomator）
@@ -88,6 +88,25 @@ Windows 原生 AVD，该结论未在 Windows AVD 上复核，**不要断言必�
 grep -E 'POST /(public|api)/v1'` 是否出现请求 + 截图是否出现真实数据（首页信息流、详情评论列表）。macOS AVD
 基线复现：默认基址构建安装 → 登录页提交 → nginx 无访问日志。
 
+### 走查前置：设备必须具备可用网络（否则图片实拍无效）
+
+**判据**：`adb -s <SERIAL> shell dumpsys connectivity | grep "Active default network"` **不得为 `none`**；
+或直接跑前置脚本（无网络 exit 2 / 有网络 exit 0 / 环境问题 exit 3）：
+
+```bash
+scripts/check-android-device-network.sh <SERIAL>
+```
+
+**为什么是硬前置**：Coil 2.7 的 `NetworkObserver` 在设备判定离线时**不发起任何图片请求** → 头像 / 封面
+只会渲染「首字占位」回退（首页瞬间卡走文字优先海报），实拍**不能**证明真实图片渲染；而 API 请求照常
+成功（走 `127.0.0.1` 回环 + adb reverse，不依赖设备网络），于是「接口通 ≠ 图片通」，极易误判成渲染缺陷。
+
+**症状对照**：设备无网络 → 远程 nginx 访问日志中该设备的媒体路径请求数恒为 **0**（同期 API 请求正常）；
+恢复网络后同一页面 3 分钟内出现 17 次（封面 200 / 头像 200 / `/public/v1/media/avatars/...` 302）。
+实测真机 YAL-AL50（`WQCDU20414003234`）根因 = Wi-Fi 关闭 + 无 SIM 卡 + 无默认路由。
+
+**处置**：`adb shell svc wifi enable`（已保存网络会自动重连）→ `wlan0 inet 192.168.0.104/24`、
+`Active default network: 100` → 图片正常加载；或恢复移动数据。USB 直连且不联 Wi-Fi 的真机尤其容易踩。
 联调固定走反向转发：
 
 ```bash
