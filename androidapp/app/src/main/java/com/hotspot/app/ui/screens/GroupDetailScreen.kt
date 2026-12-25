@@ -56,7 +56,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -150,8 +153,7 @@ import java.util.UUID
  * 其余间距走 Spacing 刻度（28/24/12/8），不引入近邻档。
  */
 private val GroupCoverHeight = 156.dp
-private val GroupNameBandHeight = 64.dp
-private val GroupHeaderCardHeight = GroupCoverHeight + GroupNameBandHeight
+private val GroupHeaderCardHeight = GroupCoverHeight
 private val GroupNavButtonSize = Dimens.backButton
 private val GroupAvatarStackSize = 32.dp
 private val GroupAvatarStackStep = 24.dp
@@ -1497,7 +1499,6 @@ private fun GroupDetailContent(
             val bleedModifier = Modifier.requiredWidth(bleedWidth)
             Column(Modifier.fillMaxWidth()) {
                 GroupCoverBlock(group = group, modifier = bleedModifier)
-                GroupNameBand(group = group, modifier = bleedModifier)
             }
         }
         Spacer(Modifier.height(GroupHeaderToTabsGap))
@@ -1551,81 +1552,90 @@ private fun GroupDetailContent(
 }
 
 /**
- * C128：通栏封面（满宽、无卡片圆角/阴影）+ 群名带（满宽白底，文字留 16 内距）。
+ * C128：通栏封面（满宽、无卡片圆角/阴影）+ 封面左下叠字（分类胶囊 + 群名）。
  *
  * 改前是「封面主卡」：358×220 圆角 20 + 阴影（封面可见高 156 + 白底群名带 64），
  * 左右各留 16 内距。按「群组详情的图片要铺满宽度、顶到屏幕最上方才有沉浸感」，
- * 本批把封面改为**满宽贴边**（无圆角、无阴影），群名带同宽铺满、文字仍留 16 内距。
+ * 本批把封面改为**满宽贴边**（无圆角、无阴影），并把群名从「封面下方的白底群名带」
+ * 改为**叠在封面左下**（对齐 Web GroupHero 封面分支与画布 canonical：分类胶囊在上、
+ * 群名在下；白字 + 底部压暗 scrim 保证照片上的文字可读）。
+ * 无封面图时走软底兜底，此时**不加 scrim**、群名用主文字色（对齐 Web 无 banner 分支）。
  */
 @Composable
 private fun GroupCoverBlock(group: GroupItem, modifier: Modifier = Modifier) {
     val colors = HotSpotTheme.colors
+    val coverHeightPx = with(LocalDensity.current) { GroupCoverHeight.toPx() }
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(GroupCoverHeight),
     ) {
-            val coverUrl = MediaUrls.absolute(group.group.avatarUrl)
-            if (coverUrl != null) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(coverUrl)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = (group.group.name.ifBlank { "群组" }) + " 封面",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                // 无头像：主题软底 + 群名首字（不造假图片）
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(colors.accentSoftBg),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = group.group.name.trim().take(1).ifEmpty { "群" },
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = colors.textAccentOnSoft,
-                    )
-                }
-            }
-        val firstTag = group.tags.firstOrNull { it.isNotBlank() }
-        if (firstTag != null) {
-            MediaBadge(
-                text = firstTag,
+        val coverUrl = MediaUrls.absolute(group.group.avatarUrl)
+        val hasCover = coverUrl != null
+        if (hasCover) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(coverUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = (group.group.name.ifBlank { "群组" }) + " 封面",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+        } else {
+            // 无头像：主题软底 + 群名首字（不造假图片）
+            Box(
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = Spacing.lg),
+                    .fillMaxSize()
+                    .background(colors.accentSoftBg),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = group.group.name.trim().take(1).ifEmpty { "群" },
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = colors.textAccentOnSoft,
+                )
+            }
+        }
+        // C128：封面压暗 scrim —— 对齐 Web --cst-surface-cover-scrim
+        // （底部 rgba(0,0,0,0.7)，向上 35% 渐隐为透明），保证封面左下白字可读
+        if (hasCover) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)),
+                            startY = coverHeightPx * 0.35f,
+                            endY = coverHeightPx,
+                        )
+                    )
             )
         }
-    }
-}
-
-/** 群名带：满宽白底（通栏），文字留 16 内距（与下方内容列对齐）。 */
-@Composable
-private fun GroupNameBand(group: GroupItem, modifier: Modifier = Modifier) {
-    val colors = HotSpotTheme.colors
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(GroupNameBandHeight)
-            .background(colors.surface)
-            .padding(horizontal = Spacing.lg),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        Text(
-            text = group.group.name.ifBlank { "未命名群组" },
-            style = TextStyle(
-                fontSize = GroupNameSize,
-                lineHeight = GroupNameLineHeight,
-                fontWeight = FontWeight.SemiBold,
-            ),
-            color = colors.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // C128：封面左下叠字（分类胶囊在上、群名在下）
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = Spacing.lg, bottom = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md2),
+        ) {
+            val firstTag = group.tags.firstOrNull { it.isNotBlank() }
+            if (firstTag != null) {
+                MediaBadge(text = firstTag)
+            }
+            Text(
+                text = group.group.name.ifBlank { "未命名群组" },
+                style = TextStyle(
+                    fontSize = GroupNameSize,
+                    lineHeight = GroupNameLineHeight,
+                    fontWeight = FontWeight.Bold,
+                    shadow = Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 1f), 4f),
+                ),
+                color = if (hasCover) colors.contentInverse else colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

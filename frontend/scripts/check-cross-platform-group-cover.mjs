@@ -143,6 +143,35 @@ mustInclude(
 	webPage,
 	'lg:mx-0'
 );
+// C128：封面压暗 canonical = --cst-surface-cover-scrim（to top / rgba(0,0,0,0.7) / transparent 65%）。
+// 三套主题都必须登记同一值，任一主题漂移即红（Android/鸿蒙按此区间对齐）。
+const webVibrantCss = readFileSync(
+	join(frontendRoot, 'src/styles/theme/themes/vibrant.css'),
+	'utf8'
+);
+mustInclude(
+	'Web 封面压暗 token（vibrant）= to top / rgba(0,0,0,0.7) / transparent 65%',
+	webVibrantCss,
+	'--cst-surface-cover-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 65%);'
+);
+const webForestCss = readFileSync(
+	join(frontendRoot, 'src/styles/theme/themes/forest.css'),
+	'utf8'
+);
+mustInclude(
+	'Web 封面压暗 token（forest）= to top / rgba(0,0,0,0.7) / transparent 65%',
+	webForestCss,
+	'--cst-surface-cover-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 65%);'
+);
+const webInkwashCss = readFileSync(
+	join(frontendRoot, 'src/styles/theme/themes/inkwash.css'),
+	'utf8'
+);
+mustInclude(
+	'Web 封面压暗 token（inkwash）= to top / rgba(0,0,0,0.7) / transparent 65%',
+	webInkwashCss,
+	'--cst-surface-cover-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 65%);'
+);
 
 // ── 2) Android：requiredWidth 破出父级内边距 + 顶部导航浮层 ─────────────────
 const androidDetail = readFileSync(
@@ -201,6 +230,43 @@ mustExclude(
 	androidCover,
 	'padding(horizontal = Spacing.lg)'
 );
+// C128：群名改为叠在封面左下（对齐 Web 封面分支 / 画布 canonical：分类胶囊在上、群名在下）
+// → 封面必须有压暗 scrim（否则照片上的白字不可读），且不再有独立的「白底群名带」。
+mustInclude(
+	'Android 群详情封面须叠加底部压暗 scrim（白字可读，对齐 Web --cst-surface-cover-scrim）',
+	androidCover,
+	'Brush.verticalGradient'
+);
+mustInclude(
+	'Android 封面压暗渐变：起点透明 → 底边 70% 黑（对齐 Web rgba(0,0,0,0.7)）',
+	androidCover,
+	'colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))'
+);
+mustInclude(
+	'Android 封面压暗渐变起点 = 距顶 35%（= 距底 65%，与 Web transparent 65% 同一渐变区间）',
+	androidCover,
+	'startY = coverHeightPx * 0.35f'
+);
+mustInclude(
+	'Android 封面压暗渐变终点 = 封面底边（底边最暗）',
+	androidCover,
+	'endY = coverHeightPx,'
+);
+mustInclude(
+	'Android 群名须叠在封面内（白字 contentInverse，对齐 Web 封面分支）',
+	androidCover,
+	'color = if (hasCover) colors.contentInverse else colors.textPrimary'
+);
+mustExclude(
+	'Android 不得再有独立群名带（群名已叠在封面左下）',
+	androidDetail,
+	'private fun GroupNameBand('
+);
+mustExclude(
+	'Android 不得保留群名带高度常量（封面通栏后无独立名带）',
+	androidDetail,
+	'GroupNameBandHeight'
+);
 // 坑：BoxWithConstraints 的内容作用域是 **BoxScope** —— 直接并列的封面与群名带会**叠在一起**
 // （群名带底色压住封面上部，真机实测照片只露出下半段），故必须套一层 Column 纵向排列。
 const androidBleedScope = extractScope(
@@ -221,10 +287,9 @@ const androidBleedColumn = extractScope(
 	'\n            }'
 );
 assertThat(
-	'Android 群详情封面与群名带须纵向排列（封面在上、群名带在下）',
-	androidBleedColumn.indexOf('GroupCoverBlock(') >= 0 &&
-		androidBleedColumn.indexOf('GroupNameBand(') > androidBleedColumn.indexOf('GroupCoverBlock('),
-	'封面与群名带未按顺序纵向排列（BoxScope 并列会重叠）'
+	'Android 群详情通栏 Column 内须调用封面块（BoxScope 并列会重叠，故走 Column 纵向排列）',
+	androidBleedColumn.indexOf('GroupCoverBlock(') >= 0,
+	'通栏 Column 内未找到封面块调用'
 );
 
 // ── 3) 鸿蒙：calc 宽度 + 负 margin 抵消 gutter ─────────────────────────────
@@ -272,6 +337,67 @@ mustInclude(
 	'鸿蒙 群详情 hero gutter 来自 resolvePageGutter（与 Web --cst-page-gutter 同源）',
 	harmonyDetail,
 	'resolvePageGutter(this.currentBreakpoint)'
+);
+// C128：鸿蒙 hero 补上群封面图（对齐 Web 封面分支 / Android group.avatarUrl）——
+// 此前鸿蒙群详情 hero 只有浅色占位，用户的「图片铺满宽度」在鸿蒙无对象。
+mustInclude(
+	'鸿蒙 群详情 hero 须渲染群封面图（对齐 Web 封面分支 / Android group.avatarUrl）',
+	harmonyDetail,
+	'Image(this.getGroupCoverUrl())'
+);
+mustInclude(
+	'鸿蒙 群详情 hero 封面 URL 走 MediaUrlUtil.normalize（相对路径 → 绝对地址）',
+	harmonyDetail,
+	"MediaUrlUtil.normalize(this.groupInfo?.group?.avatar_url ?? '')"
+);
+mustInclude(
+	'鸿蒙 群详情 hero 须叠加底部压暗 scrim（浅色叠字可读）',
+	harmonyDetail,
+	'DesignConstants.COLOR.COVER_SCRIM'
+);
+const harmonyConstants = readFileSync(
+	join(harmonyRoot, 'constants/DesignConstants.ets'),
+	'utf8'
+);
+mustInclude(
+	'鸿蒙 封面 scrim 固定色 = rgba(0,0,0,0.7)（对齐 Web --cst-surface-cover-scrim）',
+	harmonyConstants,
+	"COVER_SCRIM: 'rgba(0, 0, 0, 0.70)'"
+);
+// C128：ArkUI 实测「压图层的半透明灰色 linearGradient 不渲染」（黑色/近黑色止点、含 alpha=0 止点；
+// 直挂 / 嵌套 / angle / direction / 多止点 / 与 backgroundColor 共存等组合均实测不可见；
+// 不透明纯色与实色 backgroundColor 正常）→ 鸿蒙改用 8 段实色近似同一渐变。
+// 门禁锁死两件事：多段实色结构在位；不得回退为实测不渲染的 linearGradient。
+const harmonyScrim = extractScope(
+	'鸿蒙 群详情 hero 压暗块',
+	harmonyDetail,
+	'// C128：封面底部压暗 scrim',
+	'\n          // 右上：群组图标'
+);
+mustInclude(
+	'鸿蒙 群详情 hero 压暗须为多段实色（段 1 = 0.08）',
+	harmonyScrim,
+	"Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.08)')"
+);
+mustInclude(
+	'鸿蒙 群详情 hero 压暗须为多段实色（段 2 = 0.16）',
+	harmonyScrim,
+	"Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.16)')"
+);
+mustInclude(
+	'鸿蒙 群详情 hero 压暗须为多段实色（段 7 = 0.56）',
+	harmonyScrim,
+	"Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.56)')"
+);
+mustExclude(
+	'反向护栏：鸿蒙 群详情 hero 不得用 linearGradient 做压暗（ArkUI 实测不渲染 = 等于没压暗）',
+	harmonyScrim,
+	'.linearGradient('
+);
+mustInclude(
+	'鸿蒙 群详情封面标题须加投影（压图白字可读，对齐 Android Shadow）',
+	harmonyDetail,
+	'.textShadow({'
 );
 
 // ── 4) 画布 canonical 值登记（漂移即红）─────────────────────────────────────

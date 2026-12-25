@@ -15,6 +15,7 @@ import { AnnouncementEditorSheet } from '../components/AnnouncementEditorSheet';
 import { GroupMemberListSheet } from '../components/GroupMemberListSheet';
 import { GroupApplicationListSheet } from '../components/GroupApplicationListSheet';
 import { PageShellContainer, resolvePageGutter } from '../../../components/PageShellContainer';
+import { MediaUrlUtil } from '../../../core/utils/MediaUrlUtil';
 import type { BreakpointType } from '../../../core/responsive/Breakpoint';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
 import { EmptyState, ErrorState } from '../../../components/EmptyState';
@@ -214,6 +215,14 @@ export struct GroupDetailPage {
    */
   private heroGutter(): number {
     return resolvePageGutter(this.currentBreakpoint);
+  }
+
+  /**
+   * C128：群封面图 URL（对齐 web GroupHero 封面分支 / Android group.avatarUrl）。
+   * 空串 = 无封面图 → 走 surface-island 占位（对齐 web 无 banner 分支）。
+   */
+  private getGroupCoverUrl(): string {
+    return MediaUrlUtil.normalize(this.groupInfo?.group?.avatar_url ?? '');
   }
 
   /** 封面返回按钮顶部安全区避让（对齐 SystemPageHeader 内聚逻辑） */
@@ -1526,11 +1535,50 @@ export struct GroupDetailPage {
         // 通栏封面：用负 margin 抵消容器 gutter（对齐前端 -mx-page-gutter），
         // 而不是让页面另写一层 padding——否则正文会比页头窄一截
         Stack({ alignContent: Alignment.BottomStart }) {
-          Column()
-            .width('100%')
-            .height(DesignConstants.LAYOUT.COVER_HEIGHT)
-            // 对齐 web GroupHero 无 banner 分支：surface-island 浅色卡 + 深色标题
-            .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
+          // C128：群封面图（对齐 web GroupHero 封面分支：满宽图片 + 底部压暗 scrim + 浅色叠字）
+          if (this.getGroupCoverUrl() !== '') {
+            Image(this.getGroupCoverUrl())
+              .width('100%')
+              .height(DesignConstants.LAYOUT.COVER_HEIGHT)
+              .objectFit(ImageFit.Cover)
+              // 图片未加载时回落到浅色占位底（不出现空白洞）
+              .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
+          } else {
+            // 无封面图：surface-island 浅色占位（对齐 web GroupHero 无 banner 分支）
+            Column()
+              .width('100%')
+              .height(DesignConstants.LAYOUT.COVER_HEIGHT)
+              .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
+          }
+
+          // C128：封面底部压暗 scrim（仅在有封面图时，保证左下叠字可读）。
+          // Web/Android 用线性渐变（web --cst-surface-cover-scrim / Android Brush.verticalGradient，
+          // 底边 70% 黑、自下而上 65% 渐隐），但 ArkUI 实测：**压图层的半透明灰色 linearGradient
+          // 不渲染**（黑色/近黑色止点、含 alpha=0 止点；直挂/嵌套/angle/direction/多止点、
+          // 与 backgroundColor 共存等组合均实测「看不见」；不透明纯色与实色 backgroundColor 正常）。
+          // 故鸿蒙用 8 段实色近似同一渐变（自上而下 0.08 → 0.70，覆盖封面底部 56%），
+          // 另给标题加投影（对齐 Android Shadow）保证压图白字可读。
+          // 复现：构建安装后进「群组详情」，对比封面底部是否有压暗带。
+          if (this.getGroupCoverUrl() !== '') {
+            Column() {
+              Blank()
+              Column() {
+                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.08)')
+                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.16)')
+                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.24)')
+                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.32)')
+                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.40)')
+                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.48)')
+                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.56)')
+                Column().width('100%').height('12.5%').backgroundColor(DesignConstants.COLOR.COVER_SCRIM)
+              }
+                .width('100%')
+                .height('56%')
+            }
+              .width('100%')
+              .height(DesignConstants.LAYOUT.COVER_HEIGHT)
+              .hitTestBehavior(HitTestMode.Transparent)
+          }
 
           // 右上：群组图标（对齐 web 无 banner 分支的 accent-soft Users 方块）
           // 固定高度内层 Stack：避免 height('100%') 参与父 Stack 测量把 hero 撑满整页
@@ -1572,7 +1620,15 @@ export struct GroupDetailPage {
                 .fontSize(DesignConstants.FONT.SIZE.XXL)
                 .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XXL))
                 .fontWeight(DesignConstants.FONT.WEIGHT.BOLD)
-                .fontColor(this.getCurrentThemePalette().textPrimary)
+                // C128：有封面图时用媒体反色文字（压在 scrim 上），无图时用主文字色
+                .fontColor(this.getGroupCoverUrl() !== '' ? DesignConstants.COLOR.MEDIA_CHROME_TEXT : this.getCurrentThemePalette().textPrimary)
+                // C128：压图白字加投影（对齐 Android Shadow(black 45%, offset 0,1, radius 4)）
+                .textShadow({
+                  radius: 4,
+                  color: '#73000000',
+                  offsetX: 0,
+                  offsetY: 1
+                })
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
             }
