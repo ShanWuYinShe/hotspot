@@ -332,3 +332,12 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 - **顾问复核补录（2026-12-26 03:10）**：顾问提出「固定 48dp 能否装下『已加入 / 已申请』三字态」的疑虑 → 真机实测证伪：YAL-AL50 点「加入」后状态变「已加入」，uiautomator 文本节点 360..468（108px = 36dp），胶囊底色段 342..485（144px = **48dp**），字形像素 365..453 → 文字完整落在胶囊内，**两侧各留 7–10dp，无裁切**。截图 `.workwork/evidence/c125/android-join-joined.png` + 放大裁切 `android-join-joined-crop.png`（取数口径：按行扫描像素段，密度 3）。
 - **登记（本批不改）**：Android 他人主页「关注 / 私信」**手机端各半**（手机范式保留）；平板宽屏下他人主页动作行随卡拉宽（需断点处理，登记待办）；鸿蒙群卡「加入」pill 宽度未取证（待画布定 canonical）；Android `labelSmall` 36 处逐域收敛（另一批次）。
 
+## C126 他人主页动作行在平板宽屏收为内容宽（Web + 鸿蒙 + Android）
+
+- **问题**：C125 登记的待办——平板宽屏（600–1023）下他人主页两枚动作仍被均分拉宽。Android 端表现为两枚扁按钮各占半卡（真机模拟 720dp 宽时「私信」文字落在 1569..1653、「已关注」落在 519..645，两枚分居卡片左右半边）。
+- **改动**：`Dimens.kt` 新增 `val profileActionContentMinDp = 600`（口径 = Web Tailwind `sm` 断点 600px，与 `sw600dp` 平板阈值同源）；`UserProfileScreen.kt` 动作行新增 `val contentWidthActions = LocalConfiguration.current.screenWidthDp >= Dimens.profileActionContentMinDp`，两枚按钮改为 `modifier = if (contentWidthActions) Modifier else Modifier.weight(1f)`、`fillMaxWidth = !contentWidthActions`——宽屏 = 内容宽并排靠左（gap 8 = `Spacing.sm`），窄屏 = 保持手机范式各占一半（`weight(1f)` + `fillMaxWidth`）。
+- **端上实测（YAL-AL50 / Android 10 / serial `WQCDU20414003234`，density 3）**：模拟平板视口（`wm size 2502x3412` → 2160×3412 = **720dp**）→ 改后「已关注」文字 **@144..270**、「私信」文字 **@456..540**（并排靠左，内容宽；改前分别落在 @519..645 / @1569..1653 的左右半卡）。复位 `wm size reset`（物理 1080×2340 = **360dp**）后两枚**仍各占一半**（手机范式未受影响）。截图 `.workwork/evidence/c126/android-profile-wide-720dp-actions.png` / `android-profile-narrow-360dp-actions.png`（取数口径：`uiautomator dump` 文本节点 bounds ÷ density 3）。
+- **门禁**：`frontend/scripts/check-cross-platform-profile-actions.mjs` 覆盖 Android 侧 4 处断言（断点常量与 Web `sm` 同值、按 `screenWidthDp` 判定、宽屏不设权重 2 处、宽屏不铺满 2 处）。
+- **断点边界**：Android 判定是 `screenWidthDp >= 600`（= `sw600dp` 平板阈值），端上取到 **720dp** 与 **360dp** 两档实测（宽屏内容宽 / 窄屏各半）；**600dp 整**未单独取一档（真机无 600dp 视口，模拟 `wm size` 取整像素只能落到 599/601dp），故该档由常量断言覆盖。
+- **口径注记**：`LocalConfiguration.screenWidthDp` 是**屏幕**宽 dp（不是窗口宽 dp）→ 分屏 / 自由窗口下判定可能与实际窗口不符（Web 用视口宽、鸿蒙用窗口宽）。本批按屏幕宽实现（全屏平板等价），分屏差异**登记待办**。
+- **登记（本批不改）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；Android `labelSmall` 36 处逐域收敛（另一批次）。

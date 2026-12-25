@@ -50,6 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -721,6 +722,9 @@ private fun ProfileCard(
             StatColumn(value = stats?.followingCount ?: 0, label = "关注", modifier = Modifier.weight(1f))
         }
         Spacer(Modifier.height(Spacing.lg))
+        // C126：宽屏（视口 ≥600dp）两枚动作收为内容宽并排（对齐画布平板板 1302:10045 的 82×42 / 96×42
+        // 与 Web Tailwind sm(600px) 断点）；窄屏保留手机范式「各占一半」（Web 移动板 1299:4095 = 159/159）。
+        val contentWidthActions = LocalConfiguration.current.screenWidthDp >= Dimens.profileActionContentMinDp
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             SystemButton(
                 text = when {
@@ -733,8 +737,8 @@ private fun ProfileCard(
                 size = ButtonSize.MD,
                 enabled = !blocked && !followBusy,
                 loading = followBusy,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = true,
+                modifier = if (contentWidthActions) Modifier else Modifier.weight(1f),
+                fillMaxWidth = !contentWidthActions,
             )
             SystemButton(
                 text = "私信",
@@ -750,8 +754,8 @@ private fun ProfileCard(
                     )
                 },
                 enabled = !blocked,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = true,
+                modifier = if (contentWidthActions) Modifier else Modifier.weight(1f),
+                fillMaxWidth = !contentWidthActions,
             )
         }
         if (blocked) {

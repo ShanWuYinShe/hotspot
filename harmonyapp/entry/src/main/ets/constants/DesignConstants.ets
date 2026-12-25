@@ -493,6 +493,13 @@ export interface LayoutSystem {
   DOCK_BADGE_PADDING: number;
   /** C124：角标左缘相对图标右缘的外挂间距（vp） */
   DOCK_BADGE_GAP: number;
+  /**
+   * C126：他人主页动作行的「内容宽」断点：600vp —— 窗口宽 ≥ 此值时两枚动作收为内容宽并排（gap 8、靠左）。
+   * 口径 = Web Tailwind `sm`(600px) 断点（frontend/src/styles/tailwind.css 的 --breakpoint-sm: 600px），
+   * 与 Android sw600dp / 鸿蒙 isTablet(≥600vp) 的平板阈值同源；窄屏保留手机范式各占一半。
+   * canonical 画布：平板他人主页板 1302:10045 —— 私信 82×42 / 已关注 96×42，gap 8。
+   */
+  PROFILE_ACTION_CONTENT_MIN_VP: number;
   /** 中央发布 FAB 尺寸（对齐前端 MobilePortrait size-12 = 48，2026-10-17 实测核正：原注释 52 为过时值） */
   FAB_SIZE: number;
   /** 圆形图标按钮尺寸（36，对齐 Android Dimens.iconButton：36 视觉圆 + 44 热区） */
@@ -881,6 +888,7 @@ const LAYOUT: LayoutSystem = {
   DOCK_BADGE_MAX_WIDTH: 24,
   DOCK_BADGE_PADDING: 4,
   DOCK_BADGE_GAP: 2,
+  PROFILE_ACTION_CONTENT_MIN_VP: 600,
   FAB_SIZE: 48,
   ICON_BUTTON_SIZE: 36,
   BACK_BUTTON_SIZE: 42,
