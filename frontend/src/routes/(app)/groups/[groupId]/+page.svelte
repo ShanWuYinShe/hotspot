@@ -50,7 +50,11 @@
 	</div>
 {/snippet}
 
-<StandardPageLayout contentClassName="pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]">
+<!-- C128：页头浮层（headerOverlay）—— 返回/分享胶囊压在通栏封面上，正文从封面下方开始 -->
+<StandardPageLayout
+	headerOverlay
+	contentClassName="pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]"
+>
 	{#snippet header()}
 		<DetailHeader
 			category="社群"
@@ -70,11 +74,20 @@
 
 	{#if gd.loading}
 		<!-- 页面 h1 由 DetailHeader 提供，loading/error 分支不再重复 sr-only h1 -->
-		<InlineLoading label="加载群组…" />
+		<!-- 页头已浮到内容之上（C128），加载/错误态让出页头高度 -->
+		<div class="pt-14 lg:pt-0">
+			<InlineLoading label="加载群组…" />
+		</div>
 	{:else if gd.loadError}
-		<LoadError message={gd.loadError} onRetry={() => void gd.loadAll(params.groupId ?? '')} />
+		<div class="pt-14 lg:pt-0">
+			<LoadError message={gd.loadError} onRetry={() => void gd.loadAll(params.groupId ?? '')} />
+		</div>
 	{:else}
-		<GroupHero detail={gd.detail} />
+		<!-- C128：沉浸式通栏封面 —— 移动/平板用 -mx 抵消 gutter 铺满宽度并顶到屏幕最上方；
+		     桌面（≥1024）回到内容列宽 + 圆角卡（内容轴不变） -->
+		<div class="-mx-[var(--cst-page-gutter)] lg:mx-0">
+			<GroupHero detail={gd.detail} />
+		</div>
 
 		<div class="grid gap-y-6 pt-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8">
 			<div class="min-w-0">
