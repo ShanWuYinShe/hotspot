@@ -126,7 +126,7 @@
 									type="button"
 									variant="soft"
 									size="sm"
-									class="flex-1 hit-slop h-8"
+									class="hit-slop h-8"
 									onclick={() => data.markAllRead()}
 								>
 									<CheckCheck class="size-3.5" />

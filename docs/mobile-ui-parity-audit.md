@@ -57,3 +57,16 @@
 
 - **门禁**：`frontend/scripts/check-cross-platform-dock.mjs` 增 27 条断言（图标 24 / 角标 16·限宽 24·间距 2 / 选中不放大 / 标签 12 / 加号 20 / Android 角标 parity 与数据源 / 三端同值），另加 `check-cross-platform-colors.mjs` 与 `check-component-consistency.mjs` 各 1 条 → **29 条变异体实测可红**。
 
+
+## C125 固定规格控件不被均分拉宽三端 parity（Web + 鸿蒙 + Android）
+
+- **群组卡「加入」胶囊**：画布 canonical **48×32 右对齐**（`1299:3013`）→ Android 由通栏 `fillMaxWidth()` 改为 **48×32 右对齐**（真机实测 ≈144px = 48dp @density 3，改前 393px ≈ 131dp）；鸿蒙 `GroupCard.ets` 本就是 **内容宽 pill**（`fillWidth: false`，高 `BUTTON_HEIGHT_SM` = 32vp）→ 三端在「不随卡片拉伸」上同口径（Android 精确 48 宽，鸿蒙内容宽）。
+
+- **并排动作行**：桌面他人主页 canonical = **内容宽 + gap 8 + 右对齐**（画布 `1303:19111`：82×42 / 96×42）→ Web 端 `lg:justify-end` 落地（桌面 82×42 @850 / 96×42 @940，移动 390 仍 159 / 159 各半）；**鸿蒙 / Android 他人主页动作行在平板宽屏下仍随卡拉宽**（需断点处理）→ 登记待办，本批未改。
+
+- **桌面岛 / 通知中心 / 聊天动作面板**：Web 侧统一改为内容宽——消息岛 104×32 / 94×32（原 208 / 210）、地图岛 92×32 / 72×32、通知中心「全部标为已读」内容宽、聊天动作面板 `w-fit`；**两座岛的重复「Esc 收起」底栏删除**，标准底栏由 `IslandCapsule.svelte` 唯一承担（`Esc` 键位计数 2 → 1）。Android 侧「加载更多」补 `contentAlignment = Alignment.Center`，与 Web `LoadMoreButton`（`flex justify-center`）同口径；鸿蒙侧「加载更多」去 `fullWidth: true`（ArkTS `Column` 默认居中）→ 三端「加载更多 = 内容宽居中」同口径。
+
+- **鸿蒙 `fullWidth: true` 白名单**：42 → **38 处**，其余全部落在例外清单（沉浸式全出血媒体 / 表单单枚主 CTA / 弹层动作项）；新增 `fullWidth` 必须先归类登记，门禁逐文件校验（25 条）。
+
+- **门禁**：新增 `frontend/scripts/check-cross-platform-fixed-buttons.mjs`（**34 处静态断言** + 鸿蒙 `fullWidth` 白名单 **25 项动态校验**），挂入 `bun run check:theme`；21 条变异体逐条实测可红。
+

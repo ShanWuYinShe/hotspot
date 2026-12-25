@@ -174,7 +174,7 @@
 					<MetricRow items={metrics} variant="strip" />
 				{/if}
 				{#if actions}
-					<div class="flex flex-wrap items-center gap-2 lg:flex-col lg:items-stretch lg:[&>*]:w-full">
+					<div class="flex flex-wrap items-center gap-2 lg:justify-end">
 						{@render actions()}
 					</div>
 				{/if}

@@ -1903,7 +1903,6 @@ export struct GroupDetailPage {
                     label: '编辑群组信息',
                     variant: 'surface',
                     buttonSize: 'default',
-                    fullWidth: true,
                     loading: this.isSavingGroupInfo,
                     onPress: () => { this.openEditGroupSheet(); }
                   })
@@ -1911,14 +1910,12 @@ export struct GroupDetailPage {
                     label: '邀请成员',
                     variant: 'surface',
                     buttonSize: 'default',
-                    fullWidth: true,
                     onPress: () => { this.openInviteSheet(); }
                   })
                   SystemButton({
                     label: '封禁名单',
                     variant: 'surface',
                     buttonSize: 'default',
-                    fullWidth: true,
                     onPress: () => { this.openBannedListSheet(); }
                   })
                 }

@@ -1428,3 +1428,26 @@ Round 20 只策展三处（整卡标题 / 整卡顶部作者行 span / 群组封
 - **门禁**：`check-cross-platform-dock.mjs` 新增 27 条断言（含 Web 图标 24 / 选中不放大 / 角标外挂零重叠 / 加号 20），`check-cross-platform-colors.mjs` 与 `check-component-consistency.mjs` 各同步 1 条 → **29 条变异体实测可红**。
 - **验证**：`bun run check` exit 0（svelte-check 0 error；主题/色彩/刻度/头像/氛围/遮罩/水印/标题字号/Dock/Android token/组件一致性/对比度 全绿）。
 - **登记**：桌面灵动岛内 `flex-1 hit-slop h-8` 的扁宽按钮、聊天输入栏动作按钮宽屏摊到 330–380px、`IdentityHero` 的 `lg:[&>*]:w-full` → 属「并排固定规格按钮被均分拉宽」，留待下一批。
+
+## C125 固定规格控件不被均分拉宽（Web + 鸿蒙 + Android）
+
+- **问题**：C124 登记的「并排固定规格按钮被均分拉宽」本批整改。用户明确要求**不要一刀切**：「有些 UI 因为要考虑到沉浸式还是要占满宽度的……群组详情的图片就是铺满宽度、然后高度顶到屏幕最上方，这样才有沉浸感……出发点是审美和用户体验」→ 本批规则带例外清单（沉浸式全出血媒体 / 表单单枚主 CTA / 弹层动作项 / 移动端两枚并排动作保持原状）。
+- **改动（Web 5 处）**：
+  - `components/profile/IdentityHero.svelte`：动作行 `lg:flex-col lg:items-stretch lg:[&>*]:w-full` → **`lg:justify-end`**（桌面端两枚动作 = 内容宽并排右对齐；移动端 <sm 仍各半——按钮自身保持 `hit-slop-44 flex-1 gap-1.5 sm:flex-none`，sm 断点以上才收为内容宽）。
+  - `routes/(app)/messages/desktop/MessagesDesktop.svelte`：两枚动作按钮 `flex-1 hit-slop h-8` → `hit-slop h-8`；**删除页面级重复「Esc 收起」底栏**。
+  - `routes/(app)/map/desktop/LocationDesktopPanel.svelte`：同上；并删除**重复的「返回上一页」**（页面已由 `PageHeader` 提供返回），连带移除未用的 `ArrowLeft` import。
+  - `routes/(app)/notify/+page.svelte`：「全部标为已读」去掉 `flex-1`。
+  - `components/messages/ChatInputBar.svelte`：动作面板加 `w-fit`（容器宽度 = 内容宽），三枚动作钮去掉 `flex-1`。
+- **浏览器实测（真实渲染 DOM，非截图估算；worktree 独立 dev server 5199 + 代理远程 dev 栈）**：
+  - 桌面（1440）他人主页：**私信 82×42 @850** / **已关注 96×42 @940**（gap 8，右对齐，列右缘 1036）；改前为 240×40 整行宽。
+  - 移动（390）：仍 **159 / 159** 各半，**观感不变**。
+  - 桌面消息岛：**发起新会话 104×32** / **创建群聊 94×32**（改前 208 / 210，被 `flex-1` 摊满）。
+  - 桌面地图岛：**重置默认 92×32** / **完成返回 72×32**。
+  - 两座岛 `Esc` 键位计数 = **1**（改前 2，重复底栏消除）。
+  - 截图与几何 JSON：`.workwork/evidence/c125/c125-profile-desktop.png` / `-mobile.png` / `c125-island-desktop2.png` / `c125-map-island.png` + 同名 `-geom.json`。
+- **画布同步**：桌面他人主页板 `1303:19111` 两个动作底板 240×40 @796 → **私信 82×42 @850,35999** / **已关注 96×42 @940,35999**（圆角保持 16，图标 / 文字重定位），回读截图 `canvas-profile-desktop-after.png`（详见 figma-design-audit §4.118）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-fixed-buttons.mjs`（**34 处静态断言**：Web 21 + Android 6 + 鸿蒙 7；另加鸿蒙 `fullWidth` 白名单 **25 项动态校验**（12 文件逐项 + 合计），挂入 `bun run check:theme`；**21 条变异体逐条实测可红**（还原后 exit 0 + 字节级还原校验）。白名单机制保证：鸿蒙新增 `fullWidth: true` 必须先判定归类并登记，否则 CI 红。
+- **验证**：`bun run check` exit 0（svelte-check 0 error / 主题 / 色彩 / 刻度 / 头像 / 氛围 / 遮罩 / 水印 / 标题字号 / Dock / 固定规格 / Android token / 组件一致性 / 对比度 全绿）。
+- **顾问复核补录（2026-12-26 03:10）**：顾问要求核实通知中心另两处「全部已读」控件是否也被拉伸 → 实测：390 视口「全部已读」**88×32**（内容宽，未拉伸）；1440 视口为图标态 `ActionIconButton` **32×32**（aria-label「全部已读」）。两者**均非 `flex-1`**，本就不随容器摊开。**未取证项**：桌面「全部标为已读」按钮受 `data.totalUnread > 0` 门控，本轮 QA 账号无未读 → 未渲染、**无实拍**（沿用 C124 已登记的「未读 > 0 状态补拍」待办），本批该处仅由门禁断言覆盖（`class="hit-slop h-8"` 1 处 + 禁止 `flex-1`）。
+- **登记（本批不改）**：群详情底部主 CTA（画布 358 = 390 − 32 gutter = 移动端内容宽 → **移动端通栏正确**，仅宽屏需封顶）；群详情封面全出血（用户点名保留）；移动端他人主页两枚动作各半；鸿蒙表单单枚主 CTA、弹层动作项；Web 群组卡「加入」未取证（待画布 canonical）。
+

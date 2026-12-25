@@ -69,7 +69,7 @@
 							<Button
 								variant="soft"
 								size="sm"
-								class="flex-1 hit-slop h-8"
+								class="hit-slop h-8"
 								onclick={() => {
 									data.newChatTab = 'chat';
 									data.showNewChat = true;
@@ -81,7 +81,7 @@
 							<Button
 								variant="outline"
 								size="sm"
-								class="flex-1 hit-slop h-8"
+								class="hit-slop h-8"
 								onclick={() => {
 									data.showCreateGroup = true;
 								}}
@@ -107,13 +107,6 @@
 							</Button>
 						</div>
 					{/if}
-					<div class="flex items-center justify-between border-t border-border-default/15 pt-2 text-xxs text-text-secondary">
-						<div class="flex items-center gap-1.5 text-text-secondary/70">
-							<kbd class="rounded border border-border-default/30 bg-surface-island px-1 py-0.2 font-mono text-[10px]">Esc</kbd>
-							<span>收起</span>
-						</div>
-						<span class="text-text-secondary/60">实时回响</span>
-					</div>
 				</div>
 			{/snippet}
 
