@@ -1124,7 +1124,7 @@ Mac 侧 `8888/8025/5432/8081/8333/6379` 由 `win-hotspot-tunnel`（launchd `com.
 - Round 17/18 的验证跑在了**本机那套重复栈**上（它与隧道抢同一个 8888，探针命中的未必是正主）；
   本轮已在远程正主栈把全部结论重做一遍，**结论一致**，并以下文远程数据为准。
 - 本机 OrbStack 已停（本轮起不再使用），远程 `win-docker` / `ssh dsh-wsl` 才是执行端；
-  远程 compose 带 bind mount，必须在远端执行（`offload sync` → `ssh dsh-wsl 'cd /home/liyou/work/hotspot && docker compose …'`）。
+  远程 compose 带 bind mount，必须在远端执行（`offloadctl sync` → `ssh dsh-wsl 'cd /home/liyou/work/hotspot && docker compose …'`）。
 
 ### 二、远程正主栈的媒体：14.5MB 真媒体躺在具名卷里，容器却挂着空匿名卷
 
