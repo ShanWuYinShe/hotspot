@@ -4251,3 +4251,18 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **验证**：`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL；鸿蒙 `assembleApp` BUILD SUCCESSFUL（42 tasks）；**三端实拍**：Web 角标 16×16 与图标零重叠（间距 2px）、Android 真机角标 16dp 且与气泡描边零重叠（x 765..812 vs 图标止于 752）、鸿蒙模拟器角标 10vp 字号且起点在图标右缘之外。画布截图 `canvas-mobile-dock-after.png` / `canvas-spec-dock-after.png`。**PR #866 CI 9/9 全绿**（run `51823268946`，head `bcf0110d3`）；加号修正后画布回读 + 截图 `canvas-mobile-dock-after3.png` / `canvas-spec-dock-after3.png`。
 - **登记**：鸿蒙/鸿蒙图标为静态 SVG 素材，描边不可运行时切换 → 选中以主色 + 指示条表达；Web 另有描边 2.25 的加粗提示。
 - **CI 回归修正**：首轮 CI `Frontend (SvelteKit)` 红 1 条（`ActionIconButton` 契约测试按**连续子串**断言 `UnreadBadge` default 档 class，首版把尺寸类拆成子串拼接后连续性被打断）→ 改为 **default 档 class 整串与 C73 canonical 逐字不变** + dock 档独立整串，3 个门禁 needle 同步；修正后本地 `bun run check` exit 0、`bun run test` 1078/1078 全绿，7 个变异体 × 14 处断言实测可红。
+
+## 固定规格控件不被均分拉宽：他人主页动作行 / 桌面岛 / 群卡「加入」胶囊（Web + 鸿蒙 + Android + 画布，C125）
+
+- **背景**：C124 登记的「并排固定规格按钮被均分拉宽」一类问题，本批按**取证化清单**整改：先取画布与三端实测的 canonical，再改实现与画布，避免凭感觉收窄。规则带例外清单（沉浸式全出血媒体 / 表单单枚主 CTA / 弹层动作项 / 移动端两枚并排动作保持原状），落实用户「不要一刀切、出发点是审美与体验」的要求。
+- **画布实测（canonical）**：桌面他人主页板 `1303:19111` 两个动作底板原 **240×40 @796**；平板画板 `1302:10045` 已是 **78×40 / 90×40**（gap 8）；移动画板 `1299:4095` 为 **159 / 159**；群组卡「加入」 `1299:3013` = **48×32**。→ canonical：并排动作 = **内容宽 + gap 8**（桌面右对齐 / 平板左对齐），移动端各半，群卡加入 **48×32 右对齐**。
+- **改稿判断**：**改稿（桌面他人主页板一处）**——桌面板与平板板、群组卡口径矛盾，属实现快照被当成设计稿；平板板 / 移动板 / 群组卡不改。
+- **画布改动**：桌面他人主页板两个动作底板 240×40 @796 → **私信 82×42 @850,35999** / **已关注 96×42 @940,35999**（gap 8、右对齐、列右缘 1036），圆角保持 16，图标 / 文字重定位；回读截图 `canvas-profile-desktop-after.png` 与 Web 桌面 DOM 逐值一致。详见 figma-design-audit §4.118。
+- **三端改动**：
+  - **Web 5 处**：`IdentityHero.svelte` 动作行 `lg:flex-col lg:items-stretch lg:[&>*]:w-full` → **`lg:justify-end`**（桌面内容宽并排右对齐，移动 <sm 仍各半，因按钮自身仍是 `flex-1 … sm:flex-none`）；`MessagesDesktop.svelte` / `LocationDesktopPanel.svelte` 两座岛动作按钮去掉 `flex-1`，并**删除页面级重复「Esc 收起」底栏**（地图岛连同重复的「返回上一页」一并删除）；`notify/+page.svelte`「全部标为已读」去掉 `flex-1`；`ChatInputBar.svelte` 动作面板加 `w-fit`、三枚动作钮去掉 `flex-1`。
+  - **Android 2 处**：`NearbyCards.kt` 群组卡「加入」胶囊 `fillMaxWidth()` → **`.align(Alignment.End).width(48.dp).height(Dimens.joinPill)`**；`NotifyScreen.kt`「加载更多」外层 Box 加 `contentAlignment = Alignment.Center`。
+  - **鸿蒙 4 处**：`GroupDetailPage.ets` 群管理三动作（编辑群组信息 / 邀请成员 / 封禁名单）+ `MyReportsPage.ets`「加载更多」去掉 `fullWidth: true` → 鸿蒙 `fullWidth: true` **42 → 38 处**，其余全部落在例外清单内。
+- **实测**：Web 桌面 他人主页 **私信 82×42 @850 / 已关注 96×42 @940**（gap 8，右对齐），移动 390 仍 **159 / 159**；桌面消息岛 **发起新会话 104×32 / 创建群聊 94×32**（原 208 / 210）；桌面地图岛 **重置默认 92×32 / 完成返回 72×32**；两座岛 `Esc` 键位计数 = **1**（原 2）。Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，density 3）「加入」胶囊纯色段 ≈140px + 抗锯齿边 ≈144px = **48dp**（改前通栏 393px ≈ 131dp）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-fixed-buttons.mjs`（**34 处静态断言**：Web 21 + Android 6 + 鸿蒙 7；另加鸿蒙 `fullWidth` 白名单 **25 项动态校验**（12 文件逐项 + 合计），挂入 `bun run check:theme`；**21 条变异体逐条实测可红**（还原后 exit 0 + 逐文件字节级还原校验）。
+- **登记（本批不改）**：群详情底部主 CTA（画布 358 = 移动端内容宽，移动端通栏正确，仅宽屏需封顶）；群详情封面全出血（用户点名保留的沉浸式）；Android / 鸿蒙他人主页**手机端**「关注 / 私信」各半；鸿蒙表单单枚主 CTA、弹层动作项；鸿蒙「发布新公告」pill（无画布证据，待查）；Android / 鸿蒙他人主页动作行在**平板宽屏**随卡拉宽（需断点处理，登记待办）。
+

@@ -390,7 +390,6 @@ export struct MyReportsPage {
                     label: '加载更多',
                     variant: 'surface',
                     buttonSize: 'default',
-                    fullWidth: true,
                     onPress: () => { this.loadMore(); }
                   })
                     .margin({ top: DesignConstants.SPACING.LG })

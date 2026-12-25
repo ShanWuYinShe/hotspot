@@ -607,9 +607,11 @@ fun NearbyGroupCard(
                 }
                 Spacer(Modifier.height(Spacing.sm))
                 // C83：加入胶囊固定高 32（对齐 Figma 群组卡加入钮 48×32；原为 padding 驱动 ≈25）
+                // C125：宽度回到画布 48×32（Figma 1299:3013），不再通栏铺满卡片；右对齐与画布一致
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .align(Alignment.End)
+                        .width(48.dp)
                         .height(Dimens.joinPill)
                         .clip(AppShapes.pill)
                         .background(

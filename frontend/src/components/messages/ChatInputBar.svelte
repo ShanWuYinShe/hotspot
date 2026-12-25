@@ -304,12 +304,12 @@ import { previewOfMessage } from '@/lib/chat-reply';
 					id="chat-actions-panel"
 					role="group"
 					aria-label="更多操作"
-					class="flex gap-2 rounded-lg border border-border-default bg-surface-primary p-2 shadow-raised-md"
+					class="flex w-fit gap-2 rounded-lg border border-border-default bg-surface-primary p-2 shadow-raised-md"
 				>
 					{#if hasVoiceEntry}
 						<button
 							type="button"
-							class="hover-btn flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-3 text-sm text-text-primary transition-colors duration-standard focus-ring disabled:opacity-50"
+							class="hover-btn flex min-h-11 items-center justify-center gap-2 rounded-md px-3 text-sm text-text-primary transition-colors duration-standard focus-ring disabled:opacity-50"
 							onclick={() => {
 								actionsOpen = false;
 								void startRecording();
@@ -324,7 +324,7 @@ import { previewOfMessage } from '@/lib/chat-reply';
 					{#if hasMediaEntry}
 						<button
 							type="button"
-							class="hover-btn flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-3 text-sm text-text-primary transition-colors duration-standard focus-ring disabled:opacity-50"
+							class="hover-btn flex min-h-11 items-center justify-center gap-2 rounded-md px-3 text-sm text-text-primary transition-colors duration-standard focus-ring disabled:opacity-50"
 							onclick={pickImage}
 							disabled={imageUploading || chat.sending}
 							aria-label={chat.sendVideo ? '发送图片或视频' : '发送图片'}
@@ -341,7 +341,7 @@ import { previewOfMessage } from '@/lib/chat-reply';
 					{#if hasFileEntry}
 						<button
 							type="button"
-							class="hover-btn flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md px-3 text-sm text-text-primary transition-colors duration-standard focus-ring disabled:opacity-50"
+							class="hover-btn flex min-h-11 items-center justify-center gap-2 rounded-md px-3 text-sm text-text-primary transition-colors duration-standard focus-ring disabled:opacity-50"
 							onclick={pickFile}
 							disabled={imageUploading || chat.sending}
 							aria-label="发送文件"

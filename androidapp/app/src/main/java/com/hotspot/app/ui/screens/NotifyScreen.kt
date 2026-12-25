@@ -537,7 +537,10 @@ fun NotifyScreen(
                     item { ListEnd() }
                 } else if (query.isBlank() && cursor != null) {
                     item {
-                        Box(Modifier.fillMaxWidth().padding(vertical = Spacing.lg)) {
+                        Box(
+                            Modifier.fillMaxWidth().padding(vertical = Spacing.lg),
+                            contentAlignment = Alignment.Center,
+                        ) {
                             SystemButton(
                                 text = if (loadingMore) "加载中…" else "加载更多",
                                 onClick = { loadMore() },

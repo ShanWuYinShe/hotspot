@@ -1701,6 +1701,35 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **门禁**：`frontend/scripts/check-cross-platform-dock.mjs` 扩 **27 条断言**（三端图标 24 / 角标 16·限宽 24·间距 2 / 选中不放大 / 标签 12 / 加号 20 / Android 角标 parity 与 bootstrap 数据源 / 跨端同值），连同 `check-cross-platform-colors.mjs`、`check-component-consistency.mjs` 各 1 条，**合计 29 条变异体逐条实测可红**；CI 回归修正（`UnreadBadge` default 档 class 整串逐字回退）再补 **7 个变异体 × 14 处断言**实测可红，**合计 36 条**（还原后 exit 0）。
 - **CI 回归与修正（首轮 CI `Frontend (SvelteKit)` 红 1 条）**：首版把 `UnreadBadge` 的尺寸类拆成「共用基类 + 尺寸片段」（`h-5 min-w-5 px-2 text-xxs` + `inline-flex {sizeClass} items-center …`），**default 档渲染出的 class 串被重排**，而 `ActionIconButton` 契约测试按**连续子串**断言 `inline-flex h-5 min-w-5 items-center justify-center rounded-full px-2 text-xxs font-semibold leading-none tabular-nums` → 断言红（CI 1077/1078 通过、1 条失败）。修正口径：**default 档 class 整串与 C73 canonical 逐字不变**（不可拆成子串拼接——拆开会打断连续子串），dock 档同结构另起一串（16 高 / 限宽 24 / 横 4 / 10px Semibold 600）；`check-cross-platform-colors.mjs` / `check-component-consistency.mjs` / `check-cross-platform-dock.mjs` 的 needle 同步改为整串。修正后本地 `bun run check` exit 0、`bun run test` **1078/1078** 全绿，新增 **7 个变异体 × 14 处断言实测可红**（还原后三门禁 exit 0）。
 - **登记（本批不改）**：桌面灵动岛内 `flex-1 hit-slop h-8` 的扁宽按钮、聊天输入栏动作按钮宽屏摊到 330–380px、`IdentityHero` 的 `lg:[&>*]:w-full`、Android 他人主页「关注/私信」各占半卡宽 → 属「并排固定规格按钮被均分拉宽」，留待下一批（其中**群详情底部 CTA 需按断点判**：画布 `1298:2` 内底部区 `1298:86` = 358×143（358 = 390 − 32 gutter = 移动端内容宽）→ **移动端通栏即正确**，只有宽屏需封顶，不是一味收窄）；鸿蒙/鸿蒙侧标线宽度加粗属素材限制（SVG 静态图），本批以主色 + 指示条表达选中。
+### 20.65 固定规格控件不被均分 / 通栏拉宽：并排动作、桌面岛动作、群卡「加入」胶囊（C125）
+
+- **出发点（用户原话）**：「有些 UI 因为要考虑到沉浸式还是要占满宽度的……不要总是一刀切，比如群组详情的图片，就是铺满宽度、然后高度顶到屏幕最上方，这样才有沉浸感。我之所以之前说不让 UI 无脑占满宽度，也是为了审美，而不是单纯的为了减少宽度，我一切的出发点都是审美和用户体验。」→ **规则必须自带例外清单，不能一刀切**。
+- **口径**：固定规格交互控件（动作按钮 / 胶囊 / chip / 加载更多）的宽度由**内容**决定，不得用 `flex-1` / `fillMaxWidth` / `fullWidth` / `w-full` 把它**均分**或**铺满**容器；但下列类别**保持通栏 / 全出血**，属审美与沉浸式意图，不得收窄：
+  | 类别 | 例子 | 判定依据 |
+  |---|---|---|
+  | 沉浸式全出血媒体 | 群卡封面、群详情封面（390×891 顶到屏顶） | 用户点名保留；画布 `1298:2` 封面为全出血 |
+  | 表单单枚主 CTA | 登录 / 注册 / 保存 / 发布 / 注销 | 表单范式，一行一枚主操作 |
+  | 弹层动作项 | sheet 内每行一个动作按钮 | 弹层按行扫读，整行可点 |
+  | 移动端两枚并排动作 | 他人主页「私信 / 关注」各占一半 | 手机范式（sm 断点以上才收为内容宽） |
+- **canonical（画布 fileKey `jI4ZLOpzPKSomGkedXrVFI` 实测）**：
+  | 项 | 画布节点 | 值 |
+  |---|---|---|
+  | 桌面他人主页动作行 | `1303:19111` | 私信 **82×42** / 已关注 **96×42**，gap 8，**右对齐** |
+  | 平板画板动作行 | `1302:10045` | 78×40 / 90×40，gap 8（内容宽） |
+  | 移动画板动作行 | `1299:4095` | 159 / 159（手机各半） |
+  | 群组卡「加入」 | `1299:3013` | **48×32**，右对齐 |
+  | 群详情底部主 CTA | `1298:86` | 358×143（358 = 390 − 32 gutter = 移动端内容宽）→ **移动端通栏正确** |
+- **改动（Web 5 处 + Android 2 处 + 鸿蒙 4 处 + 画布 1 处）**：
+  - **Web**：`IdentityHero.svelte` 动作行由 `lg:flex-col lg:items-stretch lg:[&>*]:w-full` 改为 **`lg:justify-end`**（桌面端两枚动作改为内容宽并排右对齐；移动端 <sm 仍各半，因按钮自身仍是 `flex-1 … sm:flex-none`）；`MessagesDesktop.svelte` / `LocationDesktopPanel.svelte` 两座岛的动作按钮去掉 `flex-1`，并**删除页面级重复「Esc 收起」底栏**（地图岛连同重复的「返回上一页」一并删除，标准底栏由 `IslandCapsule.svelte` 唯一承担）；`notify/+page.svelte`「全部标为已读」去掉 `flex-1`；`ChatInputBar.svelte` 动作面板加 `w-fit`、三枚动作钮去掉 `flex-1`。
+  - **Android**：`NearbyCards.kt` 群组卡「加入」胶囊由 `fillMaxWidth()` 改为 **`.align(Alignment.End).width(48.dp).height(Dimens.joinPill)`**（48×32，右对齐）；`NotifyScreen.kt`「加载更多」外层 Box 加 `contentAlignment = Alignment.Center`（内容宽居中，对齐 Web `LoadMoreButton` 的 `flex justify-center`）。
+  - **鸿蒙**：`GroupDetailPage.ets` 群管理三动作（编辑群组信息 / 邀请成员 / 封禁名单）与 `MyReportsPage.ets`「加载更多」去掉 `fullWidth: true` → 鸿蒙 `fullWidth: true` 由 **42 处降至 38 处**，其余 38 处全部落在上表例外类别内。
+  - **画布**：桌面他人主页板 `1303:19111` 两个动作底板 240×40 @796 → **私信 82×42 @850**、**已关注 96×42 @940**（圆角保持 16 = Button `rounded-md` 档；图标 / 文字随之重定位），与 Web 桌面实测逐值一致。
+- **实测（Web 真实 DOM / Android 真机像素）**：
+  - Web 桌面（1440）：他人主页 **私信 82×42 @850** / **已关注 96×42 @940**（gap 8，右对齐，列右缘 1036）；移动 390 仍 **159 / 159** 不变；桌面消息岛 **发起新会话 104×32** / **创建群聊 94×32**（原 208 / 210）；桌面地图岛 **重置默认 92×32** / **完成返回 72×32**；两座岛的 `Esc` 键位计数 = **1**（原 2）。
+  - Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，density 3）：「加入」胶囊纯色段 **≈140px + 抗锯齿边 ≈144px = 48dp**（改前通栏 **393px ≈ 131dp**）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-fixed-buttons.mjs`（**34 处静态断言**：Web 21 + Android 6 + 鸿蒙 7；另加鸿蒙 `fullWidth` 白名单 **25 项动态校验**（12 文件逐项 + 合计），挂入 `bun run check:theme`；**21 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验通过）。
+- **保留不动（登记，避免后续一刀切）**：群详情底部主 CTA（画布 358 = 移动端内容宽，移动端通栏正确，仅宽屏需封顶）、群详情封面全出血（用户点名保留的沉浸式）、Android / 鸿蒙他人主页**手机端**「关注 / 私信」各半、鸿蒙表单单枚主 CTA、弹层动作项、鸿蒙「发布新公告」pill（无画布证据，登记待查）、加载更多之外的列表尾部。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

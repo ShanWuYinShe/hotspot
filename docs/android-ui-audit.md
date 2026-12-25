@@ -318,3 +318,17 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 - **门禁**：`frontend/scripts/check-cross-platform-dock.mjs` 新增 27 条断言（图标 24 三端同值 / 角标 16·限宽 24·间距 2 / 选中不放大 / 标签 12 / 加号 20 / Android 角标 parity + bootstrap 数据源），连同 `check-cross-platform-colors.mjs`、`check-component-consistency.mjs` 各 1 条 → **29 条变异体实测可红**。
 - **验证**：`assembleDebug` BUILD SUCCESSFUL（含 `-PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888`）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（42 tasks）；`bun run check` exit 0；真机 `wm size` 已 `reset` 复原（Physical size: 1080x2340）。
 - **登记**：Android 侧选中态以主色 + 指示条表达（向量图标描边固定，不再 1.1 放大）；角标数据依赖 spec `system/bootstrap`（此前 Android 未调用该端点，本批新增）。
+
+## C125 固定规格控件不被均分拉宽（Web + 鸿蒙 + Android）
+
+- **问题**：并排固定规格控件被容器均分 / 铺满——Android 群组卡「加入」胶囊 `fillMaxWidth()` 铺满整张卡片（真机实测 393px ≈ 131dp，画布 canonical 是 **48×32** 右对齐）；通知中心「加载更多」按钮左贴边（其余列表同类按钮居中）。Web 侧同类问题：桌面他人主页动作行 `lg:[&>*]:w-full` 把 82 / 96 内容宽的按钮撑成 240px 整行宽；桌面消息岛 / 地图岛的动作按钮 `flex-1` 摊成扁宽药丸；聊天输入栏动作按钮宽屏摊到 330–380px；两座岛还各带一条**重复**的「Esc 收起」底栏（标准底栏已由 `IslandCapsule.svelte` 承担）。
+- **改动**：
+  - **Android**：`NearbyCards.kt` 群组卡「加入」胶囊 → **`.align(Alignment.End).width(48.dp).height(Dimens.joinPill)`**（48×32 右对齐，`.fillMaxWidth()` 删除；卡片内**群封面媒体框仍保留 1 处 `fillMaxWidth()`**——全出血媒体属例外，不得收窄）；`NotifyScreen.kt`「加载更多」外层 Box 加 **`contentAlignment = Alignment.Center`**（按钮内容宽居中）。
+  - **Web**：`IdentityHero.svelte` 动作行 `lg:flex-col lg:items-stretch lg:[&>*]:w-full` → **`lg:justify-end`**；`MessagesDesktop.svelte` / `LocationDesktopPanel.svelte` 动作按钮去 `flex-1` + 删除页面级重复底栏；`notify/+page.svelte` 去 `flex-1`；`ChatInputBar.svelte` 面板加 `w-fit`、三枚动作钮去 `flex-1`。
+  - **鸿蒙**：`GroupDetailPage.ets` 群管理三动作 + `MyReportsPage.ets`「加载更多」去 `fullWidth: true`（42 → 38 处）。
+- **端上实测（YAL-AL50 / Android 10 / serial `WQCDU20414003234`，1080×2340 / density 3）**：「加入」胶囊纯色段 **≈140px + 抗锯齿边 ≈144px = 48dp**（改前通栏 **393px ≈ 131dp**），胶囊右缘与卡片内容区右缘对齐。截图 `.workwork/evidence/c125/android-join-after.png`（取数口径：`python3 /tmp/c125_join_edges.py` 取胶囊左右边缘像素）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-fixed-buttons.mjs`（**34 处静态断言**：Web 21 + Android 6 + 鸿蒙 7；另加鸿蒙 `fullWidth` 白名单 **25 项动态校验**（12 文件逐项 + 合计），挂入 `bun run check:theme`；21 条变异体逐条实测可红。
+- **验证**：Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）；`bun run check` exit 0（svelte-check 0 error / 主题 / 色彩 / 刻度 / 头像 / 氛围 / 遮罩 / 水印 / 标题字号 / Dock / 固定规格 / Android token / 组件一致性 / 对比度 全绿）。
+- **顾问复核补录（2026-12-26 03:10）**：顾问提出「固定 48dp 能否装下『已加入 / 已申请』三字态」的疑虑 → 真机实测证伪：YAL-AL50 点「加入」后状态变「已加入」，uiautomator 文本节点 360..468（108px = 36dp），胶囊底色段 342..485（144px = **48dp**），字形像素 365..453 → 文字完整落在胶囊内，**两侧各留 7–10dp，无裁切**。截图 `.workwork/evidence/c125/android-join-joined.png` + 放大裁切 `android-join-joined-crop.png`（取数口径：按行扫描像素段，密度 3）。
+- **登记（本批不改）**：Android 他人主页「关注 / 私信」**手机端各半**（手机范式保留）；平板宽屏下他人主页动作行随卡拉宽（需断点处理，登记待办）；鸿蒙群卡「加入」pill 宽度未取证（待画布定 canonical）；Android `labelSmall` 36 处逐域收敛（另一批次）。
+

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowLeft, MapPin, X, ChevronRight, Check, Heart, RotateCcw } from '@lucide/svelte';
+	import { MapPin, X, ChevronRight, Check, Heart, RotateCcw } from '@lucide/svelte';
 	import PageHeader from '@/components/layout/page/PageHeader.svelte';
 	import SearchInput from '@/components/forms/SearchInput.svelte';
 	import Button from '@/components/ui/button.svelte';
@@ -102,7 +102,7 @@
 					<Button
 						variant="soft"
 						size="sm"
-						class="flex-1 hit-slop h-8"
+						class="hit-slop h-8"
 						onclick={onResetAnchor}
 					>
 						<RotateCcw class="size-3.5" />
@@ -111,25 +111,11 @@
 					<Button
 						variant="primary"
 						size="sm"
-						class="flex-1 hit-slop h-8"
+						class="hit-slop h-8"
 						onclick={() => smartBack()}
 					>
 						<span>完成返回</span>
 					</Button>
-				</div>
-				<div class="flex items-center justify-between border-t border-border-default/15 pt-2 text-xxs text-text-secondary">
-					<div class="flex items-center gap-1.5 text-text-secondary/70">
-						<kbd class="rounded border border-border-default/30 bg-surface-island px-1 py-0.2 font-mono text-[10px]">Esc</kbd>
-						<span>收起</span>
-					</div>
-					<button
-						type="button"
-						class="group flex items-center gap-1 text-accent-default hover:underline transition-colors font-medium text-xxs"
-						onclick={() => smartBack()}
-					>
-						<span>返回上一页</span>
-						<ArrowLeft class="size-3 transition-transform group-hover:-translate-x-0.5" />
-					</button>
 				</div>
 			</div>
 		{/snippet}
