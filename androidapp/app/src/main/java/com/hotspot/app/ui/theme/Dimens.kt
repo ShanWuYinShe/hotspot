@@ -63,6 +63,16 @@ object Dimens {
     val tabBar = 34.dp // 分段轨道高；选中块填满轨道（三端统一，鸿蒙 SEGMENTED_TRACK_HEIGHT / Web TabBar segmented 同值）
     val listRow = 64.dp
     val bottomNavHeight = 60.dp // 悬浮 Dock 面板高（三端统一，对齐设计稿「底部导航」522:2 面板高）
+    /**
+     * 悬浮 Dock 面板宽度上限（C123）：360dp —— 宽度由内容决定而非屏幕宽。
+     * 口径 = 画布 Figma「Navigation/Dock」组件 360×60；构成：面板内距 6×2 + 导航槽位 73×4 + FAB 块 56。
+     * 平板上不再把 Dock 摊到整屏宽（此前 834dp 屏上岛体 ≈806dp、每槽 161dp）。
+     */
+    val dockPanelWidth = 360.dp
+    /** 单个导航槽位节度（C123）：73dp = (360 − 12 − 56) ÷ 4；窄屏等分收缩，宽屏不长。 */
+    val dockSlotWidth = 73.dp
+    /** FAB 块宽（C123）：56dp = 48 圆钮 + 左右各 4；与 Web px-1 / 鸿蒙 4vp 同口径。 */
+    val dockFabBlockWidth = 56.dp
     val backButton = 42.dp
     val iconButton = 36.dp
     val brandLogo = 26.dp // 首页品牌行 Logo 边长（三端同值：鸿蒙 COMPONENT.BRAND_LOGO_SIZE）

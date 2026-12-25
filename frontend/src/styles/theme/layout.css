@@ -59,8 +59,12 @@
     --cst-desktop-sidebar-collapsed: 4.5rem; /* 72px 折叠态 */
     /* 桌面顶栏高度（对齐 harmonyapp LAYOUT.DESKTOP_HEADER_HEIGHT: 52） */
     --cst-desktop-header-height: 3.25rem; /* 52px */
-    /* 宽平板浮动 Dock 最大宽度（对齐 Figma Make tablet dock 契约） */
-    --cst-tablet-dock-max: 42.5rem; /* 680px */
+    /* 悬浮 Dock 面板宽度上限（手机竖屏 / 手机横屏 / 平板三形态共用）。
+       宽度由内容决定而非屏幕宽：360 = 面板内距 6×2 + 导航槽位 73×4 + FAB 块 56，
+       与 Figma 画布「Navigation/Dock」组件 360×60 同口径。
+       窄屏时面板整体收缩（槽位等分缩小，不低于可读下限），
+       宽屏/平板不再把面板与菜单间距拉长（此前 tablet 512px / 槽位 110px）。 */
+    --cst-tablet-dock-max: 22.5rem; /* 360px */
     /* 封面/横幅高度（clamp 响应式）：
        sm：编辑资料小封面 120→160px；默认：groups/me 封面 220→340px；
        lg：动态详情大封面 220→380px。消除组件内重复 clamp 魔法数。 */

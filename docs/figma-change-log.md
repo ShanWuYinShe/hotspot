@@ -4239,3 +4239,12 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **验证**：`check-cross-platform-colors` exit 0（改造前红 9 → 绿 0）；`check-component-consistency` exit 0（44/413）；`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL（38 tasks）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（44 tasks）。**Android 真机实拍**（YAL-AL50 / Android 10 / `WQCDU20414003234`，改前/改后同滚动区段对照 3 组（改后分区标题变大、其后内容整体下移约 35px））：分区标题 48→55px、账号名 55→48px、编辑资料 48→44px、ListRow 行标题 55→48px，编辑资料主色 accent 蓝 → 次色灰。Figma 证据为 C96 归档探针 + 归档画板实拍（**复用，画布未改**；本轮 `figma-mcp` 通道 fetch failed）；鸿蒙无设备。
 
 
+## 悬浮 Dock 宽度由内容决定：平板画板收成 360×60 内容宽小岛（C123）
+
+- **画布实测（canonical 来源）**：规范页「Navigation/Dock」组件 `522:2` = **360×60**（标签中心 44/118/196/266/340、FAB 48 椭圆 @172、指示条 14×3 @37）；移动端画板 Dock 362×60 / 槽位 73；平板端画板 Dock **512×60 / 槽位 110**（被拉伸的实现快照）。
+- **改稿判断**：**改稿** —— 规范页组件已是 360×60 的正确口径，平板画板与之矛盾；画板须对齐组件口径（只搬几何，不动组件库、不动配色/图标/文案）。
+- **画布改动**：平板端 4 块 + 移动端 4 块**有 Dock 的画板**按改后实测几何重排：面板 → 360×60 居中；4 槽位 → 73 宽并按 73 重排槽内图标/标签/角标；FAB 随面板居中。**其余 32 块/页为二级页或后台页，本就没有 Dock，不动。**
+- **回读**：写后直遍历画布，移动端 `1298:114` 与平板端 `1301:5646` 的面板/槽位/图标/标签/FAB 坐标与浏览器实测 DOM **逐值一致**。
+- **三端同步**：Web `--cst-tablet-dock-max` 680→360 并启用为面板上限；Android `Dimens.dockPanelWidth/dockSlotWidth/dockFabBlockWidth` = 360/73/56dp；鸿蒙 `LAYOUT.DOCK_PANEL_MAX_WIDTH/DOCK_SLOT_WIDTH/DOCK_FAB_BLOCK_WIDTH` = 360/73/56vp（废止 680/448 两个旧上限）。详见 design-system §20.63。
+- **通道说明**：原生 Figma App 插件对本文件返回 `figma_not_found` 且能力只读，本轮读写走 mcp.figma.com 远程 MCP（写通道新建会话 + 写后回读校验）。
+

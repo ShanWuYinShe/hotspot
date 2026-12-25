@@ -1410,3 +1410,13 @@ Round 20 只策展三处（整卡标题 / 整卡顶部作者行 span / 群组封
 - 新增页面若含压图文字，必须同时加页单与 REQUIRED，否则只是「没测到」。
 
 复跑：`cd frontend && bun run audit:overlay`（依赖 dev 栈 + 已注入种子数据）。
+## 2026-12-26 补充（Round 24：悬浮 Dock 宽度由内容决定（C123）· 三端通用规则落地）
+
+- **问题**：底部 Dock 跟随分辨率无脑拉长 → 菜单分得很开、点着不便；进一步推广为通用规则后**不能一刀切收窄**（沉浸式全宽元素如群详情封面图就该铺满顶到屏顶），要收的只是「固定规格控件被容器摊开」。
+- **改动（Web）**：`layout.css` `--cst-tablet-dock-max` 42.5rem(680px) → **22.5rem(360px)**（此前声明但代码未引用的死 token，本批启用为 Dock 面板宽度上限）；`TabletLayout` / `MobilePortrait` / `MobileLandscape` 三处面板由 `max-w-lg` / `max-w-md` 改为 `max-w-[var(--cst-tablet-dock-max)]`，`justify-between` → `justify-center`；FAB 块统一 `px-1`（56）、横屏 FAB 44 → 48；`NavTab` 槽位仍 `flex-1 min-w-0`，但等分的是**已封顶的面板** → 节度恒定。
+- **浏览器实测（真实渲染 DOM，非截图估算）**：平板 834×1136 视口 —— 面板 **512 → 360**（x 161→237）、4 槽位 **110 → 73**（168/278/447/557 → 244/317/445/518）、FAB 48@393 不变；手机 390×891 视口 —— 面板 **362 → 360**（x 14→15）、槽位 **73 不变**（22/95/223/296）、FAB 48@171 不变 → **手机端观感无变化**。截图 `.workwork/evidence/c123/web-before-tablet.png` / `web-after-tablet.png` / `web-before-mobile.png` / `web-after-mobile.png`，几何 JSON 同名 `-geom.json`。
+- **画布同步**：规范页「Navigation/Dock」组件本就是 360×60（canonical 来源）；平板端 4 块 + 移动端 4 块有 Dock 的画板按实测几何重排并回读校验（详见 figma-design-audit §4.116）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-dock.mjs`（Web/Android/鸿蒙 Dock 几何 + 三端刻度互一致），**14 条变异体实测可红**，挂入 `bun run check:theme`。
+- **验证**：`bun run check` exit 0（svelte-check 0 error；主题/色彩/刻度/头像/氛围/遮罩/水印/标题字号/Android token/组件一致性/对比度 全绿）；改前/改后 DOM 几何取自 worktree 独立 dev server（5199，临时代理配置，取证后删除，不入库）与主树 dev 栈（8888）。
+- **登记（全量审计结论）**：Web 28 条命中「宽度被容器绑定」→ **保留**：沉浸式/全出血媒体、单枚主 CTA 占满表单列、列表行/卡片/输入框/分段轨道/统计刻度/骨架；**待整改**：并排固定规格按钮被均分拉宽（桌面灵动岛 `flex-1 hit-slop h-8` 扁宽按钮、聊天输入栏动作按钮宽屏 330–380px）、`IdentityHero` 的 `lg:[&>*]:w-full` 把 60–100px 内容按钮撑成 240px 全宽。
+

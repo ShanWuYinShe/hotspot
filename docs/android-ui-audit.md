@@ -299,3 +299,12 @@ adb install -r androidapp/app/build/outputs/apk/debug/app-debug.apk
 | `screens/NearbyGroupsScreen.kt` | 1 |
 | `screens/NearbyPeopleScreen.kt` | 1 |
 | `screens/SearchScreen.kt` | 1 |
+## C123 悬浮 Dock 宽度由内容决定（真机 YAL-AL50 实拍 · 2026-12-26）
+
+- **问题**：底部 Dock 跟随屏幕宽无脑拉长。Android 根因：`BottomNav.kt` 外层 `Box.fillMaxWidth()` + 内层 `Row.fillMaxWidth()` + `Arrangement.SpaceEvenly` + 5 项 `weight(1f)` → 平板（834dp 屏）岛体 ≈806dp、每槽 ≈161dp，而槽内只有 24dp 图标 + 11sp 标签。**Android 全端无任何页面级最大宽度约束**（`widthIn(max=)` 仅用于聊天气泡/评论正文/媒体气泡），故 `fillMaxWidth` 在平板上就等于屏宽。
+- **改动**：`Dimens` 新增 `dockPanelWidth = 360.dp` / `dockSlotWidth = 73.dp` / `dockFabBlockWidth = 56.dp`；`BottomNav` 的 Row 改 `widthIn(max = Dimens.dockPanelWidth)`、FAB 项定宽 56dp（48 圆钮 + 左右各 4）、其余 4 槽 `weight(1f)` 等分剩余、外层 Box `contentAlignment = Alignment.Center` 居中、去掉 `Arrangement.SpaceEvenly`。
+- **端上实测（YAL-AL50 / Android 10 / serial `WQCDU20414003234`）**：手机视口（1080×2340 / density 3 = 360dp）Dock 保持满宽 minus 28dp 内距（面板 332dp），槽位等分缩小 → **手机观感不变**（改前改后 FAB 坐标逐像素相同：uiautomator `发布` 图标 [510,2118][570,2178] 前后一致）；**平板视口**用 `adb shell wm size 2502x3412` 模拟（实际截图为 2160×3412 = 720dp 宽），改前 Dock 岛体像素实测 **2076px = 692dp（通栏）**，改后 **1080px = 360dp（居中小岛，x 540..1619）**。截图 `.workwork/evidence/c123/android-before-tablet.png` / `android-after-tablet.png`（+ `android-before-phone.png` / `android-after-phone.png`）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-dock.mjs`（含 Android `Dimens` 三档 + `BottomNav` 封顶/FAB 块/去 SpaceEvenly 断言），14 条变异体实测可红；挂入 `bun run check:theme`。
+- **验证**：`assembleDebug` BUILD SUCCESSFUL（改前/改后各一次，含 `-PHOTSPOT_DEBUG_BASE_URL=http://127.0.0.1:8888` 联调基址）；`bun run check` exit 0；真机 `wm size` 已 `reset` 复原（Physical size: 1080x2340）。
+- **登记（本批不改，下一批）**：Android 清单 13 条命中中，「群组卡加入胶囊通栏（设计 48×32）」「群详情底部 CTA（设计 358 宽）」「发布公告 / 加载更多 SM 按钮通栏」「关注 / 私信各占半卡宽」「并排 `weight(1f)` 按钮」属待整改；「登录 / 发布 / 保存 单枚主 CTA 占满表单列」按设计意图保留（沉浸式/表单范式，非摊开）。
+
