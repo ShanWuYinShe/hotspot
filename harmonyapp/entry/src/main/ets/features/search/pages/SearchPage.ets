@@ -1220,7 +1220,7 @@ export struct SearchPage {
         avatarUrl: item.group?.avatar_url ?? '',
         name: item.group?.name ?? '群组',
         avatarSize: DesignConstants.COMPONENT.AVATAR_SIZE.SMALL_PLUS,
-        shape: 'circle'
+        shape: 'square'  // C121：发现态群头像圆角 12（RADIUS.SM），对齐同页 buildGroupItem（C115）与 Android AppShapes.iconTile=r.sm=12dp
       })
       Column({ space: DesignConstants.SPACING.HALF }) {
         Text(item.group?.name ?? '未命名群组')
