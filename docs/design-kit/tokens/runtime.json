@@ -999,7 +999,7 @@
         "color": null
       },
       "--cst-tablet-dock-max": {
-        "raw": "42.5rem",
+        "raw": "22.5rem",
         "color": null
       },
       "--cst-cover-height-sm": {
@@ -2041,7 +2041,7 @@
         "color": null
       },
       "--cst-tablet-dock-max": {
-        "raw": "42.5rem",
+        "raw": "22.5rem",
         "color": null
       },
       "--cst-cover-height-sm": {
@@ -3083,7 +3083,7 @@
         "color": null
       },
       "--cst-tablet-dock-max": {
-        "raw": "42.5rem",
+        "raw": "22.5rem",
         "color": null
       },
       "--cst-cover-height-sm": {
@@ -4125,7 +4125,7 @@
         "color": null
       },
       "--cst-tablet-dock-max": {
-        "raw": "42.5rem",
+        "raw": "22.5rem",
         "color": null
       },
       "--cst-cover-height-sm": {
@@ -5167,7 +5167,7 @@
         "color": null
       },
       "--cst-tablet-dock-max": {
-        "raw": "42.5rem",
+        "raw": "22.5rem",
         "color": null
       },
       "--cst-cover-height-sm": {
@@ -6209,7 +6209,7 @@
         "color": null
       },
       "--cst-tablet-dock-max": {
-        "raw": "42.5rem",
+        "raw": "22.5rem",
         "color": null
       },
       "--cst-cover-height-sm": {
