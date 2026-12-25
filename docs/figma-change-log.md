@@ -2,8 +2,7 @@
 
 > 文件：[HotSpot-UI-Design-Kit---多端多主题设计稿](https://www.figma.com/design/jI4ZLOpzPKSomGkedXrVFI/)
 > 维护方式：每次对设计稿做画布修改后，在本文件追加一条记录（含更改描述与验证结论），
-> 便于追溯与对齐 Figma 版本历史。推荐通过 Figma Local Bridge 一键程序化打点：
-> `node scripts/design-kit/figma-bridge.mjs save-version -t "标题" -d "描述"`，也可在桌面端手动录入。
+> 便于追溯与对齐 Figma 版本历史。每次完成后通过当前会话官方 Figma MCP 的 `save_file_version` 记录标题与描述。
 
 ## 2026-12-06 · 三端图标尺寸收敛（页头 20/24、最小可见档 14、纯图标热区 ≥44）
 
@@ -2174,13 +2173,7 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - 结构定稿为移动端通知设计基线，Harmony 现有分组逻辑无需改代码。
 ## 关于自动创建 Figma 命名版本的说明
 
-- **云端 MCP 通道**：`figma.saveVersionHistoryAsync` 在云端沙盒未开放，REST API `/v1/files/:key/versions` 仅只读。
-- **现行程序化通道（推荐）**：通过 **Figma Local Bridge**（桌面插件 + 本地 CLI），直接在 Figma 桌面运行时调用 `figma.saveVersionHistoryAsync` 原生接口：
-  ```bash
-  node scripts/design-kit/figma-bridge.mjs save-version -t "版本标题" -d "更新描述"
-  ```
-  （服务未启动时 CLI 会自动在后台静默拉起，秒级完成打点并同步到 Figma 版本历史）。
-- **备用方式**：在 Figma 桌面端中快捷键 `Cmd+/` 输入 `save to version history` 手动录入，描述可直接复制本文件对应条目。
+画布修改、巡检和版本记录统一使用当前会话接入的官方 Figma MCP：`use_figma` 写画布，`save_file_version` 保存命名版本。不要再引入桌面桥或静态 token 命令行。
 
 ## 通知中心图标居中与正文避让 · 87:4613
 
