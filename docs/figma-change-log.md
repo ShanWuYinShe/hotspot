@@ -4118,13 +4118,21 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 
 
 
+## 端上图片实拍口径根因 + 走查前置网络门禁（C119）
+
+- **背景**：C118 更正 C116 登记时发现端上瞬间行前导是「首字占位」而非封面缩略图 → 追查确认根因在**取证环境**：走查真机 YAL-AL50（`WQCDU20414003234`）Wi-Fi 关闭 + 无 SIM 卡 + 无默认路由（`dumpsys connectivity` → `Active default network: none`），Coil 2.7 的 `NetworkObserver` 判定离线后**不发起任何图片请求** → 头像 / 封面全部首字占位回退；API 请求照常成功（走 `127.0.0.1` 回环 + adb reverse，不依赖设备网络）→ **「接口通 ≠ 图片通」**。
+- **改动**：(1) 新增 `scripts/check-android-device-network.sh`（走查前置：无网络 exit 2 / 有网络 exit 0 / 环境问题 exit 3）；(2) skill `hotspot-android-device-verify` 增补「走查前置：设备必须具备可用网络」段（判定命令 + 症状对照 + 处置 + 复现口径）；(3) 文档四件套更正 C118 取证表述（此前实拍为占位回退，真实封面实拍见 C119）；(4) 无产品代码改动。
+- **取数口径**：nginx 24 小时内媒体路径请求 50 次**全部来自 `libcurl-agent`**（种子脚本 / 探针），Android 端（UA `HotSpot…` / okhttp）**0 次**；设备恢复网络后 3 分钟内媒体请求 **17 次**（封面 `/s3/...upload_seed_09_img1.jpg` 200、头像 `/s3/...upload_seed_avatar_*.jpg` 200、`/public/v1/media/avatars/...` 302）。
+- **画布**：本轮不涉画布 → 画布未改、值未核实。
+- **门禁**：前置脚本两种状态**实测**（离线 exit 2 / 在线 exit 0）；`bun run check` exit 0（改动仅涉文档 / skill / 脚本）。
+- **证据**：Android 真机恢复网络后搜索页「瞬间」tab（#胶片 话题 chip）**真实封面缩略图**实拍（整页 + 特写）+ 首页信息流真实封面整页，共 3 张附件。
 ## Android 搜索「瞬间」结果行前导缩略图 16dp → 12dp（C118）
 
 - **背景**：C116 把该前导登记成「用户头像形状族（Web 同上下文为圆形）」—— 有误：它是**瞬间封面缩略图**（`moment.images[0].url`，无图才回退作者头像），Web 同上下文是 `media-placeholder size-10 rounded-sm`（`--radius-sm` = `--cst-shape-sm` = **12px**）的缩略图。Android 侧为 `AppShapes.compact`（16dp）→ C118 收敛到圆角档 12dp。
 - **改动**：Android `SearchScreen.kt` 瞬间结果行前导 `AppShapes.compact` → `AppShapes.iconTile`（12dp）；**更正 C116 两处登记**（§20.56 ⑥、§20.57 ③）。`AppShapes.compact` 在输入框/气泡/地图/骨架等处仍是合法 16dp 档，断言按上下文限定。
 - **画布**：本轮画布仍不可读（MCP fetch failed + Bridge 未运行 + 桌面 Figma 未启动）→ 画布未改、值未核实。
 - **门禁**：新增 **5 条** C118 断言（含 1 条作用域守卫断言：`MomentResults` 函数块提取成功，函数改名须同步改断言；exit 0）；变异测试实测可红（**5 个变异体均 exit 1**：回退 `compact`（保留 / 删除注释）均报 **3 条**、重复插入 `iconTile` 报 **1 条**、**函数改名**（作用域失配）报 **2 条**、Web 改 `rounded-full` 报 **1 条** → 还原 exit 0）。
-- **端上实测**：Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，`adb reverse tcp:8888` 联调远程 dev 栈，账号 @qa）搜索页「瞬间」tab 改前 / 改后同页对照（整页 + 特写 4 张）；深色底缩略图 → 不做像素级圆角拟合、不给数值。 **端上取数口径（本组实拍覆盖的是**无图回退**分支）**：dev 栈 `POST /api/v1/moments/search`（`tag=胶片`）确实返回 `images`（moment_seed_11 1 张 / moment_seed_09 2 张），但 nginx 访问日志 60 分钟内**媒体路径请求数 = 0**（`GET /(s3|public/v1/media|uploads)` 计数 0，同期 `moments/search` 16 次）→ **设备端从未发起图片请求**，前导 tile 渲染为**无图回退**的首字占位；圆角档位由同一 `Avatar(shape=…)` 决定，故改前 / 改后对照仍成立，**封面缩略图分支需 dev 媒体恢复后另案取证**。
+- **端上实测**：Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，`adb reverse tcp:8888` 联调远程 dev 栈，账号 @qa）搜索页「瞬间」tab 改前 / 改后同页对照（整页 + 特写 4 张）；深色底缩略图 → 不做像素级圆角拟合、不给数值。 **端上取数口径（本组实拍覆盖的是**无图回退**分支）**：dev 栈 `POST /api/v1/moments/search`（`tag=胶片`）确实返回 `images`（moment_seed_11 1 张 / moment_seed_09 2 张），但 nginx 访问日志 60 分钟内**媒体路径请求数 = 0**（`GET /(s3|public/v1/media|uploads)` 计数 0，同期 `moments/search` 16 次）→ **设备端从未发起图片请求**，前导 tile 渲染为**无图回退**的首字占位；圆角档位由同一 `Avatar(shape=…)` 决定，故改前 / 改后对照仍成立，**封面缩略图分支需 dev 媒体恢复后另案取证** → **已由 C119 补齐**（根因是走查真机无网络，见 §20.60；真实封面缩略图实拍见 C119 附件）。
 - **登记**：鸿蒙同上下文是卡片形态（`buildMomentSearchCard`），无紧凑行前导缩略图 → 无同上下文对照，待画布复核。
 
 ## Android「我的群组」3 处群头像 圆形 → 12dp 圆角方（C117）
