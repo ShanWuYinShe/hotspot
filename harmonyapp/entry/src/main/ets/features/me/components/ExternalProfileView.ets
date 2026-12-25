@@ -7,12 +7,14 @@
  * 资料字段以扁平 props 注入，主题按 resolvedThemeId 自解析，动作回调上抛；无业务状态。
  */
 
-import { curves } from '@kit.ArkUI';
+import { curves, window } from '@kit.ArkUI';
+import { common } from '@kit.AbilityKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 import { DesignConstants, lineHeightFor, textLineHeight } from '../../../constants/DesignConstants';
 import { AppIcon } from '../../../components/SystemIcon';
 import { LucideIcon } from '../../../components/LucideIcon';
 import { SystemAvatar } from '../../../components/SystemAvatar';
-import { SystemButton } from '../../../components/SystemButton';
+import { SystemButton, ButtonVariant } from '../../../components/SystemButton';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
 import { BackToTopButton } from '../../../components/BackToTopButton';
 import { ErrorState } from '../../../components/EmptyState';
@@ -61,6 +63,16 @@ export struct ExternalProfileView {
   @Prop isFollowing: boolean = false;
   @Prop followPending: boolean = false;
   @Prop safeAreaBottom: number = 0;
+  /**
+   * C126：视口宽（vp）—— 取「最后窗口的 windowRect 宽（px）按当前显示密度换算 vp」。
+   * 口径与 EntryAbility.computeAndStoreBreakpoint → refreshBreakpointFromWindow 完全一致
+   * （同一份窗口几何、同一套密度换算），因此与全局断点链路结论同源；
+   * 折叠 / 旋转后由动作行的 onAreaChange 触发重取，实现实时跟随窗口尺寸。
+   *
+   * 首帧另用 AppStorage 'currentWidthVp' 铺种子（端上实测该键在组件内可直读到 707）：
+   * 避免异步取窗宽期间先渲染成窄屏形态再跳到宽屏。
+   */
+  @State private viewportWidthVp: number = 0;
   onRetry: () => void = () => {};
   onPrivateChat: () => void = () => {};
   onToggleFollow: () => void = () => {};
@@ -71,6 +83,106 @@ export struct ExternalProfileView {
 
   private getPalette() {
     return AppThemeManager.getPaletteById(this.resolvedThemeId);
+  }
+
+  /**
+   * C126：动作行·关注按钮。已关注态用「已关注」安静档；未关注态用「关注」主操作 + 按压弹跳。
+   * fullWidth：窄屏填满各自半槽（对齐 Web 各半），宽屏保持内容宽（画布平板板口径）。
+   */
+  @Builder
+  private buildFollowAction(variant: ButtonVariant): void {
+    if (this.isFollowing) {
+      SystemButton({
+        label: '已关注',
+        variant: variant,
+        buttonSize: 'default',
+        showIcon: true,
+        icon: AppIcon.PERSON_ADD,
+        disabled: this.followPending,
+        fullWidth: !this.isWideActionRow(),
+        onPress: () => { this.onToggleFollow(); }
+      })
+    } else {
+      SystemButton({
+        label: '关注',
+        variant: variant,
+        buttonSize: 'default',
+        showIcon: true,
+        icon: AppIcon.PERSON_ADD,
+        disabled: this.followPending,
+        fullWidth: !this.isWideActionRow(),
+        onPress: () => {
+          MotionUtil.statePop(this.getUIContext(),
+            () => { this.followPopped = true; },
+            () => { this.followPopped = false; });
+          this.onToggleFollow();
+        }
+      })
+        .scale({ x: MotionUtil.popScale(this.followPopped), y: MotionUtil.popScale(this.followPopped) })
+    }
+  }
+
+  /** C126：动作行·私信按钮。已关注态为主操作，未关注态为安静档。 */
+  @Builder
+  private buildMessageAction(variant: ButtonVariant): void {
+    SystemButton({
+      label: '私信',
+      variant: variant,
+      buttonSize: 'default',
+      showIcon: true,
+      icon: AppIcon.MESSAGE,
+      fullWidth: !this.isWideActionRow(),
+      onPress: () => { this.onPrivateChat(); }
+    })
+  }
+
+  /**
+   * C126：宽屏（窗口宽 ≥600vp）时两枚动作收为内容宽并排（gap 8、靠左）。
+   * 口径 = 画布平板他人主页板 1302:10045（内容宽 82×42 / 96×42，gap 8）与 Web Tailwind `sm`(600px) 断点；
+   * 窄屏保留原状（各占一半槽位，手机范式不变）。
+   *
+   * 注意：必须写成**方法**而不是 `private get` 访问器 —— ArkTS 的 @Component 结构体不支持
+   * 访问器，访问器会静默求值为 undefined（端上实测 wide=undefined → 分支永远走窄屏）。
+   * 项目内 @Component 内的派生判断一律用 `private isXxx(): boolean` 方法形式。
+   */
+  private isWideActionRow(): boolean {
+    return this.viewportWidthVp >= DesignConstants.LAYOUT.PROFILE_ACTION_CONTENT_MIN_VP;
+  }
+
+  /**
+   * C126：解析当前窗口宽（vp）。
+   * 取 window.getLastWindow(...).getWindowProperties().windowRect.width（px）→ px2vp。
+   * 失败时回退 0（按窄屏范式渲染，等价于「拿不到宽度就不擅自收窄成内容宽」）。
+   */
+  private async resolveViewportWidthVp(): Promise<number> {
+    try {
+      const host = this.getUIContext().getHostContext();
+      if (!host) {
+        return 0;
+      }
+      const win = await window.getLastWindow(host as common.UIAbilityContext);
+      const rect = win.getWindowProperties().windowRect;
+      if (rect && rect.width > 0) {
+        return Math.round(px2vp(rect.width));
+      }
+    } catch (error) {
+      hilog.warn(0xFF00, 'ExternalProfile', '取窗口宽失败: %{public}s', JSON.stringify(error));
+    }
+    return 0;
+  }
+
+  /** C126：刷新视口宽（窗口尺寸变化时由 onAreaChange 触发重取）。 */
+  private refreshViewportWidth(): void {
+    this.resolveViewportWidthVp().then((width: number) => {
+      this.viewportWidthVp = width;
+    });
+  }
+
+  aboutToAppear(): void {
+    // 同步种子：先用 EntryAbility 维护的窗口宽（AppStorage）铺首帧，避免「先窄屏后宽屏」的跳变；
+    // 随后以窗口几何（windowRect）为准刷新（折叠/旋转后 AppStorage 与几何可能不同步）。
+    this.viewportWidthVp = AppStorage.get<number>('currentWidthVp') ?? 0;
+    this.refreshViewportWidth();
   }
 
   private onLoadingChanged(): void {
@@ -351,58 +463,45 @@ export struct ExternalProfileView {
       .alignItems(VerticalAlign.Center)
 
       // 动作行对齐 web：已关注时「私信」为主操作、「已关注」安静档；未关注时「关注」为主。
+      // C126：宽屏（窗口宽 ≥600vp）两枚动作收为内容宽并排（gap 8、靠左，对齐画布平板板
+      // 1302:10045 的 82×42 / 96×42 与 Web Tailwind sm 断点）；窄屏保留手机范式「两枚各占一半」
+      // （对齐 Web 移动板 159/159 与 Android 各半）。
+      // 实现说明（ArkUI 踩坑，均已端上实测）：
+      //   1) ArkUI 的 Column 默认**撑满父容器宽** → **不得**用 Column 包裹动作
+      //      （实测：Column 包裹 → 两枚各占 968px 半槽 = 被均分拉宽）；改用 Row 包裹，
+      //      Row 主轴按内容宽排布（实测 84vp / 98vp，gap 8，靠左）。
+      //   2) 宽窄差异只落在「动作列宽」这一个属性上（layoutWeight 0 / 1）：
+      //      宽屏（≥600vp）权重 0 → 内容宽并排靠左；窄屏权重 1 → 各占一半（对齐 Web 移动板 159/159）。
+      //   3) **不得**为宽窄各写一棵 if/else 树：ArkUI 的 @Reusable 组件在结构切换时会串位
+      //      （实测：折叠切分支后「私信/已关注」图标互换；改为单树后消失）。
       Row({ space: DesignConstants.SPACING.SM }) {
         if (this.isFollowing) {
-          SystemButton({
-            label: '私信',
-            variant: 'primary',
-            buttonSize: 'default',
-            showIcon: true,
-            icon: AppIcon.MESSAGE,
-            onPress: () => { this.onPrivateChat(); }
-          })
-            .layoutWeight(1)
+          Row() {
+            this.buildMessageAction('primary')
+          }
+            .layoutWeight(this.isWideActionRow() ? 0 : 1)
 
-          SystemButton({
-            label: '已关注',
-            variant: 'surface',
-            buttonSize: 'default',
-            showIcon: true,
-            icon: AppIcon.PERSON_ADD,
-            disabled: this.followPending,
-            onPress: () => { this.onToggleFollow(); }
-          })
-            .layoutWeight(1)
+          Row() {
+            this.buildFollowAction('surface')
+          }
+            .layoutWeight(this.isWideActionRow() ? 0 : 1)
         } else {
-          SystemButton({
-            label: '关注',
-            variant: 'primary',
-            buttonSize: 'default',
-            showIcon: true,
-            icon: AppIcon.PERSON_ADD,
-            disabled: this.followPending,
-            onPress: () => {
-              MotionUtil.statePop(this.getUIContext(),
-                () => { this.followPopped = true; },
-                () => { this.followPopped = false; });
-              this.onToggleFollow();
-            }
-          })
-            .layoutWeight(1)
-            .scale({ x: MotionUtil.popScale(this.followPopped), y: MotionUtil.popScale(this.followPopped) })
+          Row() {
+            this.buildFollowAction('primary')
+          }
+            .layoutWeight(this.isWideActionRow() ? 0 : 1)
 
-          SystemButton({
-            label: '私信',
-            variant: 'surface',
-            buttonSize: 'default',
-            showIcon: true,
-            icon: AppIcon.MESSAGE,
-            onPress: () => { this.onPrivateChat(); }
-          })
-            .layoutWeight(1)
+          Row() {
+            this.buildMessageAction('surface')
+          }
+            .layoutWeight(this.isWideActionRow() ? 0 : 1)
         }
       }
       .width('100%')
+      .justifyContent(FlexAlign.Start)
+      .onAreaChange(() => {
+        this.refreshViewportWidth();
+      })
     }
     .width('100%')
     .padding(DesignConstants.SPACING.LG)

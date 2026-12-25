@@ -70,3 +70,13 @@
 
 - **门禁**：新增 `frontend/scripts/check-cross-platform-fixed-buttons.mjs`（**34 处静态断言** + 鸿蒙 `fullWidth` 白名单 **25 项动态校验**），挂入 `bun run check:theme`；21 条变异体逐条实测可红。
 
+## C126 他人主页动作行断点三端 parity（Web + 鸿蒙 + Android）
+
+- **断点常量三端同值 = 600**：Web Tailwind `sm`（`frontend/src/styles/tailwind.css` 的 `--breakpoint-sm: 600px`）→ Android `Dimens.profileActionContentMinDp = 600` → 鸿蒙 `DesignConstants.LAYOUT.PROFILE_ACTION_CONTENT_MIN_VP = 600`（= Android `sw600dp` / 鸿蒙 `isTablet` 阈值）。门禁逐端比对，任一端漂移即 CI 红。
+- **形态分档（按视口，不是无脑收窄）**：< 600 手机 = 两枚**各占一半**（手机范式保留）；600–1023 平板 = **内容宽并排 + gap 8 + 靠左**；≥ 1024 桌面 = 内容宽并排 + gap 8 + **右对齐**（仅 Web 有桌面形态）。
+- **实测对齐**：Web 834 视口 **私信 82×42 @48 / 已关注 96×42 @138**；鸿蒙 707vp **私信 84vp @125 / 已关注 98vp @413**（gap 8、靠左，鸿蒙自身度量：图标 20 + 间隙 4 + 文字 + 内距 32）；Android 720dp **「已关注」@144..270 /「私信」@456..540**（并排靠左）。各端字体度量不同 → **内容宽不跨端比像素**，只对齐断点 / 形态 / gap / 对齐方式。
+- **手机端未被破坏**：Web 390 仍 159 / 159；Android 360dp 复位后仍两枚各占一半；鸿蒙折叠 346vp 两枚各占一半（[100..528] / [553..981]）。
+- **断点边界实测**：Web 视口 **599px** = 各占一半（264×42 @32 / 264×42 @304）→ **600px** 起 = 内容宽（82×42 @48 / 96×42 @138），601 / 640 同 → 三端常量 600 精确落在同一语义起点（Tailwind `sm` = `sw600dp` = 鸿蒙 `isTablet`）。
+- **鸿蒙实现要点（可复用经验）**：视口宽取**窗口几何**（`window.getLastWindow(...).windowRect.width` → `px2vp`，与 EntryAbility 断点链路同口径），首帧用 `AppStorage 'currentWidthVp'` 铺种子；动作行**单树**（宽窄只差 `layoutWeight(0/1)`），避免 ArkUI `@Reusable` 跨结构切换串位；`private get` 访问器在 `@Component` 结构体里静默 undefined → 一律用方法。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-profile-actions.mjs`（**21 处断言**），挂入 `bun run check:theme`；**17 条变异体逐条实测可红**。
+- **登记（另开批次）**：Android 动作顺序（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题；Android `screenWidthDp` 为屏幕宽（分屏差异）；他人主页群组行群头像三端不一致。

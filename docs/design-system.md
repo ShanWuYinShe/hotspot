@@ -1730,6 +1730,32 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **门禁**：新增 `frontend/scripts/check-cross-platform-fixed-buttons.mjs`（**34 处静态断言**：Web 21 + Android 6 + 鸿蒙 7；另加鸿蒙 `fullWidth` 白名单 **25 项动态校验**（12 文件逐项 + 合计），挂入 `bun run check:theme`；**21 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验通过）。
 - **保留不动（登记，避免后续一刀切）**：群详情底部主 CTA（画布 358 = 移动端内容宽，移动端通栏正确，仅宽屏需封顶）、群详情封面全出血（用户点名保留的沉浸式）、Android / 鸿蒙他人主页**手机端**「关注 / 私信」各半、鸿蒙表单单枚主 CTA、弹层动作项、鸿蒙「发布新公告」pill（无画布证据，登记待查）、加载更多之外的列表尾部。
 
+### 20.66 平板及以上视口，他人主页动作行收为内容宽（C126）
+
+- **出发点**：C125 只把「桌面端」的并排动作从均分拉宽改回内容宽；**平板宽屏**（600–1023）下的他人主页动作行仍被均分拉成两个扁按钮（Android 真机实测「私信」文字落在 1569..1653、「已关注」落在 519..645 = 两枚各占半卡），与 Web / 画布的「内容宽 + gap 8」口径不一致 → 本批补齐断点，规则带形态表（按视口分档，不是无脑收窄）。
+- **口径（canonical）**：断点 **600** = Web Tailwind `sm`（`frontend/src/styles/tailwind.css` 的 `--breakpoint-sm: 600px`），与 Android `sw600dp`、鸿蒙 `isTablet`（≥600vp）同源；三端必须同值。
+
+  | 视口 | 动作行形态 | canonical（画布） |
+  |---|---|---|
+  | < 600（手机） | 两枚**各占一半**（手机范式，保留不动） | 移动画板 `1299:4095` = 159 / 159 |
+  | 600–1023（平板） | **内容宽并排**，gap 8、**靠左** | 平板画板 `1302:10045` = 私信 **82×42 @48** / 已关注 **96×42 @138** |
+  | ≥ 1024（桌面） | 内容宽并排，gap 8、**右对齐** | 桌面画板 `1303:19111` = 82×42 / 96×42 |
+
+  - 各端字体度量不同（Web px / Android dp / 鸿蒙 vp），内容宽按各自度量自然得出（Web 82 / 96，Android 与鸿蒙 ≈ 84 / 98）→ **不跨端比像素**，只对齐「断点 + 形态 + gap + 对齐方式」。
+- **三端落地**：
+  - **Web**：本批 **0 处改动**——动作行已是 `hit-slop-44 flex-1 gap-1.5 sm:flex-none`（窄屏各半 / sm 以上内容宽），本批只补门禁与画布回写。
+  - **Android**：`Dimens.kt` 新增 `profileActionContentMinDp = 600`；`UserProfileScreen.kt` 动作行按 `LocalConfiguration.current.screenWidthDp >= Dimens.profileActionContentMinDp` 判定——宽屏 `Modifier`（不设 weight）+ `fillMaxWidth = false`（内容宽），窄屏保持 `Modifier.weight(1f)` + `fillMaxWidth = true`（各占一半）。
+  - **鸿蒙**：`DesignConstants.LAYOUT.PROFILE_ACTION_CONTENT_MIN_VP = 600`；`ExternalProfileView.ets` 视口宽取**窗口几何**（`window.getLastWindow(...).windowRect.width` → `px2vp`，与 EntryAbility 断点链路同口径），首帧再用 `AppStorage 'currentWidthVp'` 铺种子（避免「先窄屏后宽屏」跳变）；动作行**单树**实现——宽窄差异只落在动作列宽 `layoutWeight(0 / 1)`，按钮 `fullWidth: !this.isWideActionRow()`。
+- **ArkTS / ArkUI 踩坑（三条，均端上实测并已写进门禁）**：
+  1. **`private get` 访问器在 ArkTS 的 `@Component` 结构体里静默求值为 `undefined`** → 宽窄分支永远走窄屏（端上临时诊断文本实测 `wide=undefined`）。项目内 `@Component` 的派生判断一律写成方法 `private isXxx(): boolean`。
+  2. **ArkUI 的 `Column` 默认撑满父容器宽** → 用 `Column` 包裹动作会把两枚拉成各占半槽（端上实测各 968px = 被均分拉宽）；必须用 `Row` 包裹（Row 主轴按内容宽排布）。
+  3. **ArkUI 的 `@Reusable` 组件在结构不同的两棵树间切换会串位** → 宽窄各写一棵 `if/else` 树时，折叠后「私信 / 已关注」**图标互换**；改为单树（只差 `layoutWeight`）后消失。
+- **断点边界实测（Web，dev 栈 8888 实拍）**：视口 **599px** = 两枚**各占一半**（私信 264×42 @32 / 已关注 264×42 @304）→ 视口 **600px** 起 = **内容宽**（私信 82×42 @48 / 已关注 96×42 @138），601 / 640 同 → 断点精确落在 **600**（= Tailwind `sm` 的语义起点）。
+- **口径注记（Android）**：`LocalConfiguration.screenWidthDp` 是**屏幕**宽 dp 而非窗口宽 dp → 分屏 / 自由窗口场景下按屏幕宽判定可能与实际窗口不符（Web 用视口宽、鸿蒙用窗口宽）。本批按屏幕宽实现（平板全屏场景等价），分屏差异**登记待办**，不外推。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-profile-actions.mjs`（**21 处断言**，含 2 处作用域提取守卫），挂入 `bun run check:theme`；**17 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验）。
+- **登记（另开批次，本批不改）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题（组件内 `AppStorage.get` 直读实测 707 正常）；他人主页群组行群头像三端不一致（另批）。
+
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

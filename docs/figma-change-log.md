@@ -4266,3 +4266,18 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：新增 `frontend/scripts/check-cross-platform-fixed-buttons.mjs`（**34 处静态断言**：Web 21 + Android 6 + 鸿蒙 7；另加鸿蒙 `fullWidth` 白名单 **25 项动态校验**（12 文件逐项 + 合计），挂入 `bun run check:theme`；**21 条变异体逐条实测可红**（还原后 exit 0 + 逐文件字节级还原校验）。
 - **登记（本批不改）**：群详情底部主 CTA（画布 358 = 移动端内容宽，移动端通栏正确，仅宽屏需封顶）；群详情封面全出血（用户点名保留的沉浸式）；Android / 鸿蒙他人主页**手机端**「关注 / 私信」各半；鸿蒙表单单枚主 CTA、弹层动作项；鸿蒙「发布新公告」pill（无画布证据，待查）；Android / 鸿蒙他人主页动作行在**平板宽屏**随卡拉宽（需断点处理，登记待办）。
 
+## 他人主页动作行在平板宽屏收为内容宽（Web + 鸿蒙 + Android + 画布，C126）
+
+- **背景**：C125 登记的待办「Android / 鸿蒙 他人主页动作行在**平板宽屏**随卡拉宽」——平板宽屏（600–1023）下两枚动作仍被均分拉成两个扁按钮，与 Web / 画布的「内容宽 + gap 8」口径不一致。
+- **画布实测（canonical）**：平板画板 `1302:10045` 动作底板原为 **78×40 / 90×40**（过期实现快照，高 40 ≠ 实现 42）；Web Tailwind `sm` = **600px**，834×1136 视口实测 **私信 82×42 @48 / 已关注 96×42 @138**（gap 8、靠左）→ canonical = 平板 = **内容宽 + gap 8 + 靠左**；移动画板 159 / 159（手机各半）与桌面画板（C125 已对齐）**不改**。
+- **改稿判断**：**改稿（平板画板一处）**——旧快照与实现、与其他画板口径矛盾。
+- **画布改动**：平板画板 `1302:10045` 动作底板 → **私信 82×42 @978,21799（r=16）** / **已关注 96×42 @1068,21799（r=16）**（gap 8），图标帧 `1302:10083` @995 / `1302:10087` @1085、文字 `1302:10082` @1016 / `1302:10086` @1106 随之重定位；写后回读校验通过（`python3 /tmp/c126_canvas_read.py`，Figma 远程 MCP `use_figma`），写后截图 `canvas-profile-tablet-after.png`。详见 figma-design-audit §4.119。
+- **三端改动**：
+  - **Web 0 处**——动作行已是 `hit-slop-44 flex-1 gap-1.5 sm:flex-none`（窄屏各半 / sm 以上内容宽），本批只补门禁与画布回写。
+  - **Android**：`Dimens.kt` 新增 `profileActionContentMinDp = 600`；`UserProfileScreen.kt` 动作行按 `LocalConfiguration.current.screenWidthDp >= Dimens.profileActionContentMinDp` 判定——宽屏 `Modifier`（不设 weight）+ `fillMaxWidth = false`，窄屏保持 `Modifier.weight(1f)` + `fillMaxWidth = true`。
+  - **鸿蒙**：`DesignConstants.LAYOUT.PROFILE_ACTION_CONTENT_MIN_VP = 600`；`ExternalProfileView.ets` 视口宽取窗口几何（`window.getLastWindow(...).windowRect.width` → `px2vp`，与 EntryAbility 同口径），首帧用 `AppStorage 'currentWidthVp'` 铺种子；动作行**单树**实现，宽窄差异只落在动作列宽 `layoutWeight(0 / 1)`。
+- **实测**：鸿蒙模拟器（Mate X7，展开 2210×2416 @3.125 = **707vp**）**私信 84vp @125 / 已关注 98vp @413**（gap 8、靠左），折叠（1080×2444 = **346vp**）两枚各占一半（[100..528] / [553..981]），**实时折叠/展开切换图标不串位**；Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，density 3）模拟平板 720dp（`wm size 2502x3412`）：改前「私信」文字 @1569..1653 /「已关注」@519..645（各占半卡）→ 改后 **「已关注」@144..270 /「私信」@456..540**（并排靠左）；`wm size reset` 后手机 360dp 仍两枚各占一半。
+- **断点边界实测**：Web 视口 **599px** = 各占一半（264×42 @32 / 264×42 @304）→ **600px** 起 = 内容宽（82×42 @48 / 96×42 @138），601 / 640 同 → 三端常量 600 精确落在同一语义起点。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-profile-actions.mjs`（**21 处断言**，含 2 处作用域提取守卫），挂入 `bun run check:theme`；**17 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验）。
+- **踩坑（ArkTS / ArkUI，已写进门禁）**：`private get` 访问器在 `@Component` 结构体里**静默求值 undefined**（宽窄分支永远走窄屏）；ArkUI 的 `Column` **默认撑满父容器宽**（包裹动作 → 两枚各 968px 半槽）；ArkUI `@Reusable` 组件**跨结构切换会串位**（宽窄两棵树 → 折叠后「私信 / 已关注」图标互换）→ 改单树后消失。
+- **登记（另开批次）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题（组件内 `AppStorage.get` 直读实测 707 正常）；Android `screenWidthDp` 是屏幕宽而非窗口宽（分屏差异登记待办）。

@@ -60,6 +60,13 @@ object Dimens {
     val followPill = 32.dp
     /** 加入胶囊高 32（C83，对齐 Figma 附近群组卡加入钮 48×32；与关注胶囊同高、不同语义） */
     val joinPill = 32.dp
+    /**
+     * 他人主页动作行的「内容宽」断点（C126）：600dp —— 视口宽度 ≥ 此值时两枚动作收为内容宽并排（gap 8、靠左）。
+     * 口径 = Web Tailwind `sm`(600px) 断点（frontend/src/styles/tailwind.css 的 --breakpoint-sm: 600px），
+     * 与 Android sw600dp 平板阈值同源；canonical 画布平板板 1302:10045 = 私信 82×42 / 已关注 96×42。
+     * 窄屏保留手机范式「两枚各占一半」，不改动。
+     */
+    val profileActionContentMinDp = 600
     val tabBar = 34.dp // 分段轨道高；选中块填满轨道（三端统一，鸿蒙 SEGMENTED_TRACK_HEIGHT / Web TabBar segmented 同值）
     val listRow = 64.dp
     val bottomNavHeight = 60.dp // 悬浮 Dock 面板高（三端统一，对齐设计稿「底部导航」522:2 面板高）
