@@ -683,11 +683,11 @@ for (const abs of files) {
 				['max = 99', '计数 99+ 截断（max 默认 99）'],
 				['count > max ?', '超过 max 显示 max+'],
 				['String(count)', '未超限显示原数字'],
-				["'h-5 min-w-5 px-2 text-xxs'", '未读徽章 default 档需 20 高 / min-w 20 / 横 8 / 10px'],
-				["'h-4 min-w-4 max-w-6 px-1 text-xxs'", '未读徽章 dock 档需 16 高 / min-w 16 / 限宽 24（C124）']
+				["'h-5 min-w-5 items-center justify-center rounded-full px-2 text-xxs font-semibold leading-none tabular-nums'", '未读徽章 default 档整串需 20 高 / min-w 20 / 横 8 / 10px Semibold 600 / 胶囊 / 居中 / leading-none / tabular-nums（C73 canonical 逐字不改，ActionIconButton 契约测试按连续子串断言）'],
+				["'h-4 min-w-4 max-w-6 items-center justify-center rounded-full px-1 text-xxs font-semibold leading-none tabular-nums'", '未读徽章 dock 档整串需 16 高 / min-w 16 / 限宽 24 / 横 4 / 10px Semibold 600（C124）']
 			];
 			const requiredInMarkup = [
-				['inline-flex {sizeClass} items-center justify-center rounded-full font-semibold leading-none tabular-nums', '未读徽章需 inline-flex 居中 + rounded-full 胶囊 + Semibold 600 / leading-none / tabular-nums（对齐端上 UnreadBadge）'],
+				['inline-flex {sizeClass} {tone}', '未读徽章需 inline-flex + 尺寸档整串 + 色调类（C73 canonical / C124 dock 档，对齐端上 UnreadBadge）'],
 			];
 			const forbiddenInMarkup = [
 				['font-medium', '禁止回退 500 字重（font-medium），对齐 Semibold 600'],

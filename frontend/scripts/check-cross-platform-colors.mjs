@@ -930,8 +930,8 @@ function checkCrossPlatformControlSurfaces() {
 	mustExclude('鸿蒙 ListSkeleton', harmonyListSkeleton, "blockWidth: '34%'");
 	// C73：未读数字徽章 UnreadBadge 四端对齐（20 高 / min 20 / 横 8 / 10px Semibold 600 / 胶囊 / tabular-nums）
 	const webUnreadBadge = readFileSync(join(repoRoot, 'frontend/src/components/shared/UnreadBadge.svelte'), 'utf8');
-	mustInclude('Web UnreadBadge 几何与字重', webUnreadBadge, 'inline-flex {sizeClass} items-center justify-center rounded-full font-semibold leading-none tabular-nums');
-	mustInclude('Web UnreadBadge default 档（20 高 / min 20 / 横 8 / 10px）', webUnreadBadge, "'h-5 min-w-5 px-2 text-xxs'");
+	mustInclude('Web UnreadBadge 几何骨架（inline-flex + 尺寸档整串 + 色调）', webUnreadBadge, 'inline-flex {sizeClass} {tone}');
+	mustInclude('Web UnreadBadge default 档整串（20 高 / min 20 / 横 8 / 10px Semibold 600）', webUnreadBadge, "'h-5 min-w-5 items-center justify-center rounded-full px-2 text-xxs font-semibold leading-none tabular-nums'");
 	const androidBadgeKt = readFileSync(join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/Badge.kt'), 'utf8');
 	mustInclude('Android Badge.kt UnreadBadge 组件', androidBadgeKt, 'fun UnreadBadge(');
 	mustInclude('Android UnreadBadge 最小宽 20', androidBadgeKt, 'defaultMinSize(minWidth = 20.dp)');

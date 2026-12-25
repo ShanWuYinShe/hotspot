@@ -4257,3 +4257,4 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 - **门禁**：`check-cross-platform-dock.mjs` 扩 27 条断言（含 Android 角标 parity 与 bootstrap 数据源），加 `check-cross-platform-colors.mjs` / `check-component-consistency.mjs` 各 1 条 → **29 条变异体实测可红**。
 - **验证**：`bun run check` exit 0；Android `assembleDebug` BUILD SUCCESSFUL；鸿蒙 `assembleApp` BUILD SUCCESSFUL（42 tasks）；**三端实拍**：Web 角标 16×16 与图标零重叠（间距 2px）、Android 真机角标 16dp 且与气泡描边零重叠（x 765..812 vs 图标止于 752）、鸿蒙模拟器角标 10vp 字号且起点在图标右缘之外。画布截图 `canvas-mobile-dock-after.png` / `canvas-spec-dock-after.png`。
 - **登记**：鸿蒙/鸿蒙图标为静态 SVG 素材，描边不可运行时切换 → 选中以主色 + 指示条表达；Web 另有描边 2.25 的加粗提示。
+- **CI 回归修正**：首轮 CI `Frontend (SvelteKit)` 红 1 条（`ActionIconButton` 契约测试按**连续子串**断言 `UnreadBadge` default 档 class，首版把尺寸类拆成子串拼接后连续性被打断）→ 改为 **default 档 class 整串与 C73 canonical 逐字不变** + dock 档独立整串，3 个门禁 needle 同步；修正后本地 `bun run check` exit 0、`bun run test` 1078/1078 全绿，7 个变异体 × 14 处断言实测可红。
