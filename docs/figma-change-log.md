@@ -4119,6 +4119,19 @@ Android 通知页采用「新消息 / 已读」分组 + 未读蓝色底卡；Fig
 
 
 
+## 鸿蒙搜索页「发现」区群头像 圆形 → 12vp 圆角方（鸿蒙 + Android 注释更正 + 跨端门禁，C121）
+
+- **背景**：C116 收敛 Android 发现群卡 12dp 时，把「鸿蒙「发现态群行」仍为 `'circle'`（形状族差异，无画布依据，另案登记）」写进了 `SearchScreen.kt` 注释。C121 复核三端同上下文后判定：Web（44 档 `rounded` → 12px）/ Android（`AppShapes.iconTile` → 12dp）/ 鸿蒙同页群结果行（`RADIUS.SM` → 12vp）三者一致，**鸿蒙发现态群行是唯一离群端**，且与同页 `buildGroupItem` 自相矛盾 → 收敛为 12vp 圆角方，同时关闭 C116 的这条登记。
+- **画布判断**：**不改稿**。本轮画布通道不可读（远程 MCP fetch failed + Bridge 未运行 + 桌面 Figma 未启动）→ 画布未改、值未核实；锚点取仓库内三端已确立口径（Web `Math.round(44 × 0.28)` = 12px / Android `AppShapes.iconTile` = 12dp / 鸿蒙同页 `RADIUS.SM` = 12vp）。
+- **改动**：
+  - 鸿蒙 `SearchPage.ets` `buildDiscoveryGroupRow`（行 1223）`shape: 'circle'` → `shape: 'square'`（`RADIUS.SM` = 12vp）+ 口径注释；同页 `buildDiscoveryUserRow`（1275）/ `buildUserItem`（1618）保持 `'circle'`（用户头像）。
+  - Android `SearchScreen.kt:728-729` 注释更正：原「鸿蒙「发现态群行」仍为 `'circle'`（形状族差异，无画布依据，另案登记）」→「C121：鸿蒙「发现态群行」已由 `'circle'` 收敛为 `'square'`（`RADIUS.SM` = 12vp），三端同上下文统一为 12 圆角方」。
+  - 门禁 `frontend/scripts/check-cross-platform-colors.mjs`：C121 断言 **3 → 9 条**（原 3 条 + 新增 6 条）：① Android `SearchDiscovery` 函数块**提取守卫**（改名须同步改断言）；② Web 搜索发现态「推荐群组」行 `avatarShape="rounded"` **恰 1 处**；③ Web 搜索「群组」结果行 `avatarShape="rounded"` **恰 1 处**；④ Android 发现群卡 `shape = AppShapes.iconTile,` **恰 1 处**（作用域限定在 `SearchDiscovery` 块内）；⑤ Android 发现群卡**不再用** `AppShapes.compact`；⑥ 鸿蒙 `buildDiscoveryUserRow` 仍须为 `'circle'`（**反向护栏**，防把群头像规则误用到用户行）。
+- **形状族全量审计（全仓鸿蒙 `shape: 'circle'` 逐处判实体类型，共 18 处调用点）**：用户实体 15 处（桌面布局 / 资料编辑 / 通知发送者 / 瞬间作者 ×4 / 资料卡 ×2 / 他人主页资料卡 / 搜索用户行 ×2 / 附近用户卡 ×2 / 群聊会话行）圆形正确；**群实体 3 处**：① 本批收敛的搜索发现态群行；② `GroupCard.ets:285` 附近群组卡（C115 已登记「群卡头像 circle 不动」——Web 该位走群封面图无头像形状、Android `NearbyCards` 64dp 同为圆形 → 平台差异，保留）；③ `ExternalProfileView.ets:567` 他人主页「群组」分区行内群头像 —— **Web 该位 `rounded-full` 圆形 36px（`UserCollections.svelte:64`）/ Android 该位 `AppShapes.iconTile` 12dp（`UserProfileScreen.kt:341`）/ 鸿蒙圆形 44vp**，三端不一致且**画布该位无群头像圆角样本**（通道不可读）→ **登记为下一批**（先定 canonical 再改，本批不动）。
+- **端上实测**：Mate X7 模拟器（`const.product.model` = emulator / OpenHarmony-7.0.0.105 / API 26 / 2210×2416 / 密度 3.125 = 138px ÷ 44vp / target `127.0.0.1:5555` / 账号 鹿鸣 = `qa@hotspot.local`）搜索页发现态**同机位**对照（真实群图，非首字占位：头像中心像素 (153,115,79)、饱和像素占比 ≈50%）：改前**圆形**（IoU 拟合最佳 r ≈ 62px，圆形模型 r=69 IoU 0.9582）→ 改后**12vp 圆角方**（最佳拟合 r = 33px = 10.56vp，圆形模型 IoU 降至 0.8261 被否决）。
+- **HAP 来源核对**：改后包 = 提交 `609bb42e5` 重建产物（**md5 逐字一致** `0a35c28f52b78ab0ca8729b4a8703407`，构建确定性实测两次一致）；改前包与**父提交源码**重建产物仅差 2 个构建元数据条目（`ets/sourceMaps.map`、`pkgContextInfo.json`），`ets/modules.abc` **完全一致** → 改前包确为父提交代码；改前 vs 改后则多出 `ets/modules.abc` 一项差异，正是本批那 1 行 `shape`。
+- **门禁与验证**：`check-cross-platform-colors.mjs` exit 0；**变异测试 7 个变异体全部实测可红**（鸿蒙群行改回 `'circle'` / 鸿蒙 `buildDiscoveryGroupRow` 改名（提取守卫报红）/ Web 推荐群组行 `rounded→circle` / Web 群组结果行 `rounded→circle` / Android 发现群卡 `iconTile→compact` / 鸿蒙用户行 `circle→square`（反向护栏报红）/ Android `SearchDiscovery` 改名（提取守卫报红）→ 逐个 exit 1 且报出对应条目，还原后 exit 0）；鸿蒙 `assembleApp` BUILD SUCCESSFUL（42 tasks，含 SignHap）。
+- **登记**：① 模拟器启动命令只认裸形式 `"$EMULATOR" -start "Mate X7"`（带 `-instancePath` / `-imageRoot` 必退，`Deployed path is empty`）；② `hdc rport tcp:8888 tcp:8888` 报 `[Fail]` 是热启动残留转发，需 `hdc shell reboot` 后重设（否则头像静默回退首字占位 —— 与 C119 同源）；③ 群头像形状族三端不一致仅剩「他人主页群组行」一处（见上），待画布恢复定 canonical；④ 本批含鸿蒙产品代码改动，但**发布流水线只产出后端 / 前端镜像与 Android APK**，鸿蒙 HAP 不随 GitHub Release 分发 → **不发版**。
 ## C115–C118 改动点真实图片实拍补录（C120）
 
 - **背景**：C119 定位到走查真机无网络 → Coil 离线不发图，此前 C115–C118 端上实拍里头像 / 封面均为首字占位回退（圆角结论以代码 token 为准，不受影响）。

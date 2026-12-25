@@ -1934,6 +1934,20 @@ function checkCrossPlatformControlSurfaces() {
 	mustInclude('鸿蒙 搜索页发现态群行函数块提取成功（C121 门禁作用域；函数改名须同步改断言，否则作用域断言会静默放行）', harmonyDiscoveryGroupRowC121, 'private buildDiscoveryGroupRow(');
 	mustInclude('鸿蒙 搜索页发现态群头像圆角 12（RADIUS.SM，shape square，对齐同页 buildGroupItem 与 Android AppShapes.iconTile）', harmonyDiscoveryGroupRowC121, "shape: 'square'");
 	mustExclude('鸿蒙 搜索页发现态群头像不再用 circle（RADIUS.SM 12vp 圆角方；用户头像行不受影响）', harmonyDiscoveryGroupRowC121, "shape: 'circle'");
+	// C121 跨端锁 + 反向护栏（2026-12-25 补）：形状族「群 = 圆角方、用户 = 圆形」在三端同上下文（搜索发现态推荐群组行）已一致 ——
+	//   Web：SearchDiscovery.svelte 推荐群组行 EntityRow avatarShape="rounded"（44 档 → Avatar 圆角 Math.round(44×0.28) = 12px）；
+	//   Android：SearchScreen.kt 的 SearchDiscovery 发现群卡群头像 AppShapes.iconTile（r.sm = 12dp，C116 起）；
+	//   鸿蒙：SearchPage.ets buildDiscoveryGroupRow 'square'（RADIUS.SM = 12vp，本批收敛）。
+	//   反向护栏：同页 buildDiscoveryUserRow 仍须为 'circle'（用户头像）——防止把群头像规则误用到用户行。
+	const webSearchDiscoveryC121 = readFileSync(join(repoRoot, 'frontend/src/routes/(app)/search/shared/SearchDiscovery.svelte'), 'utf8');
+	const androidSearchDiscoveryC121 = extractFnBlock(androidSearchC118, 'private fun SearchDiscovery(');
+	const harmonyDiscoveryUserRowC121 = extractFnBlock(harmonySearchC121, 'private buildDiscoveryUserRow(');
+	mustInclude('Android 搜索发现态函数块提取成功（C121 门禁作用域；函数改名须同步改断言，否则作用域断言会静默放行）', androidSearchDiscoveryC121, 'private fun SearchDiscovery(');
+	expectOccurrences('Web 搜索发现态「推荐群组」行群头像为圆角方 rounded（44 档 → 12px，对齐鸿蒙 square 12vp / Android iconTile 12dp）', webSearchDiscoveryC121, 'avatarShape="rounded"', 1);
+	expectOccurrences('Web 搜索「群组」结果行群头像为圆角方 rounded（44 档 → 12px）', webSearchResultsC118, 'avatarShape="rounded"', 1);
+	expectOccurrences('Android 搜索「发现群卡」群头像圆角档唯一（iconTile 恰 1 处 = 12dp）', androidSearchDiscoveryC121, 'shape = AppShapes.iconTile,', 1);
+	mustExclude('Android 搜索「发现群卡」群头像不再用 compact 16dp（群头像圆角统一 12）', androidSearchDiscoveryC121, 'AppShapes.compact');
+	mustInclude('鸿蒙 搜索页发现态用户行头像仍为圆形 circle（用户头像不受群头像规则影响；反向护栏）', harmonyDiscoveryUserRowC121, "shape: 'circle'");
 
 	return problems;
 }
