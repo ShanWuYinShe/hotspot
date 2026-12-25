@@ -1629,7 +1629,8 @@ private fun GroupCoverBlock(group: GroupItem, modifier: Modifier = Modifier) {
                     fontSize = GroupNameSize,
                     lineHeight = GroupNameLineHeight,
                     fontWeight = FontWeight.Bold,
-                    shadow = Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 1f), 4f),
+                    // C128：仅压图（白字）时加投影；无封面图的软底兜底用深色标题，不加黑晕
+                    shadow = if (hasCover) Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 1f), 4f) else null,
                 ),
                 color = if (hasCover) colors.contentInverse else colors.textPrimary,
                 maxLines = 1,

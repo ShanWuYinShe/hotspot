@@ -22,8 +22,6 @@ export interface ColorPalette {
   IMAGE_BADGE_BORDER: string;
   /** 图片上徽章强遮罩（R2，对齐 web --cst-surface-media-scrim-strong = rgba(0,0,0,0.55)） */
   MEDIA_SCRIM_STRONG: string;
-  /** 群封面底部压暗（web --cst-surface-cover-scrim = rgba(0,0,0,0.7)） */
-  COVER_SCRIM: string;
   /** 压图白描边（web border-content-inverse/40 与 /70 的固定值） */
   MEDIA_BORDER_WHITE_SOFT: string;
   MEDIA_BORDER_WHITE_STRONG: string;
@@ -606,7 +604,6 @@ const COLOR: ColorPalette = {
   IMAGE_BADGE_BORDER: 'rgba(255, 255, 255, 0.24)',
   /** 图片上徽章强遮罩（R2，对齐 web --cst-surface-media-scrim-strong = rgba(0,0,0,0.55)） */
   MEDIA_SCRIM_STRONG: 'rgba(0, 0, 0, 0.55)',
-  COVER_SCRIM: 'rgba(0, 0, 0, 0.70)',
   MEDIA_BORDER_WHITE_SOFT: 'rgba(255, 255, 255, 0.40)',
   MEDIA_BORDER_WHITE_STRONG: 'rgba(255, 255, 255, 0.70)',
   OVERLAY_BORDER_LIGHT: '#FF40FFFF',

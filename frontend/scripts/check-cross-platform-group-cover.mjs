@@ -253,6 +253,11 @@ mustInclude(
 	'endY = coverHeightPx,'
 );
 mustInclude(
+	'Android 群名投影仅在有封面图时生效（无图兜底用深色标题，不加黑晕）',
+	androidCover,
+	'shadow = if (hasCover) Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 1f), 4f) else null,'
+);
+mustInclude(
 	'Android 群名须叠在封面内（白字 contentInverse，对齐 Web 封面分支）',
 	androidCover,
 	'color = if (hasCover) colors.contentInverse else colors.textPrimary'
@@ -350,54 +355,56 @@ mustInclude(
 	harmonyDetail,
 	"MediaUrlUtil.normalize(this.groupInfo?.group?.avatar_url ?? '')"
 );
+// C128：ArkUI 实测「本页自绘的 linearGradient 不渲染」（直挂 Stack 子节点 / 嵌套 + rgba() 止点 /
+// 嵌套 + hex 止点 / angle / direction / 多止点等组合逐条实测均「看不见」），而**复用既有
+// MediaOverlay.CardScrimBottom 组件**渲染正常（首页动态卡底部渐变实测可见）→ 鸿蒙直接复用该组件。
+// 门禁锁死三件事：复用组件 + 渐变区间取封面底部 65%；不得自绘 linearGradient；标题投影仅压图时生效。
 mustInclude(
-	'鸿蒙 群详情 hero 须叠加底部压暗 scrim（浅色叠字可读）',
+	'鸿蒙 群详情 hero 须复用 MediaOverlay.CardScrimBottom 做底部压暗（ArkUI 实测自绘渐变不渲染）',
 	harmonyDetail,
-	'DesignConstants.COLOR.COVER_SCRIM'
-);
-const harmonyConstants = readFileSync(
-	join(harmonyRoot, 'constants/DesignConstants.ets'),
-	'utf8'
+	"import { CardScrimBottom } from '../../../components/media/MediaOverlay'"
 );
 mustInclude(
-	'鸿蒙 封面 scrim 固定色 = rgba(0,0,0,0.7)（对齐 Web --cst-surface-cover-scrim）',
-	harmonyConstants,
-	"COVER_SCRIM: 'rgba(0, 0, 0, 0.70)'"
+	'鸿蒙 群详情 hero 压暗区间 = 封面底部 65%（对齐 Web transparent 65% / Android 距底 65%）',
+	harmonyDetail,
+	"CardScrimBottom({ heightRatio: '65%' })"
 );
-// C128：ArkUI 实测「压图层的半透明灰色 linearGradient 不渲染」（黑色/近黑色止点、含 alpha=0 止点；
-// 直挂 / 嵌套 / angle / direction / 多止点 / 与 backgroundColor 共存等组合均实测不可见；
-// 不透明纯色与实色 backgroundColor 正常）→ 鸿蒙改用 8 段实色近似同一渐变。
-// 门禁锁死两件事：多段实色结构在位；不得回退为实测不渲染的 linearGradient。
 const harmonyScrim = extractScope(
 	'鸿蒙 群详情 hero 压暗块',
 	harmonyDetail,
 	'// C128：封面底部压暗 scrim',
 	'\n          // 右上：群组图标'
 );
-mustInclude(
-	'鸿蒙 群详情 hero 压暗须为多段实色（段 1 = 0.08）',
-	harmonyScrim,
-	"Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.08)')"
-);
-mustInclude(
-	'鸿蒙 群详情 hero 压暗须为多段实色（段 2 = 0.16）',
-	harmonyScrim,
-	"Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.16)')"
-);
-mustInclude(
-	'鸿蒙 群详情 hero 压暗须为多段实色（段 7 = 0.56）',
-	harmonyScrim,
-	"Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.56)')"
-);
 mustExclude(
-	'反向护栏：鸿蒙 群详情 hero 不得用 linearGradient 做压暗（ArkUI 实测不渲染 = 等于没压暗）',
+	'反向护栏：鸿蒙 群详情 hero 不得自绘 linearGradient 做压暗（ArkUI 实测不渲染 = 等于没压暗）',
 	harmonyScrim,
 	'.linearGradient('
 );
 mustInclude(
-	'鸿蒙 群详情封面标题须加投影（压图白字可读，对齐 Android Shadow）',
+	'鸿蒙 群详情封面标题投影仅在有封面图时生效（无图兜底用深色标题，不加黑晕）',
 	harmonyDetail,
-	'.textShadow({'
+	"? { radius: 4, color: '#73000000', offsetX: 0, offsetY: 1 }"
+);
+// 门禁锁死本轮实测踩坑：压暗容器高度必须用固定 vp（用 '100%' 会把下方 Blank 撑到 724px、封面整块空白）；
+// 改用 MediaOverlay.CardScrimBottom 后 COVER_SCRIM 常量已无引用，不得复活（避免死常量漂移）。
+mustInclude(
+	'鸿蒙 群详情 hero 压暗容器高度须为固定 COVER_HEIGHT（实测用百分比会把内容区撑空）',
+	harmonyScrim,
+	'.height(DesignConstants.LAYOUT.COVER_HEIGHT)'
+);
+mustExclude(
+	'反向护栏：鸿蒙 群详情 hero 压暗容器不得用百分比高度（实测会把内容区撑空）',
+	harmonyScrim,
+	"height('100%')"
+);
+const harmonyConstants = readFileSync(
+	join(harmonyRoot, 'constants/DesignConstants.ets'),
+	'utf8'
+);
+mustExclude(
+	'反向护栏：鸿蒙 已删除的 COVER_SCRIM 常量不得复活（压暗改用 MediaOverlay.CardScrimBottom）',
+	harmonyConstants,
+	'COVER_SCRIM'
 );
 
 // ── 4) 画布 canonical 值登记（漂移即红）─────────────────────────────────────

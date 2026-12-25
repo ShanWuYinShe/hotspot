@@ -15,6 +15,7 @@ import { AnnouncementEditorSheet } from '../components/AnnouncementEditorSheet';
 import { GroupMemberListSheet } from '../components/GroupMemberListSheet';
 import { GroupApplicationListSheet } from '../components/GroupApplicationListSheet';
 import { PageShellContainer, resolvePageGutter } from '../../../components/PageShellContainer';
+import { CardScrimBottom } from '../../../components/media/MediaOverlay';
 import { MediaUrlUtil } from '../../../core/utils/MediaUrlUtil';
 import type { BreakpointType } from '../../../core/responsive/Breakpoint';
 import { SystemLoadingView } from '../../../components/SystemLoadingView';
@@ -1553,31 +1554,20 @@ export struct GroupDetailPage {
 
           // C128：封面底部压暗 scrim（仅在有封面图时，保证左下叠字可读）。
           // Web/Android 用线性渐变（web --cst-surface-cover-scrim / Android Brush.verticalGradient，
-          // 底边 70% 黑、自下而上 65% 渐隐），但 ArkUI 实测：**压图层的半透明灰色 linearGradient
-          // 不渲染**（黑色/近黑色止点、含 alpha=0 止点；直挂/嵌套/angle/direction/多止点、
-          // 与 backgroundColor 共存等组合均实测「看不见」；不透明纯色与实色 backgroundColor 正常）。
-          // 故鸿蒙用 8 段实色近似同一渐变（自上而下 0.08 → 0.70，覆盖封面底部 56%），
-          // 另给标题加投影（对齐 Android Shadow）保证压图白字可读。
-          // 复现：构建安装后进「群组详情」，对比封面底部是否有压暗带。
+          // 底边 70% 黑、自下而上 65% 渐隐）。ArkUI 实测：本页自绘的 linearGradient **实测不渲染**
+          // （直挂 Stack 子节点 / 嵌套 + rgba() 止点 / 嵌套 + hex 止点等组合逐条实测均「看不见」），
+          // 而**复用既有 MediaOverlay.CardScrimBottom 组件**（首页动态卡底部渐变实测可见）
+          // 渲染正常 → 鸿蒙直接复用该组件，渐变区间取封面底部 65%，与 Web/Android 对齐。
+          // 复现：构建安装后进「群组详情」，对比封面底部是否有压暗带；对照首页动态卡底部渐变。
           if (this.getGroupCoverUrl() !== '') {
             Column() {
               Blank()
-              Column() {
-                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.08)')
-                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.16)')
-                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.24)')
-                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.32)')
-                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.40)')
-                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.48)')
-                Column().width('100%').height('12.5%').backgroundColor('rgba(0, 0, 0, 0.56)')
-                Column().width('100%').height('12.5%').backgroundColor(DesignConstants.COLOR.COVER_SCRIM)
-              }
-                .width('100%')
-                .height('56%')
+              CardScrimBottom({ heightRatio: '65%' })
             }
               .width('100%')
               .height(DesignConstants.LAYOUT.COVER_HEIGHT)
-              .hitTestBehavior(HitTestMode.Transparent)
+              .hitTestBehavior(HitTestMode.None)
+              .accessibilityLevel('no')
           }
 
           // 右上：群组图标（对齐 web 无 banner 分支的 accent-soft Users 方块）
@@ -1622,13 +1612,13 @@ export struct GroupDetailPage {
                 .fontWeight(DesignConstants.FONT.WEIGHT.BOLD)
                 // C128：有封面图时用媒体反色文字（压在 scrim 上），无图时用主文字色
                 .fontColor(this.getGroupCoverUrl() !== '' ? DesignConstants.COLOR.MEDIA_CHROME_TEXT : this.getCurrentThemePalette().textPrimary)
-                // C128：压图白字加投影（对齐 Android Shadow(black 45%, offset 0,1, radius 4)）
-                .textShadow({
-                  radius: 4,
-                  color: '#73000000',
-                  offsetX: 0,
-                  offsetY: 1
-                })
+                // C128：压图白字加投影（对齐 Android Shadow(black 45%, offset 0,1, radius 4)）；
+                // 无封面图时（浅色占位 + 深色标题）不加投影，避免深色字上出现黑晕
+                .textShadow(
+                  this.getGroupCoverUrl() !== ''
+                    ? { radius: 4, color: '#73000000', offsetX: 0, offsetY: 1 }
+                    : undefined
+                )
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
             }
