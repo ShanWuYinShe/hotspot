@@ -293,6 +293,8 @@ export interface AvatarSizes {
   SMALL: number;
   /** 44 — 通知行/会话列表头像（对齐前端 size-11） */
   SMALL_PLUS: number;
+  /** 36 — 他人主页「群组」分区行内群头像（C127：对齐画布 36×36 圆形 + Web size-9 36px） */
+  GROUP_ROW: number;
   MEDIUM: number;
   /** 52 — 在线条头像外框（对齐前端 OnlineStrip lg：2 描边 + 2 间隙 + 44 头像） */
   ONLINE_STRIP: number;
@@ -778,6 +780,8 @@ const COMPONENT: ComponentConstants = {
     PROFILE: 68,
     SMALL: 40,
     SMALL_PLUS: 44,
+    /** 36 — 他人主页「群组」分区行内群头像（C127：对齐画布 36×36 圆形 + Web size-9 36px） */
+    GROUP_ROW: 36,
     MEDIUM: 48,
     /** 52 — 在线条头像外框（对齐前端 OnlineStrip lg：2 描边 + 2 间隙 + 44 头像） */
     ONLINE_STRIP: 52,

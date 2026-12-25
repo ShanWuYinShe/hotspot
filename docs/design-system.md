@@ -1756,6 +1756,24 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **登记（另开批次，本批不改）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题（组件内 `AppStorage.get` 直读实测 707 正常）；他人主页群组行群头像三端不一致（另批）。
 
 
+### 20.67 他人主页「群组」分区行内群头像三端一致：36×36 圆形（C127）
+
+- **出发点**：C121 / C126 登记的待办「他人主页群组行群头像三端不一致」——Web 是 36px 圆形、Android 是 40dp + 12dp 圆角方、鸿蒙是 44vp 圆形；当时**画布该位无样本**，无法定 canonical（「先定 canonical 再改」）→ 本批先把画布读通再改。
+- **canonical（画布实测 + 目视复核）**：群头像 = **36×36 圆形**（`cornerRadius` 9999），行左内边距 **12**。
+  - 移动他人主页板 `1299:4095`：群组行底板 `1299:4163` = 358×52 r16 @988,11987；群头像 `1299:4172` = **36×36 r9999** @1000,11995（= 行左缘 + 12）。
+  - 平板他人主页板 `1302:10045`：群组行底板 `1302:10113` = 786×52 r16 @954,22105；群头像 `1302:10115` = **36×36 r9999** @966,22113。
+  - Web 实测（dev 栈 8888，`/users/user_seed_sophia`，390 / 834 视口）：行 358×52 / 786×52，群头像 **36×36、`border-radius: 9999px`**、x = 行左缘 + 12 → 与画布**逐值一致**。
+- **三端落地**：
+  - **Web**：**0 处改动**（`UserCollections.svelte` 已是 `size-9`（= 36px）+ `rounded-full` + 行 `px-3`（= 12px））。
+  - **Android**：`Dimens.kt` 新增 `avatarGroupRow = 36.dp`；`UserProfileScreen.kt` 群组行 `Avatar(size = Dimens.avatarGroupRow, shape = CircleShape)`（原 `Dimens.avatarSm` 40dp + `AppShapes.iconTile` 12dp 圆角方）。
+  - **鸿蒙**：`DesignConstants.AVATAR_SIZE` 新增 `GROUP_ROW = 36`（接口 `AvatarSizes` 同步补字段，否则 ArkTS 编译不过）；`ExternalProfileView.ets` 群组行 `avatarSize: AVATAR_SIZE.GROUP_ROW`（原 `SMALL_PLUS` 44vp）。
+- **族例外（登记，不外推）**：§20.56「群头像圆角三端统一 12（`RADIUS.SM` / `r.sm`）」覆盖的是**群卡 / 群聊页头 / 搜索群行 / 我的群组行**等群实体上下文；**他人主页「群组」分区行**是「用户主页语境下的群头像」，画布 canonical 为**圆形**，故本处**不改 12 族**，也不把圆形外推到其它群头像位。
+- **端上实测**：
+  - Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234`，1080×2340 / density 3）：改前头像节点 **120×120px = 40dp**（12dp 圆角方，实拍可见圆角方）→ 改后 **108×108px = 36dp**（实拍**圆形**）；行标题 x 由 228px 移到 216px（头像缩 4dp，标题随之后移，行内距不变）。
+  - 鸿蒙模拟器（Mate X7，展开 2210×2416 @3.125 = **707vp**）：改前 **138×138px = 44.16vp** → 改后 **113×113px = 36.16vp**（36vp @3.125 取整）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-profile-group-avatar.mjs`（**16 处断言**：Web 直径 / 形状 / 行内距 3 处 + Android 常量与调用点 5 处 + 鸿蒙接口 / 常量 / 调用点 5 处 + 三端同值 3 处，含 **2 处作用域提取守卫**），挂入 `bun run check:theme`；**12 条变异体逐条实测可红**（还原后 exit 0、逐文件字节级还原校验）。
+- **登记（本批不改）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题；Android `screenWidthDp` 是屏幕宽；Android `labelSmall` 36 处收敛。
+
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

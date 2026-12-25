@@ -338,8 +338,10 @@ fun UserProfileScreen(
                                     Avatar(
                                         name = group.group.name,
                                         imageUrl = group.group.avatarUrl,
-                                        size = Dimens.avatarSm,
-                                        shape = AppShapes.iconTile,
+                                        // C127：画布该位群头像 = 36×36 圆形（移动 1299:4172 / 平板 1302:10115，r=9999），
+                                        // 与 Web（size-9 rounded-full 36px）同值同形；「群头像 12 圆角方」族不适用于本行
+                                        size = Dimens.avatarGroupRow,
+                                        shape = CircleShape,
                                     )
                                 },
                                 onClick = { onOpenGroup(group.group.groupId) },

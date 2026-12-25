@@ -79,4 +79,13 @@
 - **断点边界实测**：Web 视口 **599px** = 各占一半（264×42 @32 / 264×42 @304）→ **600px** 起 = 内容宽（82×42 @48 / 96×42 @138），601 / 640 同 → 三端常量 600 精确落在同一语义起点（Tailwind `sm` = `sw600dp` = 鸿蒙 `isTablet`）。
 - **鸿蒙实现要点（可复用经验）**：视口宽取**窗口几何**（`window.getLastWindow(...).windowRect.width` → `px2vp`，与 EntryAbility 断点链路同口径），首帧用 `AppStorage 'currentWidthVp'` 铺种子；动作行**单树**（宽窄只差 `layoutWeight(0/1)`），避免 ArkUI `@Reusable` 跨结构切换串位；`private get` 访问器在 `@Component` 结构体里静默 undefined → 一律用方法。
 - **门禁**：新增 `frontend/scripts/check-cross-platform-profile-actions.mjs`（**21 处断言**），挂入 `bun run check:theme`；**17 条变异体逐条实测可红**。
-- **登记（另开批次）**：Android 动作顺序（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题；Android `screenWidthDp` 为屏幕宽（分屏差异）；他人主页群组行群头像三端不一致。
+- **登记（另开批次）**：Android 动作顺序（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题；Android `screenWidthDp` 为屏幕宽（分屏差异）；~~他人主页群组行群头像三端不一致~~ → **C127 已收敛**（见下节）。
+
+## C127 他人主页群组行群头像三端 parity（Web + 鸿蒙 + Android）
+
+- **canonical**：群头像 **36×36 圆形**、行左内边距 **12**——画布移动板 `1299:4172`（行底板 `1299:4163` 358×52 r16 @988 → 头像 36×36 r9999 @1000）、平板板 `1302:10115`（行底板 `1302:10113` 786×52 r16 @954 → 头像 36×36 r9999 @966）；Web 实测 390 / 834 视口 **36×36、border-radius 9999px、x = 行左缘 + 12** → 三端口径同源。
+- **改前 → 改后**：Web **36px 圆形 → 不变（0 改动）**；Android **40dp + 12dp 圆角方 → 36dp 圆形**（真机实测 120×120px → 108×108px @density 3）；鸿蒙 **44vp 圆形 → 36vp 圆形**（模拟器实测 138×138px → 113×113px @3.125）。
+- **族边界**：三端「群头像」并非单一形状族——**群实体上下文**（群卡 / 群聊页头 / 搜索群行 / 我的群组行）走 **12 圆角方**（C115–C117 收敛），**他人主页群组行**走 **圆形**（本批）。本批只改后者的尺寸/形状，**不外推**。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-profile-group-avatar.mjs`（**16 处断言**，含 2 处作用域提取守卫），挂入 `bun run check:theme`；**12 条变异体逐条实测可红**。
+- **登记（另开批次）**：Android 动作顺序（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题；Android `screenWidthDp` 为屏幕宽（分屏差异）。
+

@@ -101,5 +101,7 @@ object Dimens {
     val avatarRow = 44.dp
     /** 消息列表会话行头像 44（C87：对齐 Figma 消息列表会话行 44×44 —— 私聊圆形 / 群聊圆角方 r12 + 群聊徽标） */
     val avatarConversation = 44.dp
+    /** 他人主页「群组」分区行内群头像 36（C127：对齐画布 移动 1299:4172 / 平板 1302:10115 = 36×36 圆形 r9999 + Web UserCollections size-9 rounded-full 36px） */
+    val avatarGroupRow = 36.dp
     val avatarLg = 80.dp
 }
