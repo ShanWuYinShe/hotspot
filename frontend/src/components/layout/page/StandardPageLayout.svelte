@@ -23,8 +23,10 @@
 		children,
 		contentClassName = 'pt-4 lg:pt-2.5 pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]',
 		contentMaxWidth,
-		/** 页头浮层：把 header 提到内容之上（absolute 覆盖），用于「首屏是通栏大图、
-		 *  返回/操作控件浮在图上」的沉浸式页（C128 群组详情封面）。默认关闭，行为不变。 */
+		/** 页头浮层：用于「首屏是通栏大图、返回/操作控件浮在图上」的沉浸式页（C128 群组详情封面）。
+		 * 口径与 SplitPageLayout.overlayHeaderMobile 一致：页头保持 sticky 吸顶，
+		 * 用负外边距抵消其占位高度，让首屏通栏图直抵视口顶端（移动/平板生效；
+		 * 桌面页头高度本就是 0，不参与）。默认关闭，行为不变。 */
 		headerOverlay = false
 	}: {
 		header?: Snippet;
@@ -35,11 +37,16 @@
 	} = $props();
 </script>
 
-<section data-standard-page-layout class="flex min-h-full w-full flex-col {headerOverlay ? 'relative' : ''}">
+<section data-standard-page-layout class="flex min-h-full w-full flex-col">
 	{#if header}
 		{#if headerOverlay}
-			<!-- 浮层页头：脱离文档流压在首屏大图上（返回/操作胶囊自带玻璃底，图片上仍可读） -->
-			<div class="absolute inset-x-0 top-0 z-[var(--cst-z-sticky)]">
+			<!-- 浮层页头：与 SplitPageLayout.overlayHeaderMobile 同口径 —— sticky 吸顶 +
+			     负外边距抵消页头占位，使首屏通栏图直抵视口顶端、返回/操作胶囊浮在图上。
+			     -mb-14 对应移动端页头高 56px（py-2 ×2 + h-10），-mb-[3.75rem] 对应 ≥sm 的 60px；
+			     lg 以上页头自身高度为 0，不做抵消。 -->
+			<div
+				class="sticky top-0 z-[var(--cst-z-sticky)] shrink-0 w-full -mb-14 sm:-mb-[3.75rem] lg:mb-0 pointer-events-none"
+			>
 				{@render header()}
 			</div>
 		{:else}
