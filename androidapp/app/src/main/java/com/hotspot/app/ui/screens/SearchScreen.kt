@@ -726,7 +726,7 @@ private fun SearchDiscovery(
                         subtitle = meta,
                         leading = {
                             // C116：群头像圆角取**圆角档** 12（AppShapes.iconTile = r.sm = 12dp）——对齐 Web 推荐群组行 44 档
-                            // rounded（0.28×44=12px）；鸿蒙「发现态群行」仍为 'circle'（形状族差异，无画布依据，另案登记）
+                            // rounded（0.28×44=12px）；C121：鸿蒙「发现态群行」已由 'circle' 收敛为 'square'（RADIUS.SM = 12vp），三端同上下文统一为 12 圆角方
                             Avatar(
                                 name = item.group.name.ifBlank { "群" },
                                 imageUrl = item.group.avatarUrl,

@@ -1653,6 +1653,17 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 - **结论**：三批的圆角档位结论**全部成立且此前即成立**（取值以代码 token 为准）；本轮只是把「真实图片渲染」这一支补齐，实拍不再只有占位回退。
 - **取证前置**：走查前必须先过 `scripts/check-android-device-network.sh`（设备无可用网络 → exit 2），否则头像 / 封面实拍只会是占位回退。
 - **画布**：本轮不涉画布改动 → 画布未改、值未核实。
+### 20.62 鸿蒙搜索页「发现」区群头像 圆形 → 12vp 圆角方（C121）
+
+- **背景**：C116 收敛 Android 搜索「发现群卡」群头像为 12dp 圆角方时，在 `SearchScreen.kt` 注释里把「鸿蒙「发现态群行」仍为 `'circle'`（形状族差异，无画布依据，另案登记）」登记为待办。C121 即这条另案：鸿蒙搜索页**发现态群行**（`buildDiscoveryGroupRow`）与同页**群结果行**（`buildGroupItem`，C115 起已是 `'square'`）同页、同尺寸档（`AVATAR_SIZE.SMALL_PLUS` = 44vp）、同实体（群头像）却是两种形状。
+- **口径**：形状族 = **群 = 圆角方、用户 = 圆形**。三端同上下文（搜索发现态「推荐群组」行）锚点一致：
+  - Web `SearchDiscovery.svelte:210` → `EntityRow avatarShape="rounded"` → `EntityRow.svelte:52` `size={44}` → `Avatar.svelte:72` 圆角 = `Math.round(44 × 0.28)` = **12px**（搜索结果「群组」行 `SearchResults.svelte:245` 同款）；
+  - Android `SearchScreen.kt` 的 `SearchDiscovery` 发现群卡 → `shape = AppShapes.iconTile`（`r.sm` = **12dp**，C116 起）；
+  - 鸿蒙同页 `buildGroupItem`（C115）→ `'square'`（`RADIUS.SM` = **12vp**）。
+- **改动**：`harmonyapp/entry/src/main/ets/features/search/pages/SearchPage.ets` `buildDiscoveryGroupRow`（行 1223）`shape: 'circle'` → `shape: 'square'`（`RADIUS.SM` = 12vp）+ 口径注释；**不动**同页 `buildDiscoveryUserRow`（行 1275）/ `buildUserItem`（行 1618）的 `'circle'`（用户头像）。Android `SearchScreen.kt:728-729` 注释同步更正（C116 那条「另案登记」本批关闭）。
+- **端上实测**：Mate X7 模拟器（`const.product.model` = `emulator` / `const.ohos.fullname` = OpenHarmony-7.0.0.105 / API 26 / 截图 2210×2416 / 密度 **3.125** 由头像容器 138px ÷ 44vp 反推 / target `127.0.0.1:5555`）发现态页**同机位**对照：改前群头像为**圆形**，改后为**12vp 圆角方**。像素判据（IoU 网格拟合 r = 0..69px，对照圆形模型 r = 69px）：改前最佳拟合 **r ≈ 62px**（≈ 半框 → 圆形；圆形模型 IoU 0.9582），改后最佳拟合 **r = 33px（10.56vp）**、同一圆形模型 IoU 降至 **0.8261 被否决**。截图取的是**真实群图**（头像中心像素 (153,115,79)、饱和像素占比 ≈50%），非首字占位；占位分支复拍结论一致（改前圆形 IoU 0.9743 / 改后 r = 34px IoU 0.9945）。
+- **取证环境坑（与 C119 同源）**：`hdc rport tcp:8888 tcp:8888` 报 `[Fail]TCP Port listen failed at 8888` 时是**热启动残留转发**（`hdcd` 占着 8888 却不转发），头像会静默回退首字占位 —— 必须 `hdc shell reboot`（约 40s 转 `Connected`）后重设 rport 才能拿到真实图。模拟器启动另有独立坑：`"$EMULATOR" -start "Mate X7"`（**不带** `-instancePath` / `-imageRoot`）才能连上；带路径参数时进程必退（`Deployed path is empty` / `can not read sn`）—— 受控 A/B 实测：带参形式 `procs=0` + hdc `Offline`，裸形式 48s 转 `Connected`。
+- **画布**：本轮画布通道不可读（远程 MCP fetch failed；Bridge 未运行、桌面 Figma 未启动）→ **画布未改、12vp 值未在画布核实**。
 ## 21. 视觉语言：锚点、同轴与安静动作
 
 > 本节登记**可验收的规则**（页面/组件按此执行，新增页面不得另起一套）；数值全部复用既有

@@ -1803,6 +1803,12 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 - **补录**：设备恢复网络后重拍 —— C115 群聊页头群头像、C116 搜索页「群组」tab 群结果行群头像、C117「我的入群申请」卡 + 群列表行群头像，**均渲染为真实群图**（12dp 圆角方）；C118 瞬间结果行前导封面缩略图见 C119 证据。
 - **画布**：不涉画布改动 → 画布未改、值未核实。
 - **前置**：走查前先过 `scripts/check-android-device-network.sh`（无网络 exit 2），否则实拍只会是占位回退。
+### 4.115 鸿蒙搜索页「发现」区群头像 圆形 → 12vp 圆角方（C121）· 2026-12-25 23:20
+
+- **问题**：C116 收敛 Android 发现群卡时把「鸿蒙「发现态群行」仍为 `'circle'`」登记为形状族差异（无画布依据，另案登记）。C121 复核三端同上下文后判定：**该形状族在三端已一致**（Web 推荐群组行 44 档 `rounded` = 12px / Android 发现群卡 `AppShapes.iconTile` = 12dp），鸿蒙是唯一离群端，且与**同页** `buildGroupItem`（C115 起 `'square'`）自相矛盾 → 按形状族收敛为 12vp 圆角方。
+- **锚点核对**：Web `SearchDiscovery.svelte:210` `avatarShape="rounded"` → `EntityRow.svelte:52` `size={44}` → `Avatar.svelte:72` `Math.round(px * 0.28)` → **12px**；`SearchResults.svelte:245` 群结果行同款；Android `SearchScreen.kt` 的 `SearchDiscovery` 发现群卡 `shape = AppShapes.iconTile`（12dp）。
+- **实测**：Mate X7 模拟器（`emulator` / OpenHarmony-7.0.0.105 / API 26 / 2210×2416 / 密度 3.125）同机位对照 + IoU 拟合（详见 design-system §20.62）：改前圆形（最佳拟合 r ≈ 62px，圆形模型 IoU 0.9582），改后圆角方（最佳拟合 r = 33px = 10.56vp，圆形模型 IoU 0.8261 被否决）；取**真实群图**而非首字占位。
+- **画布**：不涉画布改动 → 画布未改、值未核实。
 ## 五、P2：审美改进建议
 
 1. **字号阶梯过密**：11px 占 61%（2160 / 4702 个文本节点），紧随其后是 12 / 10 / 14。
