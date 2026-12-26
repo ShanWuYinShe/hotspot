@@ -30,6 +30,9 @@
 	<div class="flex items-end justify-between gap-3">
 		<SectionHead title="群公告" count={announcements.length} class="mb-0 min-w-0 flex-1" />
 		{#if canManage}
+			<!-- C135：去掉前置图标 → 三端按钮同形（纯文字安静档）。原生端图标集无 megaphone
+			     （Android 仅 material-icons-core、鸿蒙 lucide-static 资产有限），硬凑会变成
+			     「Web 喇叭 + 原生铃铛」的两套图标；空态图标仍保留 Megaphone（装饰件）。 -->
 			<Button
 				type="button"
 				variant="soft"
@@ -37,7 +40,6 @@
 				class="mb-1 shrink-0"
 				onclick={onCreate}
 			>
-				<Megaphone size={14} strokeWidth={1.75} />
 				发公告
 			</Button>
 		{/if}

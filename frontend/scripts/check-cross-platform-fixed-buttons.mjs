@@ -337,7 +337,9 @@ if (harmonyBtnSm !== CANONICAL_JOIN_HEIGHT) {
 // 5) 鸿蒙 fullWidth 白名单：逐文件登记，超出白名单的新增即红
 // ────────────────────────────────────────────────────────────────────────────
 const HARMONY_FULLWIDTH_WHITELIST = {
-	'features/groups/pages/GroupDetailPage.ets': 11,
+	// C135：群公告发布入口由「标题下方整行 fullWidth 胶囊」改为「标题行右侧安静小按钮」
+	// → 本文件 fullWidth:true 由 11 处减为 10 处（整行按钮下线）
+	'features/groups/pages/GroupDetailPage.ets': 10,
 	'features/chat/components/MessageActionsSheet.ets': 6,
 	'features/chat/components/ChatActionsSheet.ets': 5,
 	'features/auth/pages/LoginPage.ets': 3,
