@@ -124,7 +124,10 @@ mustInclude('鸿蒙 手机 Dock 角标取聊天未读', harmonyPhone, 'if (index
 mustInclude('鸿蒙 手机 Dock 角标数值取聊天未读', harmonyPhone, "SystemBadge({ count: this.chatUnreadCount, badgeSize: 'dock' })");
 mustExclude('鸿蒙 手机 Dock 角标不得取通知未读', harmonyPhone, 'this.unreadCount');
 mustInclude('鸿蒙 桌面侧栏「消息」角标取聊天未读', harmonyDesktop, 'return this.chatUnreadCount;');
-mustExclude('鸿蒙 桌面侧栏角标不得取通知未读', harmonyDesktop, 'this.unreadCount');
+// 文件级只断言「侧栏角标渲染的就是 badgeCount 的返回值」；「消息」角标取什么数
+// 由下方 badgeCount 作用域断言锁定。C141 起桌面顶栏铃铛合法读取通知未读
+// （this.unreadCount），文件级禁词会误报，故不再做全文件禁词。
+mustInclude('鸿蒙 桌面侧栏角标渲染走 badgeCount', harmonyDesktop, 'SystemBadge({ count: this.badgeCount(item) })');
 mustInclude('鸿蒙 铃铛仍取通知未读', harmonyHome, 'SystemBadge({ count: this.unreadCount.total_unread_count })');
 
 // 作用域：桌面侧栏 badgeCount 函数体（「消息」项角标取数）
@@ -227,8 +230,9 @@ assertThat(
 	!webDock.includes('count={unread.notify}') &&
 		!androidNav.includes('unreadSummary()') &&
 		!harmonyPhone.includes('this.unreadCount') &&
-		!harmonyDesktop.includes('this.unreadCount'),
-	'Web Dock / Android Dock / 鸿蒙 Dock 与桌面侧栏均不得出现通知未读来源'
+		// 鸿蒙桌面：只看侧栏 badgeCount 作用域（C141 起桌面顶栏铃铛合法读取通知未读）
+		!harmonyBadgeScope.includes('this.unreadCount'),
+	'Web Dock / Android Dock / 鸿蒙 Dock 与桌面侧栏 badgeCount 均不得出现通知未读来源'
 );
 
 // ── 6) 门禁自检：断言总数与文档登记一致 ─────────────────────────────────────
