@@ -1911,7 +1911,6 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/design-kit/run-design-audit-suite.sh` | 一键跑四十三条只读门禁并汇总（108 屏，自建会话） |
 | `scripts/design-kit/audit-badge-overlap.js` | 只读巡检：计数徽章压标签文字（0 违规） |
 | `scripts/design-kit/audit-chip-over-text.js` | 只读巡检：计数胶囊压长正文（0 违规） |
 | `scripts/design-kit/audit-design-consistency.js` | 设计一致性维度 C1–C29（字号/头像/圆角/描边/投影/行高/字重/字距/描边盒贴边/图标尺寸与实底/容器底盖内容/透明度/标题遮挡/重复头像帧/实底文字对比度/中文字族/文本溢出承托盒/可见空卡片/分节标题被卡片遮挡/正文左贴画板边） |
@@ -2017,16 +2016,14 @@ forest-dark `5:3` / inkwash-light `5:4` / inkwash-dark `5:5`）。
 
 > 旧基线（108 屏 / 4 条门禁 / 4 条页头标题混用 warning）已随 §9 第 1 步页头标题统一与 C18–C23 扩容失效，以本表为准。
 
-一键复跑：\`bash scripts/design-kit/run-design-audit-suite.sh <fileKey>\`（依次跑三十四条门禁并汇总，会自己建会话（远程 MCP 偶发 fetch failed 时重试））；也可单条跑：
+批量复跑：当前会话使用提供官方写工具的 harness 的 Figma MCP，逐条把 `scripts/design-kit/audit-*.js` 交给 `use_figma`，保留每项返回的 JSON 并汇总；每次调用显式传目标 `fileKey`，不再使用静态 token CLI 或自建会话脚本。单条探针同理：
 
 ```bash
-python3 -c "import json;code=open('scripts/design-kit/audit-design-consistency.js',encoding='utf-8').read();json.dump({'fileKey':'<fileKey>','sessionId':'<sid>','code':code,'description':'回归基线'},open('/tmp/s.json','w'),ensure_ascii=False)"
-~/.agents/bin/figma-mcp call use_figma /tmp/s.json
+node --check scripts/design-kit/audit-design-consistency.js
+# 再经当前会话的官方 Figma MCP `use_figma` 执行，参数为 fileKey 与该文件内容
 ```
 
-> 注意：远程写通道按会话限次，一个 sessionId 通常只能稳定执行 1~2 次 `use_figma`；
-> 连续跑多个门禁需先 `create_session` 拿新 sid。会话过期后报的仍是
-> 「Figma could not access the requested file」，与权限无关，别误判。
+> 工具名和参数以当前 harness 实际暴露的官方 Figma MCP 为准；DSH 的本地桌面 MCP 只读，写画布与命名版本由 Codex 的官方远程 MCP 执行。返回体超过工具上限时按页面或规则拆分，不维护第二套认证入口。
 
 **当前警告**：仅 `audit-layers-icons.js` 的 1 条 `generic-name`（4653 个自动命名节点聚合，既有）；`audit-design-consistency.js` 已 **0 警告**（原 4 条页头标题混用已随 §9 第 1 步统一清零）。
 

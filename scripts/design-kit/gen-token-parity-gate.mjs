@@ -2,7 +2,7 @@
 /**
  * gen-token-parity-gate.mjs — 生成 Figma 颜色变量 ↔ 代码设计 token 校验脚本。
  *
- * 输出：scripts/design-kit/audit-token-variable-parity.js（只读门禁，挂入 run-design-audit-suite.sh）
+ * 输出：scripts/design-kit/audit-token-variable-parity.js（只读门禁，经官方 MCP use_figma 执行）
  * 期望值来源：
  *   - docs/design-kit/tokens/themes/<mode>.json 的 palette / semantic 颜色 token（Web CSS 为源）；
  *   - 语义映射：background→palette-bg、foreground→palette-text、destructive→status-danger、ring→accent-default、
