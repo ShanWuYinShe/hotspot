@@ -162,6 +162,10 @@ export struct DesktopLayout {
           }
           .width('100%')
           .height('100%')
+          // C142：通知中心 overlay 避让系统状态栏 —— 页头（返回钮 / 「通知」标题 / 「全部已读」）
+          // 此前画进系统时钟带内，返回钮被时钟白气泡完全遮住（既不可见也不可点）。
+          // 窄屏 PhoneLayout 通知中心已有同款避让（见 PhoneLayout.ets 窄屏分支）。
+          .padding({ top: this.safeAreaTop })
           .backgroundColor(this.getPalette().surfaceBackground)
           .transition(TransitionEffect.OPACITY
             .animation({ duration: DesignConstants.ANIMATION.DURATION_FAST, curve: DesignConstants.ANIMATION.CURVE_EASE_OUT }))
