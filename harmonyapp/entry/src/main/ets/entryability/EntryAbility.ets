@@ -539,6 +539,8 @@ export default class EntryAbility extends UIAbility {
       // 不使用页面传入的 preferDarkContent，因为透明状态栏下背景已通过 $r() 自动适配深浅
       const contentUsesDarkColor = !isDark;
       const contentColor = contentUsesDarkColor ? DesignConstants.COLOR.BLACK : DesignConstants.COLOR.WHITE;
+      // C143：页面级覆盖 —— 顶部被深色封面图盖住时用浅色状态栏图标（对齐安卓 lightStatusBarIcons）
+      const lightStatusIcons = style?.lightStatusBarIcons === true;
 
       // 窗口背景色跟随深浅模式，确保任务视图下颜色正确
       mainWindow.setWindowBackgroundColor(windowBgColor);
@@ -547,9 +549,9 @@ export default class EntryAbility extends UIAbility {
       await mainWindow.setWindowSystemBarProperties({
         statusBarColor: '#00000000',
         navigationBarColor: '#00000000',
-        statusBarContentColor: contentColor,
+        statusBarContentColor: lightStatusIcons ? DesignConstants.COLOR.WHITE : contentColor,
         navigationBarContentColor: contentColor,
-        isStatusBarLightIcon: !contentUsesDarkColor,
+        isStatusBarLightIcon: lightStatusIcons ? true : !contentUsesDarkColor,
         isNavigationBarLightIcon: !contentUsesDarkColor
       });
       hilog.info(DOMAIN_NUMBER, TAG,
