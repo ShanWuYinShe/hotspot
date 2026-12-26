@@ -182,7 +182,7 @@ function collectDefinedClasses() {
 		}
 	};
 	readAll(dir);
-	// 组件 scoped 样式（如 RailIcon 的 .rail-icon）
+	// 组件 scoped 样式（各 .svelte 内的 <style> 块）
 	for (const file of walk(srcDir)) {
 		const source = readFileSync(file, 'utf8');
 		for (const m of source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) addFromCss(m[1]);
