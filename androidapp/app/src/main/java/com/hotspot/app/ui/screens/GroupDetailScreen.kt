@@ -1766,7 +1766,7 @@ private fun GroupOverviewTab(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = "还没有群公告",
+                text = "暂无公告",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary,
             )
@@ -1870,13 +1870,16 @@ private fun GroupAvatarStack(members: List<GroupMemberItem>) {
     }
 }
 
-/** 区块标题：14 semibold + 计数 11 次级 + 可选右侧动作（「查看全部 >」，44 热区）。 */
+/** 区块标题：14 semibold + 计数 11 次级 + 可选右侧动作（「查看全部 >」，44 热区）。
+ *  C135：新增 actionSlot —— 右侧动作可以是任意 Composable（如群公告的「发公告」软填小按钮），
+ *  与 Web SectionHead 行内按钮同形态；actionSlot 优先于 actionLabel/onAction。 */
 @Composable
 private fun GroupSectionHeading(
     title: String,
     count: Int?,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    actionSlot: (@Composable () -> Unit)? = null,
 ) {
     val colors = HotSpotTheme.colors
     Row(
@@ -1899,7 +1902,9 @@ private fun GroupSectionHeading(
             )
         }
         Spacer(Modifier.weight(1f))
-        if (actionLabel != null && onAction != null) {
+        if (actionSlot != null) {
+            actionSlot()
+        } else if (actionLabel != null && onAction != null) {
             Row(
                 modifier = Modifier
                     .heightIn(min = Dimens.minTouchTarget)
@@ -2137,21 +2142,30 @@ private fun GroupAnnouncementsTab(
     onDelete: (GroupAnnouncementItem) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        if (canManage) {
-            SystemButton(
-                text = "发布公告",
-                onClick = onCreate,
-                variant = ButtonVariant.PRIMARY,
-                size = ButtonSize.SM,
-                fillMaxWidth = true,
-            )
-        }
+        // C135：发布入口移到「群公告」区段标题行右侧的安静小按钮（对齐 Web AnnouncementsList
+        // 的 SectionHead 行内「发公告」soft 按钮）。改前是 tab 顶部整行 PRIMARY 按钮：
+        // 形态重、且把公告列表整体下推；形态与文案两处都三端发散。
+        GroupSectionHeading(
+            title = "群公告",
+            count = announcements?.size ?: 0,
+            actionSlot = {
+                if (canManage) {
+                    SystemButton(
+                        text = "发公告",
+                        onClick = onCreate,
+                        variant = ButtonVariant.SOFT,
+                        size = ButtonSize.SM,
+                    )
+                }
+            },
+        )
         when {
             loading && announcements == null -> LoadingState(message = "正在加载公告…")
             error != null && announcements == null -> ErrorState(message = error, onRetry = onRetry)
+            // C135：空态文案对齐 Web AnnouncementsList（标题「暂无公告」+ 说明两档）
             announcements.isNullOrEmpty() -> EmptyState(
-                title = "还没有群公告",
-                description = if (canManage) "点击上方按钮发布第一条公告" else "群主发布公告后会显示在这里",
+                title = "暂无公告",
+                description = if (canManage) "发布第一条群公告，让成员第一时间看到最新安排。" else "群主发布公告后会出现在这里。",
             )
             else -> {
                 announcements.forEach { announcement ->

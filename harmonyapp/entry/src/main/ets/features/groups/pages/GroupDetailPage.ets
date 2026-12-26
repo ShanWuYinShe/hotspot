@@ -2068,24 +2068,22 @@ export struct GroupDetailPage {
                   .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS))
                   .fontColor(this.getCurrentThemePalette().textSecondary)
                   .margin({ left: DesignConstants.SPACING.XS })
+                // C135：发布入口移到「群公告」标题行右侧的安静小按钮（对齐 Web AnnouncementsList
+                // 的 SectionHead 行内「发公告」软填按钮）。改前是标题下方的整行 accent 胶囊按钮
+                // （形态重、把公告列表整体下推，且与 Web/Android 的行内入口不同形）。
+                Blank()
+                if (this.canManageAnnouncements()) {
+                  SystemButton({
+                    label: '发公告',
+                    variant: 'surface',
+                    buttonSize: 'small',
+                    onPress: () => { this.openCreateAnnouncement(); }
+                  })
+                }
               }
               .width('100%')
               .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG,
                 top: DesignConstants.SPACING.MD, bottom: DesignConstants.SPACING.SM })
-            }
-            if (this.canManageAnnouncements()) {
-              ListItem() {
-                SystemButton({
-                  label: '发布新公告',
-                  variant: 'surface-accent',
-                  buttonSize: 'default',
-                  pill: true,
-                  fullWidth: true,
-                  shadowed: true,
-                  onPress: () => { this.openCreateAnnouncement(); }
-                })
-              }
-              .padding({ left: DesignConstants.SPACING.LG, right: DesignConstants.SPACING.LG, bottom: DesignConstants.SPACING.MD })
             }
             if (this.announcements.length === 0) {
               ListItem() {
@@ -2094,7 +2092,10 @@ export struct GroupDetailPage {
                 EmptyState({
                   icon: AppIcon.NOTIFICATION,
                   title: '暂无公告',
-                  message: '群主发布公告后会出现在这里。',
+                  // C135：空态说明两档，对齐 Web AnnouncementsList / Android
+                  message: this.canManageAnnouncements()
+                    ? '发布第一条群公告，让成员第一时间看到最新安排。'
+                    : '群主发布公告后会出现在这里。',
                   bare: true,
                   wrapContent: true
                 })

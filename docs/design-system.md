@@ -2407,3 +2407,25 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
 - 端上走查（Windows 原生 AVD 启动、登录、控件定位、截图与清理）：`.agents/skills/hotspot-android-device-verify/SKILL.md`。
 
 - **C130（runtime token 快照新鲜度门禁 + 快照重抓）· 2026-12-26 08:42**：**问题**：`docs/design-kit/tokens/runtime.json` 是浏览器抓取快照（需 dev 栈 + agent-browser），按设计不纳入离线重生成门禁（`check-design-kit-tokens.mjs` 只比对 `tokens.json` / `global.json` / `themes/*.json`）→ 代价是它可长期腐化而无人察觉。实测确认：快照 `meta.commit` = **33a59ba68**（2026-12-11），main 已到 **7d59f4bec**（v1.15.89）；逐变量 diff 6 个主题模式 = **新增 42 / 残留 6（源已删仍在快照）/ 值变化 88**，其中 **inkwash-dark 47 个变量**随 accent 族整体漂移 `#DF7F6A → #E8967F`（Figma 侧早已按新值更新、只有快照没跟上）、6 模式 `--cst-bottom-nav-pad-bottom` **1.25rem → 2.125rem**；变量总数 262 → **268**。**修复**：① 抓取脚本 `scripts/design-kit/capture-tokens.mjs` 写入 `meta.sourcesHash`（token 源文件内容哈希；哈希逻辑抽到共享模块 `scripts/design-kit/token-sources-hash.mjs`，抓取与门禁**同源**计算）；② 快照重抓（6 模式 / 268 变量 / `meta.commit` 与 main 一致 / `sourcesHash` 已更新）。**门禁**：新增 `scripts/check-runtime-token-snapshot.mjs`（**纯离线**，不需浏览器），4 项判定：① 当前 token 源哈希 = 快照 `meta.sourcesHash`；② `meta.sourcesHash` 存在（旧快照即红）；③ `meta.commit` 非空；④ 主题模式数 = 6；挂入 CI `Frontend (SvelteKit)` job（紧随「设计包 token 漂移门禁」之后）。**哈希范围刻意收窄为「定义 `--cst-xxx:` 的 8 个源文件」**（layout / semantic / shadcn / shared / utilities + themes/{forest,inkwash,vibrant}）——纯引用文件（`base.css` / `index.css` / `theme-registry.css`）只把 `--cst-*` 映射到 Tailwind 类、不改变 token 值，纳入哈希会让任何注释改动都要求重抓快照，而 CI 无法做浏览器重抓。**变异体 4 条逐条实测**：token 定义文件改动 → 报「已过期」变红 / 快照缺 `sourcesHash` → 变红 / 快照主题模式数被改 → 变红 / **纯引用文件改动 → 保持绿（反向用例，证明不误伤）**；还原后 exit 0、逐文件字节级一致。**抖动检测**：连抓两次 `data` 逐值完全一致 → 快照里那些末位舍入差（如 `rgba(0,0,0,0.54)` → `0.541`）是**真实 CSS 变化**而非引擎噪声。既有离线门禁 `check-design-kit-tokens.mjs` 仍绿（8 files）。**Figma 同步结论**：**画布不改稿** —— 本批只修「快照与 token 源脱节」这一取数链路，画布变量本身已在对应 C 批次更新（新快照与画布口径一致）。
+### 20.71 群公告发布入口三端收敛：标题行右侧安静档「发公告」（Web + Android + 鸿蒙，C135）
+
+- **出发点**：群组详情「群公告」区段的发布入口三端各行其是 —— **形态**（Web 软填小按钮 / Android 主操作整行按钮 / 鸿蒙 accent 整行胶囊）、**位置**（行内 / 标题下方整行）、**文案**（「发公告」/「发布公告」/「发布新公告」）三处都发散；整行按钮还把公告列表整体下推一行、抢走区段标题的视觉重心。
+- **统一口径**：
+  - **位置**：发布入口 = 「群公告」**区段标题行右侧**（与标题 + 计数同一行）。
+  - **文案**：三端统一 **「发公告」**。
+  - **形态**：**安静档软填小按钮**（中性软填底 + 主文字色 + **无描边**）—— Web `variant="soft"` / Android `ButtonVariant.SOFT` / 鸿蒙 `variant: 'surface'`（三档同语义：surface-subtle 60% 底 + 主文字 + 0 描边）。
+  - **尺寸**：**SM 档**（32 高 / 12 字号 / 横向内距 12）—— Web `size="sm"` / Android `ButtonSize.SM` / 鸿蒙 `buttonSize: 'small'`。
+  - **图标**：按钮**不带前置图标** —— Android 仅 `material-icons-core`、鸿蒙仅 `lucide-static` v0.460 资产，两端都**没有 megaphone**，硬凑只会得到「Web 喇叭 + 原生铃铛」的两套图标；**空态的喇叭图标保留**（装饰件，不承担动作语义）。
+  - **空态**：标题统一 **「暂无公告」**；说明两档 —— 管理者「发布第一条群公告，让成员第一时间看到最新安排。」/ 其他「群主发布公告后会出现在这里。」
+- **实现**：
+  - **Web**（`AnnouncementsList.svelte`）：**仅去掉按钮前置 `<Megaphone>`**，其余零改动（Web 是既有基准；空态喇叭图标保留）。
+  - **Android**（`GroupDetailScreen.kt`）：`GroupSectionHeading` 新增 `actionSlot: (@Composable () -> Unit)? = null`（行内动作槽，**优先于** `actionLabel/onAction`）；公告 tab 的整行 PRIMARY 按钮改为标题行动作槽内的 SOFT/SM「发公告」；概览 tab 的「还没有群公告」占位同步改「暂无公告」。
+  - **鸿蒙**（`GroupDetailPage.ets`）：标题行加 `Blank()` 把按钮推到右侧，按钮 `label: '发公告'` / `variant: 'surface'` / `buttonSize: 'small'`（surface 变体天然 0 描边 + 胶囊圆角）；删掉原标题下方的整行 accent 胶囊按钮；空态 `message` 按 `canManageAnnouncements()` 分两档。
+- **形状差异（登记，不在本批范围）**：Web 按「按钮语言两派」默认 `shape="rect"`（页面动作档），原生两端 `SystemButton` 为**全胶囊**（C68 口径）—— 属 §20.7 按钮三档几何条目已登记的**平台差异**，本批不改默认 shape、不宣称四端完全同形。
+- **端上实测**：
+  - **鸿蒙模拟器**（Mate X7 展开 2210×2416 @3.125 = 707.2vp，**群主视角**）：「群公告」+ 计数 0 在左（`@125,1084` / `@269,1094`），「发公告」安静小按钮在**同一行右侧**（`@1935,1095..2048,1139`）；空态「暂无公告」`@1030,1492` + 管理者档说明「发布第一条群公告，让成员第一时间看到最新安排。」`@674,1595`。
+  - **Android 真机**（YAL-AL50 / Android 10 / density 3，**群主视角**）：「群公告 0」`@111,1092`、「发公告」`@942,1092`（**同一 y** = 同行右侧）、空态「暂无公告」`@540,1545` + 管理者档说明 `@540,1609`。
+  - **取证方式与限制**：发布入口**仅 owner/admin 可见** → 走查用 QA 账号（鹿鸣）在 dev 库临时建群（`POST /api/v1/groups/create`，建者即群主）取证，取证后已用 `POST /admin/api/v1/groups/dismiss` **解散两个临时群**（QA 已加入群数复原为 2，dev 库无残留）。**Web 端本轮无浏览器实拍**：dev 站点登录页需人工输入口令（本会话不得代输），Web 改动仅「按钮去图标」一行，形状 / 文案 / 位置三端一致由门禁逐值锁死；复现口径：浏览器打开 dev 站点 → 登录 QA → 我的群组 → 进入自建群 → 公告 tab。
+  - **顺带登记（既有问题，不在本批范围）**：鸿蒙端群主视角下，「入群申请 / 群管理」等管理入口在**三个 tab 都会渲染**（公告 tab 顶部即管理区，滚到底才见「群公告」区）；Android / Web 的管理入口不在公告 tab 内 —— 属既有 parity 差，**待另批**。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-group-announcement.mjs`（群公告发布入口门禁断言 **46 条**：mustInclude 25 / mustExclude 11 / assertThat 7 / 作用域提取守卫 3；分段：**Web 12** / **Android 18** / **鸿蒙 12** / **三端同值自检 4**），挂入 `bun run check:theme`；脚本**运行时自报断言总数**并反查本节登记数字（全文档唯一，漂移即 CI 红）。连带 `check-cross-platform-fixed-buttons.mjs` 的鸿蒙 `fullWidth:true` 白名单：`GroupDetailPage.ets` 11 → **10** 处、全量 38 → **37** 处（整行按钮下线）。
+- **Figma 同步结论**：**画布不改稿** —— 全量画布元数据检索实测：「发公告」**0 命中**；「发布公告」7 处均为**动态流 / 管理后台**条目（`1268:104189` 在审计日志板、`1299:4221` 等同理）；群详情三档板只有「群公告」标题 + 计数 + 最新公告预览（移动 `1298:69` / `1298:70`、平板 `1301:5602`、桌面 `1303:12474`），**没有发布按钮节点** → 画布对该入口**沉默**（画板即 Web DOM 快照，Web 实现即事实基准）。本批是**实现层收敛**，不产生新的视觉决策、无新 token、无新几何 → 无需回写画布。
