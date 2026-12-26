@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # UI 质量门禁脚本共享库（browser-qa / browser-a11y / browser-touch）。
 #
-# 统一封装：agent-browser 定位（沙盒 wrapper 优先）、node/bun 定位、base/session 参数、
+# 统一封装：上游 agent-browser 定位、node/bun 定位、base/session 参数、
 # 前置健康检查、真实账号登录（失败回退登录页表单 → 未登录态扫描）、详情页种子 ID
 # 解析（public API / 首页链接兜底）、页面清单构建、输出目录。
 #
@@ -41,10 +41,9 @@ QA_SEED_USER_IDS="user_seed_lumos user_seed_admin"
 find_ab() {
   AB_BIN=""
   if [ -n "${AB:-}" ]; then AB_BIN="$AB";
-  elif [ -x /Users/liyou/.local/bin/agent-browser ]; then AB_BIN=/Users/liyou/.local/bin/agent-browser;
+  elif [ -n "${AGENT_BROWSER_BIN:-}" ]; then AB_BIN="$AGENT_BROWSER_BIN";
   elif command -v agent-browser >/dev/null 2>&1; then AB_BIN="$(command -v agent-browser)";
-  elif [ -x /Users/liyou/.bun/bin/agent-browser ]; then AB_BIN=/Users/liyou/.bun/bin/agent-browser;
-  else echo "找不到 agent-browser，请安装或设置 AB 环境变量"; exit 1; fi
+  else echo "找不到上游 agent-browser，请先安装或设置 AB / AGENT_BROWSER_BIN 环境变量"; exit 1; fi
   export AB_BIN
 }
 
@@ -120,9 +119,9 @@ qa_poll_window_json() { # $1=取值表达式，如 window.__qaLogin
   return 1
 }
 
-# 清理 MSW 时代残留（本重构已删除前端 mock）：agent-browser 各会话共享 owner Chrome 的
-# profile，历史 run 可能留下已注册的 mock service worker / localStorage 标记。清掉后重载，
-# 避免真实登录请求被旧 SW 拦截而拿到假的成功响应。
+# 清理 MSW 时代残留（本重构已删除前端 mock）：同一显式 session 若被复跑，profile 中可能
+# 留下历史 mock service worker / localStorage 标记。清掉后重载，避免真实登录请求被旧 SW
+# 拦截而拿到假的成功响应。
 qa_cleanup_legacy_mock_state() {
   ab eval '(() => {
     try {
@@ -252,7 +251,7 @@ ensure_login() {
   ab open "$BASE/" >/dev/null 2>&1
   ab wait --load networkidle >/dev/null 2>&1
 
-  # 2) 复用已有会话（agent-browser 各 session 共享 owner Chrome 的 Cookie）。
+  # 2) 同一显式 session 若已登录，先复用其 Cookie；默认 session 按 PID 隔离。
   if qa_browser_session_ok; then
     SCAN_LOGGED_IN=1
     account_user_id="$(qa_browser_account_user_id 2>/dev/null || true)"

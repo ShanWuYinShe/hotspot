@@ -244,7 +244,7 @@ StandardPageLayout                     # 全站唯一外层布局（components/l
 
 ## 宽屏回归基线
 
-新增页面或改布局后用同一口径复测两个视口，即可发现「内容塌回中间一条」的回归：1920×1080 下 10 个关键路由内容填充率全部 0.97、无横向滚动；1397×750 下全站 0.96（唯一 0.17 是 `/share` 的居中小卡，属预期）。取证方式：`agent-browser set viewport 1920 1080` → `open <url>` → `eval <测量表达式>`（浏览器自动化一律走 agent-browser，禁止自研脚本 spawn Chrome）。完整路由清单与测量表达式见 `references/wide-regression.md`。
+新增页面或改布局后用同一口径复测两个视口，即可发现「内容塌回中间一条」的回归：1920×1080 下 10 个关键路由内容填充率全部 0.97、无横向滚动；1397×750 下全站 0.96（唯一 0.17 是 `/share` 的居中小卡，属预期）。取证使用上游 `agent-browser` 的显式独立 session，逐页 `set viewport` → `open` → `eval`，结束后只关闭该 session；禁止自研脚本 spawn Chrome。完整路由清单、命令与测量表达式见 `references/wide-regression.md`。
 
 ## references
 

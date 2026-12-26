@@ -7,12 +7,12 @@
 //   bun run perf:baseline -- --base http://localhost:8889 --pages /,/messages
 //   bun run perf:baseline -- --compare .workwork/browser-check/perf-<旧时间戳>/report.json
 //   bun run perf:baseline -- --base https://chaoset.com --no-login --pages /login,/register   # 生产公开页（不尝试登录）
-// 前置：dev 环境已启动且已 seed；agent-browser 已安装（~/.local/bin/agent-browser 或 AB 环境变量）。
+// 前置：dev 环境已启动且已 seed；上游 agent-browser 已安装（PATH、AB 或 AGENT_BROWSER_BIN）。
 //
 // 输出：<仓库根>/.workwork/browser-check/perf-<时间戳>/{report.json,summary.md}
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,14 +39,7 @@ const LOGIN_ID = process.env.QA_LOGIN_ID || 'qa@hotspot.local';
 const PASSWORD = process.env.QA_PASSWORD || 'Qa12345678';
 
 function findAb() {
-	if (process.env.AB) return process.env.AB;
-	for (const p of [
-		process.env.HOME + '/.local/bin/agent-browser',
-		process.env.HOME + '/.bun/bin/agent-browser'
-	]) {
-		if (existsSync(p)) return p;
-	}
-	return 'agent-browser';
+	return process.env.AB || process.env.AGENT_BROWSER_BIN || 'agent-browser';
 }
 
 const AB = findAb();

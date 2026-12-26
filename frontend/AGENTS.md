@@ -84,10 +84,8 @@ HTTPS（OrbStack 自带受信任的开发证书）：
 
 ### 浏览器巡检（可选，需 dev 环境已启动）
 
-前置：dev 环境已启动（见上），宿主机已装好 `agent-browser` 包装器。
-**不要执行 `bun install -g agent-browser`**：本机 `~/.bun/bin/agent-browser` 与 `~/.local/bin/agent-browser`
-都是指向 `~/.agents/bin/agent-browser`（自建 wrapper，含 chrome-guard 防弹窗与 session 隔离）的软链，
-重装会把它覆盖成上游原版，直接失去浏览器自动化红线。缺失时按 `browser-automation-safety` skill 处置。
+前置：dev 环境已启动（见上），宿主机已安装上游 `agent-browser` 及其浏览器运行时（`agent-browser install`）。
+脚本按 `AB` → `AGENT_BROWSER_BIN` → PATH 中 `agent-browser` 的顺序解析 CLI。
 
 ```bash
 # 桌面 22 页（QA 19 + 详情 3）
@@ -102,15 +100,11 @@ bash scripts/browser-qa.sh --base http://localhost:8889 --mobile
 逐页截图并生成报告。输出统一在仓库根 `.workwork/browser-check/qa-<时间戳>/`
 （已 gitignore，不提交）。页面打开/评估失败时脚本以非零退出（报告仍会落盘），可直接作为发布前门禁。
 
-沙盒/受限环境两个坑：
-1. 脚本按 `command -v agent-browser` 找二进制，沙盒内可能解析到绕过 wrapper 的裸
-   二进制（socket 目录不可写直接全 FAIL）——用 `AB=~/.local/bin/agent-browser`
-   前缀显式指到 wrapper；被拦后按现行方案对该命令按当前 harness 的提权语义申请提权（DSH/Codex 为 `danger-full-access`）原生启动；插件有意不放行 `~/.agent-browser`）；
-2. qa 会话是独立 `--session` 实例、自带独立临时 profile，与既有
-   会话无 profile 冲突；`close --all` 属红线禁止（会关掉全机所有会话，wrapper 会直接
-   拦截并给出正确指引）。浏览器起不来时先 `agent-browser session list` 复查残留，
-   再用 `node ~/.agents/bin/ab-reap-orphans.mjs --min-age 0` 清孤儿（先确认无活任务），
-   而不是关别人的会话。
+每个脚本使用唯一的 `--session`，并在正常/异常退出时只关闭自己的 session；不要使用 `close --all`。
+`capture-pages.sh` 需要已有登录态的持久 `--profile`（默认 `~/.agent-browser/profiles/main`，可用 `CAPTURE_PROFILE` 覆盖）；
+其余巡检脚本会自行用种子账号登录，每次使用独立 session。
+
+沙盒内若 `~/.agent-browser` 不可写，按当前 harness 的目录放行配置处理（DSH 见 `sandbox-adaptation`），不要修改启动参数、嵌套关闭浏览器沙盒或重定向缓存到仓库。
 
 `bun run build` 是 `write-version-info`（注入版本信息）+ `vite build`（不含
 `svelte-kit sync`；重建 `.svelte-kit/` 的是

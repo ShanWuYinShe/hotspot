@@ -20,7 +20,8 @@ const OUT = join(ROOT, '.workwork', 'design-kit', 'spec', 'raw');
 const SHOTS = join(ROOT, '.workwork', 'design-kit', 'shots');
 const EXTRACT = join(ROOT, 'scripts', 'design-kit', 'extract-dom.js');
 const BASE = process.env.CAPTURE_BASE || 'http://localhost:8888';
-const AB = process.env.AGENT_BROWSER_BIN || 'agent-browser';
+const AB = process.env.AGENT_BROWSER_BIN || process.env.AB || 'agent-browser';
+const SESSION = process.env.CAPTURE_SESSION || `hotspot-capture-screens-${process.pid}-${Date.now()}`;
 
 const DEVICES = [
   { id: 'mobile', width: 390, height: 844, scale: 2 },
@@ -83,13 +84,18 @@ const force = flag('force');
 const noShots = flag('no-shots');
 
 function run(binArgs, input, timeout = 90000) {
-  const res = spawnSync(AB, binArgs, { encoding: 'utf8', input, timeout, maxBuffer: 64 * 1024 * 1024 });
+  const res = spawnSync(AB, ['--session', SESSION, ...binArgs], { encoding: 'utf8', input, timeout, maxBuffer: 64 * 1024 * 1024 });
   if (res.error) throw res.error;
   return { code: res.status, stdout: res.stdout || '', stderr: res.stderr || '' };
 }
 const ab = (argv, input) => run(argv, input);
 function ok(r) { return r.code === 0; }
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+function cleanup() {
+  try {
+    ab(['close']);
+  } catch {}
+}
 
 function log(...a) { console.log(new Date().toISOString().slice(11, 19), ...a); }
 
@@ -206,32 +212,35 @@ async function captureRoute(device, route) {
 }
 
 async function main() {
-  const devices = DEVICES.filter((d) => !deviceFilter.length || deviceFilter.includes(d.id));
-  const pub = only.length ? PUBLIC_ROUTES.filter((r) => only.includes(r.id)) : PUBLIC_ROUTES;
-  const app = only.length ? APP_ROUTES.filter((r) => only.includes(r.id)) : APP_ROUTES;
-  const admin = only.length ? ADMIN_ROUTES.filter((r) => only.includes(r.id)) : ADMIN_ROUTES;
-  for (const device of devices) {
-    setViewport(device);
-    if (pub.length) {
-      ab(['cookies', 'clear']);
-      ab(['open', BASE + '/login']);
-      await sleep(1200);
-      ensureTheme();
-      for (const route of pub) await captureRoute(device, route);
+  try {
+    const devices = DEVICES.filter((d) => !deviceFilter.length || deviceFilter.includes(d.id));
+    const pub = only.length ? PUBLIC_ROUTES.filter((r) => only.includes(r.id)) : PUBLIC_ROUTES;
+    const app = only.length ? APP_ROUTES.filter((r) => only.includes(r.id)) : APP_ROUTES;
+    const admin = only.length ? ADMIN_ROUTES.filter((r) => only.includes(r.id)) : ADMIN_ROUTES;
+    for (const device of devices) {
+      setViewport(device);
+      if (pub.length) {
+        ab(['cookies', 'clear']);
+        ab(['open', BASE + '/login']);
+        await sleep(1200);
+        ensureTheme();
+        for (const route of pub) await captureRoute(device, route);
+      }
+      if (app.length) {
+        await login('user');
+        ensureTheme();
+        for (const route of app) await captureRoute(device, route);
+      }
+      if (admin.length) {
+        await login('admin');
+        ensureTheme();
+        for (const route of admin) await captureRoute(device, route);
+      }
     }
-    if (app.length) {
-      await login('user');
-      ensureTheme();
-      for (const route of app) await captureRoute(device, route);
-    }
-    if (admin.length) {
-      await login('admin');
-      ensureTheme();
-      for (const route of admin) await captureRoute(device, route);
-    }
+    log('done');
+  } finally {
+    cleanup();
   }
-  ab(['close']);
-  log('done');
 }
 
 main().catch((e) => { console.error('CAPTURE FAILED:', e.message); process.exit(1); });

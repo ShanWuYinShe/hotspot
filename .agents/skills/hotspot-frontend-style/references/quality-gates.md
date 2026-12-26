@@ -25,7 +25,7 @@
 
 ## 4. 性能实测与定位方法（可重跑）
 
-**GPU 进程定位**（agent-browser 打开页面后，按 profile 找到本会话 Chrome 的 GPU 进程）：
+**GPU 进程定位**（上游 `agent-browser` 显式 session 打开页面后，按本次临时 profile 找到该会话 Chrome 的 GPU 进程；结束只关闭自己的 session）：
 
 ```bash
 PROFILE=$(ls -dt /var/folders/*/*/T/agent-browser-chrome-* | head -1)

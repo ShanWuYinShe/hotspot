@@ -265,6 +265,7 @@ if [ "$MATRIX" = "1" ] && [ "$PARALLEL" -gt 1 ]; then
       : > "$RAW_FILE"
       : > "$REDUCED_RAW_FILE"
       trap 'ab close >/dev/null 2>&1 || true' EXIT
+      ensure_login
       my_combos=()
       for ((ci = w; ci < ${#COMBOS[@]}; ci += PARALLEL)); do my_combos+=("${COMBOS[$ci]}"); done
       run_combos "${my_combos[@]}"
