@@ -430,6 +430,9 @@ export default class EntryAbility extends UIAbility {
         ? widthPx
         : mainWindow.getWindowProperties().windowRect.width;
       if (px <= 0) {
+        // C131：窗口宽取不到时不再静默 return——否则 currentWidthVp 保持旧值/0，
+        // 页面层语义阈值会悄悄回退到「断点桶」（960/1024 的判定被替换成桶下界）。
+        hilog.warn(DOMAIN_NUMBER, TAG, '窗口宽无效(px=%{public}d)，跳过本次断点刷新（宽保持旧值）', px);
         return;
       }
       const widthVp = Math.round(this.pxToVp(px));

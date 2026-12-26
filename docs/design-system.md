@@ -1744,17 +1744,17 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   - 各端字体度量不同（Web px / Android dp / 鸿蒙 vp），内容宽按各自度量自然得出（Web 82 / 96，Android 与鸿蒙 ≈ 84 / 98）→ **不跨端比像素**，只对齐「断点 + 形态 + gap + 对齐方式」。
 - **三端落地**：
   - **Web**：本批 **0 处改动**——动作行已是 `hit-slop-44 flex-1 gap-1.5 sm:flex-none`（窄屏各半 / sm 以上内容宽），本批只补门禁与画布回写。
-  - **Android**：`Dimens.kt` 新增 `profileActionContentMinDp = 600`；`UserProfileScreen.kt` 动作行按 `LocalConfiguration.current.screenWidthDp >= Dimens.profileActionContentMinDp` 判定——宽屏 `Modifier`（不设 weight）+ `fillMaxWidth = false`（内容宽），窄屏保持 `Modifier.weight(1f)` + `fillMaxWidth = true`（各占一半）。
+  - **Android**：`Dimens.kt` 新增 `profileActionContentMinDp = 600`；`UserProfileScreen.kt` 动作行按**窗口宽** `LocalWindowInfo.current.containerDpSize.width >= Dimens.profileActionContentMinDp` 判定（**C131 更正**：原按整屏宽 `LocalConfiguration.screenWidthDp`，分屏 / 自由窗口 / 折叠展开时窄窗口会被误判成宽屏档，见 §20.69）——宽屏 `Modifier`（不设 weight）+ `fillMaxWidth = false`（内容宽），窄屏保持 `Modifier.weight(1f)` + `fillMaxWidth = true`（各占一半）。
   - **鸿蒙**：`DesignConstants.LAYOUT.PROFILE_ACTION_CONTENT_MIN_VP = 600`；`ExternalProfileView.ets` 视口宽取**窗口几何**（`window.getLastWindow(...).windowRect.width` → `px2vp`，与 EntryAbility 断点链路同口径），首帧再用 `AppStorage 'currentWidthVp'` 铺种子（避免「先窄屏后宽屏」跳变）；动作行**单树**实现——宽窄差异只落在动作列宽 `layoutWeight(0 / 1)`，按钮 `fullWidth: !this.isWideActionRow()`。
 - **ArkTS / ArkUI 踩坑（三条，均端上实测并已写进门禁）**：
   1. **`private get` 访问器在 ArkTS 的 `@Component` 结构体里静默求值为 `undefined`** → 宽窄分支永远走窄屏（端上临时诊断文本实测 `wide=undefined`）。项目内 `@Component` 的派生判断一律写成方法 `private isXxx(): boolean`。
   2. **ArkUI 的 `Column` 默认撑满父容器宽** → 用 `Column` 包裹动作会把两枚拉成各占半槽（端上实测各 968px = 被均分拉宽）；必须用 `Row` 包裹（Row 主轴按内容宽排布）。
   3. **ArkUI 的 `@Reusable` 组件在结构不同的两棵树间切换会串位** → 宽窄各写一棵 `if/else` 树时，折叠后「私信 / 已关注」**图标互换**；改为单树（只差 `layoutWeight`）后消失。
 - **断点边界实测（Web，dev 栈 8888 实拍）**：视口 **599px** = 两枚**各占一半**（私信 264×42 @32 / 已关注 264×42 @304）→ 视口 **600px** 起 = **内容宽**（私信 82×42 @48 / 已关注 96×42 @138），601 / 640 同 → 断点精确落在 **600**（= Tailwind `sm` 的语义起点）。
-- **口径注记（Android）**：`LocalConfiguration.screenWidthDp` 是**屏幕**宽 dp 而非窗口宽 dp → 分屏 / 自由窗口场景下按屏幕宽判定可能与实际窗口不符（Web 用视口宽、鸿蒙用窗口宽）。本批按屏幕宽实现（平板全屏场景等价），分屏差异**登记待办**，不外推。
+- **口径注记（Android）· C131 已更正**：原注记「`LocalConfiguration.screenWidthDp` 是**屏幕**宽 dp 而非窗口宽 dp → 分屏 / 自由窗口场景下按屏幕宽判定可能与实际窗口不符（Web 用视口宽、鸿蒙用窗口宽）。本批按屏幕宽实现（平板全屏场景等价），分屏差异**登记待办**，不外推。」——C131 已把判宽改为**窗口宽**（`LocalWindowInfo.current.containerDpSize.width`），该待办**结案**，详见 §20.69。
 - **门禁**：新增 `frontend/scripts/check-cross-platform-profile-actions.mjs`（他人主页动作行门禁断言 **32 条**，含 6 处作用域提取守卫；C129 新增 9 条：三端已关注态顺序 3 + 私信主次档 1 + 私信图标色 1 + 作用域提取守卫 4；计数式 = 脚本内 mustInclude / mustExclude / expectOccurrences / extractScope / fail 调用点 − 10（5 个函数定义 + 5 个内部报告调用），可复算；脚本**运行时自报断言总数并反查本节登记数字**（须全文档唯一且与自报一致，漂移即 CI 红），挂入 `bun run check:theme`；**17 条变异体逐条实测可红**（C129 再加 12 条 → 本门禁合计 29 条）（还原后 exit 0、逐文件字节级还原校验）。**变异脚本按仓库惯例不入库**（`git ls-files` 全仓无 mutation 脚本，变异脚本属一次性验证工件）：可复现性由「断言 needle 逐字一致 + 断言数机器化反查文档 + 变异目标逐条登记」三者承担（C129 的 12 条变异目标见本节与 PR 正文）。
 - **C129（Android 他人主页动作顺序与主次档对齐 Web / 鸿蒙 / 画布）· 2026-12-26 08:03**：**问题**：Android 他人主页动作行恒「关注在前、双方都安静档」，与 Web / 鸿蒙在**已关注态**不一致（Web / 鸿蒙：私信在前且为主操作）——C115 / C121 已登记为「另开批次」，本批收敛。**画布 canonical（读画布取证，Figma fileKey `jI4ZLOpzPKSomGkedXrVFI`）**：三块他人主页板的「私信」文本节点 x 均小于「已关注」→ 移动 1299（私信 1299:4132 @x94 / 已关注 1299:4136 @x255）、平板 1302（私信 1302:10082 @x62 / 已关注 1302:10086 @x152）、桌面 1303（私信 1303:19192 @x605 / 已关注 1303:19196 @x696）→ **私信在前**。故本批是「Android 向画布 / Web / 鸿蒙收敛」，**画布无需改动**。**实现（仅 Android 一端改动）**：两枚动作抽为 `RowScope` 扩展函数 `ProfileFollowAction` / `ProfileMessageAction`；已关注态 → **私信在前 + 主操作**（PRIMARY，图标随主档取 onAccent）、已关注在后 + 安静档；未关注态 → 关注在前 + 主操作、私信在后 + 安静档（与 Web / 鸿蒙一致，未改）。**三端实测**：Android 真机（YAL-AL50 / Android 10 / `WQCDU20414003234` / density 3）改前 [已关注][私信] → 改后 [私信(主)][已关注]；未关注态 [关注(主)][私信] 未变；鸿蒙模拟器已关注态实拍 [私信(主)][已关注]；Web 390 实测 私信 x=32(w159) / 已关注 x=199(w159)。**门禁**：`check-cross-platform-profile-actions.mjs` 断言 23 → **32**（新增 9：三端顺序 3 + 私信主次档 1 + 私信图标色 1 + 作用域提取守卫 4；Android 作用域随实现改为「ProfileCard → StatColumn 之前」以覆盖新抽出的两枚动作）；断言数已**机器化**（脚本运行时自报并反查 `docs/design-system.md` 登记数字，漂移即 CI 红）；**12 条变异体逐条实测可红**（9 条顺序/档位/图标色/作用域 + 3 条断言数机器化自检漂移：文档数字改小 / 登记被删 / 登记重复出现；还原后 exit 0、逐文件字节级一致）；变异脚本按仓库惯例不入库（一次性验证工件），可复现性由「needle 逐字一致 + 断言数机器化反查 + 变异目标逐条登记」承担。**画布同步结论**：三板 canonical 已是「私信在前」，本批**不改稿**。
-- **登记（另开批次，本批不改）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp('currentWidthVp')` 读数问题（组件内 `AppStorage.get` 直读实测 707 正常）；他人主页群组行群头像三端不一致（另批）。
+- **登记（另开批次，本批不改）**：Android 他人主页动作**顺序**（已关注在前）与 Web / 鸿蒙（私信在前）不一致；鸿蒙页面层 `@StorageProp` 读数问题（组件内直读实测 707 正常）；他人主页群组行群头像三端不一致（另批）。——**C131 结案**：鸿蒙页面层读数探针实测正常（读数正确，无需改）；Android 判宽口径已改窗口宽，见 §20.69。
 
 
 ### 20.67 他人主页「群组」分区行内群头像三端一致：36×36 圆形（C127）
@@ -1813,6 +1813,26 @@ C128-GROUP-COVER-CANONICAL
 平板页头组 z 序（须整体在封面 1301:5541 之上，且 5537 胶囊底在 5538 标题文字之下）：1301:5537 → 1301:5538 → 1301:5539
 桌面板 1303:12362（1440×900）：封面 1303:12412 = 1116×340 r24 @284,64（保持内缩，不参与通栏）
 -->
+
+
+### 20.69 三端判宽统一为「窗口宽」+ 语义阈值同值（C131）
+
+- **规则（强制）**：判宽一律用**窗口宽**，不得用整屏宽，也不得用断点桶代替精确宽度。
+
+  | 端 | 窗口宽来源 | 禁止 |
+  |---|---|---|
+  | Web | 视口宽（`platform.svelte.ts` 的 `window.innerWidth`） | — |
+  | Android | `LocalWindowInfo.current.containerDpSize.width`（dp） | `LocalConfiguration.current.screenWidthDp`（整屏宽） |
+  | 鸿蒙 | `AppStorage` 键 `currentWidthVp`（vp，由 `EntryAbility` 写入） | 以断点桶下界代替语义阈值 |
+
+- **语义阈值三端同值**：宽屏档 **960**（鸿蒙 `WIDE_MIN_VP`）/ 桌面档 **1024**（鸿蒙 `DESKTOP_MIN_VP`）；他人主页动作行内容宽档 **600**（Web Tailwind `sm` 600px = Android `Dimens.profileActionContentMinDp` 600dp = 鸿蒙 `LAYOUT.PROFILE_ACTION_CONTENT_MIN_VP` 600vp）；断点桶下界 320 / 600 / 840 / 1200 / 1600 仅作**兜底档**，不得用于语义阈值判定。
+- **Android 是真 bug，不是风格差**：`LocalConfiguration.screenWidthDp` 是**整屏**宽 dp —— 分屏 / 自由窗口 / 折叠展开时窗口比整屏窄，窄窗口会被误判成宽屏档，把动作行拉成内容宽并排。改为窗口宽后，分屏窄窗口保持手机范式「各占一半」。
+- **鸿蒙侧不改（端上探针证伪旧前提）**：临时探针实测 `PhoneLayout` 读数 `currentWidthVp = 707 / appStorage = 707` → 页面层 10 处 `@StorageProp` 读取**正确**，本批不改；旧记「读数为 0」不成立（断点值在 UI 建树前写入，hilog 时序：当前断点 → WindowStage 创建 → 主页面加载成功）。
+- **鸿蒙降级改为可观测**：`EntryAbility.refreshBreakpointFromWindow` 的 `px <= 0` 提前返回此前**静默**（宽保持旧值 → 语义阈值悄悄回退到断点桶），本批补 `hilog.warn`，降级可追。
+- **端上实测（Android 真机 YAL-AL50 / Android 10 / density 3）**：窄档 **360dp**（默认 1080×2340 @480dpi）两枚动作**各占一半**（各 432px = 144dp，私信 @96 / 已关注 @552）；切到宽窗口（`wm size 1200x2200` + `wm density 240` = **800dp**）后改为**内容宽并排靠左**（私信 82dp + gap 8dp + 已关注 74dp），分支随**窗口宽**在 600dp 阈值正确切换；测完 `wm size reset` + `wm density reset` 已还原设备。**环境限制**：Android 10 的 `am start` **无 `--windowingMode`**（`am start --help | grep -c windowing` = 0）→ 无法用 adb 脚本化「窗口比整屏窄」的分屏 / 自由窗口场景，故「整屏宽 ≠ 窗口宽」的差异由源码口径与门禁保证，真机侧以阈值两侧分支正确为证。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-window-width.mjs`（挂入 `bun run check:theme`），窗口宽口径门禁断言 **29 条** —— Web 视口宽来源 1 + Web sm 600px 1 + Android 禁用 screenWidthDp（树级）1 + 必须用 containerDpSize 1 + 必须 `@OptIn(ExperimentalComposeUiApi::class)` 1 + 阈值 600dp 1 + 全仓 screenWidthDp 0 处 1 + 鸿蒙阈值 600vp 1 + `WIDE_MIN_VP` 960 1 + `DESKTOP_MIN_VP` 1024 1 + 断点桶下界 320/600/840/1200/1600 各 1（5）+ 窗口宽写入 AppStorage 1 + 无效宽必须告警 1 + 页面层 10 处读取点逐文件锁定（10）+ 全仓恒 10 处 1 + 他人主页直读路径 1 = 29。计数口径 = 脚本运行时对每条**实际执行**的断言计数（`mustInclude` / `mustExclude` / `expectOccurrences` / `mustIncludeFile` 各 +1），末尾反查本节登记数字（须**全文档唯一**且与自报一致，漂移即 CI 红）。
+- **同步更正旧门禁**：`check-cross-platform-profile-actions.mjs` 的 Android needle 随实现改为窗口宽（`screenWidthDp` → `containerDpSize`），**断言条数不变（32 条）**，登记数字无需改动。
+- **C131（Android 他人主页判宽改窗口宽 + 鸿蒙降级可观测 + 窗口宽口径门禁）· 2026-12-26 23:20**：**问题**：三端判宽来源不统一 —— Web 用视口宽（正确）；Android 他人主页动作行用 `LocalConfiguration.current.screenWidthDp`（**整屏**宽：分屏 / 自由窗口 / 折叠展开时窗口比整屏窄 → 把窄窗口误判成宽屏档而拉宽动作行）；鸿蒙用 `@StorageProp` 读 `currentWidthVp`（AppStorage 窗口宽 vp）。**白天复核推翻了旧前提**：此前记「鸿蒙 10 处读数为 0」，端上探针实测（C131 临时 hilog 打印 + 重启读数）证明 `currentWidthVp=707 / appStorage=707` —— **读数正确**，只是断点值在 UI 建树前写入，旧假设「setOrCreate 不通知已绑定 @StorageProp」不成立 → **鸿蒙 10 处读取不改**。同时更正两处旧笔记错误：断点桶下界语义（getBreakpointVp 返回桶**下界** lg=840 / xl=1200）与分叉区间（isWide 960→[960,1200) / isDesktop 1024→[1024,1200) / gutter→[1280,1600)），以及「Emulator CLI 支持 -g WxH」并不存在（`-instance` 子命令无该旗标；本机只能起 Mate X7 一个实例，第二个实例起不来：`can not read uuid file`）。**修复**：① Android 改用 `LocalWindowInfo.current.containerDpSize.width`（dp 语义，与 Web 视口宽 / 鸿蒙窗口宽同口径；`LocalWindowInfo` 属 `@ExperimentalComposeUiApi` → 必须显式 `@OptIn(ExperimentalComposeUiApi::class)`），并删除 `LocalConfiguration` 导入；② 鸿蒙 `EntryAbility.refreshBreakpointFromWindow` 的 `px <= 0` 提前返回此前**静默**（宽保持旧值 → 语义阈值悄悄回退到断点桶），补 `hilog.warn` 使降级可观测。**门禁**：见本节门禁条目（29 条，机器化自检 + 文档登记反查）。**Figma 同步结论**：**画布不改稿** —— 本批只改「取宽实现与降级可观测性」，语义阈值 960 / 1024 与画布 canonical 一致。
 
 
 ## 21. 视觉语言：锚点、同轴与安静动作

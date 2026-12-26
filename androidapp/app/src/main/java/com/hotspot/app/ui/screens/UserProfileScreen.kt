@@ -46,13 +46,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -619,7 +620,7 @@ fun UserProfileScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun ProfileCard(
     user: UserItem,
@@ -727,7 +728,12 @@ private fun ProfileCard(
         Spacer(Modifier.height(Spacing.lg))
         // C126：宽屏（视口 ≥600dp）两枚动作收为内容宽并排（对齐画布平板板 1302:10045 的 82×42 / 96×42
         // 与 Web Tailwind sm(600px) 断点）；窄屏保留手机范式「各占一半」（Web 移动板 1299:4095 = 159/159）。
-        val contentWidthActions = LocalConfiguration.current.screenWidthDp >= Dimens.profileActionContentMinDp
+        // C131：按**窗口宽**判定宽窄档，不再用 LocalConfiguration.screenWidthDp（那是整屏宽：
+        // 分屏 / 自由窗口 / 折叠展开时窗口比整屏窄，会把窄窗口误判成宽屏档而拉宽动作行）。
+        // LocalWindowInfo.current.containerDpSize 是**窗口容器**宽（Dp 语义，`.value` 取整为 dp 整数），
+        // 与 Web 视口宽 / 鸿蒙窗口宽同口径。
+        val contentWidthActions =
+            LocalWindowInfo.current.containerDpSize.width.value >= Dimens.profileActionContentMinDp
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             // C129：动作顺序与主次档对齐 Web / 鸿蒙 / 画布（平板他人主页板 1302:10045 =
             // 私信 82×42 @x48 / 已关注 96×42 @x138 → 私信在前）：
