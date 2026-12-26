@@ -172,6 +172,21 @@ mustInclude(
 	webInkwashCss,
 	'--cst-surface-cover-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 65%);'
 );
+// ── C134：封面高度公式（三端同口径基准 = Web clamp）────────────────────────
+// Web --cst-cover-height: clamp(13.75rem, 28vw, 21.25rem) = 220px / 28vw / 340px，
+// 恰好在 390 / 834 / 1440 三处命中画布 canonical 三档（220 / 234 / 340）。
+// Android 与鸿蒙必须复现同一公式（0.28 系数 / 220 下限 / 340 上限）。
+const webLayoutCss = readFileSync(join(frontendRoot, 'src/styles/theme/layout.css'), 'utf8');
+mustInclude(
+	'Web 封面高度公式 = clamp(13.75rem, 28vw, 21.25rem)（= 220 / 28vw / 340，C134 三端同口径基准）',
+	webLayoutCss,
+	'--cst-cover-height: clamp(13.75rem, 28vw, 21.25rem);'
+);
+mustInclude(
+	'Web 群详情封面用 h-cover-height（= --cst-cover-height 档高）',
+	webHero,
+	'h-cover-height'
+);
 
 // ── 2) Android：requiredWidth 破出父级内边距 + 顶部导航浮层 ─────────────────
 const androidDetail = readFileSync(
@@ -220,8 +235,71 @@ mustInclude(
 	androidCover,
 	'modifier: Modifier = Modifier'
 );
+// ── C134：Android 封面档高公式 + 桌面档内缩 ────────────────────────────────
+mustInclude(
+	'Android 封面档高下限 220dp（画布移动 1298:8 = 390×220）',
+	androidDetail,
+	'private const val GroupCoverHeightMinDp = 220f'
+);
+mustInclude(
+	'Android 封面档高系数 0.28（对齐 Web clamp 28vw）',
+	androidDetail,
+	'private const val GroupCoverHeightRatio = 0.28f'
+);
+mustInclude(
+	'Android 封面档高上限 340dp（画布桌面 1303:12412 = 1116×340）',
+	androidDetail,
+	'private const val GroupCoverHeightMaxDp = 340f'
+);
+mustInclude(
+	'Android 封面档高按窗口宽取值（clamp(220, 0.28×窗口宽, 340)）',
+	androidDetail,
+	'(windowWidthDp * GroupCoverHeightRatio).coerceIn(GroupCoverHeightMinDp, GroupCoverHeightMaxDp).dp'
+);
+mustInclude(
+	'Android 封面档高取窗口宽而非整屏宽（C131 口径：containerDpSize）',
+	androidDetail,
+	'LocalWindowInfo.current.containerDpSize.width.value'
+);
+mustInclude(
+	'Android 桌面档阈值 1024dp（对齐 Web lg 与画布桌面档）',
+	androidDetail,
+	'private const val GroupCoverDesktopMinDp = 1024'
+);
+mustInclude(
+	'Android 桌面档封面回内容列宽（不破出通栏）',
+	androidDetail,
+	'if (desktopCover) Modifier.fillMaxWidth() else Modifier.requiredWidth(bleedWidth)'
+);
+mustInclude(
+	'Android 桌面档封面圆角 24dp（画布桌面 1303:12412 r24 / Web lg:rounded-xl）',
+	androidDetail,
+	'private val GroupCoverDesktopRadius = 24.dp'
+);
+mustInclude(
+	'Android 桌面档封面须裁圆角 + 抬升阴影（对齐 Web lg:shadow-raised-sm）',
+	androidCover,
+	'.clip(RoundedCornerShape(GroupCoverDesktopRadius))'
+);
+mustInclude(
+	'Android 桌面档封面须抬升阴影（Web lg:shadow-raised-sm = 0 1px 3px）',
+	androidCover,
+	'.shadow('
+);
+mustInclude(
+	'Android 封面块高度须跟随档高（改前恒 156.dp，比画布矮 64dp）',
+	androidCover,
+	'.height(coverHeight)'
+);
+mustInclude(
+	'Android tab 锚点随封面档高走（封面改 220+ 后旧锚点会滚不到位）',
+	androidDetail,
+	'(coverHeight + GroupHeaderToTabsGap).toPx().toInt()'
+);
+// C134：桌面档（≥1024dp）封面回内容列宽 + 圆角卡 → 允许显式 RoundedCornerShape(24dp)，
+// 但**不得**用主题卡片壳 AppShapes.*（那会把移动/平板通栏档也带上圆角阴影）。
 mustExclude(
-	'Android 群详情封面块不得自带圆角/阴影卡片壳（通栏后直角无阴影）',
+	'Android 群详情封面块不得用主题卡片壳 AppShapes（移动/平板通栏档须直角无阴影）',
 	androidCover,
 	'AppShapes.'
 );
@@ -308,20 +386,22 @@ mustInclude(
 	'calc(100% + ${this.heroGutter() * 2}vp)'
 );
 mustInclude(
-	'鸿蒙 群详情 hero 用左右负 margin 抵消容器留白',
+	'鸿蒙 群详情 hero 用左右负 margin 抵消容器留白（桌面档回内容列宽故不破出）',
 	harmonyDetail,
-	'.margin({ left: -this.heroGutter(), right: -this.heroGutter() })'
+	'left: this.isDesktopCover() ? 0 : -this.heroGutter(),'
 );
 const harmonyHero = extractScope(
 	'鸿蒙 群详情 hero 通栏块',
 	harmonyDetail,
-	'.width(`calc(100% + ${this.heroGutter() * 2}vp)`)',
-	'\n      .expandSafeArea'
+	'.width(this.isDesktopCover()',
+	'\n      // 举报确认弹窗'
 );
-mustExclude(
-	'鸿蒙 群详情 hero 通栏后不再用卡片圆角',
+// C134：桌面档（≥1024vp）封面回内容列宽 + 圆角卡（画布桌面 1303:12412 r24 / Web lg:rounded-xl），
+// 移动 / 平板档保持通栏直角 → 圆角必须**条件化**，不得无条件套卡片圆角。
+mustInclude(
+	'鸿蒙 群详情 hero 圆角按桌面档条件化（桌面 r24 卡片 / 移动平板直角）',
 	harmonyHero,
-	'borderRadius(DesignConstants.SHAPE.HERO_CARD)'
+	'.borderRadius(this.isDesktopCover() ? DesignConstants.SHAPE.HERO_CARD : 0)'
 );
 mustExclude(
 	'鸿蒙 群详情 hero 通栏后不再裁剪圆角',
@@ -388,9 +468,9 @@ mustInclude(
 // 门禁锁死本轮实测踩坑：压暗容器高度必须用固定 vp（用 '100%' 会把下方 Blank 撑到 724px、封面整块空白）；
 // 改用 MediaOverlay.CardScrimBottom 后 COVER_SCRIM 常量已无引用，不得复活（避免死常量漂移）。
 mustInclude(
-	'鸿蒙 群详情 hero 压暗容器高度须为固定 COVER_HEIGHT（实测用百分比会把内容区撑空）',
+	'鸿蒙 群详情 hero 压暗容器高度须跟随封面档高（固定值在 834/1440 档错位；百分比会把内容区撑空）',
 	harmonyScrim,
-	'.height(DesignConstants.LAYOUT.COVER_HEIGHT)'
+	'.height(this.coverHeight())\n              .hitTestBehavior(HitTestMode.None)'
 );
 mustExclude(
 	'反向护栏：鸿蒙 群详情 hero 压暗容器不得用百分比高度（实测会把内容区撑空）',
@@ -426,6 +506,67 @@ mustExclude(
 	'反向护栏：鸿蒙 已删除的 COVER_SCRIM 常量不得复活（压暗改用 MediaOverlay.CardScrimBottom）',
 	harmonyConstants,
 	'COVER_SCRIM'
+);
+// ── C134：鸿蒙封面档高公式 + 顶部内缩 + 桌面档 ─────────────────────────────
+mustExclude(
+	'反向护栏：鸿蒙 群详情 hero 不得用 expandSafeArea（ArkUI 画框上扩却不加高，封面底边被裁掉安全区高度，实测可见高 181.1vp = 220 − 38.9）',
+	harmonyDetail,
+	'.expandSafeArea('
+);
+mustInclude(
+	'鸿蒙 群详情 hero 顶部内缩 safeAreaTop（封面顶边落在状态栏下沿，对齐画布 1298:8 @0,47 / Android safeDrawing Top）',
+	harmonyHero,
+	'top: this.safeAreaTop'
+);
+mustInclude(
+	'鸿蒙 群详情封面档高按 clamp(220, 0.28×窗口宽, 340) 取值',
+	harmonyDetail,
+	'Math.min(Math.max(raw, DesignConstants.LAYOUT.COVER_HEIGHT), DesignConstants.LAYOUT.COVER_HEIGHT_MAX)'
+);
+mustInclude(
+	'鸿蒙 群详情封面档高取窗口宽 currentWidthVp（C131 口径，非断点桶）',
+	harmonyDetail,
+	"@StorageProp('currentWidthVp') currentWidthVp: number = 0;"
+);
+mustInclude(
+	'鸿蒙 群详情封面档高下限 220（画布移动 1298:8 = 390×220）',
+	harmonyConstants,
+	'\n  COVER_HEIGHT: 220,'
+);
+mustInclude(
+	'鸿蒙 群详情封面档高系数 0.28（对齐 Web clamp 28vw）',
+	harmonyConstants,
+	'COVER_HEIGHT_RATIO: 0.28,'
+);
+mustInclude(
+	'鸿蒙 群详情封面档高上限 340（画布桌面 1303:12412 = 1116×340）',
+	harmonyConstants,
+	'COVER_HEIGHT_MAX: 340,'
+);
+mustInclude(
+	'鸿蒙 群详情桌面档阈值 1024vp（对齐 Web lg 与 Android GroupCoverDesktopMinDp）',
+	harmonyConstants,
+	'COVER_DESKTOP_MIN_VP: 1024,'
+);
+mustInclude(
+	'鸿蒙 群详情桌面档判定按窗口宽（≥1024vp）',
+	harmonyDetail,
+	'this.currentWidthVp >= DesignConstants.LAYOUT.COVER_DESKTOP_MIN_VP'
+);
+mustInclude(
+	'鸿蒙 群详情封面浮层顶部偏移只取安全区增量（封面本体已内缩 safeAreaTop）',
+	harmonyDetail,
+	'.margin({ top: this.getHeroOverlayTopPadding() })'
+);
+mustInclude(
+	'鸿蒙 群详情封面浮层顶部偏移 = 头部安全区 − 状态栏高（否则整体下沉一个状态栏高度）',
+	harmonyDetail,
+	'Math.max(0, this.getHeaderTopPadding() - this.safeAreaTop)'
+);
+mustExclude(
+	'反向护栏：鸿蒙 群详情封面浮层不得叠完整安全区（会整体下沉一个状态栏高度）',
+	harmonyDetail,
+	'.margin({ top: this.getHeaderTopPadding() })'
 );
 
 // ── 4) 画布 canonical 值登记（漂移即红）─────────────────────────────────────
@@ -519,14 +660,14 @@ if (!webBreakoutClass) {
 	);
 }
 mustExclude(
-	'反向护栏：Android 群详情封面不得改回 fillMaxWidth 受父级内边距约束（会少 16dp）',
+	'反向护栏：Android 群详情封面不得改回不带 bleedModifier 的旧调用（会少 16dp 通栏宽）',
 	androidDetail,
 	'GroupCoverBlock(group = group)'
 );
 mustInclude(
-	'反向护栏：Android 群详情封面必须经 bleedModifier 传 requiredWidth',
+	'反向护栏：Android 群详情封面必须经 bleedModifier 传通栏宽度（C134 起另收 coverHeight / desktopCover 参数）',
 	androidDetail,
-	'GroupCoverBlock(group = group, modifier = bleedModifier)'
+	'modifier = bleedModifier,'
 );
 mustExclude(
 	'反向护栏：鸿蒙 群详情 hero 不得改回 width(100%)（ArkUI 下只位移不加宽）',
@@ -589,6 +730,27 @@ if (tabletCoverW !== 834) {
 if (CANONICAL.desktop.w === CANONICAL.mobile.w) {
 	fail('桌面封面不应与移动端同为通栏宽（桌面保持内容列宽）');
 }
+// ── C134：档高公式必须复现画布 canonical 三档（移动 220 / 平板 234 / 桌面 340）──
+// 公式 = clamp(220, 0.28×窗口宽, 340)（Web clamp(13.75rem, 28vw, 21.25rem) 的等价式）。
+const COVER_MIN = 220;
+const COVER_RATIO = 0.28;
+const COVER_MAX = 340;
+const coverHeightFor = (w) => Math.min(Math.max(w * COVER_RATIO, COVER_MIN), COVER_MAX);
+assertThat(
+	'封面档高公式自检：390 宽须为 220（画布移动档 1298:8）',
+	coverHeightFor(390) === CANONICAL.mobile.h,
+	`实际 ${coverHeightFor(390)}`
+);
+assertThat(
+	'封面档高公式自检：834 宽须为 234（画布平板档 1301:5541）',
+	Math.round(coverHeightFor(834)) === CANONICAL.tablet.h,
+	`实际 ${coverHeightFor(834)}`
+);
+assertThat(
+	'封面档高公式自检：1440 宽须为 340（画布桌面档 1303:12412）',
+	coverHeightFor(1440) === CANONICAL.desktop.h,
+	`实际 ${coverHeightFor(1440)}`
+);
 
 // ── 7) 门禁自检：断言总数与文档登记一致 ──────────────────────────────────────
 // 断言总数 = 本脚本内的**真实断言调用点**：mustInclude / mustExclude / assertThat /
@@ -606,7 +768,7 @@ const assertionTotal = assertionCallSites - 10;
 const docPatterns = ledger.match(/共 \*\*\d+ 条断言\*\*/g) || [];
 if (docPatterns.length !== 1 || docPatterns[0] !== `共 **${assertionTotal} 条断言**`) {
 	fail(
-		`门禁断言数与 docs/design-system.md §20.68 登记不一致：脚本自报 ${assertionTotal} 条，` +
+		`门禁断言数与 docs/design-system.md §20.68 / §20.70 登记不一致：脚本自报 ${assertionTotal} 条，` +
 			`文档须且仅须登记一处「共 **${assertionTotal} 条断言**」（实际出现 ${docPatterns.length} 处）`
 	);
 }
