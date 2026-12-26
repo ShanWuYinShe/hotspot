@@ -527,6 +527,12 @@ export interface LayoutSystem {
   UNREAD_BADGE_SIZE: number;
   /** 封面型页全幅封面高度（对齐前端 --cst-cover-height clamp 220→340px，移动端取 220） */
   COVER_HEIGHT: number;
+  /** C134：封面高度系数（对齐 Web clamp(13.75rem, 28vw, 21.25rem) 的 28vw；834 → 233.5 ≈ 画布平板 234） */
+  COVER_HEIGHT_RATIO: number;
+  /** C134：封面高度上限（画布桌面 1303:12412 = 1116×340） */
+  COVER_HEIGHT_MAX: number;
+  /** C134：桌面档封面阈值（vp，对齐 Web lg 1024px 与 Android GroupCoverDesktopMinDp） */
+  COVER_DESKTOP_MIN_VP: number;
   /** 头像条昵称截断宽度（布局几何，非主题风格） */
   NICKNAME_MAX_WIDTH: number;
   /** 首页桌面双栏左区宽度（420） */
@@ -907,6 +913,9 @@ const LAYOUT: LayoutSystem = {
   /** 会话列表行尾未读徽章直径（对齐前端 size-5=20px） */
   UNREAD_BADGE_SIZE: 20,
   COVER_HEIGHT: 220,
+  COVER_HEIGHT_RATIO: 0.28,
+  COVER_HEIGHT_MAX: 340,
+  COVER_DESKTOP_MIN_VP: 1024,
   /** 头像条昵称截断宽度（布局几何，非主题风格） */
   NICKNAME_MAX_WIDTH: 56,
   HOME_COLUMN_WIDTH: 420,

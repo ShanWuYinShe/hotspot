@@ -91,6 +91,8 @@ interface MemberActionMenuItem {
 @Component
 export struct GroupDetailPage {
   @StorageProp('currentBreakpoint') currentBreakpoint: BreakpointType = 'sm';
+  // C134：封面高度与宽屏档按**窗口宽**判定（C131 口径：AppStorage currentWidthVp，非断点桶）
+  @StorageProp('currentWidthVp') currentWidthVp: number = 0;
   pathStack: NavPathStack = new NavPathStack();
   @StorageLink(KEY_CURRENT_USER) currentUser: AccountInfo | null = null;
   @StorageLink('safeAreaTop') safeAreaTop: number = 0;
@@ -219,6 +221,21 @@ export struct GroupDetailPage {
   }
 
   /**
+   * C134：群详情封面高度 = clamp(220, 28vw, 340)，vw 取**窗口宽**（C131 口径 currentWidthVp，非整屏宽）。
+   * 画布三档恰为该公式在 390 / 834 / 1440 处的取值（220 / 234 / 340）。
+   */
+  private coverHeight(): number {
+    const w = this.currentWidthVp > 0 ? this.currentWidthVp : DesignConstants.LAYOUT.COVER_HEIGHT;
+    const raw = w * DesignConstants.LAYOUT.COVER_HEIGHT_RATIO;
+    return Math.min(Math.max(raw, DesignConstants.LAYOUT.COVER_HEIGHT), DesignConstants.LAYOUT.COVER_HEIGHT_MAX);
+  }
+
+  /** C134：桌面档（≥1024vp）封面回内容列宽 + 圆角卡（对齐画布桌面 1303:12412 = 1116×340 r24 与 Web lg:mx-0 + rounded-xl） */
+  private isDesktopCover(): boolean {
+    return this.currentWidthVp >= DesignConstants.LAYOUT.COVER_DESKTOP_MIN_VP;
+  }
+
+  /**
    * C128：群封面图 URL（对齐 web GroupHero 封面分支 / Android group.avatarUrl）。
    * 空串 = 无封面图 → 走 surface-island 占位（对齐 web 无 banner 分支）。
    */
@@ -230,6 +247,15 @@ export struct GroupDetailPage {
   private getHeaderTopPadding(): number {
     // web 详情浮层圆钮距状态栏下缘保持 8vp 呼吸（对齐 DetailHeader 顶部留白）
     return SafeAreaUtils.resolveTopPadding(this.safeAreaTop, DesignConstants.SPACING.SM);
+  }
+
+  /**
+   * C134：封面浮层（返回 / 更多）顶部偏移 —— 只取「状态栏下沿 + 呼吸」的**增量**部分。
+   * 封面本体已自带 safeAreaTop 顶部内缩（画框顶边落在状态栏下沿），
+   * 故浮层再叠一次完整安全区会整体下沉一个状态栏高度（实测多沉 39vp）。
+   */
+  private getHeroOverlayTopPadding(): number {
+    return Math.max(0, this.getHeaderTopPadding() - this.safeAreaTop);
   }
 
   private getSurfaceBackground(): string {
@@ -1540,7 +1566,7 @@ export struct GroupDetailPage {
           if (this.getGroupCoverUrl() !== '') {
             Image(this.getGroupCoverUrl())
               .width('100%')
-              .height(DesignConstants.LAYOUT.COVER_HEIGHT)
+              .height(this.coverHeight())
               .objectFit(ImageFit.Cover)
               // 图片未加载时回落到浅色占位底（不出现空白洞）
               .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
@@ -1548,7 +1574,7 @@ export struct GroupDetailPage {
             // 无封面图：surface-island 浅色占位（对齐 web GroupHero 无 banner 分支）
             Column()
               .width('100%')
-              .height(DesignConstants.LAYOUT.COVER_HEIGHT)
+              .height(this.coverHeight())
               .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
           }
 
@@ -1565,7 +1591,7 @@ export struct GroupDetailPage {
               CardScrimBottom({ heightRatio: '65%' })
             }
               .width('100%')
-              .height(DesignConstants.LAYOUT.COVER_HEIGHT)
+              .height(this.coverHeight())
               .hitTestBehavior(HitTestMode.None)
               .accessibilityLevel('no')
           }
@@ -1590,7 +1616,7 @@ export struct GroupDetailPage {
             .translate({ y: DesignConstants.SPACING.XXL + DesignConstants.SPACING.XXL + DesignConstants.SPACING.XXL })
           }
           .width('100%')
-          .height(DesignConstants.LAYOUT.COVER_HEIGHT)
+          .height(this.coverHeight())
           .hitTestBehavior(HitTestMode.Transparent)
 
           // 左下：分类胶囊 + 群名（对齐前端封面底部：玻璃徽章 + h1 白字）
@@ -1638,15 +1664,30 @@ export struct GroupDetailPage {
           this.buildHeroIconButton(AppIcon.MORE, '更多操作', () => { this.showGroupMoreSheet = true; })
         }
         .width('100%')
-        .margin({ top: this.getHeaderTopPadding() })
+        // C134：只取安全区增量（封面本体已内缩 safeAreaTop），避免浮层整体下沉一个状态栏高度
+        .margin({ top: this.getHeroOverlayTopPadding() })
         .hitTestBehavior(HitTestMode.Transparent)
       }
       // C128：通栏封面 —— ArkUI 里负 margin 只位移不加宽（实测），故用 calc 宽度
       // （可用宽 + 2×gutter）配负 margin 抵消容器留白，得到真正贴边的通栏。
       // 通栏后不再有卡片圆角/阴影（对齐 Web 移动/平板：封面直角贴边）。
-      .width(`calc(100% + ${this.heroGutter() * 2}vp)`)
-      .margin({ left: -this.heroGutter(), right: -this.heroGutter() })
-      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
+      // C134：
+      // ① 顶部内缩 safeAreaTop —— 封面顶边落在**状态栏下沿**（画布 1298:8 = 390×220 @0,47；
+      //   Android 根布局 safeDrawing Top、Web 视口顶同口径），三端口径一致。
+      // ② 去掉 expandSafeArea(TOP) —— 它把画框上扩到状态栏区（y=0）却**不加高**，子节点仍按原
+      //   内容原点布局，封面底边被画框裁掉 39vp（实测可见高 181.1vp = 220 − 38.9）；
+      //   改用显式顶部内缩后画框 = [39, 259]，220 档全可见。
+      // ③ 桌面档（≥1024vp）回内容列宽 + 圆角卡（画布桌面 1303:12412 r24 / Web lg:mx-0 + rounded-xl）；
+      //   移动 / 平板档维持通栏直角（画布 1298:8 / 1301:5541 r0）。
+      .height(this.coverHeight())
+      .width(this.isDesktopCover() ? '100%' : `calc(100% + ${this.heroGutter() * 2}vp)`)
+      .margin({
+        // C134：顶部内缩到状态栏下沿（与画布 1298:8 @0,47 / Android safeDrawing Top 同口径）
+        top: this.safeAreaTop,
+        left: this.isDesktopCover() ? 0 : -this.heroGutter(),
+        right: this.isDesktopCover() ? 0 : -this.heroGutter(),
+      })
+      .borderRadius(this.isDesktopCover() ? DesignConstants.SHAPE.HERO_CARD : 0)
 
       // 举报确认弹窗（更多操作 sheet → 举报群组；danger 确认，对齐 ChatPage 举报范式）。
       // 挂在常驻 Stack 上：任何 tab / 加载态下都可用（更多 sheet 入口在封面右上角）。

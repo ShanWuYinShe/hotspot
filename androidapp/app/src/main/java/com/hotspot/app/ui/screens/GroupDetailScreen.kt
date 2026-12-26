@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -51,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -64,6 +66,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -74,6 +77,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.content.Intent
@@ -152,8 +156,15 @@ import java.util.UUID
  * - 底部操作卡 358 宽、16 内距：按钮 44 高 + 说明 11（未加入态带 13 铃铛图标）
  * 其余间距走 Spacing 刻度（28/24/12/8），不引入近邻档。
  */
-private val GroupCoverHeight = 156.dp
-private val GroupHeaderCardHeight = GroupCoverHeight
+// C134：群详情封面高度与 Web --cst-cover-height: clamp(13.75rem, 28vw, 21.25rem) 同口径：
+// 下限 220dp（画布移动 1298:8 = 390×220）、系数 0.28（834dp → 233.5 ≈ 画布平板 1301:5541 = 234）、
+// 上限 340dp（画布桌面 1303:12412 = 1116×340）。改前恒 156.dp，比画布矮 64dp（≈29%）。
+private const val GroupCoverHeightMinDp = 220f
+private const val GroupCoverHeightRatio = 0.28f
+private const val GroupCoverHeightMaxDp = 340f
+/** C134：桌面档（≥1024dp）封面回内容列宽 + 圆角卡（对齐画布桌面 1303:12412 r24 与 Web lg:mx-0 + rounded-xl） */
+private const val GroupCoverDesktopMinDp = 1024
+private val GroupCoverDesktopRadius = 24.dp
 private val GroupNavButtonSize = Dimens.backButton
 private val GroupAvatarStackSize = 32.dp
 private val GroupAvatarStackStep = 24.dp
@@ -174,6 +185,13 @@ private const val MEMBER_LOAD_MORE_THRESHOLD = 240
 private const val ENTER_STATUS_JOINED = "joined"
 private const val ENTER_STATUS_PENDING = "pending_approval"
 
+/**
+ * C134：群详情封面高度 = clamp(220dp, 28vw, 340dp)，vw 取**窗口宽**（C131 口径 containerDpSize，非整屏宽）。
+ * 画布三档恰为该公式在 390 / 834 / 1440 处的取值（220 / 234 / 340）。
+ */
+private fun groupCoverHeightFor(windowWidthDp: Float): Dp =
+    (windowWidthDp * GroupCoverHeightRatio).coerceIn(GroupCoverHeightMinDp, GroupCoverHeightMaxDp).dp
+
 private val GROUP_TABS = listOf("简介", "成员", "公告")
 
 /**
@@ -185,6 +203,7 @@ private val GROUP_TABS = listOf("简介", "成员", "公告")
  * 退出走二次确认 Dialog（群主会被服务端 10400 拒绝，弹窗内透传 message）。
  * Android 首版无群聊会话页，因此不放「打开群聊」入口（不伪造按钮）。
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun GroupDetailScreen(
     groupId: String,
@@ -194,6 +213,10 @@ fun GroupDetailScreen(
     val scope = rememberCoroutineScope()
     val repository = AppContainer.groupRepository
     val scrollState = rememberScrollState()
+    // C134：封面高度与宽屏档按**窗口宽**判定（窗口宽 ≠ 整屏宽，判宽口径见 C131 §20.69）
+    val coverWindowDp = LocalWindowInfo.current.containerDpSize.width.value
+    val coverHeight = groupCoverHeightFor(coverWindowDp)
+    val desktopCover = coverWindowDp >= GroupCoverDesktopMinDp
 
     var detail by remember(groupId) { mutableStateOf<GroupItem?>(null) }
     var detailLoading by remember(groupId) { mutableStateOf(true) }
@@ -359,8 +382,9 @@ fun GroupDetailScreen(
     }
 
     // 切换 tab 时把分页标签行滚到视口顶部（不沿用上一 tab 的滚动位置）
+    // C134：锚点随封面高度档走（改前锚在旧封面高 156dp 上，封面改 220+ 后会滚不到位）
     val tabAnchorPx = with(LocalDensity.current) {
-        (GroupHeaderCardHeight + GroupHeaderToTabsGap).toPx().toInt()
+        (coverHeight + GroupHeaderToTabsGap).toPx().toInt()
     }
     var tabScrollInitialized by remember(groupId) { mutableStateOf(false) }
     LaunchedEffect(tabIndex) {
@@ -476,6 +500,8 @@ fun GroupDetailScreen(
                 )
                 else -> GroupDetailContent(
                     group = currentDetail,
+                    coverHeight = coverHeight,
+                    desktopCover = desktopCover,
                     tabIndex = tabIndex,
                     onTabSelected = { tabIndex = it },
                     scrollState = scrollState,
@@ -1454,6 +1480,8 @@ private fun CircleNavButton(
 @Composable
 private fun GroupDetailContent(
     group: GroupItem,
+    coverHeight: Dp,
+    desktopCover: Boolean,
     tabIndex: Int,
     onTabSelected: (Int) -> Unit,
     scrollState: ScrollState,
@@ -1496,9 +1524,17 @@ private fun GroupDetailContent(
             val bleedWidth = maxWidth + Spacing.lg * 2
             // requiredWidth 突破父级内边距时，子节点以**父级左缘**为基准落位（实测），
             // 故不再叠加负 offset（叠加会左移 16dp，右侧反缺 16dp）
-            val bleedModifier = Modifier.requiredWidth(bleedWidth)
+            // C134：桌面档（≥1024dp）不破出——回内容列宽 + 圆角卡（对齐画布桌面 1303:12412 = 1116×340 r24
+            // 与 Web lg:mx-0 + rounded-xl）；移动 / 平板档维持通栏直角（画布 1298:8 / 1301:5541 r0）
+            val bleedModifier =
+                if (desktopCover) Modifier.fillMaxWidth() else Modifier.requiredWidth(bleedWidth)
             Column(Modifier.fillMaxWidth()) {
-                GroupCoverBlock(group = group, modifier = bleedModifier)
+                GroupCoverBlock(
+                    group = group,
+                    modifier = bleedModifier,
+                    coverHeight = coverHeight,
+                    desktopCover = desktopCover,
+                )
             }
         }
         Spacer(Modifier.height(GroupHeaderToTabsGap))
@@ -1562,13 +1598,32 @@ private fun GroupDetailContent(
  * 无封面图时走软底兜底，此时**不加 scrim**、群名用主文字色（对齐 Web 无 banner 分支）。
  */
 @Composable
-private fun GroupCoverBlock(group: GroupItem, modifier: Modifier = Modifier) {
+private fun GroupCoverBlock(
+    group: GroupItem,
+    modifier: Modifier = Modifier,
+    coverHeight: Dp = GroupCoverHeightMinDp.dp,
+    desktopCover: Boolean = false,
+) {
     val colors = HotSpotTheme.colors
-    val coverHeightPx = with(LocalDensity.current) { GroupCoverHeight.toPx() }
+    val coverHeightPx = with(LocalDensity.current) { coverHeight.toPx() }
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(GroupCoverHeight),
+            .height(coverHeight)
+            // C134：桌面档圆角卡（画布 1303:12412 r24 + Web lg:rounded-xl + lg:shadow-raised-sm）；
+            // 移动 / 平板通栏档保持直角无阴影（画布 1298:8 / 1301:5541 r0）
+            .then(
+                if (desktopCover) {
+                    Modifier
+                        .clip(RoundedCornerShape(GroupCoverDesktopRadius))
+                        .shadow(
+                            elevation = 1.dp,
+                            shape = RoundedCornerShape(GroupCoverDesktopRadius),
+                        )
+                } else {
+                    Modifier
+                }
+            ),
     ) {
         val coverUrl = MediaUrls.absolute(group.group.avatarUrl)
         val hasCover = coverUrl != null
