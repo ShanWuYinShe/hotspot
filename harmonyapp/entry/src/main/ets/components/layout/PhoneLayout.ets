@@ -72,7 +72,11 @@ export struct PhoneLayout {
   @Link showPerformanceDetails: boolean;
 
   // 来自父组件的只读状态
-  @Prop unreadCount: number = 0;
+  /**
+   * 聊天未读（私聊 + 群聊会话未读合计）——「消息」tab 角标的数据源。
+   * 通知未读不参与此处角标（铃铛用通知未读），口径对齐 Web unread.chat / Android bootstrapChatUnread。
+   */
+  @Prop chatUnreadCount: number = 0;
   @Prop visibleNotifications: SmartNotification[] = [];
   @Prop isLoggedIn: boolean = false;
   @Prop safeAreaBottom: number = 0;
@@ -352,9 +356,9 @@ export struct PhoneLayout {
             iconSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
             paletteRole: this.currentTabIndex === index ? 'tabActive' : 'tabInactive'
           })
-          // 消息 tab（index 3）未读角标，对齐前端 inbox badge
-          if (index === 3 && this.unreadCount > 0) {
-            SystemBadge({ count: this.unreadCount, badgeSize: 'dock' })
+          // 消息 tab（index 3）未读角标，对齐前端 inbox badge（口径：私聊 + 群聊会话未读）
+          if (index === 3 && this.chatUnreadCount > 0) {
+            SystemBadge({ count: this.chatUnreadCount, badgeSize: 'dock' })
               .position({ x: DesignConstants.COMPONENT.ICON_SIZE_MD + DesignConstants.LAYOUT.DOCK_BADGE_GAP, y: 0 })
           }
         }
@@ -474,8 +478,8 @@ export struct PhoneLayout {
           iconSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
           paletteRole: this.currentTabIndex === index ? 'tabActive' : 'tabInactive'
         })
-        if (index === 3 && this.unreadCount > 0) {
-          SystemBadge({ count: this.unreadCount, badgeSize: 'dock' })
+        if (index === 3 && this.chatUnreadCount > 0) {
+          SystemBadge({ count: this.chatUnreadCount, badgeSize: 'dock' })
             .position({ x: DesignConstants.COMPONENT.ICON_SIZE_MD + DesignConstants.LAYOUT.DOCK_BADGE_GAP, y: 0 })
         }
       }
@@ -560,8 +564,8 @@ export struct PhoneLayout {
           paletteRole: this.currentTabIndex === index ? 'tabActive' : 'tabInactive'
         })
         // 消息 tab 未读角标，与手机端 TabBarBuilder 一致
-        if (index === 3 && this.unreadCount > 0) {
-          SystemBadge({ count: this.unreadCount, badgeSize: 'dock' })
+        if (index === 3 && this.chatUnreadCount > 0) {
+          SystemBadge({ count: this.chatUnreadCount, badgeSize: 'dock' })
             .position({ x: DesignConstants.COMPONENT.ICON_SIZE_MD + DesignConstants.LAYOUT.DOCK_BADGE_GAP, y: 0 })
         }
       }

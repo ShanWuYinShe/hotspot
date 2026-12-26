@@ -41,6 +41,12 @@ export type ClientType = 'web' | 'app';
 // 设备标识（spec: DeviceId = UUID v4），持久化、驱动单设备单会话踢人语义
 export type DeviceId = string;
 
+// 登录态冷启动聚合请求（spec api_spec_system.md → system/bootstrap）
+export interface BootstrapRequest {
+  client_type: ClientType;
+  device_id: DeviceId | null;
+}
+
 // 用户在线状态
 export type UserPresenceStatus = 'online' | 'offline';
 

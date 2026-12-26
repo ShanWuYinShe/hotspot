@@ -1,0 +1,230 @@
+#!/usr/bin/env node
+/**
+ * 跨端「Dock 消息角标未读口径」校验（C138）
+ *
+ * 规则（docs/design-system.md §20.72「Dock 消息角标未读口径收敛」）：
+ *   「消息」入口（私聊 + 群聊会话）的角标 = 聊天未读（私聊 + 群聊会话未读之和）；
+ *   通知未读（notify_total）只服务通知铃铛，不得进 Dock / 桌面侧栏「消息」角标：
+ *   - Web：Dock 消息项取 unread.chat（= private + group），铃铛取 unread.notify；
+ *   - Android：Dock 取 system/bootstrap 的 unread_summary（private + group）；
+ *   - 鸿蒙：Dock 与桌面侧栏「消息」角标取 KEY_CHAT_UNREAD_COUNT（聊天未读），
+ *     铃铛仍取通知未读；服务端真相源 = system/bootstrap 的 unread_summary。
+ *
+ * 用法：node scripts/check-cross-platform-unread-badge.mjs
+ *      （由 `bun run check:theme` 串联；--root=<dir> 可指定仓库根）
+ */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const frontendRoot = dirname(dirname(fileURLToPath(import.meta.url)));
+const rootArg = process.argv.find((a) => a.startsWith('--root='));
+const repoRoot = rootArg ? rootArg.slice('--root='.length) : dirname(frontendRoot);
+const harmonyRoot = join(repoRoot, 'harmonyapp/entry/src/main/ets');
+
+const problems = [];
+function fail(message) {
+	problems.push(message);
+}
+function mustInclude(label, text, needle) {
+	if (!text.includes(needle)) fail(`${label}：缺少 ${JSON.stringify(needle)}`);
+}
+function mustExclude(label, text, needle) {
+	if (text.includes(needle)) fail(`${label}：不应出现 ${JSON.stringify(needle)}`);
+}
+function assertThat(label, ok, message) {
+	if (!ok) fail(`${label}：${message}`);
+}
+function extractScope(label, text, startMarker, endMarker) {
+	const start = text.indexOf(startMarker);
+	if (start < 0) {
+		fail(`${label}：未找到起始标记 ${JSON.stringify(startMarker)}（作用域提取失败，断言不可信）`);
+		return '';
+	}
+	const end = text.indexOf(endMarker, start + startMarker.length);
+	if (end < 0) {
+		fail(`${label}：未找到结束标记 ${JSON.stringify(endMarker)}（作用域提取失败，断言不可信）`);
+		return '';
+	}
+	return text.slice(start, end);
+}
+
+// ── 源文件 ────────────────────────────────────────────────────────────────
+const webStorePath = join(frontendRoot, 'src/stores/unread.svelte.ts');
+const webDockPath = join(frontendRoot, 'src/components/layout/mobile/MobilePortrait.svelte');
+const webBellPath = join(frontendRoot, 'src/components/home/mobile/HomeMobile.svelte');
+const webDesktopPath = join(frontendRoot, 'src/components/layout/desktop/DesktopLayout.svelte');
+const androidNavPath = join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/components/BottomNav.kt');
+const androidRepoPath = join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/data/repo/Repositories.kt');
+const androidModelPath = join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/data/model/Models.kt');
+const harmonyStatePath = join(harmonyRoot, 'core/state/GlobalStateManager.ets');
+const harmonyPhonePath = join(harmonyRoot, 'components/layout/PhoneLayout.ets');
+const harmonyDesktopPath = join(harmonyRoot, 'components/layout/DesktopLayout.ets');
+const harmonyIndexPath = join(harmonyRoot, 'features/main/pages/Index.ets');
+const harmonyHomePath = join(harmonyRoot, 'features/home/pages/HomePage.ets');
+const harmonyApiPath = join(harmonyRoot, 'core/api/ApiClient.ets');
+const harmonyEndpointsPath = join(harmonyRoot, 'core/config/ApiEndpoints.ets');
+const harmonyTypesPath = join(harmonyRoot, 'core/types/api/response.ets');
+const harmonySyncPath = join(harmonyRoot, 'core/state/MessageSyncManager.ets');
+const harmonyMsgPath = join(harmonyRoot, 'features/messages/pages/MessagePage.ets');
+
+const webStore = readFileSync(webStorePath, 'utf8');
+const webDock = readFileSync(webDockPath, 'utf8');
+const webBell = readFileSync(webBellPath, 'utf8');
+const webDesktop = readFileSync(webDesktopPath, 'utf8');
+const androidNav = readFileSync(androidNavPath, 'utf8');
+const androidRepo = readFileSync(androidRepoPath, 'utf8');
+const androidModel = readFileSync(androidModelPath, 'utf8');
+const harmonyState = readFileSync(harmonyStatePath, 'utf8');
+const harmonyPhone = readFileSync(harmonyPhonePath, 'utf8');
+const harmonyDesktop = readFileSync(harmonyDesktopPath, 'utf8');
+const harmonyIndex = readFileSync(harmonyIndexPath, 'utf8');
+const harmonyHome = readFileSync(harmonyHomePath, 'utf8');
+const harmonyApi = readFileSync(harmonyApiPath, 'utf8');
+const harmonyEndpoints = readFileSync(harmonyEndpointsPath, 'utf8');
+const harmonyTypes = readFileSync(harmonyTypesPath, 'utf8');
+const harmonySync = readFileSync(harmonySyncPath, 'utf8');
+const harmonyMsg = readFileSync(harmonyMsgPath, 'utf8');
+
+// ── 1) Web（基准端）：Dock 消息角标 = 聊天未读，铃铛 = 通知未读 ─────────────
+mustInclude('Web store 聊天未读 = 私聊 + 群聊', webStore, 'chatUnread = Math.max(0, s.private_chat_unread_count + s.group_chat_unread_count);');
+mustInclude('Web store 通知未读取 notify_total', webStore, 'notifyUnread = Math.max(0, s.notify_total);');
+mustInclude('Web Dock 消息角标取聊天未读', webDock, 'count={unread.chat}');
+mustExclude('Web Dock 消息角标不得取通知未读', webDock, 'count={unread.notify}');
+mustExclude('Web Dock 消息角标不得取通知 + 聊天合计', webDock, 'count={unread.total}');
+mustInclude('Web 铃铛取通知未读', webBell, 'badge={unread.notify}');
+mustExclude('Web 铃铛不得取聊天未读', webBell, 'badge={unread.chat}');
+mustInclude('Web 桌面侧栏「消息」角标取聊天未读', webDesktop, "badge={item.id === 'messages' ? unread.chat : 0}");
+mustInclude('Web 桌面顶栏铃铛取通知未读', webDesktop, 'badge={unread.notify}');
+mustExclude('Web 桌面顶栏铃铛不得取聊天未读', webDesktop, 'badge={unread.chat}');
+
+// ── 2) Android：Dock 消息角标 = bootstrap 聊天未读 ─────────────────────────
+mustInclude('Android Dock 取 bootstrap 聊天未读', androidNav, 'AppContainer.systemRepository.bootstrapChatUnread()');
+mustInclude('Android Dock 消费 bootstrap 结果', androidNav, 'is ApiResult.Ok -> chatUnread = result.data');
+mustExclude('Android Dock 不得取通知未读汇总', androidNav, 'unreadSummary()');
+mustExclude('Android Dock 不得取通知未读模型', androidNav, 'UnreadSummary.serializer()');
+mustInclude('Android 数据源为 system/bootstrap', androidRepo, 'ApiEndpoint.SYSTEM_BOOTSTRAP');
+mustInclude('Android 取 unreadSummary.chatUnreadCount', androidRepo, 'result.data.unreadSummary?.chatUnreadCount ?: 0');
+mustInclude('Android bootstrap 请求带 client_type=app', androidRepo, 'put("client_type", JsonPrimitive("app"))');
+mustInclude('Android 聊天未读合计 = 私聊 + 群聊', androidModel, 'val chatUnreadCount: Int get() = privateChatUnreadCount + groupChatUnreadCount');
+mustInclude('Android 映射私聊未读字段', androidModel, '@SerialName("private_chat_unread_count") val privateChatUnreadCount: Int = 0');
+mustInclude('Android 映射群聊未读字段', androidModel, '@SerialName("group_chat_unread_count") val groupChatUnreadCount: Int = 0');
+
+// ── 3) 鸿蒙：聊天未读独立键 + Dock / 侧栏换源 ───────────────────────────────
+mustInclude('鸿蒙 聊天未读独立存储键', harmonyState, "export const KEY_CHAT_UNREAD_COUNT = 'chatUnreadCount';");
+mustInclude('鸿蒙 聊天未读写入方法', harmonyState, 'updateChatUnreadCount(count: number): void {');
+mustInclude('鸿蒙 聊天未读读取方法', harmonyState, 'getChatUnreadCount(): number {');
+mustExclude('鸿蒙 不得残留从未被读取的死字段', harmonyState, 'private_chat_count');
+mustExclude('鸿蒙 不得残留从未被读取的死字段', harmonyState, 'group_chat_count');
+mustInclude('鸿蒙 Index 绑定聊天未读', harmonyIndex, '@StorageLink(KEY_CHAT_UNREAD_COUNT) chatUnreadCount: number = 0;');
+mustInclude('鸿蒙 Index 向手机布局传聊天未读', harmonyIndex, 'chatUnreadCount: this.chatUnreadCount,');
+mustInclude('鸿蒙 Index 向桌面布局传聊天未读', harmonyIndex, 'chatUnreadCount: this.chatUnreadCount,');
+mustExclude('鸿蒙 Index 不得再把通知未读当角标下发', harmonyIndex, 'unreadCount: this.unreadCount.total_unread_count');
+mustInclude('鸿蒙 手机 Dock 角标取聊天未读', harmonyPhone, 'if (index === 3 && this.chatUnreadCount > 0) {');
+mustInclude('鸿蒙 手机 Dock 角标数值取聊天未读', harmonyPhone, "SystemBadge({ count: this.chatUnreadCount, badgeSize: 'dock' })");
+mustExclude('鸿蒙 手机 Dock 角标不得取通知未读', harmonyPhone, 'this.unreadCount');
+mustInclude('鸿蒙 桌面侧栏「消息」角标取聊天未读', harmonyDesktop, 'return this.chatUnreadCount;');
+mustExclude('鸿蒙 桌面侧栏角标不得取通知未读', harmonyDesktop, 'this.unreadCount');
+mustInclude('鸿蒙 铃铛仍取通知未读', harmonyHome, 'SystemBadge({ count: this.unreadCount.total_unread_count })');
+
+// 作用域：桌面侧栏 badgeCount 函数体（「消息」项角标取数）
+const harmonyBadgeScope = extractScope(
+	'鸿蒙 桌面侧栏 badgeCount',
+	harmonyDesktop,
+	'private badgeCount(item: AppNavItem): number {',
+	'private handleNavClick(item: AppNavItem): void {'
+);
+mustInclude('鸿蒙 侧栏「消息」角标取聊天未读（作用域内）', harmonyBadgeScope, 'return this.chatUnreadCount;');
+mustExclude('鸿蒙 侧栏「消息」角标不得取通知未读（作用域内）', harmonyBadgeScope, 'this.unreadCount');
+
+// 作用域：手机 Dock 消息项（TabBarBuilder 内的角标块）
+const harmonyDockScope = extractScope(
+	'鸿蒙 手机 Dock 消息项',
+	harmonyPhone,
+	'// 消息 tab（index 3）未读角标',
+	'Text(TAB_ITEMS[index].label)'
+);
+mustInclude('鸿蒙 手机 Dock 角标数值取聊天未读（作用域内）', harmonyDockScope, 'SystemBadge({ count: this.chatUnreadCount');
+mustExclude('鸿蒙 手机 Dock 角标不得取通知未读（作用域内）', harmonyDockScope, 'this.unreadCount');
+
+// ── 4) 鸿蒙服务端真相源 = system/bootstrap 的 unread_summary ─────────────────
+mustInclude('鸿蒙 bootstrap 端点常量', harmonyEndpoints, "readonly BOOTSTRAP: string = '/api/v1/system/bootstrap';");
+mustInclude('鸿蒙 bootstrap 取数方法', harmonyApi, 'static async getBootstrap(): Promise<ApiResponse<BootstrapData>> {');
+mustInclude('鸿蒙 bootstrap 请求体带 client_type', harmonyApi, "client_type: 'app'");
+mustInclude('鸿蒙 bootstrap 响应含未读摘要', harmonyTypes, 'unread_summary?: BootstrapUnreadSummary;');
+mustInclude('鸿蒙 未读摘要含私聊未读', harmonyTypes, 'private_chat_unread_count: number;');
+mustInclude('鸿蒙 未读摘要含群聊未读', harmonyTypes, 'group_chat_unread_count: number;');
+
+// 作用域：getBootstrap 方法体（聊天未读真相源的取数端点）
+const harmonyBootstrapScope = extractScope(
+	'鸿蒙 getBootstrap 方法体',
+	harmonyApi,
+	'static async getBootstrap(): Promise<ApiResponse<BootstrapData>> {',
+	'\n  }'
+);
+mustInclude('鸿蒙 getBootstrap 命中 system/bootstrap 端点（作用域内）', harmonyBootstrapScope, 'ApiEndpoints.SYSTEM.BOOTSTRAP');
+mustExclude('鸿蒙 getBootstrap 不得改取其它端点（作用域内）', harmonyBootstrapScope, 'ApiEndpoints.SYSTEM.HEALTH');
+mustInclude('鸿蒙 校准方法', harmonySync, 'async syncChatUnreadCount(): Promise<void> {');
+mustInclude('鸿蒙 校准取私聊未读', harmonySync, 'summary.private_chat_unread_count');
+mustInclude('鸿蒙 校准取群聊未读', harmonySync, 'summary.group_chat_unread_count');
+mustInclude('鸿蒙 新消息增量 +1', harmonySync, 'private incrementChatUnread(senderId: string): void {');
+mustInclude('鸿蒙 私聊增量接入', harmonySync, 'this.incrementChatUnread(senderId);');
+mustInclude('鸿蒙 群聊增量接入', harmonySync, "this.incrementChatUnread(payload.sender?.user_id ?? '');");
+mustInclude('鸿蒙 会话列表回写真相', harmonyMsg, 'GlobalStateManager.getInstance().updateChatUnreadCount(this.getTotalUnread());');
+
+// ── 5) 三端同值自检：聊天未读口径都是「私聊 + 群聊」 ──────────────────────────
+const webChatExpr = /private_chat_unread_count \+ s\.group_chat_unread_count/.test(webStore);
+const androidChatExpr = /privateChatUnreadCount \+ groupChatUnreadCount/.test(androidModel);
+const harmonyChatExpr = /summary\.private_chat_unread_count\)[\s\S]{0,120}summary\.group_chat_unread_count/.test(harmonySync);
+assertThat(
+	'三端聊天未读口径一致（私聊 + 群聊）',
+	webChatExpr && androidChatExpr && harmonyChatExpr,
+	`Web ${webChatExpr} / Android ${androidChatExpr} / 鸿蒙 ${harmonyChatExpr}`
+);
+assertThat(
+	'通知未读不参与「消息」角标（三端一致）',
+	!webDock.includes('count={unread.notify}') &&
+		!androidNav.includes('unreadSummary()') &&
+		!harmonyPhone.includes('this.unreadCount') &&
+		!harmonyDesktop.includes('this.unreadCount'),
+	'Web Dock / Android Dock / 鸿蒙 Dock 与桌面侧栏均不得出现通知未读来源'
+);
+
+// ── 6) 门禁自检：断言总数与文档登记一致 ─────────────────────────────────────
+// 断言总数 = 本脚本内的真实断言调用点（五类：mustInclude / mustExclude /
+// assertThat / extractScope / fail），减去 5 个函数定义 + 5 个内部报告调用
+// （mustInclude 1、mustExclude 1、assertThat 1、extractScope 2）。
+// docs/design-system.md §20.72 登记的断言数必须与之一致，否则 CI 红 ——
+// 杜绝「文档写 30、脚本实际 40」这类数字漂移。
+// 本自检块用 problems.push 直接登记问题，不经过失败报告函数，避免自检自身
+// 被计入断言调用点、导致计数与文档登记互相追逐。
+const selfSource = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+const assertionCallSites = (
+	selfSource.match(/\b(?:mustInclude|mustExclude|assertThat|extractScope|fail)\s*\(/g) || []
+).length;
+const assertionTotal = assertionCallSites - 10;
+const ledger = readFileSync(join(repoRoot, 'docs/design-system.md'), 'utf8');
+const docPatterns = ledger.match(/未读角标口径门禁断言 \*\*\d+ 条\*\*/g) || [];
+if (docPatterns.length !== 1 || docPatterns[0] !== `未读角标口径门禁断言 **${assertionTotal} 条**`) {
+	problems.push(
+		`门禁断言数与 docs/design-system.md §20.72 登记不一致：脚本自报 ${assertionTotal} 条，` +
+			`文档须且仅须登记一处「未读角标口径门禁断言 **${assertionTotal} 条**」（实际出现 ${docPatterns.length} 处）`
+	);
+}
+
+// ── 7) 汇总 ────────────────────────────────────────────────────────────────
+if (problems.length > 0) {
+	console.error('Dock 消息角标未读口径未按 C138 收敛（漂移即 CI 红）：');
+	for (const p of problems) console.error('  - ' + p);
+	console.error(
+		'修正方向：「消息」入口（私聊 + 群聊会话）角标一律取聊天未读 = 私聊未读 + 群聊未读，' +
+			'服务端真相源为 system/bootstrap 的 unread_summary；通知未读只服务通知铃铛，' +
+			'不得进 Dock / 桌面侧栏「消息」角标（Web unread.chat / Android bootstrapChatUnread / 鸿蒙 KEY_CHAT_UNREAD_COUNT）。'
+	);
+	process.exit(1);
+}
+console.log(
+	`Dock 消息角标未读口径三端一致 OK（断言 ${assertionTotal} 条）：` +
+		`「消息」角标 = 私聊 + 群聊会话未读（Web unread.chat / Android bootstrapChatUnread / 鸿蒙 KEY_CHAT_UNREAD_COUNT），` +
+		`通知未读只服务铃铛。`
+);

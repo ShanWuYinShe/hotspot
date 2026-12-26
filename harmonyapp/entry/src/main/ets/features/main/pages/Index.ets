@@ -7,7 +7,8 @@ import { PageNames } from '../../../constants/AppConstants';
 import { AppRouter, LoginRouteParam, ShareResolutionRouteParam } from '../../../core/router/AppRouter';
 import { common } from '@kit.AbilityKit';
 import { UIContext } from '@kit.ArkUI';
-import { GlobalStateManager, UnreadCount, KEY_CURRENT_USER, KEY_IS_LOGGED_IN, KEY_CURRENT_LOCATION, KEY_BROWSE_ANCHOR, KEY_UNREAD_COUNT } from '../../../core/state/GlobalStateManager';
+import { GlobalStateManager, KEY_CURRENT_USER, KEY_IS_LOGGED_IN, KEY_CURRENT_LOCATION, KEY_BROWSE_ANCHOR, KEY_CHAT_UNREAD_COUNT } from '../../../core/state/GlobalStateManager';
+import { MessageSyncManager } from '../../../core/state/MessageSyncManager';
 import { LocationInfo, isValidLocation } from '../../../core/location/LocationUtil';
 import { PreferencesUtil } from '../../../core/storage/PreferencesUtil';
 import { LocationUtil } from '../../../core/location/LocationUtil';
@@ -100,7 +101,8 @@ struct Index {
   private wsInitRetryCount: number = 0;
   @StorageLink(KEY_IS_LOGGED_IN) @Watch('onLoginStateChanged') isLoggedIn: boolean = false;
   @StorageLink(KEY_CURRENT_LOCATION) currentLocation: LocationInfo | null = null;
-  @StorageLink(KEY_UNREAD_COUNT) unreadCount: UnreadCount = { total_unread_count: 0 };
+  /** 聊天未读（私聊 + 群聊会话未读合计）：Dock「消息」角标口径，与通知未读分开存放 */
+  @StorageLink(KEY_CHAT_UNREAD_COUNT) chatUnreadCount: number = 0;
   @StorageLink('safeAreaTop') safeAreaTop: number = 0;
   @StorageLink('safeAreaBottom') safeAreaBottom: number = 0;
   @StorageLink(STORAGE_KEY_VISIBLE_NOTIFICATIONS) visibleNotifications: SmartNotification[] = [];
@@ -328,6 +330,8 @@ struct Index {
     AppThemeManager.refreshResolvedThemePublic();
     if (this.isLoggedIn) {
       await this.notificationSyncService.syncUnreadCount().catch(() => {});
+      // 聊天未读单独校准（Dock「消息」角标口径）：服务端现算的私聊 + 群聊会话未读
+      await MessageSyncManager.getInstance().syncChatUnreadCount();
       // 冷启动时 AppStorage 登录态可能晚于初始化就绪：在此补连 WS（connect 内部幂等，已连接会跳过）。
       // 登录切换同样走这里，避免依赖各登录入口各自 connect 导致遗漏。
       await this.initializeWebSocket();
@@ -335,11 +339,17 @@ struct Index {
       this.webSocketService.disconnect();
       this.notificationSyncService.reset();
       this.stateManager.updateUnreadCount({ total_unread_count: 0 });
+      // 登出清空聊天未读，避免跨账号残留角标
+      this.stateManager.updateChatUnreadCount(0);
     }
   }
 
   onPageShow(): void {
     this.consumePendingShareCode();
+    // 切前台校准聊天未读（spec：冷启动/切前台用服务端真相收敛已读状态）
+    if (this.isLoggedIn) {
+      MessageSyncManager.getInstance().syncChatUnreadCount().catch(() => {});
+    }
   }
 
   private onPendingShareCodeChanged(): void {
@@ -821,6 +831,8 @@ struct Index {
 
       if (this.isLoggedIn) {
         await this.notificationSyncService.syncUnreadCount().catch(() => {});
+        // 冷启动校准聊天未读（Dock「消息」角标口径）：登录态不因 @Watch 变化而触发时也能拿到真相
+        await MessageSyncManager.getInstance().syncChatUnreadCount();
       } else {
         this.notificationSyncService.reset();
       }
@@ -916,7 +928,7 @@ struct Index {
               currentTabIndex: $currentTabIndex,
               showNotificationCenter: $showNotificationCenter,
               showPerformanceDetails: $showPerformanceDetails,
-              unreadCount: this.unreadCount.total_unread_count,
+              chatUnreadCount: this.chatUnreadCount,
               visibleNotifications: this.visibleNotifications,
               isLoggedIn: this.isLoggedIn,
               safeAreaTop: this.safeAreaTop,
@@ -930,7 +942,7 @@ struct Index {
               showCreateSheet: $showCreateSheet,
               showNotificationCenter: $showNotificationCenter,
               showPerformanceDetails: $showPerformanceDetails,
-              unreadCount: this.unreadCount.total_unread_count,
+              chatUnreadCount: this.chatUnreadCount,
               isLoggedIn: this.isLoggedIn
             })
           }

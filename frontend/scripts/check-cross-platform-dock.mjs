@@ -245,7 +245,7 @@ mustInclude('Android 仓库提供 bootstrapChatUnread（私聊 + 群聊未读）
 
 // 鸿蒙：图标不放大 + 角标外挂零重叠 + 标签 12
 mustExclude('鸿蒙 Dock 选中图标不再 scale 1.1 放大', codeOnly(phoneLayout), '{ x: 1.1, y: 1.1 }');
-expectOccurrences('鸿蒙 Dock 角标改用 dock 档（16 高小胶囊）', phoneLayout, "SystemBadge({ count: this.unreadCount, badgeSize: 'dock' })", 3);
+expectOccurrences('鸿蒙 Dock 角标改用 dock 档（16 高小胶囊）', phoneLayout, "SystemBadge({ count: this.chatUnreadCount, badgeSize: 'dock' })", 3);
 expectOccurrences('鸿蒙 Dock 角标按图标右缘外挂（position x = 图标 24 + 间距 2）', phoneLayout, '.position({ x: DesignConstants.COMPONENT.ICON_SIZE_MD + DesignConstants.LAYOUT.DOCK_BADGE_GAP, y: 0 })', 3);
 expectOccurrences('鸿蒙 Dock 图标与角标改 TopStart 叠放（角标显式定位，不再压图标）', phoneLayout, 'Stack({ alignContent: Alignment.TopStart })', 3);
 const harmonyBadge = readFileSync(join(repoRoot, 'harmonyapp/entry/src/main/ets/components/SystemBadge.ets'), 'utf8');
