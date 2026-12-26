@@ -887,6 +887,21 @@ mustInclude(
 	harmonyDetail,
 	'SystemUiController.setLightStatusBarIcons(false);'
 );
+mustInclude(
+	'C143 鸿蒙 桌面档不得切浅色状态栏图标（桌面封面是内缩卡、不盖状态栏带，浅色图标会压在浅底上读不清）',
+	harmonyDetail,
+	'const coverAtTop = !this.isDesktopCover() && this.coverImageLoaded;'
+);
+mustInclude(
+	'C143 安卓 顶部导航须按档位进入沉浸态（桌面档不补状态栏高度）',
+	androidDetail,
+	'immersiveTop = immersiveCover'
+);
+mustInclude(
+	'C143 安卓 封面滚出状态栏带后须切回主题图标（浅色图标压在浅底上读不清）',
+	androidDetail,
+	'scrollState.value < coverHeightPx - statusBarPx'
+);
 // ── 7) 门禁自检：断言总数与文档登记一致 ──────────────────────────────────────
 // 断言总数 = 本脚本内的**真实断言调用点**：mustInclude / mustExclude / assertThat /
 // extractScope / fail 的调用点，减去 5 个函数定义与 5 个内部报告调用
