@@ -299,6 +299,28 @@ mustInclude(
 	"this.viewportWidthVp = AppStorage.get<number>('currentWidthVp') ?? 0;"
 );
 
+// ── 门禁自检：断言总数与文档登记一致（沿用 C128 §20.68 的机器化口径）──────────
+// 断言总数 = 本脚本内的真实断言调用点（五类：mustInclude / mustExclude /
+// expectOccurrences / extractScope / fail）减去 5 个函数定义 + 5 个内部报告调用
+// （mustInclude 1、mustExclude 1、expectOccurrences 1、extractScope 2）。
+// docs/design-system.md §20.66 登记的断言数必须与之一致，否则 CI 红 ——
+// 杜绝「文档写 32、脚本实际 40」这类数字漂移。
+// 本自检块用 problems.push 直接登记问题（不经过失败报告函数），避免自检自身
+// 被计入断言调用点、导致计数与文档登记互相追逐。
+const selfSource = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+const assertionCallSites = (
+	selfSource.match(/\b(?:mustInclude|mustExclude|expectOccurrences|extractScope|fail)\s*\(/g) || []
+).length;
+const assertionTotal = assertionCallSites - 10;
+const ledger = readFileSync(join(repoRoot, 'docs/design-system.md'), 'utf8');
+const docPatterns = ledger.match(/他人主页动作行门禁断言 \*\*\d+ 条\*\*/g) || [];
+if (docPatterns.length !== 1 || docPatterns[0] !== `他人主页动作行门禁断言 **${assertionTotal} 条**`) {
+	problems.push(
+		`门禁断言数与 docs/design-system.md §20.66 登记不一致：脚本自报 ${assertionTotal} 条，` +
+			`文档须且仅须登记一处「他人主页动作行门禁断言 **${assertionTotal} 条**」（实际出现 ${docPatterns.length} 处）`
+	);
+}
+
 if (problems.length > 0) {
 	console.error('他人主页动作行宽度断点漂移（漂移即 CI 红）：');
 	for (const p of problems) console.error(`  - ${p}`);
@@ -309,7 +331,7 @@ if (problems.length > 0) {
 	process.exit(1);
 }
 console.log(
-	'跨端他人主页动作行断点一致 OK：Web sm(600px) 以上内容宽并排、窄屏各半；' +
+	`跨端他人主页动作行断点一致 OK（断言 ${assertionTotal} 条）：Web sm(600px) 以上内容宽并排、窄屏各半；` +
 		`Android Dimens.profileActionContentMinDp = ${androidBreakpoint}dp；` +
 		`鸿蒙 LAYOUT.PROFILE_ACTION_CONTENT_MIN_VP = ${harmonyBreakpoint}vp；` +
 		'鸿蒙动作行单树实现（宽窄只差 layoutWeight 0/1，无 Column 包裹、无 if/else 双树），宽屏内容宽靠左、窄屏各占一半。'
