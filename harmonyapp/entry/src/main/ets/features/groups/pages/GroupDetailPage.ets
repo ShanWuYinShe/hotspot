@@ -1920,8 +1920,9 @@ export struct GroupDetailPage {
             }
           }
 
-          if (this.canManageApplications()) {
-            // 3.5 入群申请入口（仅群主/管理员可见）
+          // 3.5 入群申请入口（仅群主/管理员可见）：归属「成员」tab，
+          // 对齐 web 成员 tab 子 Tab 栏的「申请审批」（web +page.svelte → members 分支）
+          if (this.activeTab === 1 && this.canManageApplications()) {
             ListItem() {
               Row() {
                 Column() {
@@ -1974,51 +1975,6 @@ export struct GroupDetailPage {
             startMargin: DesignConstants.SPACING.LG,
             endMargin: DesignConstants.SPACING.LG
           })
-
-          // 群管理入口（owner/admin）：从原滚动底部操作区迁入，底部主操作栈只保留
-          // 「打开群聊 + 退出」/「加入群组」，对齐 web GroupActionCard 的双按钮栈。
-          if (this.isMember && this.canEditGroupInfo()) {
-            ListItemGroup() {
-              ListItem() {
-                Column({ space: DesignConstants.SPACING.MD }) {
-                  Text('群管理')
-                    .fontSize(DesignConstants.FONT.SIZE.MD)
-                    .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.MD))
-                    .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
-                    .fontColor(this.getCurrentThemePalette().textPrimary)
-                    .width('100%')
-
-                  SystemButton({
-                    label: '编辑群组信息',
-                    variant: 'surface',
-                    buttonSize: 'default',
-                    loading: this.isSavingGroupInfo,
-                    onPress: () => { this.openEditGroupSheet(); }
-                  })
-                  SystemButton({
-                    label: '邀请成员',
-                    variant: 'surface',
-                    buttonSize: 'default',
-                    onPress: () => { this.openInviteSheet(); }
-                  })
-                  SystemButton({
-                    label: '封禁名单',
-                    variant: 'surface',
-                    buttonSize: 'default',
-                    onPress: () => { this.openBannedListSheet(); }
-                  })
-                }
-                .padding(DesignConstants.SPACING.LG)
-                .width('100%')
-              }
-            }
-            .divider({
-              strokeWidth: DesignConstants.BORDER_WIDTH.HAIRLINE,
-              color: this.getSurfaceBorder(),
-              startMargin: DesignConstants.SPACING.LG,
-              endMargin: DesignConstants.SPACING.LG
-            })
-          }
 
           // 需要密码的群：密码输入留在内容区，主按钮由底部操作栈承担（避免双主按钮）
           if (!this.isMember && this.groupInfo?.join_method === 'password') {
@@ -2191,6 +2147,61 @@ export struct GroupDetailPage {
             }
           }
           }  // 公告分组结束
+
+          // 群管理入口（owner/admin）：常驻在 tab 内容之后（对齐 web GroupActionCard
+          // 位于 tab 切换之外、位于内容下方）；底部主操作栈只保留「打开群聊 + 退出」/
+          // 「加入群组」，对齐 web GroupActionCard 的双按钮栈。
+          if (this.isMember && this.canEditGroupInfo()) {
+            ListItemGroup() {
+              ListItem() {
+                Column({ space: DesignConstants.SPACING.MD }) {
+                  Text('群管理')
+                    .fontSize(DesignConstants.FONT.SIZE.MD)
+                    .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.MD))
+                    .fontWeight(DesignConstants.FONT.WEIGHT.SEMIBOLD)
+                    .fontColor(this.getCurrentThemePalette().textPrimary)
+                    .width('100%')
+
+                  SystemButton({
+                    label: '编辑群组信息',
+                    variant: 'surface',
+                    buttonSize: 'default',
+                    loading: this.isSavingGroupInfo,
+                    onPress: () => { this.openEditGroupSheet(); }
+                  })
+                  // 「邀请成员」「封禁名单」归「成员」tab（对齐 web 成员 tab 子 Tab 的
+                  // 「邀请管理」「封禁名单」）；「编辑群组信息」保持常驻（对齐 web
+                  // GroupActionCard 常驻 tab 外的「群管理」入口）。
+                  // 条件写在本 ListItem 的内层 Column：ArkUI 会随 activeTab 重新求值
+                  // （端上实测：成员 tab 显示这两个按钮、公告 tab 不显示）；三个按钮
+                  // 同处一个 Column，视觉连续（拆成两个 ListItem 会在按钮之间多出
+                  // 一条发丝分隔线）。
+                  if (this.activeTab === 1) {
+                    SystemButton({
+                      label: '邀请成员',
+                      variant: 'surface',
+                      buttonSize: 'default',
+                      onPress: () => { this.openInviteSheet(); }
+                    })
+                    SystemButton({
+                      label: '封禁名单',
+                      variant: 'surface',
+                      buttonSize: 'default',
+                      onPress: () => { this.openBannedListSheet(); }
+                    })
+                  }
+                }
+                .padding(DesignConstants.SPACING.LG)
+                .width('100%')
+              }
+            }
+            .divider({
+              strokeWidth: DesignConstants.BORDER_WIDTH.HAIRLINE,
+              color: this.getSurfaceBorder(),
+              startMargin: DesignConstants.SPACING.LG,
+              endMargin: DesignConstants.SPACING.LG
+            })
+          }
 
         }
         .width('100%')
