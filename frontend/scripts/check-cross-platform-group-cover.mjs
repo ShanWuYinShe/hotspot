@@ -143,6 +143,20 @@ mustInclude(
 	webPage,
 	'lg:mx-0'
 );
+// 「封面顶边 = 0」的三条腿：① headerOverlay 浮层负外边距抵消页头占位（上面已锁）
+// ② 封面容器 -mx 破 gutter（上面已锁）③ **内容区自身无顶部内缩** —— 本条锁第 ③ 条：
+// StandardPageLayout 的默认 contentClassName 带 pt-4 lg:pt-2.5，群详情页必须显式覆盖成
+// 无顶部内缩，否则封面顶边静默离开 y=0（实测全宽度扫描 360..1023 均要求 hero top = 0）。
+mustInclude(
+	'Web 群详情内容区必须覆盖为无顶部内缩（contentClassName 不带 pt-*，否则封面顶边离开 y=0）',
+	webPage,
+	'contentClassName="pb-6 max-sm:pb-[max(12px,env(safe-area-inset-bottom,12px))]"'
+);
+mustExclude(
+	'Web 群详情页不得回退到带顶部内缩的内容类（pt-* 会把封面顶边推离 y=0）',
+	webPage,
+	'contentClassName="pt-'
+);
 // C128：封面压暗 canonical = --cst-surface-cover-scrim（to top / rgba(0,0,0,0.7) / transparent 65%）。
 // 三套主题都必须登记同一值，任一主题漂移即红（Android/鸿蒙按此区间对齐）。
 const webVibrantCss = readFileSync(
