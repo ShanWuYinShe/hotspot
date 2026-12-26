@@ -74,5 +74,5 @@ description: hotspot 前端自研地图契约：marker 覆盖全部标记（图�
 4. **蓝点元素查找的坑**：浏览器会把 style 属性规范化（`left:50%` → `left: 50%`），
    按 `getAttribute("style").includes("left:50%")` 找会扑空；按覆盖层
    （`className` 含 `pointer-events-none absolute inset-0`）的子元素找。
-5. 多标签时先 `agent-browser tab list` 确认当前标签——常见误判是把线上页当本地测，评估前必须核对标签归属。
+5. 每条任务使用显式 `--session`；多标签时先 `agent-browser --session <名> tab list` 确认当前标签，结束后只 `close` 自己的 session——常见误判是把线上页当本地测，评估前必须核对标签归属。
 6. 结论口径：marker 无漂移 = 所有标记（含蓝点）缩放/平移后仍钉在同一地理坐标。

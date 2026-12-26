@@ -18,9 +18,11 @@
 
 ```bash
 # 浏览器自动化一律走 agent-browser，禁止自研脚本 spawn Chrome
-agent-browser set viewport 1920 1080
-agent-browser open <url>
-agent-browser eval "<测量表达式>"
+SESSION="hotspot-wide-1920-$$"
+trap 'agent-browser --session "${SESSION}" close >/dev/null 2>&1 || true' EXIT
+agent-browser --session "${SESSION}" set viewport 1920 1080
+agent-browser --session "${SESSION}" open <url>
+agent-browser --session "${SESSION}" eval "<测量表达式>"
 ```
 
 测量表达式按「内容区宽度 / 可用视口宽度（扣除侧栏）」计算填充率，并同时取 `document.documentElement.scrollWidth`、`window.innerWidth` 判横向滚动。

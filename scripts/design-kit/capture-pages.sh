@@ -1,6 +1,7 @@
 #!/bin/bash
-# 重新捕获 Web 端 390×844 页面截图到 docs/design-kit/pages。
+# 重新捕获 Web 端 390×844 页面截图到 .workwork/design-kit/pages。
 # 前置：docker compose 本地环境已启动（http://localhost:8888），浏览器已有登录态（QA/管理员）。
+# 登录态存放在 --profile 指定的持久 profile（默认 ~/.agent-browser/profiles/main，可用 CAPTURE_PROFILE 覆盖）。
 # 用法：bash scripts/design-kit/capture-pages.sh
 set -euo pipefail
 
@@ -8,17 +9,24 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/.workwork/design-kit/pages"
 mkdir -p "$OUT"
 
-agent-browser open http://localhost:8888 >/dev/null 2>&1
-agent-browser set viewport 390 844 >/dev/null 2>&1
-agent-browser set media light >/dev/null 2>&1
-agent-browser wait 1200 >/dev/null 2>&1
+AB_BIN="${AB:-${AGENT_BROWSER_BIN:-agent-browser}}"
+SESSION="${CAPTURE_SESSION:-hotspot-capture-pages-$$}"
+PROFILE="${CAPTURE_PROFILE:-$HOME/.agent-browser/profiles/main}"
+ab() { "$AB_BIN" --profile "$PROFILE" --session "$SESSION" "$@"; }
+cleanup() { ab close >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+
+ab open http://localhost:8888 >/dev/null 2>&1
+ab set viewport 390 844 >/dev/null 2>&1
+ab set media light >/dev/null 2>&1
+ab wait 1200 >/dev/null 2>&1
 
 capture() {
   local route="$1"
   local name="$2"
-  agent-browser open "http://localhost:8888$route" >/dev/null 2>&1
-  agent-browser wait 1400 >/dev/null 2>&1
-  agent-browser screenshot "$OUT/web-$name.png" >/dev/null 2>&1
+  ab open "http://localhost:8888$route" >/dev/null 2>&1
+  ab wait 1400 >/dev/null 2>&1
+  ab screenshot "$OUT/web-$name.png" >/dev/null 2>&1
   echo "captured web-$name.png"
 }
 
@@ -43,6 +51,7 @@ capture /moments/moment_seed_01 moment-detail
 capture /users/user_seed_lumos user-profile
 capture /admin admin
 
-agent-browser close >/dev/null 2>&1 || true
+cleanup
+trap - EXIT
 echo "done: $(ls -1 "$OUT" | grep -c '^web-') web screenshots"
 

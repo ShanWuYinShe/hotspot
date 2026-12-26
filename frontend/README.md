@@ -28,12 +28,12 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 
 ## 浏览器巡检
 
-前置：dev 环境已启动、宿主机已安装 `agent-browser`。
+前置：dev 环境已启动、宿主机已安装上游 `agent-browser`（包括浏览器运行时）。
 
 ```bash
 bun run browser:qa         # 桌面 20 页
 bun run browser:qa:mobile  # 桌面 + 移动 5 页（390×844）
 ```
 
-自动以访客身份巡检全部主要页面（横向溢出 / 坏图 / h1 / TabBar / 控制台错误），
+脚本使用独立 session，以真实种子账号登录并巡检全部主要页面（横向溢出 / 坏图 / h1 / TabBar / 控制台错误），退出时只关闭自己的 session；
 截图与报告输出到仓库根 `.workwork/browser-check/qa-<时间戳>/`。

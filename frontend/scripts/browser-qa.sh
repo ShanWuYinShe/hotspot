@@ -27,7 +27,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/lib/qa-common.sh"
 find_ab
 find_node
-# agent-browser 定位（沙盒 wrapper 优先）与 node 定位统一收敛在 scripts/lib/qa-common.sh。
+# agent-browser 与 node 定位统一收敛在 scripts/lib/qa-common.sh。
 
 BASE="http://localhost:8888"
 SESSION="hotspot-qa-$$"  # PID 后缀：主检出与 worktree 并发跑互不抢同一实例（2026-10-27）
@@ -40,6 +40,9 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+cleanup() { ab close >/dev/null 2>&1 || true; }
+trap cleanup EXIT
 
 # 前置健康检查与登录/详情页 ID 统一由 qa-common 处理（真实种子账号登录）。
 require_backend
@@ -120,7 +123,8 @@ fi
 
 echo "=== console errors ===" | tee -a "$REPORT"
 ab errors 2>&1 | tee -a "$REPORT" || true
-ab close >/dev/null 2>&1
+cleanup
+trap - EXIT
 
 if [ "$FAILED_PAGES" -gt 0 ]; then
 	echo "✗ 巡检失败：$FAILED_PAGES 个页面打开/评估失败（详见 ${REPORT}）" | tee -a "$REPORT"

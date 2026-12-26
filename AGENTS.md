@@ -49,7 +49,7 @@
   - `Docker Build + Runtime Smoke (Prod Images)`：生产后端/前端镜像构建 + 生产后端镜像运行时冒烟。
 - Android 端 `androidapp/` 的构建与 token 校验由 CI `Android (Compose Build)` 覆盖；本地改 UI/token 后可选跑（需本机 SDK）：`cd androidapp && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ANDROID_HOME="$HOME/Library/Android/sdk" ./gradlew --no-daemon assembleDebug`。
 
-CI 覆盖不到、必须本地/端上验证的：鸿蒙端 `harmonyapp/` 的构建与类型检查（hvigor `assembleApp`，依赖本机 DevEco 工具链与签名材料，CI 无对应 job，见 `harmonyapp/AGENTS.md`）；端上走查（见 skill `hotspot-android-device-verify`、`hotspot-harmony-device-verify`）——**先枚举已连接设备，优先用符合条件的真机，无合格真机才用模拟器**，选中设备后在 PR 证据与走查记录里写明型号 + 系统版本 + serial/target；前端浏览器巡检与质量门禁（`bun run browser:qa` / `audit:ui` 等依赖 dev 环境与 agent-browser，CI 无浏览器，见 `frontend/AGENTS.md`）。
+CI 覆盖不到、必须本地/端上验证的：鸿蒙端 `harmonyapp/` 的构建与类型检查（hvigor `assembleApp`，依赖本机 DevEco 工具链与签名材料，CI 无对应 job，见 `harmonyapp/AGENTS.md`）；端上走查（见 skill `hotspot-android-device-verify`、`hotspot-harmony-device-verify`）——**先枚举已连接设备，优先用符合条件的真机，无合格真机才用模拟器**，选中设备后在 PR 证据与走查记录里写明型号 + 系统版本 + serial/target；前端浏览器巡检与质量门禁（`bun run browser:qa` / `audit:ui` 等依赖 dev 环境与上游 agent-browser，CI 无浏览器，见 `frontend/AGENTS.md`）。
 - 发版/发布门禁：日常验证以 CI 为准；打 tag 前只需确认 `origin/main` 最近一次 CI 全绿（含 `Docker Build + Runtime Smoke`），镜像构建与容器内集成由 CI 在 PR/main 上覆盖，本地不再构建生产镜像、不再核对本地镜像指纹。详见下节「版本号与发布」。
 
 ## 版本号与发布
