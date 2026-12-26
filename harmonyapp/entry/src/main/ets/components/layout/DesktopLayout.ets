@@ -33,7 +33,7 @@ import { SurfaceIconButton } from '../SurfaceIconButton';
 import { AppIcon } from '../SystemIcon';
 import { NotificationRenderer } from '../../core/services/notification/NotificationRenderer';
 import { AppRouter, LoginRouteParam } from '../../core/router/AppRouter';
-import { GlobalStateManager, KEY_CURRENT_USER } from '../../core/state/GlobalStateManager';
+import { GlobalStateManager, KEY_CURRENT_USER, KEY_UNREAD_COUNT, type UnreadCount } from '../../core/state/GlobalStateManager';
 import { AccountInfo } from '../../core/types/api';
 import { StorageKeys } from '../../constants/AppConstants';
 import { AppThemeManager } from '../../core/theme/AppThemeManager';
@@ -57,6 +57,18 @@ export struct DesktopLayout {
   @Prop isLoggedIn: boolean = false;
 
   @StorageLink(KEY_CURRENT_USER) currentUser: AccountInfo | null = null;
+  /**
+   * 顶部安全区（状态栏高度，vp）。桌面壳层顶栏此前不带 safeAreaTop 内缩，整条顶栏
+   * 落在系统状态栏带内（平板桌面形态实测：品牌字标压住系统时钟，铃铛徽标挤在状态栏
+   * 图标旁）。C141 起桌面画布整体下移 safeAreaTop，顶栏与系统状态栏不再重叠。
+   */
+  @StorageLink('safeAreaTop') safeAreaTop: number = 0;
+  /**
+   * 通知未读总数（spec system/bootstrap unread_summary；与 Web 顶栏铃铛角标
+   * unread.notify 同口径）。C141：桌面顶栏铃铛的徽标数据源，与手机端铃铛同源；
+   * 与侧栏「消息」角标的**聊天未读**分键存放（互不覆盖）。
+   */
+  @StorageLink(KEY_UNREAD_COUNT) unreadCount: UnreadCount = { total_unread_count: 0 };
   @StorageProp(KEY_RESOLVED_THEME_ID) resolvedThemeId: string = DEFAULT_RESOLVED_THEME_ID;
 
   @State showThemeSheet: boolean = false;
@@ -123,6 +135,9 @@ export struct DesktopLayout {
       }
       .width('100%')
       .height('100%')
+      // C141：沉浸式窗口下系统状态栏覆盖在应用画布顶部，桌面 chrome（顶栏 + 侧栏）
+      // 必须整体避让状态栏（对齐 web 桌面：chrome 永远在浏览器视口顶部之下）。
+      .padding({ top: this.safeAreaTop })
       // 画布契约（R2 改写）：桌面全窗连续 pageBackground 画布（对齐前端 --cst-surface-page）；
       // 不再用「侧栏/主面板白浮卡 + 描边 + 投影」表达层级（会把整页框起来，用户明确反对），
       // 层级由内容单元与控件本体承担。
@@ -244,6 +259,30 @@ export struct DesktopLayout {
           glyphSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
           onPress: () => this.openCreate()
         })
+
+        // 通知铃铛（C141：对齐 web 桌面顶栏铃铛 + 未读徽标、画布桌面顶栏 canonical
+        // 「铃铛图标 + 右上外扩未读徽标」；位置在「发布」与「主题」之间，与 web
+        // 桌面顶栏工具簇顺序一致）。数据源 = 通知未读总数，与手机端铃铛同源。
+        Stack({ alignContent: Alignment.TopEnd }) {
+          SurfaceIconButton({
+            icon: AppIcon.NOTIFICATION,
+            accessibilityLabel: this.unreadCount.total_unread_count > 0
+              ? `通知，${this.unreadCount.total_unread_count} 条未读`
+              : '通知',
+            kind: 'neutral',
+            glyphSize: DesignConstants.COMPONENT.ICON_SIZE_XS,
+            onPress: () => { this.showNotificationCenter = true; }
+          })
+
+          // C76 canonical：20 高 / min 20 / 横 8 / 10fp Semibold 600 / 99+，
+          // 右上角外扩 4 对齐 Web ActionIconButton（absolute -right-1 -top-1）与画布徽标
+          if (this.unreadCount.total_unread_count > 0) {
+            Row() {
+              SystemBadge({ count: this.unreadCount.total_unread_count })
+            }
+            .offset({ x: 4, y: -4 })
+          }
+        }
 
         SurfaceIconButton({
           icon: AppIcon.PALETTE,
@@ -559,10 +598,6 @@ export struct DesktopLayout {
   }
 
   private handleNavClick(item: AppNavItem): void {
-    if (item.openNotificationCenter) {
-      this.showNotificationCenter = true;
-      return;
-    }
     if (item.isTab) {
       this.currentRoute = item.tabRoute;
       return;

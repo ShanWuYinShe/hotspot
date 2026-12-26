@@ -6,11 +6,14 @@
  *
  * - isTab=true：核心 tab，在 DesktopLayout main content 区切换 currentRoute（tabRoute）
  * - isTab=false：钻取页，点击 push 全屏页（pageName），带返回
- * - openNotificationCenter=true：通知项，点击打开通知中心 overlay（而非 push）
+ *
+ * 桌面侧边栏的导航集合与 Web 桌面侧栏逐项一致（C141）：**不含「通知」项** ——
+ * 桌面形态的通知入口是顶栏铃铛（带通知未读徽标），与 Web 桌面顶栏、画布桌面顶栏
+ * canonical 同构；侧栏不再重复出现第二个通知入口。
  *
  * 图标方案（确保桌面侧边栏内唯一）：
  * 首页 house / 发现 compass / 附近的人 person / 附近的群组 person_2(group) / 消息 message /
- * 通知 bell / 我的瞬间 picture / 我的群组 person_2 / 关系 heart / 我的 person。
+ * 我的瞬间 picture / 我的群组 person_2 / 关系 heart / 我的 person。
  */
 import { AppIcon } from '../components/SystemIcon';
 import { PageNames } from './AppConstants';
@@ -20,32 +23,37 @@ export interface AppNavItem {
   icon: AppIcon;
   /** 核心 tab 的 currentRoute 值（isTab=true 时用） */
   tabRoute: string;
-  /** push 目标 PageNames（isTab=false 且 openNotificationCenter=false 时用） */
+  /** push 目标 PageNames（isTab=false 时用） */
   pageName: string;
   isTab: boolean;
   requiresAuth: boolean;
-  badge: 'none' | 'messages' | 'notifications';
-  /** 点击打开通知中心 overlay */
-  openNotificationCenter: boolean;
+  /**
+   * 角标口径：
+   * - 'messages' = 聊天未读（私聊 + 群聊会话未读合计），对齐 Web unread.chat / Android bootstrapChatUnread；
+   * - 'none' = 不带角标。
+   * 通知未读**不占用侧栏角标**（C141）：桌面形态的通知入口在顶栏铃铛（带徽标），
+   * 对齐 Web 桌面顶栏与画布 canonical；侧栏只保留与 Web 一致的导航项。
+   */
+  badge: 'none' | 'messages';
 }
 
 /** 桌面侧边栏主导航组（首页/附近瞬间/附近的人/附近群组） */
 export const DESKTOP_PRIMARY_NAV: AppNavItem[] = [
   {
     label: '首页', icon: AppIcon.HOME, tabRoute: 'home', pageName: '',
-    isTab: true, requiresAuth: false, badge: 'none', openNotificationCenter: false
+    isTab: true, requiresAuth: false, badge: 'none'
   },
   {
     label: '附近瞬间', icon: AppIcon.COMPASS, tabRoute: 'moments', pageName: '',
-    isTab: true, requiresAuth: false, badge: 'none', openNotificationCenter: false
+    isTab: true, requiresAuth: false, badge: 'none'
   },
   {
     label: '附近的人', icon: AppIcon.PERSON, tabRoute: '', pageName: PageNames.NEARBY_USERS,
-    isTab: false, requiresAuth: false, badge: 'none', openNotificationCenter: false
+    isTab: false, requiresAuth: false, badge: 'none'
   },
   {
     label: '附近的群组', icon: AppIcon.GROUP, tabRoute: '', pageName: PageNames.NEARBY_GROUPS,
-    isTab: false, requiresAuth: false, badge: 'none', openNotificationCenter: false
+    isTab: false, requiresAuth: false, badge: 'none'
   }
 ];
 
@@ -53,23 +61,19 @@ export const DESKTOP_PRIMARY_NAV: AppNavItem[] = [
 export const DESKTOP_PERSONAL_NAV: AppNavItem[] = [
   {
     label: '消息', icon: AppIcon.MESSAGE, tabRoute: 'messages', pageName: '',
-    isTab: true, requiresAuth: true, badge: 'messages', openNotificationCenter: false
-  },
-  {
-    label: '通知', icon: AppIcon.NOTIFICATION, tabRoute: '', pageName: '',
-    isTab: false, requiresAuth: true, badge: 'notifications', openNotificationCenter: true
+    isTab: true, requiresAuth: true, badge: 'messages'
   },
   {
     label: '我的瞬间', icon: AppIcon.PHOTO, tabRoute: '', pageName: PageNames.MOMENT,
-    isTab: false, requiresAuth: true, badge: 'none', openNotificationCenter: false
+    isTab: false, requiresAuth: true, badge: 'none'
   },
   {
     label: '我的群组', icon: AppIcon.GROUP, tabRoute: '', pageName: PageNames.GROUP,
-    isTab: false, requiresAuth: true, badge: 'none', openNotificationCenter: false
+    isTab: false, requiresAuth: true, badge: 'none'
   },
   {
     label: '关系', icon: AppIcon.HEART, tabRoute: '', pageName: PageNames.RELATIONSHIP_HUB,
-    isTab: false, requiresAuth: true, badge: 'none', openNotificationCenter: false
+    isTab: false, requiresAuth: true, badge: 'none'
   }
 ];
 

@@ -20,7 +20,7 @@ import { MediaServiceManager } from '../../../core/media/MediaServiceManager';
 import { ViewedMomentThumb } from '../components/ViewedMomentThumb';
 import { SystemAvatar } from '../../../components/SystemAvatar';
 import { Pressable } from '../../../components/Pressable';
-import { useMasterDetail } from '../../../core/responsive/Breakpoint';
+import { useMasterDetail, useSidebarChrome } from '../../../core/responsive/Breakpoint';
 import type { BreakpointType } from '../../../core/responsive/Breakpoint';
 import { PageShellContainer } from '../../../components/PageShellContainer';
 import { SystemToast } from '../../../components/SystemToast';
@@ -1177,17 +1177,21 @@ export struct ProfilePage {
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
       Blank()
-      // 对齐 Android PageHeader：个人中心右上角通知入口（复用首页铃铛动作）
-      SurfaceIconButton({
-        icon: AppIcon.NOTIFICATION,
-        accessibilityLabel: '通知',
-        kind: 'neutral',
-        buttonSize: 36,
-        // 页头动作字形 24（`docs/harmony-rebuild-decisions.md` 页头契约：36 视觉圆 + 24 图标）；
-        // 此前未传 glyphSize，走 0.42 默认推导只有 15vp，与全站页头图标明显不一致。
-        glyphSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
-        onPress: () => AppStorage.setOrCreate<boolean>('openNotificationCenter', true)
-      })
+      // C141：桌面形态（≥1024vp）通知入口唯一化 —— 桌面壳层顶栏已有铃铛，页头不再重复挂
+      // （对齐 web 桌面顶栏；手机 / 平板保留，对齐 Android PageHeader 右上角通知入口）。
+      if (!useSidebarChrome(this.currentBreakpoint, this.currentWidthVp)) {
+        // 对齐 Android PageHeader：个人中心右上角通知入口（复用首页铃铛动作）
+        SurfaceIconButton({
+          icon: AppIcon.NOTIFICATION,
+          accessibilityLabel: '通知',
+          kind: 'neutral',
+          buttonSize: 36,
+          // 页头动作字形 24（`docs/harmony-rebuild-decisions.md` 页头契约：36 视觉圆 + 24 图标）；
+          // 此前未传 glyphSize，走 0.42 默认推导只有 15vp，与全站页头图标明显不一致。
+          glyphSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
+          onPress: () => AppStorage.setOrCreate<boolean>('openNotificationCenter', true)
+        })
+      }
     }
     .width('100%')
     .alignItems(VerticalAlign.Center)

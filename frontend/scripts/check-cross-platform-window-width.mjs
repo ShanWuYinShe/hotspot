@@ -181,7 +181,8 @@ const harmonyWidthFiles = [
 	'features/nearby/pages/NearbyUsersListPage.ets',
 	'features/groups/pages/NearbyGroupsListPage.ets',
 	'features/search/pages/SearchPage.ets',
-	'features/groups/pages/GroupDetailPage.ets'
+	'features/groups/pages/GroupDetailPage.ets',
+	'features/home/pages/HomePage.ets'
 ];
 for (const rel of harmonyWidthFiles) {
 	mustIncludeFile(
@@ -196,10 +197,10 @@ const harmonyAll = codeOnly(
 		.join('\n')
 );
 expectOccurrences(
-	'鸿蒙 全仓：页面层窗口宽读取点恒为 11 处（新增/删除都要同步门禁清单；C134 群详情封面新增 1 处）',
+	'鸿蒙 全仓：页面层窗口宽读取点恒为 12 处（新增/删除都要同步门禁清单；C134 群详情封面 +1、C141 首页页头桌面判定 +1）',
 	harmonyAll,
 	"@StorageProp('currentWidthVp')",
-	11
+	12
 );
 const harmonyProfileView = readFileSync(
 	join(harmonyRoot, 'features/me/components/ExternalProfileView.ets'),
@@ -233,5 +234,5 @@ if (problems.length > 0) {
 }
 console.log(
 	`跨端窗口宽口径一致 OK（断言 ${assertionTotal} 条）：Web 视口宽 / Android LocalWindowInfo.containerDpSize / ` +
-		'鸿蒙 AppStorage currentWidthVp；语义阈值 960 / 1024 三端同值；鸿蒙页面层 11 处读取点已锁。'
+		'鸿蒙 AppStorage currentWidthVp；语义阈值 960 / 1024 三端同值；鸿蒙页面层 12 处读取点已锁。'
 );

@@ -11,7 +11,7 @@
 
 import { PageShellContainer } from '../../../components/PageShellContainer';
 import { UnreadCount, KEY_UNREAD_COUNT } from '../../../core/state/GlobalStateManager';
-import type { BreakpointType } from '../../../core/responsive/Breakpoint';
+import { useSidebarChrome, type BreakpointType } from '../../../core/responsive/Breakpoint';
 import { ApiClient } from '../../../core/api/ApiClient';
 import { AppRouter, MomentDetailRouteParam } from '../../../core/router/AppRouter';
 import { PageNames } from '../../../constants/AppConstants';
@@ -56,6 +56,7 @@ export struct HomePage {
   // 全局未读总数（spec system/bootstrap unread_summary；与 Web 铃铛角标同口径）
   @StorageLink(KEY_UNREAD_COUNT) unreadCount: UnreadCount = { total_unread_count: 0 };
   @StorageProp('currentBreakpoint') currentBreakpoint: BreakpointType = 'sm';
+  @StorageProp('currentWidthVp') currentWidthVp: number = 0;
 
   /** 发现流（热门，匿名可用） */
   @Watch('onMomentsChanged')
@@ -597,25 +598,31 @@ export struct HomePage {
           onPress: () => AppRouter.push(PageNames.SEARCH)
         })
 
-        Stack({ alignContent: Alignment.TopEnd }) {
-          SurfaceIconButton({
-            icon: AppIcon.NOTIFICATION,
-            accessibilityLabel: this.unreadCount.total_unread_count > 0
-              ? `通知，${this.unreadCount.total_unread_count} 条未读`
-              : '通知',
-            kind: 'neutral',
-            buttonSize: DesignConstants.LAYOUT.MIN_HIT_TARGET,
-            glyphSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
-            onPress: () => AppStorage.setOrCreate<boolean>('openNotificationCenter', true)
-          })
+        // C141：桌面形态（≥1024vp）通知入口唯一化 —— 桌面壳层顶栏已有铃铛
+        // （DesktopLayout TopBar，对齐 web 桌面顶栏 / 画布桌面顶栏 canonical），
+        // 页头再挂一枚会同屏重复（平板桌面形态实测：顶栏 + 页头两枚铃铛 + 两个徽标）。
+        // 手机 / 平板页头保留（对齐 web 移动端首页 PageHeader trailing：搜索 + 通知）。
+        if (!useSidebarChrome(this.currentBreakpoint, this.currentWidthVp)) {
+          Stack({ alignContent: Alignment.TopEnd }) {
+            SurfaceIconButton({
+              icon: AppIcon.NOTIFICATION,
+              accessibilityLabel: this.unreadCount.total_unread_count > 0
+                ? `通知，${this.unreadCount.total_unread_count} 条未读`
+                : '通知',
+              kind: 'neutral',
+              buttonSize: DesignConstants.LAYOUT.MIN_HIT_TARGET,
+              glyphSize: DesignConstants.COMPONENT.ICON_SIZE_MD,
+              onPress: () => AppStorage.setOrCreate<boolean>('openNotificationCenter', true)
+            })
 
-          // C76：通知铃铛未读数字徽标复用 SystemBadge（C73 canonical：20 高 / min 20 / 横 8 / 10fp Semibold 600 / 99+），
-          // 右上角外扩 4 对齐 Web ActionIconButton（absolute -right-1 -top-1）与 Figma 页头徽标
-          if (this.unreadCount.total_unread_count > 0) {
-            Row() {
-              SystemBadge({ count: this.unreadCount.total_unread_count })
+            // C76：通知铃铛未读数字徽标复用 SystemBadge（C73 canonical：20 高 / min 20 / 横 8 / 10fp Semibold 600 / 99+），
+            // 右上角外扩 4 对齐 Web ActionIconButton（absolute -right-1 -top-1）与 Figma 页头徽标
+            if (this.unreadCount.total_unread_count > 0) {
+              Row() {
+                SystemBadge({ count: this.unreadCount.total_unread_count })
+              }
+              .offset({ x: 4, y: -4 })
             }
-            .offset({ x: 4, y: -4 })
           }
         }
       }
