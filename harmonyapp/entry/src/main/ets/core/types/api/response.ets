@@ -93,6 +93,20 @@ export interface UnreadSummaryResult {
   by_type: UnreadCountByType;
 }
 
+// spec api_spec_system.md → system/bootstrap：登录态冷启动聚合的未读摘要。
+// notify_total 对齐 notify/unread_summary.total；私聊/群聊会话未读是 Dock「消息」角标的真相源
+// （对齐 Web unread.chat / Android bootstrapChatUnread）。
+export interface BootstrapUnreadSummary {
+  notify_total: number;
+  private_chat_unread_count: number;
+  group_chat_unread_count: number;
+}
+
+export interface BootstrapData {
+  /** 未读摘要（@auth-only）：匿名投影不含该字段，缺省即视为无未读数据 */
+  unread_summary?: BootstrapUnreadSummary;
+}
+
 export interface FetchNotifyRequest {
   type?: NotifyType;
   is_read?: boolean;

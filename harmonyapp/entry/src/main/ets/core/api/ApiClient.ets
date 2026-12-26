@@ -183,6 +183,7 @@ import {
   SystemAnnouncementItem,
   AnnouncementListRequest,
   ApiVersionMeta,
+  BootstrapRequest,
   AdminPermissions,
   AdminGeoStatsRequest,
   AdminGeoStatsResponse,
@@ -202,6 +203,7 @@ import {
   SystemAnnouncementListData,
   SessionListData,
   GroupAnnouncementListData,
+  BootstrapData,
 
   // 通知中心
   NotifyItem,
@@ -374,6 +376,16 @@ export class ApiClient {
 
   static async getClientConfig(): Promise<ApiResponse<ClientConfig>> {
     return HttpUtil.post<ApiResponse<ClientConfig>, EmptyRequest>(ApiEndpoints.SYSTEM.GET_CLIENT_CONFIG, new EmptyRequest());
+  }
+
+  /**
+   * 登录态冷启动聚合（spec api_spec_system.md → system/bootstrap）。
+   * unread_summary 是服务端现算的未读真相：notify_total（通知）+ 私聊/群聊会话未读。
+   * Dock「消息」角标取私聊 + 群聊（与 Web unread.chat / Android bootstrapChatUnread 同口径）。
+   */
+  static async getBootstrap(): Promise<ApiResponse<BootstrapData>> {
+    const request: BootstrapRequest = { client_type: 'app', device_id: null };
+    return HttpUtil.post<ApiResponse<BootstrapData>, BootstrapRequest>(ApiEndpoints.SYSTEM.BOOTSTRAP, request);
   }
 
   static async getMyAdminPermissions(): Promise<ApiResponse<AdminPermissions>> {

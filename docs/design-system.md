@@ -2430,3 +2430,20 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
   - **顺带登记（既有问题，不在本批范围）**：鸿蒙端群主视角下，「入群申请 / 群管理」等管理入口在**三个 tab 都会渲染**（公告 tab 顶部即管理区，滚到底才见「群公告」区）；Android / Web 的管理入口不在公告 tab 内 —— 属既有 parity 差，**待另批**。
 - **门禁**：新增 `frontend/scripts/check-cross-platform-group-announcement.mjs`（群公告发布入口门禁断言 **46 条**：mustInclude 25 / mustExclude 11 / assertThat 7 / 作用域提取守卫 3；分段：**Web 12** / **Android 18** / **鸿蒙 12** / **三端同值自检 4**），挂入 `bun run check:theme`；脚本**运行时自报断言总数**并反查本节登记数字（全文档唯一，漂移即 CI 红）。连带 `check-cross-platform-fixed-buttons.mjs` 的鸿蒙 `fullWidth:true` 白名单：`GroupDetailPage.ets` 11 → **10** 处、全量 38 → **37** 处（整行按钮下线）。
 - **Figma 同步结论**：**画布不改稿** —— 全量画布元数据检索实测：「发公告」**0 命中**；「发布公告」7 处均为**动态流 / 管理后台**条目（`1268:104189` 在审计日志板、`1299:4221` 等同理）；群详情三档板只有「群公告」标题 + 计数 + 最新公告预览（移动 `1298:69` / `1298:70`、平板 `1301:5602`、桌面 `1303:12474`），**没有发布按钮节点** → 画布对该入口**沉默**（画板即 Web DOM 快照，Web 实现即事实基准）。本批是**实现层收敛**，不产生新的视觉决策、无新 token、无新几何 → 无需回写画布。
+### 20.72 Dock 消息角标未读口径收敛：聊天未读（私聊 + 群聊），通知未读只服务铃铛（C138）
+
+- **规则**：「消息」入口（私聊 + 群聊会话）的角标一律取**聊天未读** = 私聊未读 + 群聊未读；通知未读（`notify_total`）只服务通知铃铛 / 通知中心，**不得**进 Dock 或桌面侧栏「消息」角标。
+- **三端取值**：
+  - **Web**：`unread.chat`（`stores/unread.svelte.ts` 由 `system/bootstrap` 的 `unread_summary` 校准：`private_chat_unread_count + group_chat_unread_count`）；移动 Dock `MobilePortrait.svelte` 消息项 `count={unread.chat}`；桌面侧栏「消息」`badge={item.id === 'messages' ? unread.chat : 0}`；铃铛 `badge={unread.notify}`。
+  - **Android**：`BottomNav` → `SystemRepository.bootstrapChatUnread()` → `system/bootstrap` 的 `unreadSummary.chatUnreadCount`（= private + group）。
+  - **鸿蒙**（C138 起）：Dock（`PhoneLayout` 三处）与桌面侧栏（`DesktopLayout`）的「消息」角标取 `KEY_CHAT_UNREAD_COUNT`；铃铛（`HomePage`）仍取 `total_unread_count`（通知未读）。
+- **改前缺陷**：鸿蒙角标取 `total_unread_count`（**通知**总数），同一账号下鸿蒙显示 **7**、Web / Android 显示 **1**；桌面侧栏「消息」角标同样取错（同一份 `unreadCount` 透传）。
+- **鸿蒙实现**：
+  - **分键存放**：新增 `KEY_CHAT_UNREAD_COUNT`（`GlobalStateManager`），聊天未读与通知未读互不覆盖；同步清理 `UnreadCount` 中**从未被任何代码读取**的死字段 `private_chat_count?` / `group_chat_count?`。
+  - **服务端真相**：`ApiClient.getBootstrap()` → `POST /api/v1/system/bootstrap`（`client_type: 'app'`）→ `MessageSyncManager.syncChatUnreadCount()` 校准；触发点 = 冷启动 / 登录态切换 / 切前台（`onPageShow`）。
+  - **增量**：收到 `PrivateMessageNew` / `GroupMessageNew` 时 +1（过滤自己发送的回显；正在查看的会话不计 —— 消息即时已读）。
+  - **回写**：会话列表**服务端拉取成功后**按真相覆盖（对齐 Web `useChatListData → setChatUnread`）；缓存兜底路径不回写，避免旧缓存清零角标。
+- **端上实测（2026-12-27，QA 账号 / dev 栈）**：服务端 `unread_summary` = `notify_total 7 / private_chat_unread_count 1 / group_chat_unread_count 0`（`notify/unread_summary.total` = 7 一致）→ 聊天未读 **1**。**鸿蒙模拟器**（Mate X7 展开 2210×2416 @3.125 = 707.2vp）：同一屏上铃铛角标 **7**、Dock「消息」角标 **1**（角标数字 Text bounds `[1366,2170][1385,2201]`）→ 同屏并存即两口径分离的直接证据。**Android 真机**（YAL-AL50 / Android 10 / density 3）：Dock「消息」角标 **1**。**Web**（dev 栈 1280 宽）：桌面侧栏「消息」角标 **1**、顶栏铃铛角标 **7**。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-unread-badge.mjs`（未读角标口径门禁断言 **59 条**：Web 10 / Android 10 / 鸿蒙 34 / 三端同值自检 2 / 作用域提取守卫 3），挂入 `bun run check:theme`；脚本**运行时自报断言总数**并反查本节登记数字（全文档唯一，漂移即 CI 红）。
+- **Figma 同步结论**：**画布不改稿** —— 角标**数值口径**是数据源问题，画布检索（未读 / 角标 / 徽标 / 总数 共 11 处命中）显示画布只表达徽标的形状与位置、**不表达数字语义**；本批徽标的形态 / 位置 / 配色 / 尺寸全部不变 → 无新视觉决策、无新 token、无新几何 → 无需回写画布。
+

@@ -27,9 +27,8 @@ const TAG: string = 'GlobalStateManager';
  * 未读计数
  */
 export interface UnreadCount {
+  /** 通知未读总数（铃铛角标；spec notify/unread_summary.total） */
   total_unread_count: number;
-  private_chat_count?: number;
-  group_chat_count?: number;
 }
 
 /**
@@ -53,6 +52,12 @@ export const KEY_CURRENT_LOCATION = 'currentLocation';
 export const KEY_LOCATION_PICK_RESULT = 'locationPickResult';
 export const KEY_BROWSE_ANCHOR = 'browseAnchor';
 export const KEY_UNREAD_COUNT = 'unreadCount';
+/**
+ * 聊天未读（私聊 + 群聊会话未读合计）独立成一个 AppStorage 键：
+ * Dock「消息」角标取聊天未读（对齐 Web unread.chat / Android bootstrapChatUnread），
+ * 铃铛取通知未读；分键存放避免两路同步互相覆盖。
+ */
+export const KEY_CHAT_UNREAD_COUNT = 'chatUnreadCount';
 export const KEY_NETWORK_CONNECTED = 'networkConnected';
 export const KEY_LAST_MESSAGE_SYNC_TIME = 'lastMessageSyncTime';
 export const KEY_CLIENT_CONFIG = 'clientConfig';
@@ -103,6 +108,9 @@ export class GlobalStateManager {
     await GlobalStateManager.restoreBrowseAnchor();
     if (!AppStorage.has(KEY_UNREAD_COUNT)) {
       AppStorage.setOrCreate<UnreadCount>(KEY_UNREAD_COUNT, { total_unread_count: 0 });
+    }
+    if (!AppStorage.has(KEY_CHAT_UNREAD_COUNT)) {
+      AppStorage.setOrCreate<number>(KEY_CHAT_UNREAD_COUNT, 0);
     }
     if (!AppStorage.has(KEY_NETWORK_CONNECTED)) {
       AppStorage.setOrCreate<boolean>(KEY_NETWORK_CONNECTED, true);
@@ -202,6 +210,19 @@ export class GlobalStateManager {
   }
 
   /**
+   * 更新聊天未读（私聊 + 群聊会话未读合计）。
+   * Dock「消息」角标的数据源；通知未读走 updateUnreadCount，两者互不覆盖。
+   */
+  updateChatUnreadCount(count: number): void {
+    AppStorage.setOrCreate<number>(KEY_CHAT_UNREAD_COUNT, Math.max(0, Math.floor(count)));
+  }
+
+  /** 读取聊天未读（增量累加与回写的基线值） */
+  getChatUnreadCount(): number {
+    return AppStorage.get<number>(KEY_CHAT_UNREAD_COUNT) ?? 0;
+  }
+
+  /**
    * 通知消息同步
    */
   notifyMessageSync(): void {
@@ -264,6 +285,8 @@ export class GlobalStateManager {
   clear(): void {
     this.updateUser(null);
     this.updateUnreadCount({ total_unread_count: 0 });
+    // 登出清空聊天未读，避免跨账号残留角标
+    this.updateChatUnreadCount(0);
     GlobalStateManager.setBrowseAnchor(null);
     AppStorage.setOrCreate<LocationInfo | null>(KEY_LOCATION_PICK_RESULT, null);
     MessageSyncManager.getInstance().destroy();

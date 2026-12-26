@@ -52,7 +52,8 @@ export struct DesktopLayout {
   @Link showCreateSheet: boolean;
 
   // 来自父组件的只读状态
-  @Prop unreadCount: number = 0;
+  /** 聊天未读（私聊 + 群聊会话未读合计）——侧栏「消息」角标的数据源（口径同手机 Dock） */
+  @Prop chatUnreadCount: number = 0;
   @Prop isLoggedIn: boolean = false;
 
   @StorageLink(KEY_CURRENT_USER) currentUser: AccountInfo | null = null;
@@ -552,7 +553,7 @@ export struct DesktopLayout {
 
   private badgeCount(item: AppNavItem): number {
     if (item.badge === 'messages') {
-      return this.unreadCount;
+      return this.chatUnreadCount;
     }
     return 0;
   }

@@ -214,6 +214,11 @@ export struct MessagePage {
       this.applyFilter();
       this.hasData = allChats.length > 0;
 
+      // 回写服务端真相：会话列表的未读合计即「聊天未读」，是 Dock「消息」角标的口径
+      // （对齐 Web useChatListData → setChatUnread）。只在服务端拉取成功后回写，
+      // 缓存兜底路径不参与，避免旧缓存把角标清零。
+      GlobalStateManager.getInstance().updateChatUnreadCount(this.getTotalUnread());
+
       // 仅用户主动下拉刷新时触发振动反馈
       if (this.isRefreshing) {
         VibrationUtil.startSuccess();

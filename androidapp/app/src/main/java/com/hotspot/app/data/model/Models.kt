@@ -754,7 +754,7 @@ data class BootstrapUnreadSummary(
     @SerialName("private_chat_unread_count") val privateChatUnreadCount: Int = 0,
     @SerialName("group_chat_unread_count") val groupChatUnreadCount: Int = 0,
 ) {
-    /** 聊天未读合计（私聊 + 群聊），与 Web unread.chat / 鸿蒙 unreadCount 同口径。 */
+    /** 聊天未读合计（私聊 + 群聊），与 Web unread.chat / 鸿蒙 Dock「消息」角标同口径。 */
     val chatUnreadCount: Int get() = privateChatUnreadCount + groupChatUnreadCount
 }
 
