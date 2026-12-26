@@ -207,6 +207,11 @@ export struct MessagePage {
         allChats = allChats.concat(groupChatsResult.value);
       }
 
+      // 两侧拉取均成功才回写聊天未读：任一侧失败时保留原值，不写 0
+      // （对齐 Web useChatListData：拉取失败时 chats 保持上次数值，回写不会把角标清零）
+      const privateOk = privateChatsResult.status === 'fulfilled' && privateChatsResult.value !== null;
+      const groupOk = groupChatsResult.status === 'fulfilled' && groupChatsResult.value !== null;
+
       allChats = this.mergeAndSortChats([], allChats);
 
       this.chatListDataSource.setData(allChats);
@@ -215,9 +220,11 @@ export struct MessagePage {
       this.hasData = allChats.length > 0;
 
       // 回写服务端真相：会话列表的未读合计即「聊天未读」，是 Dock「消息」角标的口径
-      // （对齐 Web useChatListData → setChatUnread）。只在服务端拉取成功后回写，
-      // 缓存兜底路径不参与，避免旧缓存把角标清零。
-      GlobalStateManager.getInstance().updateChatUnreadCount(this.getTotalUnread());
+      // （对齐 Web useChatListData → setChatUnread）。只在两侧服务端拉取均成功后回写，
+      // 缓存兜底路径与失败路径都不参与，避免把角标误清零。
+      if (privateOk && groupOk) {
+        GlobalStateManager.getInstance().updateChatUnreadCount(this.getTotalUnread());
+      }
 
       // 仅用户主动下拉刷新时触发振动反馈
       if (this.isRefreshing) {
@@ -293,7 +300,8 @@ export struct MessagePage {
     await this.messageCacheService.cacheChatList(cacheItems);
   }
 
-  private async loadPrivateChats(cursor?: string): Promise<ChatItem[]> {
+  /** 拉取私聊会话；返回 null = 拉取失败（网络异常 / 业务错误码），与「成功但空列表」区分开 */
+  private async loadPrivateChats(cursor?: string): Promise<ChatItem[] | null> {
     try {
       const response = await ApiClient.getPrivateChats({ pagination: { limit: 50, cursor: cursor } });
       if (response.code === 0) {
@@ -318,14 +326,15 @@ export struct MessagePage {
             return chatItem;
           });
       }
-      return [];
+      return null;
     } catch {
       hilog.error(DOMAIN_NUMBER, TAG, '加载私聊失败');
-      return [];
+      return null;
     }
   }
 
-  private async loadGroupChats(cursor?: string): Promise<ChatItem[]> {
+  /** 拉取群聊会话；返回 null = 拉取失败（网络异常 / 业务错误码），与「成功但空列表」区分开 */
+  private async loadGroupChats(cursor?: string): Promise<ChatItem[] | null> {
     try {
       const request: FetchJoinedGroupsRequest = { pagination: { limit: 50, cursor: cursor } };
       const response = await ApiClient.getJoinedGroups(request);
@@ -351,10 +360,10 @@ export struct MessagePage {
             return chatItem;
           });
       }
-      return [];
+      return null;
     } catch {
       hilog.error(DOMAIN_NUMBER, TAG, '加载群聊失败');
-      return [];
+      return null;
     }
   }
 
@@ -363,7 +372,7 @@ export struct MessagePage {
     if (!this.privateHasMore && !this.groupHasMore) return;
     this.isLoadingMore = true;
     try {
-      const promises: Promise<ChatItem[]>[] = [];
+      const promises: Promise<ChatItem[] | null>[] = [];
       if (this.privateHasMore) {
         promises.push(this.loadPrivateChats(this.privateNextCursor));
       }

@@ -172,6 +172,47 @@ mustInclude('鸿蒙 私聊增量接入', harmonySync, 'this.incrementChatUnread(
 mustInclude('鸿蒙 群聊增量接入', harmonySync, "this.incrementChatUnread(payload.sender?.user_id ?? '');");
 mustInclude('鸿蒙 会话列表回写真相', harmonyMsg, 'GlobalStateManager.getInstance().updateChatUnreadCount(this.getTotalUnread());');
 
+// 作用域：私聊 / 群聊会话拉取方法（失败必须与「成功但空列表」区分，否则回写会把角标清零）
+const harmonyPrivateLoader = extractScope(
+	'鸿蒙 loadPrivateChats',
+	harmonyMsg,
+	'private async loadPrivateChats(cursor?: string): Promise<ChatItem[] | null> {',
+	'private async loadGroupChats('
+);
+mustInclude('鸿蒙 私聊拉取方法返回可空（失败与空列表区分）', harmonyPrivateLoader, 'Promise<ChatItem[] | null> {');
+mustInclude(
+	'鸿蒙 私聊拉取异常路径返回 null（失败时不得回写 0）',
+	harmonyMsg,
+	"hilog.error(DOMAIN_NUMBER, TAG, '加载私聊失败');\n      return null;"
+);
+mustExclude(
+	'鸿蒙 私聊拉取异常路径不得返回空数组（否则回写把角标清零）',
+	harmonyMsg,
+	"hilog.error(DOMAIN_NUMBER, TAG, '加载私聊失败');\n      return [];"
+);
+const harmonyGroupLoader = extractScope(
+	'鸿蒙 loadGroupChats',
+	harmonyMsg,
+	'private async loadGroupChats(cursor?: string): Promise<ChatItem[] | null> {',
+	'private async loadMore('
+);
+mustInclude('鸿蒙 群聊拉取方法返回可空（失败与空列表区分）', harmonyGroupLoader, 'Promise<ChatItem[] | null> {');
+mustInclude(
+	'鸿蒙 群聊拉取异常路径返回 null（失败时不得回写 0）',
+	harmonyMsg,
+	"hilog.error(DOMAIN_NUMBER, TAG, '加载群聊失败');\n      return null;"
+);
+mustExclude(
+	'鸿蒙 群聊拉取异常路径不得返回空数组（否则回写把角标清零）',
+	harmonyMsg,
+	"hilog.error(DOMAIN_NUMBER, TAG, '加载群聊失败');\n      return [];"
+);
+mustInclude(
+	'鸿蒙 聊天未读回写受两侧拉取成功约束',
+	harmonyMsg,
+	'if (privateOk && groupOk) {\n        GlobalStateManager.getInstance().updateChatUnreadCount(this.getTotalUnread());\n      }'
+);
+
 // ── 5) 三端同值自检：聊天未读口径都是「私聊 + 群聊」 ──────────────────────────
 const webChatExpr = /private_chat_unread_count \+ s\.group_chat_unread_count/.test(webStore);
 const androidChatExpr = /privateChatUnreadCount \+ groupChatUnreadCount/.test(androidModel);
