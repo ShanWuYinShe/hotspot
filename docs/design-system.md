@@ -2444,6 +2444,15 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
   - **增量**：收到 `PrivateMessageNew` / `GroupMessageNew` 时 +1（过滤自己发送的回显；正在查看的会话不计 —— 消息即时已读）。
   - **回写**：会话列表**服务端拉取成功后**按真相覆盖（对齐 Web `useChatListData → setChatUnread`）；缓存兜底路径不回写，避免旧缓存清零角标。
 - **端上实测（2026-12-27，QA 账号 / dev 栈）**：服务端 `unread_summary` = `notify_total 7 / private_chat_unread_count 1 / group_chat_unread_count 0`（`notify/unread_summary.total` = 7 一致）→ 聊天未读 **1**。**鸿蒙模拟器**（Mate X7 展开 2210×2416 @3.125 = 707.2vp）：同一屏上铃铛角标 **7**、Dock「消息」角标 **1**（角标数字 Text bounds `[1366,2170][1385,2201]`）→ 同屏并存即两口径分离的直接证据。**Android 真机**（YAL-AL50 / Android 10 / density 3）：Dock「消息」角标 **1**。**Web**（dev 栈 1280 宽）：桌面侧栏「消息」角标 **1**、顶栏铃铛角标 **7**。
-- **门禁**：新增 `frontend/scripts/check-cross-platform-unread-badge.mjs`（未读角标口径门禁断言 **59 条**：Web 10 / Android 10 / 鸿蒙 34 / 三端同值自检 2 / 作用域提取守卫 3），挂入 `bun run check:theme`；脚本**运行时自报断言总数**并反查本节登记数字（全文档唯一，漂移即 CI 红）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-unread-badge.mjs`（未读角标口径门禁断言 **68 条**：Web 10 / Android 10 / 鸿蒙 41 / 三端同值自检 2 / 作用域提取守卫 5），挂入 `bun run check:theme`；脚本**运行时自报断言总数**并反查本节登记数字（全文档唯一，漂移即 CI 红）。
 - **Figma 同步结论**：**画布不改稿** —— 角标**数值口径**是数据源问题，画布检索（未读 / 角标 / 徽标 / 总数 共 11 处命中）显示画布只表达徽标的形状与位置、**不表达数字语义**；本批徽标的形态 / 位置 / 配色 / 尺寸全部不变 → 无新视觉决策、无新 token、无新几何 → 无需回写画布。
+### 20.73 聊天未读回写失败兜底：拉取失败保留原值，不清零（C139）
+
+- **出发点**：C138 的回写路径（会话列表拉取成功后按未读合计覆盖聊天未读）在**拉取失败**时会误清零 —— 鸿蒙 `loadPrivateChats` / `loadGroupChats` 把失败吞成空数组，回写遂写成 0，Dock「消息」角标凭空消失；Web `useChatListData` 在拉取失败时**保留上次数值**（`chats` 只在 try 成功分支赋值），两端行为不一致。
+- **修法**：两个拉取方法区分「失败」与「成功但空列表」—— 失败返回 `null`、成功空列表返回 `[]`；回写仅在**两侧均成功**时发生，任一侧失败即保留原值（与 Web 同构）。
+- **端上说明**：成功路径端上可复现（进「消息」页后角标仍为 1）；失败路径依赖网络异常，端上无法稳定制造，**以门禁断言 + 代码路径保证**（见下）。
+- **门禁**：`check-cross-platform-unread-badge.mjs` 新增 5 条断言（私聊失败返回 null / 群聊失败返回 null / 回写受两侧成功约束 + 2 处作用域提取守卫），断言总数 **59 → 68**（登记见 §20.72）。
+- **角标几何复测（C138 构建，浅色主题）**：角标 bbox x 1350..1399（50×50px = 16vp），图标描边右缘 x=1336 → 水平净距 **14px**、角标底↔描边最近距离 **14.0px**、两者 bbox **不相交（零重叠）**。取数脚本 `.workwork/evidence/c139/dock_measure_light.py`（一次性工件，不入库）；判定阈值：角标蓝像素 `b>140 且 b−r>60 且 g<b−20`，暗色描边 `luma<110 且非蓝`，连通块 `≥60px 且 18..90px 方寸`。
+- **证据口径订正**：C138 的「改前鸿蒙显示 7」是**代码 + 接口推断**（改前角标取 `total_unread_count`、服务端 `notify_total=7`），端上未复现改前截图（改前构建已不可复得）；改后端上实测为角标 **1** / 铃铛 **7**。Web **移动** Dock 截图未取到（浏览器 `viewport` 未生效，`innerWidth` 恒 1280），Web 侧端上证据为**桌面档**侧栏「消息」角标 **1** + 顶栏铃铛 **7**；移动 Dock 取数由门禁锁死（`count={unread.chat}`）。
+
 
