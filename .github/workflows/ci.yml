@@ -409,6 +409,10 @@ jobs:
       # 设计包 token 漂移门禁：离线重生成与已提交产物比对（node 用 runner 预装版，与 Android job 同口径，无需浏览器）。
       - name: 设计包 token 漂移门禁
         run: node scripts/check-design-kit-tokens.mjs
+      # runtime token 快照新鲜度门禁：快照 meta.sourcesHash 须与当前 token 源文件哈希一致
+      # （快照长期不重抓会与真实 token 脱节，腐化即 CI 红）。
+      - name: runtime token 快照新鲜度门禁
+        run: node scripts/check-runtime-token-snapshot.mjs
       - name: type-check (svelte-check)
         run: bun run --cwd frontend check
       - name: unit tests (vitest)

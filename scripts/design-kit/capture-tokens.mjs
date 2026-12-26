@@ -11,6 +11,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
+import { computeTokenSourcesHash } from './token-sources-hash.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'docs', 'design-kit', 'tokens', 'runtime.json');
@@ -91,7 +92,14 @@ const res = ab(['eval', '--stdin'], SCRIPT);
 if (res.code !== 0) throw new Error('eval failed: ' + (res.stderr || res.stdout).slice(0, 500));
 let parsed = JSON.parse(res.stdout.trim());
 if (typeof parsed === 'string') parsed = JSON.parse(parsed);
-parsed.meta = { generatedAt: new Date().toISOString(), commit: commit, base: BASE };
+parsed.meta = {
+	generatedAt: new Date().toISOString(),
+	commit: commit,
+	base: BASE,
+	// token 源文件内容哈希：门禁 scripts/check-runtime-token-snapshot.mjs 离线复核，
+	// 源文件改了而快照没重抓即 CI 红（快照腐化的唯一可机器判定依据）。
+	sourcesHash: computeTokenSourcesHash(ROOT)
+};
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(parsed, null, 2) + '\n');
 console.log('tokens runtime written:', OUT, Object.keys(parsed.data).length, 'modes,', parsed.count, 'vars');

@@ -1,5 +1,5 @@
 {
-  "count": 262,
+  "count": 268,
   "combos": [
     "vibrant-light",
     "vibrant-dark",
@@ -100,6 +100,14 @@
       },
       "--cst-border-width-heavy": {
         "raw": "3px",
+        "color": null
+      },
+      "--cst-avatar-initial-min": {
+        "raw": "0.875rem",
+        "color": null
+      },
+      "--cst-avatar-initial-ratio": {
+        "raw": "0.42",
         "color": null
       },
       "--cst-motion-instant": {
@@ -263,7 +271,7 @@
         "color": "rgba(239, 243, 249, 1.000)"
       },
       "--cst-surface-overlay-strong": {
-        "raw": "rgba(12, 25, 48, 0.52)",
+        "raw": "rgba(12, 25, 48, 0.522)",
         "color": "rgba(12, 25, 48, 0.522)"
       },
       "--cst-surface-chat": {
@@ -293,6 +301,22 @@
       "--cst-glow-accent": {
         "raw": "rgba(0, 0, 0, 0)",
         "color": "rgba(0, 0, 0, 0.000)"
+      },
+      "--cst-shadow-accent-soft": {
+        "raw": "color-mix(in srgb, #2B5EB2 35%, transparent)",
+        "color": "rgba(43, 95, 178, 0.349)"
+      },
+      "--cst-island-flight-border": {
+        "raw": "color-mix(in srgb, #2B5EB2 45%, transparent)",
+        "color": "rgba(42, 93, 177, 0.451)"
+      },
+      "--cst-island-flight-glow": {
+        "raw": "color-mix(in srgb, #2B5EB2 22%, transparent)",
+        "color": "rgba(41, 96, 178, 0.220)"
+      },
+      "--cst-island-flight-bar": {
+        "raw": "color-mix(in srgb, #FFFFFF 32%, transparent)",
+        "color": "rgba(255, 255, 255, 0.322)"
       },
       "--cst-glow-danger": {
         "raw": "rgba(0, 0, 0, 0.12)",
@@ -627,7 +651,7 @@
         "color": "rgba(194, 71, 11, 1.000)"
       },
       "--cst-palette-overlay-strong": {
-        "raw": "rgba(12, 25, 48, 0.52)",
+        "raw": "rgba(12, 25, 48, 0.522)",
         "color": "rgba(12, 25, 48, 0.522)"
       },
       "--cst-palette-shadow-card": {
@@ -803,7 +827,7 @@
         "color": "rgba(32, 32, 64, 0.031)"
       },
       "--cst-surface-nav-glass": {
-        "raw": "color-mix(in srgb, #FFFFFF 90%, transparent)",
+        "raw": "color-mix(in srgb, #FFFFFF 90.2%, transparent)",
         "color": "rgba(255, 255, 255, 0.902)"
       },
       "--cst-border-nav-glass": {
@@ -815,11 +839,11 @@
         "color": null
       },
       "--cst-surface-scrim": {
-        "raw": "rgba(14, 10, 35, 0.38)",
+        "raw": "rgba(13, 11, 34, 0.38)",
         "color": "rgba(13, 11, 34, 0.380)"
       },
       "--cst-surface-overlay": {
-        "raw": "rgba(14, 10, 35, 0.38)",
+        "raw": "rgba(13, 11, 34, 0.38)",
         "color": "rgba(13, 11, 34, 0.380)"
       },
       "--cst-border-inverse": {
@@ -846,9 +870,9 @@
         "raw": "#0B1424",
         "color": "rgba(11, 20, 36, 1.000)"
       },
-      "--cst-surface-glass-badge": {
-        "raw": "rgba(255, 255, 255, 0.18)",
-        "color": "rgba(255, 255, 255, 0.180)"
+      "--cst-island-flight-bg": {
+        "raw": "rgba(22, 35, 58, 0.88)",
+        "color": "rgba(22, 35, 58, 0.878)"
       },
       "--cst-surface-subtle": {
         "raw": "color-mix(in srgb, #FFFFFF 92%, #16233A 8%)",
@@ -887,7 +911,7 @@
         "color": null
       },
       "--cst-surface-media-scrim-strong": {
-        "raw": "rgba(0, 0, 0, 0.55)",
+        "raw": "rgba(0, 0, 0, 0.549)",
         "color": "rgba(0, 0, 0, 0.549)"
       },
       "--cst-surface-cover-scrim": {
@@ -903,7 +927,7 @@
         "color": null
       },
       "--cst-surface-card-scrim-base": {
-        "raw": "rgba(8, 12, 22, 0.86)",
+        "raw": "rgba(8, 12, 22, 0.859)",
         "color": "rgba(8, 12, 22, 0.859)"
       },
       "--cst-media-grade-filter": {
@@ -1047,7 +1071,7 @@
         "color": null
       },
       "--cst-bottom-nav-pad-bottom": {
-        "raw": "1.25rem",
+        "raw": "2.125rem",
         "color": null
       }
     },
@@ -1142,6 +1166,14 @@
       },
       "--cst-border-width-heavy": {
         "raw": "3px",
+        "color": null
+      },
+      "--cst-avatar-initial-min": {
+        "raw": "0.875rem",
+        "color": null
+      },
+      "--cst-avatar-initial-ratio": {
+        "raw": "0.42",
         "color": null
       },
       "--cst-motion-instant": {
@@ -1305,7 +1337,7 @@
         "color": "rgba(11, 14, 20, 1.000)"
       },
       "--cst-surface-overlay-strong": {
-        "raw": "rgba(0, 4, 12, 0.65)",
+        "raw": "rgba(0, 5, 12, 0.651)",
         "color": "rgba(0, 5, 12, 0.651)"
       },
       "--cst-surface-chat": {
@@ -1335,6 +1367,22 @@
       "--cst-glow-accent": {
         "raw": "rgba(0, 0, 0, 0)",
         "color": "rgba(0, 0, 0, 0.000)"
+      },
+      "--cst-shadow-accent-soft": {
+        "raw": "color-mix(in srgb, #5B9CF6 35%, transparent)",
+        "color": "rgba(92, 155, 246, 0.349)"
+      },
+      "--cst-island-flight-border": {
+        "raw": "color-mix(in srgb, #5B9CF6 45%, transparent)",
+        "color": "rgba(91, 155, 246, 0.451)"
+      },
+      "--cst-island-flight-glow": {
+        "raw": "color-mix(in srgb, #5B9CF6 22%, transparent)",
+        "color": "rgba(91, 155, 246, 0.220)"
+      },
+      "--cst-island-flight-bar": {
+        "raw": "color-mix(in srgb, #FFFFFF 32%, transparent)",
+        "color": "rgba(255, 255, 255, 0.322)"
       },
       "--cst-glow-danger": {
         "raw": "rgba(0, 0, 0, 0.12)",
@@ -1669,7 +1717,7 @@
         "color": "rgba(251, 146, 60, 1.000)"
       },
       "--cst-palette-overlay-strong": {
-        "raw": "rgba(0, 4, 12, 0.65)",
+        "raw": "rgba(0, 5, 12, 0.651)",
         "color": "rgba(0, 5, 12, 0.651)"
       },
       "--cst-palette-shadow-card": {
@@ -1888,9 +1936,9 @@
         "raw": "#071426",
         "color": "rgba(7, 20, 38, 1.000)"
       },
-      "--cst-surface-glass-badge": {
-        "raw": "rgba(255, 255, 255, 0.18)",
-        "color": "rgba(255, 255, 255, 0.180)"
+      "--cst-island-flight-bg": {
+        "raw": "rgba(18, 22, 34, 0.88)",
+        "color": "rgba(18, 22, 34, 0.878)"
       },
       "--cst-surface-subtle": {
         "raw": "color-mix(in srgb, #121622 92%, #F1F5F9 8%)",
@@ -1929,7 +1977,7 @@
         "color": null
       },
       "--cst-surface-media-scrim-strong": {
-        "raw": "rgba(0, 0, 0, 0.55)",
+        "raw": "rgba(0, 0, 0, 0.549)",
         "color": "rgba(0, 0, 0, 0.549)"
       },
       "--cst-surface-cover-scrim": {
@@ -1945,7 +1993,7 @@
         "color": null
       },
       "--cst-surface-card-scrim-base": {
-        "raw": "rgba(6, 9, 18, 0.86)",
+        "raw": "rgba(6, 9, 17, 0.859)",
         "color": "rgba(6, 9, 17, 0.859)"
       },
       "--cst-media-grade-filter": {
@@ -2089,7 +2137,7 @@
         "color": null
       },
       "--cst-bottom-nav-pad-bottom": {
-        "raw": "1.25rem",
+        "raw": "2.125rem",
         "color": null
       }
     },
@@ -2184,6 +2232,14 @@
       },
       "--cst-border-width-heavy": {
         "raw": "3px",
+        "color": null
+      },
+      "--cst-avatar-initial-min": {
+        "raw": "0.875rem",
+        "color": null
+      },
+      "--cst-avatar-initial-ratio": {
+        "raw": "0.42",
         "color": null
       },
       "--cst-motion-instant": {
@@ -2347,7 +2403,7 @@
         "color": "rgba(246, 247, 243, 1.000)"
       },
       "--cst-surface-overlay-strong": {
-        "raw": "rgba(20, 28, 20, 0.42)",
+        "raw": "rgba(19, 29, 19, 0.42)",
         "color": "rgba(19, 29, 19, 0.420)"
       },
       "--cst-surface-chat": {
@@ -2377,6 +2433,22 @@
       "--cst-glow-accent": {
         "raw": "rgba(0, 0, 0, 0)",
         "color": "rgba(0, 0, 0, 0.000)"
+      },
+      "--cst-shadow-accent-soft": {
+        "raw": "color-mix(in srgb, #39714F 35%, transparent)",
+        "color": "rgba(57, 112, 80, 0.349)"
+      },
+      "--cst-island-flight-border": {
+        "raw": "color-mix(in srgb, #39714F 45%, transparent)",
+        "color": "rgba(58, 113, 80, 0.451)"
+      },
+      "--cst-island-flight-glow": {
+        "raw": "color-mix(in srgb, #39714F 22%, transparent)",
+        "color": "rgba(59, 114, 77, 0.220)"
+      },
+      "--cst-island-flight-bar": {
+        "raw": "color-mix(in srgb, #FFFFFF 32%, transparent)",
+        "color": "rgba(255, 255, 255, 0.322)"
       },
       "--cst-glow-danger": {
         "raw": "rgba(0, 0, 0, 0.12)",
@@ -2711,7 +2783,7 @@
         "color": "rgba(138, 100, 38, 1.000)"
       },
       "--cst-palette-overlay-strong": {
-        "raw": "rgba(20, 28, 20, 0.42)",
+        "raw": "rgba(19, 29, 19, 0.42)",
         "color": "rgba(19, 29, 19, 0.420)"
       },
       "--cst-palette-shadow-card": {
@@ -2887,7 +2959,7 @@
         "color": "rgba(32, 32, 32, 0.031)"
       },
       "--cst-surface-nav-glass": {
-        "raw": "color-mix(in srgb, #F6F7F3 90%, transparent)",
+        "raw": "color-mix(in srgb, #F6F7F3 90.2%, transparent)",
         "color": "rgba(246, 247, 243, 0.902)"
       },
       "--cst-border-nav-glass": {
@@ -2899,11 +2971,11 @@
         "color": null
       },
       "--cst-surface-scrim": {
-        "raw": "rgba(20, 28, 20, 0.38)",
+        "raw": "rgba(21, 29, 21, 0.38)",
         "color": "rgba(21, 29, 21, 0.380)"
       },
       "--cst-surface-overlay": {
-        "raw": "rgba(20, 28, 20, 0.38)",
+        "raw": "rgba(21, 29, 21, 0.38)",
         "color": "rgba(21, 29, 21, 0.380)"
       },
       "--cst-border-inverse": {
@@ -2930,9 +3002,9 @@
         "raw": "#FFFFFF",
         "color": "rgba(255, 255, 255, 1.000)"
       },
-      "--cst-surface-glass-badge": {
-        "raw": "rgba(255, 255, 255, 0.18)",
-        "color": "rgba(255, 255, 255, 0.180)"
+      "--cst-island-flight-bg": {
+        "raw": "rgba(21, 34, 25, 0.88)",
+        "color": "rgba(20, 34, 25, 0.878)"
       },
       "--cst-surface-subtle": {
         "raw": "color-mix(in srgb, #F6F7F3 92%, #152219 8%)",
@@ -2971,7 +3043,7 @@
         "color": null
       },
       "--cst-surface-media-scrim-strong": {
-        "raw": "rgba(0, 0, 0, 0.55)",
+        "raw": "rgba(0, 0, 0, 0.549)",
         "color": "rgba(0, 0, 0, 0.549)"
       },
       "--cst-surface-cover-scrim": {
@@ -2987,7 +3059,7 @@
         "color": null
       },
       "--cst-surface-card-scrim-base": {
-        "raw": "rgba(10, 18, 12, 0.86)",
+        "raw": "rgba(10, 17, 12, 0.859)",
         "color": "rgba(10, 17, 12, 0.859)"
       },
       "--cst-media-grade-filter": {
@@ -3131,7 +3203,7 @@
         "color": null
       },
       "--cst-bottom-nav-pad-bottom": {
-        "raw": "1.25rem",
+        "raw": "2.125rem",
         "color": null
       }
     },
@@ -3149,8 +3221,8 @@
         "color": "rgba(232, 241, 233, 1.000)"
       },
       "--cst-destructive": {
-        "raw": "#D97C5A",
-        "color": "rgba(217, 124, 90, 1.000)"
+        "raw": "#DE8C6F",
+        "color": "rgba(222, 140, 111, 1.000)"
       },
       "--cst-border": {
         "raw": "rgba(169, 199, 178, 0.18)",
@@ -3226,6 +3298,14 @@
       },
       "--cst-border-width-heavy": {
         "raw": "3px",
+        "color": null
+      },
+      "--cst-avatar-initial-min": {
+        "raw": "0.875rem",
+        "color": null
+      },
+      "--cst-avatar-initial-ratio": {
+        "raw": "0.42",
         "color": null
       },
       "--cst-motion-instant": {
@@ -3389,7 +3469,7 @@
         "color": "rgba(22, 26, 22, 1.000)"
       },
       "--cst-surface-overlay-strong": {
-        "raw": "rgba(0, 0, 0, 0.54)",
+        "raw": "rgba(0, 0, 0, 0.541)",
         "color": "rgba(0, 0, 0, 0.541)"
       },
       "--cst-surface-chat": {
@@ -3419,6 +3499,22 @@
       "--cst-glow-accent": {
         "raw": "rgba(0, 0, 0, 0)",
         "color": "rgba(0, 0, 0, 0.000)"
+      },
+      "--cst-shadow-accent-soft": {
+        "raw": "color-mix(in srgb, #52B878 35%, transparent)",
+        "color": "rgba(83, 183, 120, 0.349)"
+      },
+      "--cst-island-flight-border": {
+        "raw": "color-mix(in srgb, #52B878 45%, transparent)",
+        "color": "rgba(82, 184, 120, 0.451)"
+      },
+      "--cst-island-flight-glow": {
+        "raw": "color-mix(in srgb, #52B878 22%, transparent)",
+        "color": "rgba(82, 182, 118, 0.220)"
+      },
+      "--cst-island-flight-bar": {
+        "raw": "color-mix(in srgb, #FFFFFF 32%, transparent)",
+        "color": "rgba(255, 255, 255, 0.322)"
       },
       "--cst-glow-danger": {
         "raw": "rgba(0, 0, 0, 0.12)",
@@ -3501,8 +3597,8 @@
         "color": "rgba(82, 184, 120, 1.000)"
       },
       "--cst-status-danger": {
-        "raw": "#D97C5A",
-        "color": "rgba(217, 124, 90, 1.000)"
+        "raw": "#DE8C6F",
+        "color": "rgba(222, 140, 111, 1.000)"
       },
       "--cst-status-warning": {
         "raw": "#C4A75A",
@@ -3521,8 +3617,8 @@
         "color": "rgba(203, 182, 119, 1.000)"
       },
       "--cst-text-status-danger-on-soft": {
-        "raw": "color-mix(in srgb, #D97C5A 80%, #E8F1E9 20%)",
-        "color": "rgba(220, 147, 119, 1.000)"
+        "raw": "color-mix(in srgb, #DE8C6F 80%, #E8F1E9 20%)",
+        "color": "rgba(224, 160, 135, 1.000)"
       },
       "--cst-surface-card-fallback-start": {
         "raw": "#223A2A",
@@ -3573,8 +3669,8 @@
         "color": "rgba(82, 182, 118, 0.220)"
       },
       "--cst-field-ring-danger": {
-        "raw": "color-mix(in srgb, #D97C5A 24%, transparent)",
-        "color": "rgba(217, 125, 92, 0.239)"
+        "raw": "color-mix(in srgb, #DE8C6F 24%, transparent)",
+        "color": "rgba(222, 138, 113, 0.239)"
       },
       "--cst-surface-panel": {
         "raw": "color-mix(in srgb, #161A16 90%, #E8F1E9)",
@@ -3733,8 +3829,8 @@
         "color": "rgba(82, 184, 120, 1.000)"
       },
       "--cst-palette-hot": {
-        "raw": "#D97C5A",
-        "color": "rgba(217, 124, 90, 1.000)"
+        "raw": "#DE8C6F",
+        "color": "rgba(222, 140, 111, 1.000)"
       },
       "--cst-palette-warning": {
         "raw": "#C4A75A",
@@ -3753,7 +3849,7 @@
         "color": "rgba(196, 167, 90, 1.000)"
       },
       "--cst-palette-overlay-strong": {
-        "raw": "rgba(0, 0, 0, 0.54)",
+        "raw": "rgba(0, 0, 0, 0.541)",
         "color": "rgba(0, 0, 0, 0.541)"
       },
       "--cst-palette-shadow-card": {
@@ -3829,12 +3925,12 @@
         "color": "rgba(83, 183, 119, 0.278)"
       },
       "--cst-status-danger-bg": {
-        "raw": "color-mix(in srgb, #D97C5A 14%, transparent)",
-        "color": "rgba(220, 128, 92, 0.141)"
+        "raw": "color-mix(in srgb, #DE8C6F 14%, transparent)",
+        "color": "rgba(220, 142, 113, 0.141)"
       },
       "--cst-status-danger-border": {
-        "raw": "color-mix(in srgb, #D97C5A 28%, transparent)",
-        "color": "rgba(215, 126, 90, 0.278)"
+        "raw": "color-mix(in srgb, #DE8C6F 28%, transparent)",
+        "color": "rgba(223, 140, 111, 0.278)"
       },
       "--cst-status-warning-bg": {
         "raw": "color-mix(in srgb, #C4A75A 14%, transparent)",
@@ -3972,9 +4068,9 @@
         "raw": "#0C1911",
         "color": "rgba(12, 25, 17, 1.000)"
       },
-      "--cst-surface-glass-badge": {
-        "raw": "rgba(255, 255, 255, 0.18)",
-        "color": "rgba(255, 255, 255, 0.180)"
+      "--cst-island-flight-bg": {
+        "raw": "rgba(22, 26, 22, 0.88)",
+        "color": "rgba(22, 26, 22, 0.878)"
       },
       "--cst-surface-subtle": {
         "raw": "color-mix(in srgb, #161A16 92%, #E8F1E9 8%)",
@@ -4013,7 +4109,7 @@
         "color": null
       },
       "--cst-surface-media-scrim-strong": {
-        "raw": "rgba(0, 0, 0, 0.55)",
+        "raw": "rgba(0, 0, 0, 0.549)",
         "color": "rgba(0, 0, 0, 0.549)"
       },
       "--cst-surface-cover-scrim": {
@@ -4029,7 +4125,7 @@
         "color": null
       },
       "--cst-surface-card-scrim-base": {
-        "raw": "rgba(8, 15, 10, 0.86)",
+        "raw": "rgba(8, 15, 10, 0.859)",
         "color": "rgba(8, 15, 10, 0.859)"
       },
       "--cst-media-grade-filter": {
@@ -4173,7 +4269,7 @@
         "color": null
       },
       "--cst-bottom-nav-pad-bottom": {
-        "raw": "1.25rem",
+        "raw": "2.125rem",
         "color": null
       }
     },
@@ -4268,6 +4364,14 @@
       },
       "--cst-border-width-heavy": {
         "raw": "3px",
+        "color": null
+      },
+      "--cst-avatar-initial-min": {
+        "raw": "0.875rem",
+        "color": null
+      },
+      "--cst-avatar-initial-ratio": {
+        "raw": "0.42",
         "color": null
       },
       "--cst-motion-instant": {
@@ -4431,7 +4535,7 @@
         "color": "rgba(245, 242, 234, 1.000)"
       },
       "--cst-surface-overlay-strong": {
-        "raw": "rgba(26, 24, 20, 0.42)",
+        "raw": "rgba(26, 24, 19, 0.42)",
         "color": "rgba(26, 24, 19, 0.420)"
       },
       "--cst-surface-chat": {
@@ -4461,6 +4565,22 @@
       "--cst-glow-accent": {
         "raw": "rgba(0, 0, 0, 0)",
         "color": "rgba(0, 0, 0, 0.000)"
+      },
+      "--cst-shadow-accent-soft": {
+        "raw": "color-mix(in srgb, #A63A2E 35%, transparent)",
+        "color": "rgba(166, 57, 46, 0.349)"
+      },
+      "--cst-island-flight-border": {
+        "raw": "color-mix(in srgb, #A63A2E 45%, transparent)",
+        "color": "rgba(166, 58, 47, 0.451)"
+      },
+      "--cst-island-flight-glow": {
+        "raw": "color-mix(in srgb, #A63A2E 22%, transparent)",
+        "color": "rgba(164, 59, 46, 0.220)"
+      },
+      "--cst-island-flight-bar": {
+        "raw": "color-mix(in srgb, #FFFFFF 32%, transparent)",
+        "color": "rgba(255, 255, 255, 0.322)"
       },
       "--cst-glow-danger": {
         "raw": "rgba(0, 0, 0, 0.12)",
@@ -4795,7 +4915,7 @@
         "color": "rgba(138, 100, 38, 1.000)"
       },
       "--cst-palette-overlay-strong": {
-        "raw": "rgba(26, 24, 20, 0.42)",
+        "raw": "rgba(26, 24, 19, 0.42)",
         "color": "rgba(26, 24, 19, 0.420)"
       },
       "--cst-palette-shadow-card": {
@@ -4971,7 +5091,7 @@
         "color": "rgba(32, 32, 32, 0.031)"
       },
       "--cst-surface-nav-glass": {
-        "raw": "color-mix(in srgb, #FBF9F3 90%, transparent)",
+        "raw": "color-mix(in srgb, #FBF9F3 90.2%, transparent)",
         "color": "rgba(251, 249, 243, 0.902)"
       },
       "--cst-border-nav-glass": {
@@ -4983,11 +5103,11 @@
         "color": null
       },
       "--cst-surface-scrim": {
-        "raw": "rgba(26, 24, 20, 0.38)",
+        "raw": "rgba(26, 24, 21, 0.38)",
         "color": "rgba(26, 24, 21, 0.380)"
       },
       "--cst-surface-overlay": {
-        "raw": "rgba(26, 24, 20, 0.38)",
+        "raw": "rgba(26, 24, 21, 0.38)",
         "color": "rgba(26, 24, 21, 0.380)"
       },
       "--cst-border-inverse": {
@@ -5014,9 +5134,9 @@
         "raw": "#FFFFFF",
         "color": "rgba(255, 255, 255, 1.000)"
       },
-      "--cst-surface-glass-badge": {
-        "raw": "rgba(255, 255, 255, 0.18)",
-        "color": "rgba(255, 255, 255, 0.180)"
+      "--cst-island-flight-bg": {
+        "raw": "rgba(43, 42, 38, 0.88)",
+        "color": "rgba(43, 42, 38, 0.878)"
       },
       "--cst-surface-subtle": {
         "raw": "color-mix(in srgb, #FBF9F3 92%, #2B2A26 8%)",
@@ -5055,7 +5175,7 @@
         "color": null
       },
       "--cst-surface-media-scrim-strong": {
-        "raw": "rgba(0, 0, 0, 0.55)",
+        "raw": "rgba(0, 0, 0, 0.549)",
         "color": "rgba(0, 0, 0, 0.549)"
       },
       "--cst-surface-cover-scrim": {
@@ -5071,7 +5191,7 @@
         "color": null
       },
       "--cst-surface-card-scrim-base": {
-        "raw": "rgba(22, 18, 14, 0.86)",
+        "raw": "rgba(22, 17, 14, 0.859)",
         "color": "rgba(22, 17, 14, 0.859)"
       },
       "--cst-media-grade-filter": {
@@ -5215,7 +5335,7 @@
         "color": null
       },
       "--cst-bottom-nav-pad-bottom": {
-        "raw": "1.25rem",
+        "raw": "2.125rem",
         "color": null
       }
     },
@@ -5233,16 +5353,16 @@
         "color": "rgba(234, 230, 218, 1.000)"
       },
       "--cst-destructive": {
-        "raw": "#DE8496",
-        "color": "rgba(222, 132, 150, 1.000)"
+        "raw": "#E6A0AE",
+        "color": "rgba(230, 160, 174, 1.000)"
       },
       "--cst-border": {
         "raw": "rgba(234, 230, 218, 0.16)",
         "color": "rgba(236, 230, 218, 0.161)"
       },
       "--cst-ring": {
-        "raw": "#DF7F6A",
-        "color": "rgba(223, 127, 106, 1.000)"
+        "raw": "#E8967F",
+        "color": "rgba(232, 150, 127, 1.000)"
       },
       "--cst-font-weight-medium": {
         "raw": "500",
@@ -5310,6 +5430,14 @@
       },
       "--cst-border-width-heavy": {
         "raw": "3px",
+        "color": null
+      },
+      "--cst-avatar-initial-min": {
+        "raw": "0.875rem",
+        "color": null
+      },
+      "--cst-avatar-initial-ratio": {
+        "raw": "0.42",
         "color": null
       },
       "--cst-motion-instant": {
@@ -5481,28 +5609,44 @@
         "color": "rgba(29, 32, 34, 1.000)"
       },
       "--cst-accent-default": {
-        "raw": "#DF7F6A",
-        "color": "rgba(223, 127, 106, 1.000)"
+        "raw": "#E8967F",
+        "color": "rgba(232, 150, 127, 1.000)"
       },
       "--cst-accent-soft": {
-        "raw": "rgba(223, 127, 106, 0.12)",
-        "color": "rgba(222, 123, 107, 0.122)"
+        "raw": "rgba(232, 150, 127, 0.12)",
+        "color": "rgba(230, 148, 123, 0.122)"
       },
       "--cst-accent-border": {
-        "raw": "rgba(223, 127, 106, 0.30)",
-        "color": "rgba(222, 126, 106, 0.302)"
+        "raw": "rgba(232, 150, 127, 0.30)",
+        "color": "rgba(232, 149, 126, 0.302)"
       },
       "--cst-interactive-hover": {
-        "raw": "rgba(223, 127, 106, 0.18)",
-        "color": "rgba(222, 128, 105, 0.180)"
+        "raw": "rgba(232, 150, 127, 0.18)",
+        "color": "rgba(233, 150, 128, 0.180)"
       },
       "--cst-interactive-active": {
-        "raw": "rgba(223, 127, 106, 0.24)",
-        "color": "rgba(222, 125, 105, 0.239)"
+        "raw": "rgba(232, 150, 127, 0.24)",
+        "color": "rgba(230, 150, 125, 0.239)"
       },
       "--cst-glow-accent": {
         "raw": "rgba(0, 0, 0, 0)",
         "color": "rgba(0, 0, 0, 0.000)"
+      },
+      "--cst-shadow-accent-soft": {
+        "raw": "color-mix(in srgb, #E8967F 35%, transparent)",
+        "color": "rgba(232, 149, 126, 0.349)"
+      },
+      "--cst-island-flight-border": {
+        "raw": "color-mix(in srgb, #E8967F 45%, transparent)",
+        "color": "rgba(233, 151, 126, 0.451)"
+      },
+      "--cst-island-flight-glow": {
+        "raw": "color-mix(in srgb, #E8967F 22%, transparent)",
+        "color": "rgba(232, 150, 128, 0.220)"
+      },
+      "--cst-island-flight-bar": {
+        "raw": "color-mix(in srgb, #FFFFFF 32%, transparent)",
+        "color": "rgba(255, 255, 255, 0.322)"
       },
       "--cst-glow-danger": {
         "raw": "rgba(0, 0, 0, 0.12)",
@@ -5581,32 +5725,32 @@
         "color": null
       },
       "--cst-status-online": {
-        "raw": "#82B297",
-        "color": "rgba(130, 178, 151, 1.000)"
+        "raw": "#8FBAA2",
+        "color": "rgba(143, 186, 162, 1.000)"
       },
       "--cst-status-danger": {
-        "raw": "#DE8496",
-        "color": "rgba(222, 132, 150, 1.000)"
+        "raw": "#E6A0AE",
+        "color": "rgba(230, 160, 174, 1.000)"
       },
       "--cst-status-warning": {
         "raw": "#D6A54E",
         "color": "rgba(214, 165, 78, 1.000)"
       },
       "--cst-text-accent-on-soft": {
-        "raw": "color-mix(in srgb, #DF7F6A 80%, #EAE6DA 20%)",
-        "color": "rgba(225, 148, 128, 1.000)"
+        "raw": "color-mix(in srgb, #E8967F 80%, #EAE6DA 20%)",
+        "color": "rgba(232, 166, 145, 1.000)"
       },
       "--cst-text-status-online-on-soft": {
-        "raw": "color-mix(in srgb, #82B297 80%, #EAE6DA 20%)",
-        "color": "rgba(151, 188, 164, 1.000)"
+        "raw": "color-mix(in srgb, #8FBAA2 80%, #EAE6DA 20%)",
+        "color": "rgba(161, 195, 173, 1.000)"
       },
       "--cst-text-status-warning-on-soft": {
         "raw": "color-mix(in srgb, #D6A54E 80%, #EAE6DA 20%)",
         "color": "rgba(218, 178, 106, 1.000)"
       },
       "--cst-text-status-danger-on-soft": {
-        "raw": "color-mix(in srgb, #DE8496 80%, #EAE6DA 20%)",
-        "color": "rgba(224, 152, 164, 1.000)"
+        "raw": "color-mix(in srgb, #E6A0AE 80%, #EAE6DA 20%)",
+        "color": "rgba(231, 174, 183, 1.000)"
       },
       "--cst-surface-card-fallback-start": {
         "raw": "#433432",
@@ -5621,8 +5765,8 @@
         "color": null
       },
       "--cst-marker-user": {
-        "raw": "#DF7F6A",
-        "color": "rgba(223, 127, 106, 1.000)"
+        "raw": "#E8967F",
+        "color": "rgba(232, 150, 127, 1.000)"
       },
       "--cst-marker-group": {
         "raw": "#7FA88B",
@@ -5649,16 +5793,16 @@
         "color": "rgba(233, 230, 219, 0.278)"
       },
       "--cst-field-border-focus": {
-        "raw": "#DF7F6A",
-        "color": "rgba(223, 127, 106, 1.000)"
+        "raw": "#E8967F",
+        "color": "rgba(232, 150, 127, 1.000)"
       },
       "--cst-field-ring": {
-        "raw": "color-mix(in srgb, #DF7F6A 22%, transparent)",
-        "color": "rgba(223, 128, 105, 0.220)"
+        "raw": "color-mix(in srgb, #E8967F 22%, transparent)",
+        "color": "rgba(232, 150, 128, 0.220)"
       },
       "--cst-field-ring-danger": {
-        "raw": "color-mix(in srgb, #DE8496 24%, transparent)",
-        "color": "rgba(222, 134, 150, 0.239)"
+        "raw": "color-mix(in srgb, #E6A0AE 24%, transparent)",
+        "color": "rgba(230, 159, 176, 0.239)"
       },
       "--cst-surface-panel": {
         "raw": "color-mix(in srgb, #212426 90%, #EAE6DA)",
@@ -5689,8 +5833,8 @@
         "color": null
       },
       "--cst-surface-hover": {
-        "raw": "color-mix(in srgb, #DF7F6A 7%, #212426)",
-        "color": "rgba(46, 42, 43, 1.000)"
+        "raw": "color-mix(in srgb, #E8967F 7%, #212426)",
+        "color": "rgba(47, 44, 44, 1.000)"
       },
       "--cst-content-secondary": {
         "raw": "#B7B3A8",
@@ -5701,24 +5845,24 @@
         "color": "rgba(183, 179, 168, 1.000)"
       },
       "--cst-navigation-content-active": {
-        "raw": "#DF7F6A",
-        "color": "rgba(223, 127, 106, 1.000)"
+        "raw": "#E8967F",
+        "color": "rgba(232, 150, 127, 1.000)"
       },
       "--cst-navigation-active-indicator": {
-        "raw": "#DF7F6A",
-        "color": "rgba(223, 127, 106, 1.000)"
+        "raw": "#E8967F",
+        "color": "rgba(232, 150, 127, 1.000)"
       },
       "--cst-surface-navigation-hover": {
         "raw": "color-mix(in srgb, #EAE6DA 12%, #181A1C)",
         "color": "rgba(49, 50, 51, 1.000)"
       },
       "--cst-surface-navigation-active": {
-        "raw": "color-mix(in srgb, #DF7F6A 26%, #181A1C)",
-        "color": "rgba(76, 52, 48, 1.000)"
+        "raw": "color-mix(in srgb, #E8967F 26%, #181A1C)",
+        "color": "rgba(78, 58, 54, 1.000)"
       },
       "--cst-surface-navigation-active-hover": {
-        "raw": "color-mix(in srgb, #DF7F6A 34%, #181A1C)",
-        "color": "rgba(92, 60, 55, 1.000)"
+        "raw": "color-mix(in srgb, #E8967F 34%, #181A1C)",
+        "color": "rgba(95, 68, 62, 1.000)"
       },
       "--cst-elevation-side-sheet": {
         "raw": "-8px 0 40px rgba(0, 0, 0, 0.22)",
@@ -5729,12 +5873,12 @@
         "color": "rgba(236, 230, 218, 0.161)"
       },
       "--cst-interactive-hover-fill": {
-        "raw": "rgba(223, 127, 106, 0.18)",
-        "color": "rgba(222, 128, 105, 0.180)"
+        "raw": "rgba(232, 150, 127, 0.18)",
+        "color": "rgba(233, 150, 128, 0.180)"
       },
       "--cst-interactive-active-fill": {
-        "raw": "rgba(223, 127, 106, 0.24)",
-        "color": "rgba(222, 125, 105, 0.239)"
+        "raw": "rgba(232, 150, 127, 0.24)",
+        "color": "rgba(230, 150, 125, 0.239)"
       },
       "--cst-surface-island": {
         "raw": "color-mix(in srgb, #212426 94%, #EAE6DA 6%)",
@@ -5769,8 +5913,8 @@
         "color": "rgba(183, 179, 168, 1.000)"
       },
       "--cst-palette-accent-primary": {
-        "raw": "#DF7F6A",
-        "color": "rgba(223, 127, 106, 1.000)"
+        "raw": "#E8967F",
+        "color": "rgba(232, 150, 127, 1.000)"
       },
       "--cst-palette-glow": {
         "raw": "rgba(0, 0, 0, 0)",
@@ -5793,40 +5937,40 @@
         "color": "rgba(233, 230, 219, 0.278)"
       },
       "--cst-palette-accent-soft": {
-        "raw": "rgba(223, 127, 106, 0.12)",
-        "color": "rgba(222, 123, 107, 0.122)"
+        "raw": "rgba(232, 150, 127, 0.12)",
+        "color": "rgba(230, 148, 123, 0.122)"
       },
       "--cst-palette-accent-soft-border": {
-        "raw": "rgba(223, 127, 106, 0.30)",
-        "color": "rgba(222, 126, 106, 0.302)"
+        "raw": "rgba(232, 150, 127, 0.30)",
+        "color": "rgba(232, 149, 126, 0.302)"
       },
       "--cst-palette-hover": {
-        "raw": "rgba(223, 127, 106, 0.18)",
-        "color": "rgba(222, 128, 105, 0.180)"
+        "raw": "rgba(232, 150, 127, 0.18)",
+        "color": "rgba(233, 150, 128, 0.180)"
       },
       "--cst-palette-active-hover": {
-        "raw": "rgba(223, 127, 106, 0.24)",
-        "color": "rgba(222, 125, 105, 0.239)"
+        "raw": "rgba(232, 150, 127, 0.24)",
+        "color": "rgba(230, 150, 125, 0.239)"
       },
       "--cst-palette-on-accent": {
         "raw": "#1F1512",
         "color": "rgba(31, 21, 18, 1.000)"
       },
       "--cst-palette-online": {
-        "raw": "#82B297",
-        "color": "rgba(130, 178, 151, 1.000)"
+        "raw": "#8FBAA2",
+        "color": "rgba(143, 186, 162, 1.000)"
       },
       "--cst-palette-hot": {
-        "raw": "#DE8496",
-        "color": "rgba(222, 132, 150, 1.000)"
+        "raw": "#E6A0AE",
+        "color": "rgba(230, 160, 174, 1.000)"
       },
       "--cst-palette-warning": {
         "raw": "#D6A54E",
         "color": "rgba(214, 165, 78, 1.000)"
       },
       "--cst-palette-map-user": {
-        "raw": "#DF7F6A",
-        "color": "rgba(223, 127, 106, 1.000)"
+        "raw": "#E8967F",
+        "color": "rgba(232, 150, 127, 1.000)"
       },
       "--cst-palette-map-group": {
         "raw": "#7FA88B",
@@ -5897,28 +6041,28 @@
         "color": null
       },
       "--cst-accent-soft-bg": {
-        "raw": "color-mix(in srgb, #DF7F6A 12%, transparent)",
-        "color": "rgba(222, 123, 107, 0.122)"
+        "raw": "color-mix(in srgb, #E8967F 12%, transparent)",
+        "color": "rgba(230, 148, 123, 0.122)"
       },
       "--cst-accent-border-soft": {
-        "raw": "color-mix(in srgb, #DF7F6A 30%, transparent)",
-        "color": "rgba(222, 126, 106, 0.302)"
+        "raw": "color-mix(in srgb, #E8967F 30%, transparent)",
+        "color": "rgba(232, 149, 126, 0.302)"
       },
       "--cst-status-online-bg": {
-        "raw": "color-mix(in srgb, #82B297 14%, transparent)",
-        "color": "rgba(128, 177, 149, 0.141)"
+        "raw": "color-mix(in srgb, #8FBAA2 14%, transparent)",
+        "color": "rgba(142, 184, 163, 0.141)"
       },
       "--cst-status-online-border": {
-        "raw": "color-mix(in srgb, #82B297 28%, transparent)",
-        "color": "rgba(129, 180, 151, 0.278)"
+        "raw": "color-mix(in srgb, #8FBAA2 28%, transparent)",
+        "color": "rgba(144, 187, 162, 0.278)"
       },
       "--cst-status-danger-bg": {
-        "raw": "color-mix(in srgb, #DE8496 14%, transparent)",
-        "color": "rgba(220, 135, 149, 0.141)"
+        "raw": "color-mix(in srgb, #E6A0AE 14%, transparent)",
+        "color": "rgba(227, 163, 177, 0.141)"
       },
       "--cst-status-danger-border": {
-        "raw": "color-mix(in srgb, #DE8496 28%, transparent)",
-        "color": "rgba(223, 133, 151, 0.278)"
+        "raw": "color-mix(in srgb, #E6A0AE 28%, transparent)",
+        "color": "rgba(230, 162, 172, 0.278)"
       },
       "--cst-status-warning-bg": {
         "raw": "color-mix(in srgb, #D6A54E 14%, transparent)",
@@ -5929,16 +6073,16 @@
         "color": "rgba(215, 165, 79, 0.278)"
       },
       "--cst-marker-user-bg": {
-        "raw": "color-mix(in srgb, #DF7F6A 14%, transparent)",
-        "color": "rgba(220, 128, 106, 0.141)"
+        "raw": "color-mix(in srgb, #E8967F 14%, transparent)",
+        "color": "rgba(234, 149, 128, 0.141)"
       },
       "--cst-marker-user-border": {
-        "raw": "color-mix(in srgb, #DF7F6A 30%, transparent)",
-        "color": "rgba(222, 126, 106, 0.302)"
+        "raw": "color-mix(in srgb, #E8967F 30%, transparent)",
+        "color": "rgba(232, 149, 126, 0.302)"
       },
       "--cst-marker-user-glow": {
-        "raw": "color-mix(in srgb, #DF7F6A 50%, transparent)",
-        "color": "rgba(223, 128, 106, 0.502)"
+        "raw": "color-mix(in srgb, #E8967F 50%, transparent)",
+        "color": "rgba(231, 149, 128, 0.502)"
       },
       "--cst-marker-group-bg": {
         "raw": "color-mix(in srgb, #7FA88B 14%, transparent)",
@@ -5965,8 +6109,8 @@
         "color": "rgba(199, 155, 90, 0.502)"
       },
       "--cst-ambient-glow-1": {
-        "raw": "color-mix(in srgb, #DF7F6A 7%, transparent)",
-        "color": "rgba(227, 128, 99, 0.071)"
+        "raw": "color-mix(in srgb, #E8967F 7%, transparent)",
+        "color": "rgba(227, 156, 128, 0.071)"
       },
       "--cst-ambient-glow-2": {
         "raw": "color-mix(in srgb, #EAE6DA 4%, transparent)",
@@ -6001,8 +6145,8 @@
         "color": "rgba(255, 255, 255, 0.012)"
       },
       "--cst-ambient-emblem": {
-        "raw": "color-mix(in srgb, #DF7F6A 10%, transparent)",
-        "color": "rgba(226, 128, 108, 0.102)"
+        "raw": "color-mix(in srgb, #E8967F 10%, transparent)",
+        "color": "rgba(235, 147, 128, 0.102)"
       },
       "--cst-ambient-horizon": {
         "raw": "color-mix(in srgb, #EAE6DA 3%, transparent)",
@@ -6017,8 +6161,8 @@
         "color": "rgba(53, 55, 56, 0.922)"
       },
       "--cst-border-nav-glass": {
-        "raw": "color-mix(in srgb, #DF7F6A 16%, transparent)",
-        "color": "rgba(224, 124, 106, 0.161)"
+        "raw": "color-mix(in srgb, #E8967F 16%, transparent)",
+        "color": "rgba(230, 149, 124, 0.161)"
       },
       "--cst-elevation-rail-hover": {
         "raw": "0 0 0 1px rgba(234, 230, 218, 0.28)",
@@ -6056,9 +6200,9 @@
         "raw": "#1F1512",
         "color": "rgba(31, 21, 18, 1.000)"
       },
-      "--cst-surface-glass-badge": {
-        "raw": "rgba(255, 255, 255, 0.18)",
-        "color": "rgba(255, 255, 255, 0.180)"
+      "--cst-island-flight-bg": {
+        "raw": "rgba(33, 36, 38, 0.88)",
+        "color": "rgba(33, 36, 38, 0.878)"
       },
       "--cst-surface-subtle": {
         "raw": "color-mix(in srgb, #212426 92%, #EAE6DA 8%)",
@@ -6097,7 +6241,7 @@
         "color": null
       },
       "--cst-surface-media-scrim-strong": {
-        "raw": "rgba(0, 0, 0, 0.55)",
+        "raw": "rgba(0, 0, 0, 0.549)",
         "color": "rgba(0, 0, 0, 0.549)"
       },
       "--cst-surface-cover-scrim": {
@@ -6113,7 +6257,7 @@
         "color": null
       },
       "--cst-surface-card-scrim-base": {
-        "raw": "rgba(18, 14, 11, 0.86)",
+        "raw": "rgba(17, 14, 10, 0.859)",
         "color": "rgba(17, 14, 10, 0.859)"
       },
       "--cst-media-grade-filter": {
@@ -6121,8 +6265,8 @@
         "color": null
       },
       "--cst-surface-cover-placeholder": {
-        "raw": "color-mix(in srgb, #DF7F6A 12%, transparent)",
-        "color": "rgba(222, 123, 107, 0.122)"
+        "raw": "color-mix(in srgb, #E8967F 12%, transparent)",
+        "color": "rgba(230, 148, 123, 0.122)"
       },
       "--cst-surface-gallery-scrim": {
         "raw": "linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.48))",
@@ -6257,14 +6401,15 @@
         "color": null
       },
       "--cst-bottom-nav-pad-bottom": {
-        "raw": "1.25rem",
+        "raw": "2.125rem",
         "color": null
       }
     }
   },
   "meta": {
-    "generatedAt": "2026-12-11T16:19:46.573Z",
-    "commit": "33a59ba68",
-    "base": "http://localhost:8888"
+    "generatedAt": "2026-12-26T00:42:36.478Z",
+    "commit": "58097d221",
+    "base": "http://127.0.0.1:8888",
+    "sourcesHash": "4b708d6887a193c0c318423b0d39b00fc48a7db423ec75ab74b9984657b9e4ed"
   }
 }
