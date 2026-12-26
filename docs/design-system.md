@@ -632,7 +632,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 | `EmptyState` | `EmptyState` / `ErrorState` | 空态与失败态（空态同名同契约；失败态是独立组件 `ErrorState`） |
 | `shared/Avatar` | `SystemAvatar` | 头像（尺寸/形状/状态点） |
 | `forms/SearchInput` | `SearchInput`（`SystemInput` 的胶囊派）/ `SystemInput`（通用单行输入） | 搜索输入（搜索两端统一胶囊 39px / 字号 14 / 图标 16，表单 `SystemInput` / 前端 `forms/Input` 仍 16 圆角） |
-| `navigation/TabBar` / `NavTab` / `RailIcon` | `TabsPillGroup`（默认等宽分段；`freeWidth` 形态对齐前端胶囊行，`TabItem.count` 对齐角标） / `PhoneLayout` 底部导航 | 分类/导航 Tab |
+| `navigation/TabBar` / `NavTab` | `TabsPillGroup`（默认等宽分段；`freeWidth` 形态对齐前端胶囊行，`TabItem.count` 对齐角标） / `PhoneLayout` 底部导航 | 分类/导航 Tab |
 | `list/ListContainer`（bordered / embedded） | `components/ListGroup`（`bordered` 开关）+ `ListItemGroup` | 列表**分组容器**。开放页面 `bordered` = 内容软岛（无 1px 描边 + `surfaceIsland` + `surfaceShadow`/`shadow-xs` + 圆角 20 + 行 gap、行透明；无行间发丝线），见 §19；embedded 面板形态仍保留行分隔线。行本身禁止再叠边框/圆角/投影 |
 | `list/ListItem` | `SettingsEntryRow` / `SettingsToggleRow` / `GroupMemberRow` 等行组件 | 列表行：只写 padding + 按压反馈，不写背景/圆角/投影 |
 | `overlays/SheetShell` / `ui/dialog` | `SystemDialog` / `bindSheet` | 弹层/抽屉 |
@@ -1074,7 +1074,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 
 ### 20.11 未读数字徽章 UnreadBadge 几何口径（C73，首次显式登记跨端几何）
 
-- **未读数字徽章 = 20 高 / min-w 20 / 横向内距 8 / 10px Semibold 600 / 全胶囊 / 水平垂直居中 / tabular-nums / max 99 截断（99+）**：canonical = Web `shared/UnreadBadge.svelte`（`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-2 text-xxs font-semibold leading-none tabular-nums`，`count > max ? `${max}+` : String(count)`，`variant` accent/inverse；消费 ChatListItem / NavTab / RailIcon / SidebarNavItem / ActionIconButton / MapFilterMenu）+ Figma 117 屏 **79** 个未读数字徽章（底部 Dock / 侧栏 / 消息行 / 管理后台等：20 高 / 10px **Semibold 600** / 胶囊 / 左右内距 8.3–9.3 / 垂直居中；原 400 → 600）。
+- **未读数字徽章 = 20 高 / min-w 20 / 横向内距 8 / 10px Semibold 600 / 全胶囊 / 水平垂直居中 / tabular-nums / max 99 截断（99+）**：canonical = Web `shared/UnreadBadge.svelte`（`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-2 text-xxs font-semibold leading-none tabular-nums`，`count > max ? `${max}+` : String(count)`，`variant` accent/inverse；消费 ChatListItem / NavTab / SidebarNavItem / ActionIconButton / MapFilterMenu）+ Figma 117 屏 **79** 个未读数字徽章（底部 Dock / 侧栏 / 消息行 / 管理后台等：20 高 / 10px **Semibold 600** / 胶囊 / 左右内距 8.3–9.3 / 垂直居中；原 400 → 600）。
 - Android `Badge.kt` 新增 `UnreadBadge(text, modifier)`：`height(20.dp)` + `defaultMinSize(minWidth = 20.dp)` + 横 `Spacing.sm` 8 + `Tokens.FontSize.xxs` 10sp（lineHeight 10sp）/ `FontWeight.SemiBold` / `fontFeatureSettings = "tnum"` / accent 实底 + textOnAccent；`MessagesScreen.kt` 会话行未读徽章由 `Badge(SOLID, SM)`（10sp Medium 500）改为 `UnreadBadge(text = if (unread > 99) "99+" else ...)`。
 - 鸿蒙 `SystemBadge.ets`（Dock / 侧栏 / 桌面导航）由 `Text`（10fp **Medium 500** / 横 `SM2` 6 / 上下 1 ≈ 12 高）改为 `Row`（`Text` 10fp Semibold 600 / lineHeight 10 / `minFontScale 0.8`；`Row` `minWidth`/`height` 20 `LAYOUT.UNREAD_BADGE_SIZE` / 横 `SPACING.SM` 8 / `RADIUS.FULL` / `justifyContent/alignItems Center` / accentBackground 底 + accentText 字）；`MessagePage.ets` 会话行未读徽章字号 **11 → 10**（`FONT.SIZE.XS` → `XS2`，lineHeight 同步 10），其余（20 高 / min 20 / 横 8 / Semibold 600）已一致；`dotOnly` 8×8 纯红点分支保留。
 - **范围**：只锁未读数字徽章几何/字号/字重（20 高 / min-w 20 / 横 8 / 10px Semibold 600 / 胶囊 / 居中 / tabular-nums / 99+ 截断）；Figma 屏内固定宽 23.5（左右内距 8.3–9.3）vs Web 内容自适应 `min-w 20 + px-2`（"1" ≈21 / "6" ≈23）登记为写法差异；不改 Figma 通知中心筛选 tab 16 高计数胶囊（24×16，属 TabBar 计数 chip 非 UnreadBadge）与 24 个空文本纯点（16/18 圆点，dot 语义）；不改 Android 页头通知红点（8dp dot）/ 鸿蒙 `dotOnly` 纯红点；不改 `Badge` 尺寸档（C59/C71）。Android 由跨端 `checkCrossPlatformControlSurfaces()` C73 断言锁定（红 13 → 0）；Web 由第 30 条规则 `unread-badge-geometry` 防漂移锁（探针 4）；Figma 由第 34 条门禁 `unread-badge-geometry` 锁定（79 个，红 79 → 0）。
@@ -2444,7 +2444,7 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
   - **增量**：收到 `PrivateMessageNew` / `GroupMessageNew` 时 +1（过滤自己发送的回显；正在查看的会话不计 —— 消息即时已读）。
   - **回写**：会话列表**服务端拉取成功后**按真相覆盖（对齐 Web `useChatListData → setChatUnread`）；缓存兜底路径不回写，避免旧缓存清零角标。
 - **端上实测（2026-12-27，QA 账号 / dev 栈）**：服务端 `unread_summary` = `notify_total 7 / private_chat_unread_count 1 / group_chat_unread_count 0`（`notify/unread_summary.total` = 7 一致）→ 聊天未读 **1**。**鸿蒙模拟器**（Mate X7 展开 2210×2416 @3.125 = 707.2vp）：同一屏上铃铛角标 **7**、Dock「消息」角标 **1**（角标数字 Text bounds `[1366,2170][1385,2201]`）→ 同屏并存即两口径分离的直接证据。**Android 真机**（YAL-AL50 / Android 10 / density 3）：Dock「消息」角标 **1**。**Web**（dev 栈 1280 宽）：桌面侧栏「消息」角标 **1**、顶栏铃铛角标 **7**。
-- **门禁**：新增 `frontend/scripts/check-cross-platform-unread-badge.mjs`（未读角标口径门禁断言 **68 条**：Web 10 / Android 10 / 鸿蒙 41 / 三端同值自检 2 / 作用域提取守卫 5），挂入 `bun run check:theme`；脚本**运行时自报断言总数**并反查本节登记数字（全文档唯一，漂移即 CI 红）。
+- **门禁**：新增 `frontend/scripts/check-cross-platform-unread-badge.mjs`（未读角标口径门禁断言 **77 条**：Web 10 / Android 10 / 鸿蒙 41 / 三端同值自检 2 / 作用域提取守卫 5 / 角标宿主白名单 9），挂入 `bun run check:theme`；脚本**运行时自报断言总数**并反查本节登记数字（全文档唯一，漂移即 CI 红）。
 - **Figma 同步结论**：**画布不改稿** —— 角标**数值口径**是数据源问题，画布检索（未读 / 角标 / 徽标 / 总数 共 11 处命中）显示画布只表达徽标的形状与位置、**不表达数字语义**；本批徽标的形态 / 位置 / 配色 / 尺寸全部不变 → 无新视觉决策、无新 token、无新几何 → 无需回写画布。
 ### 20.73 聊天未读回写失败兜底：拉取失败保留原值，不清零（C139）
 
@@ -2557,8 +2557,25 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
   | 移动 Dock「消息」tab（安卓） | `BadgeSize.DOCK` 16dp + `offset(x = iconMd + 2dp)` + `TopStart` | 图标右缘 **+2dp** 外挂 | **否**（与 Web / 鸿蒙同口径） |
   | 桌面侧栏「消息」行（Web 1440） | 徽标 22×20，**static**（`ml-auto mr-2.5`）排在行尾独立列 [192,328] | 与图标 [35,329] 相距 157px | **否** |
   | **桌面顶栏「通知」铃铛**（Web 1440 实测） | 徽标 22×20，`absolute -right-1 -top-1`（右上外扩 4，C76 canonical）；铃铛图标 **18×18** [1260,17]、按钮 32×32 | 徽标压在图标右上角，**重叠 125 / 324 px² ≈ 39%** | **是 —— 三端唯一真重叠处** |
+  | ~~移动横屏左栏「消息」~~（`RailIcon`，**死代码**） | 角标 `absolute -right-2 -top-1.5`（锚在图标右上角内侧，**与 C124 零重叠口径相悖**），但该组件**从未被任何布局导入渲染** | 若渲染则会压住图标右上角 | **否（从未渲染）** —— C145 已清除该死代码，并把「角标宿主集合」锁进门禁（§20.79） |
 
   - **三端「角标压住图标」的判定**：**Dock 与侧栏都不压**（C124 起角标改为图标右缘外挂 2px，零重叠，并由 `check-cross-platform-dock.mjs` 逐条锁死三端同值）；**唯一真重叠是桌面顶栏的通知铃铛** —— 且是**三端一致的既有规格**（鸿蒙 `.offset({ x: 4, y: -4 })`、安卓「右上角外扩 4」、Web `-right-1 -top-1`，C76 canonical），属**角标叠角标的行业惯例**，但 Web 实测徽标 **22×20 比铃铛图标 18×18 还大**、盖住约 39% 的字形 → **可优化项（非缺陷）**：把通知徽标降到与 Dock 同档的 **16 高小胶囊**（或让三端统一为外挂零重叠）。
   - **给用户的定位结论**：若看到的是「角标压住图标」，最可能是**桌面顶栏的通知铃铛**（而非底栏「消息」tab）——底栏那个自 C124（首发 v1.15.84，现网 v1.15.100 已含）起就是零重叠。若是顶栏铃铛，则优化方向明确（徽标降到 16 高 / 三端统一），但仍属**视觉改动**，需先过顾问。
 
 - **未验证 / 待确认**：本节**未实施**，无端上验证结论；用户对「在哪个界面看到角标遮挡」的确认**超时未达**（问卷自动选中 = Web 移动端底栏，**非用户选择**），实施前需再次确认。
+
+### 20.79 未读角标宿主白名单：死代码清除 + 「新增角标必须显式评审」（C145）
+
+- **起因**：§20.78 的「角标位置全量审计」在补查 Web 侧角标宿主时发现一处**审计漏项** —— `components/layout/mobile/RailIcon.svelte` 的角标锚点是 `absolute -right-2 -top-1.5`（**锚在图标右上角内侧**，与 C124 确立的「图标右缘外挂 +2px、与图标主体零重叠」口径相悖，若渲染则会压住图标右上角）；而两份设计文档（§20.11 与 `figma-design-audit.md`）却把它列为 `UnreadBadge` 的 canonical 消费方 —— 即**代码里根本不存在的组件被文档登记为规范**。
+- **关键事实**：`RailIcon` **从未被任何布局导入渲染**（`MobilePortrait` / `MobileLandscape` / `TabletLayout` 三个壳层用的都是 `NavTab`；全仓 `RailIcon` 仅出现在文档与一条注释里），即它是**死代码**，线上从未出现过它压图标的观感。C145 之前它是**审计盲区 + 文档漂移**，不是线上缺陷 —— 本节不把「已修线上问题」当结论。
+- **改动**：
+  - **死代码清除**：删除 `frontend/src/components/layout/mobile/RailIcon.svelte`（同时把 `check-utility-classes.mjs` 里以它举例的注释改为不指名组件，避免注释再次过期）。
+  - **文档校正**：§20.11 的 canonical 消费方列表与 `figma-design-audit.md` 同步去掉 `RailIcon`（现为 ChatListItem / NavTab / SidebarNavItem / ActionIconButton / MapFilterMenu）。
+  - **门禁**（`check-cross-platform-unread-badge.mjs`，断言 **68 → 77**，新增 9 条）：
+    1. `RailIcon.svelte` 不得复现（死代码回归即红）；
+    2. **角标宿主集合 == canonical 白名单**（代码实测 == 白名单，不多不少）：新增角标宿主必须同时进白名单与本节文档 → **「又来一个压住图标的角标」无法无人评审合入**；
+    3. 每个宿主的**已批准渲染形态**正例断言：Dock `left-full` 外挂（零重叠）/ 桌面顶栏铃铛 `-right-1 -top-1`（C76 canonical，当前唯一与图标有重叠的角标）/ 桌面侧栏行尾独立列 `ml-auto mr-2.5` / 会话行与地图筛选菜单为行内元素（无绝对定位包裹）；
+    4. **文档 ↔ 代码双向对齐**：§20.11 的 canonical 消费方列表必须与代码实测集合逐项一致（门禁反查文档登记，漂移即红）。
+- **为什么本批不动顾问**：本次**不改动任何已渲染界面**（删的是从未被渲染的死代码），不产生新的视觉决策；新增断言只是把**既有**口径（C124 零重叠 / C76 canonical）机器化。唯一的真实重叠项（桌面顶栏铃铛）本次**只登记不改动** —— 改它仍属视觉改动，须先过顾问（见 §20.78）。
+- **验证**：9 条新断言**逐条变异实测可红**（复活 `RailIcon` / 新增一个未登记的角标宿主 / 改写顶栏铃铛锚点 / 改写桌面侧栏锚点 / 改写会话行形态 / 改写地图筛选菜单形态 / 篡改 §20.11 文档消费方列表 / §20.11 列表塞回 `RailIcon` / figma 设计审计塞回 `RailIcon`），还原后**字节级一致**（sha256 逐一比对）；`bun run check` 全绿；脚本自报 77 并反查 §20.72 登记（全文档唯一，漂移即 CI 红）。Dock 槽位锚点的零重叠断言仍由 `check-cross-platform-dock.mjs`（C124）持有，本批未改动该脚本。
+- **未验证 / 边界**：本节**未做任何端上实测**（改的是死代码，不存在端上可观测面）；桌面顶栏铃铛徽标的 39% 重叠**仍然存在**，本节只把它登记为「已知唯一重叠角标」并锁住其锚点，不做视觉改动。

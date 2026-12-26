@@ -13,7 +13,7 @@
  * 用法：node scripts/check-cross-platform-unread-badge.mjs
  *      （由 `bun run check:theme` 串联；--root=<dir> 可指定仓库根）
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -85,6 +85,41 @@ const harmonyEndpoints = readFileSync(harmonyEndpointsPath, 'utf8');
 const harmonyTypes = readFileSync(harmonyTypesPath, 'utf8');
 const harmonySync = readFileSync(harmonySyncPath, 'utf8');
 const harmonyMsg = readFileSync(harmonyMsgPath, 'utf8');
+
+// ── C145：Web 未读角标宿主白名单（源码实测 == 白名单，不多不少） ─────────────
+// 相对 frontend/src 的路径。
+const CANONICAL_BADGE_HOSTS = [
+	'components/messages/ChatListItem.svelte',
+	'components/layout/mobile/NavTab.svelte',
+	'components/layout/desktop/SidebarNavItem.svelte',
+	'components/navigation/ActionIconButton.svelte',
+	'routes/(app)/map/shared/MapFilterMenu.svelte'
+];
+
+/** 遍历 frontend/src 下所有 .svelte 文件（相对路径，正斜杠）。 */
+function walkSvelte(dir, root, out = []) {
+	for (const entry of readdirSync(dir)) {
+		const full = join(dir, entry);
+		if (statSync(full).isDirectory()) {
+			walkSvelte(full, root, out);
+		} else if (entry.endsWith('.svelte')) {
+			out.push(full.slice(root.length + 1).split('\\').join('/'));
+		}
+	}
+	return out;
+}
+
+// 代码实测的角标宿主集合：凡是 import UnreadBadge 的 .svelte 都算一个宿主。
+const badgeHostFiles = walkSvelte(join(frontendRoot, 'src'), join(frontendRoot, 'src'))
+	.filter((rel) =>
+		readFileSync(join(frontendRoot, 'src', rel), 'utf8').includes(
+			"from '@/components/shared/UnreadBadge.svelte'"
+		)
+	)
+	.sort();
+const badgeHostSet = new Set(badgeHostFiles);
+const missingHosts = CANONICAL_BADGE_HOSTS.filter((rel) => !badgeHostSet.has(rel));
+const extraHosts = badgeHostFiles.filter((rel) => !CANONICAL_BADGE_HOSTS.includes(rel));
 
 // ── 1) Web（基准端）：Dock 消息角标 = 聊天未读，铃铛 = 通知未读 ─────────────
 mustInclude('Web store 聊天未读 = 私聊 + 群聊', webStore, 'chatUnread = Math.max(0, s.private_chat_unread_count + s.group_chat_unread_count);');
@@ -235,7 +270,89 @@ assertThat(
 	'Web Dock / Android Dock / 鸿蒙 Dock 与桌面侧栏 badgeCount 均不得出现通知未读来源'
 );
 
-// ── 6) 门禁自检：断言总数与文档登记一致 ─────────────────────────────────────
+// ── 6) C145：角标宿主白名单 —— 新增未读角标宿主必须显式评审（防「角标压图标」复发） ──
+// 背景：C124 已把 Dock 角标改成「图标右缘外挂 +2px、与图标主体零重叠」（三端同值）。
+// 但 Web 侧曾残留一个「角标锚在图标右上角内侧」的宿主（RailIcon，absolute -right-2
+// -top-1.5），它从未被任何布局渲染（死代码），而两份设计文档却把它列为 canonical
+// 消费方 —— 即「代码里根本不存在的组件被文档登记为规范」。C145 起：
+//   1) 死代码清除；文档消费方列表与代码实测集合逐项对齐（门禁反查）；
+//   2) 角标宿主集合 == 白名单（不多不少）：新增宿主必须同时进白名单与文档，
+//      避免「又来一个压住图标的角标」无人评审就合入。
+assertThat(
+	'Web 不得复现死代码 RailIcon（角标锚在图标右上角内侧，且从未被任何布局渲染）',
+	!existsSync(join(frontendRoot, 'src/components/layout/mobile/RailIcon.svelte')),
+	'frontend/src/components/layout/mobile/RailIcon.svelte 不得存在（死代码；其 -right-2 -top-1.5 锚点违反 C124 零重叠）'
+);
+assertThat(
+	'Web 未读角标宿主集合 == canonical 白名单（新增宿主必须显式评审）',
+	missingHosts.length === 0 && extraHosts.length === 0,
+	`白名单缺失（代码里没有）: ${missingHosts.join(' / ') || '无'}；白名单外多出（代码里多出）: ${extraHosts.join(' / ') || '无'}；实测 ${badgeHostFiles.length} 个宿主`
+);
+
+// 每个宿主的「已批准渲染形态」：正例断言，形态被改写即红。
+const webActionIconButton = readFileSync(
+	join(frontendRoot, 'src/components/navigation/ActionIconButton.svelte'),
+	'utf8'
+);
+mustInclude(
+	'Web 顶栏铃铛角标锚点 = 右上外扩 4（C76 canonical，三端一致；当前唯一与图标有重叠的角标，改动须先过顾问）',
+	webActionIconButton,
+	'absolute -right-1 -top-1'
+);
+const webSidebarNavItem = readFileSync(
+	join(frontendRoot, 'src/components/layout/desktop/SidebarNavItem.svelte'),
+	'utf8'
+);
+mustInclude(
+	'Web 桌面侧栏徽标为行尾独立列（ml-auto mr-2.5，不压图标）',
+	webSidebarNavItem,
+	'<span class="ml-auto mr-2.5">'
+);
+const webChatListItem = readFileSync(
+	join(frontendRoot, 'src/components/messages/ChatListItem.svelte'),
+	'utf8'
+);
+mustInclude(
+	'Web 会话行徽标为行内元素（无绝对定位包裹，不压图标）',
+	webChatListItem,
+	"<UnreadBadge count={chat.unread} variant={isSelected ? 'inverse' : 'accent'} />"
+);
+const webMapFilterMenu = readFileSync(
+	join(frontendRoot, 'src/routes/(app)/map/shared/MapFilterMenu.svelte'),
+	'utf8'
+);
+mustInclude(
+	'Web 地图筛选菜单计数徽标为行内元素（无绝对定位包裹，不压图标）',
+	webMapFilterMenu,
+	"<UnreadBadge count={activeFilters.size} variant={open ? 'inverse' : 'accent'} />"
+);
+
+// 文档 ↔ 代码：canonical 消费方列表必须与白名单逐项一致（代码—文档双向对齐）。
+const badgeLedger = readFileSync(join(repoRoot, 'docs/design-system.md'), 'utf8');
+const badgeHostBaseNames = CANONICAL_BADGE_HOSTS.map((rel) =>
+	rel.split('/').pop().replace(/\.svelte$/, '')
+);
+const badgeCanonicalMatch = badgeLedger.match(
+	/canonical = Web `shared\/UnreadBadge\.svelte`（[\s\S]*?；消费 ([A-Za-z]+(?: \/ [A-Za-z]+)*)/
+);
+const docConsumers = badgeCanonicalMatch ? badgeCanonicalMatch[1].split(' / ') : [];
+const badgeCanonicalRegion = badgeCanonicalMatch ? badgeCanonicalMatch[0] : '';
+assertThat(
+	'设计文档 §20.11 的 canonical 消费方列表 == 代码实测宿主白名单',
+	docConsumers.length === badgeHostBaseNames.length &&
+		badgeHostBaseNames.every((name) => docConsumers.includes(name)),
+	`文档登记 ${docConsumers.join(' / ') || '（未解析到）'}；代码实测 ${badgeHostBaseNames.join(' / ')}`
+);
+// §20.11 的 canonical 句单独判定：§20.79 本身要如实记载 RailIcon 的历史，
+// 故不能对整份文档做禁词（只能禁「canonical 消费方列表里出现 RailIcon」）。
+assertThat(
+	'设计文档 §20.11 的 canonical 消费方列表不得含死代码 RailIcon',
+	!badgeCanonicalRegion.includes('RailIcon'),
+	`§20.11 canonical 句：${badgeCanonicalRegion || '（未解析到）'}`
+);
+mustExclude('Figma 设计审计不得再把死代码 RailIcon 登记为 canonical 消费方', readFileSync(join(repoRoot, 'docs/figma-design-audit.md'), 'utf8'), 'RailIcon');
+
+// ── 7) 门禁自检：断言总数与文档登记一致 ─────────────────────────────────────
 // 断言总数 = 本脚本内的真实断言调用点（五类：mustInclude / mustExclude /
 // assertThat / extractScope / fail），减去 5 个函数定义 + 5 个内部报告调用
 // （mustInclude 1、mustExclude 1、assertThat 1、extractScope 2）。
@@ -257,7 +374,7 @@ if (docPatterns.length !== 1 || docPatterns[0] !== `未读角标口径门禁断�
 	);
 }
 
-// ── 7) 汇总 ────────────────────────────────────────────────────────────────
+// ── 8) 汇总 ────────────────────────────────────────────────────────────────
 if (problems.length > 0) {
 	console.error('Dock 消息角标未读口径未按 C138 收敛（漂移即 CI 红）：');
 	for (const p of problems) console.error('  - ' + p);
