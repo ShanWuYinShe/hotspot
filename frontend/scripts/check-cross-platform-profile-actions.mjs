@@ -121,11 +121,13 @@ const androidProfile = readFileSync(
 	join(repoRoot, 'androidapp/app/src/main/java/com/hotspot/app/ui/screens/UserProfileScreen.kt'),
 	'utf8'
 );
+// C129：两枚动作已抽为 RowScope 扩展函数（ProfileFollowAction / ProfileMessageAction），
+// 作用域随之扩到 StatColumn 之前，保证「宽窄档位」断言仍覆盖到真实的两枚动作。
 const androidScope = extractScope(
-	'Android ProfileCard 作用域',
+	'Android ProfileCard + 两枚动作作用域',
 	androidProfile,
 	'private fun ProfileCard(',
-	'if (blocked) {'
+	'private fun StatColumn('
 );
 mustInclude(
 	'Android 他人主页动作行：按视口宽（screenWidthDp）判定内容宽',
@@ -144,6 +146,54 @@ expectOccurrences(
 	'fillMaxWidth = !contentWidthActions',
 	2
 );
+
+// ────────────────────────────────────────────────────────────────────────────
+// 2.5) C129：动作顺序与主次档三端统一（画布平板他人主页板 1302:10045 =
+// 私信 82×42 @x48 / 已关注 96×42 @x138 → **私信在前**）
+// ────────────────────────────────────────────────────────────────────────────
+// 口径：已关注态「私信」为主操作且排在「已关注」之前；未关注态「关注」在前为主操作。
+// 此前 Android 恒「关注在前、双方都安静档」，与 Web / 鸿蒙在已关注态不一致。
+const androidActionRow = extractScope(
+	'Android 他人主页动作行（C129 顺序分支）',
+	androidScope,
+	'// C129：动作顺序与主次档对齐',
+	'if (blocked) {'
+);
+const androidFollowingBranch = extractScope(
+	'Android 已关注态分支',
+	androidActionRow,
+	'if (following) {',
+	'} else {'
+);
+const androidMsgIdx = androidFollowingBranch.indexOf('ProfileMessageAction(');
+const androidFollowIdx = androidFollowingBranch.indexOf('ProfileFollowAction(');
+if (!(androidMsgIdx >= 0 && androidFollowIdx >= 0 && androidMsgIdx < androidFollowIdx)) {
+	fail(
+		'Android 他人主页已关注态：私信须排在「已关注」之前（对齐 Web / 鸿蒙 / 画布 1302:10045）'
+	);
+}
+mustInclude(
+	'Android 他人主页「私信」动作：主次档随关注态切换（已关注=主操作 / 未关注=安静档）',
+	androidScope,
+	'variant = if (primary) ButtonVariant.PRIMARY else ButtonVariant.SECONDARY'
+);
+mustInclude(
+	'Android 他人主页「私信」图标色随主档切换（主操作取 onAccent / 安静档取主文字色）',
+	androidScope,
+	'tint = if (primary) colors.textOnAccent else colors.textPrimary'
+);
+
+const webFollowedBranch = extractScope(
+	'Web 已关注态分支',
+	webProfile,
+	'{#if page.followed}',
+	'{:else}'
+);
+const webMsgIdx = webFollowedBranch.indexOf('私信');
+const webFollowIdx = webFollowedBranch.indexOf('已关注');
+if (!(webMsgIdx >= 0 && webFollowIdx >= 0 && webMsgIdx < webFollowIdx)) {
+	fail('Web 他人主页已关注态：私信须排在「已关注」之前（画布 1302:10045 canonical）');
+}
 
 // ────────────────────────────────────────────────────────────────────────────
 // 3) 鸿蒙：视口 ≥600vp 收为内容宽并排；窄屏各半保留
@@ -213,6 +263,19 @@ mustExclude(
 	codeOnly(harmonyActionScope),
 	'Column() {'
 );
+// C129：鸿蒙已关注态同样「私信在前 + 主操作」（对齐 Web / 画布）
+const harmonyFollowingBranch = extractScope(
+	'鸿蒙 已关注态分支',
+	harmonyProfile,
+	'if (this.isFollowing) {\n          Row() {',
+	'} else {'
+);
+const harmonyMsgIdx = harmonyFollowingBranch.indexOf("this.buildMessageAction('primary')");
+const harmonyFollowIdx = harmonyFollowingBranch.indexOf("this.buildFollowAction('surface')");
+if (!(harmonyMsgIdx >= 0 && harmonyFollowIdx >= 0 && harmonyMsgIdx < harmonyFollowIdx)) {
+	fail('鸿蒙 他人主页已关注态：私信须排在「已关注」之前（对齐 Web / 画布 1302:10045）');
+}
+
 mustExclude(
 	'鸿蒙 动作行：不得把宽窄写成两棵 if/else 树（ArkUI @Reusable 结构切换会串位 → 图标互换）',
 	codeOnly(harmonyProfile),

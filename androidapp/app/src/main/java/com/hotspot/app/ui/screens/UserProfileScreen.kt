@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -728,37 +729,39 @@ private fun ProfileCard(
         // 与 Web Tailwind sm(600px) 断点）；窄屏保留手机范式「各占一半」（Web 移动板 1299:4095 = 159/159）。
         val contentWidthActions = LocalConfiguration.current.screenWidthDp >= Dimens.profileActionContentMinDp
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            SystemButton(
-                text = when {
-                    blocked -> "已屏蔽"
-                    following -> "已关注"
-                    else -> "关注"
-                },
-                onClick = onToggleFollow,
-                variant = if (following) ButtonVariant.SECONDARY else ButtonVariant.PRIMARY,
-                size = ButtonSize.MD,
-                enabled = !blocked && !followBusy,
-                loading = followBusy,
-                modifier = if (contentWidthActions) Modifier else Modifier.weight(1f),
-                fillMaxWidth = !contentWidthActions,
-            )
-            SystemButton(
-                text = "私信",
-                onClick = onMessage,
-                variant = ButtonVariant.SECONDARY,
-                size = ButtonSize.MD,
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_nav_messages),
-                        contentDescription = null,
-                        modifier = Modifier.size(Dimens.iconXs),
-                        tint = colors.textPrimary,
-                    )
-                },
-                enabled = !blocked,
-                modifier = if (contentWidthActions) Modifier else Modifier.weight(1f),
-                fillMaxWidth = !contentWidthActions,
-            )
+            // C129：动作顺序与主次档对齐 Web / 鸿蒙 / 画布（平板他人主页板 1302:10045 =
+            // 私信 82×42 @x48 / 已关注 96×42 @x138 → 私信在前）：
+            // 已关注态「私信」在前且为主操作；未关注态「关注」在前为主操作。
+            // 此前 Android 恒「关注在前、双方都安静档」，与 Web / 鸿蒙在**已关注态**不一致。
+            if (following) {
+                ProfileMessageAction(
+                    primary = true,
+                    blocked = blocked,
+                    contentWidthActions = contentWidthActions,
+                    onClick = onMessage,
+                )
+                ProfileFollowAction(
+                    following = following,
+                    blocked = blocked,
+                    followBusy = followBusy,
+                    contentWidthActions = contentWidthActions,
+                    onClick = onToggleFollow,
+                )
+            } else {
+                ProfileFollowAction(
+                    following = following,
+                    blocked = blocked,
+                    followBusy = followBusy,
+                    contentWidthActions = contentWidthActions,
+                    onClick = onToggleFollow,
+                )
+                ProfileMessageAction(
+                    primary = false,
+                    blocked = blocked,
+                    contentWidthActions = contentWidthActions,
+                    onClick = onMessage,
+                )
+            }
         }
         if (blocked) {
             Spacer(Modifier.height(Spacing.xs))
@@ -770,6 +773,69 @@ private fun ProfileCard(
             )
         }
     }
+}
+
+/**
+ * C129：他人主页「关注 / 已关注 / 已屏蔽」动作。
+ *
+ * 主次档：已关注态 = 安静档（对齐 Web `variant="soft"` / 鸿蒙 surface 档），
+ * 未关注态 = 主操作（对齐 Web `variant="primary"` / 鸿蒙 primary 档）。
+ */
+@Composable
+private fun RowScope.ProfileFollowAction(
+    following: Boolean,
+    blocked: Boolean,
+    followBusy: Boolean,
+    contentWidthActions: Boolean,
+    onClick: () -> Unit,
+) {
+    SystemButton(
+        text = when {
+            blocked -> "已屏蔽"
+            following -> "已关注"
+            else -> "关注"
+        },
+        onClick = onClick,
+        variant = if (following) ButtonVariant.SECONDARY else ButtonVariant.PRIMARY,
+        size = ButtonSize.MD,
+        enabled = !blocked && !followBusy,
+        loading = followBusy,
+        modifier = if (contentWidthActions) Modifier else Modifier.weight(1f),
+        fillMaxWidth = !contentWidthActions,
+    )
+}
+
+/**
+ * C129：他人主页「私信」动作。
+ *
+ * 已关注态 = 主操作（对齐 Web `variant="primary"` / 鸿蒙 primary 档），此时图标随主档取
+ * onAccent 色；未关注态 = 安静档，图标取主文字色。
+ */
+@Composable
+private fun RowScope.ProfileMessageAction(
+    primary: Boolean,
+    blocked: Boolean,
+    contentWidthActions: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = HotSpotTheme.colors
+    SystemButton(
+        text = "私信",
+        onClick = onClick,
+        variant = if (primary) ButtonVariant.PRIMARY else ButtonVariant.SECONDARY,
+        size = ButtonSize.MD,
+        leadingIcon = {
+            Icon(
+                painter = painterResource(R.drawable.ic_nav_messages),
+                contentDescription = null,
+                modifier = Modifier.size(Dimens.iconXs),
+                tint = if (primary) colors.textOnAccent else colors.textPrimary,
+            )
+        },
+        enabled = !blocked,
+        modifier = if (contentWidthActions) Modifier else Modifier.weight(1f),
+        fillMaxWidth = !contentWidthActions,
+    )
 }
 
 @Composable
