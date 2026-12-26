@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -43,6 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -127,6 +129,7 @@ import com.hotspot.app.ui.components.SystemInput
 import com.hotspot.app.ui.components.TabPills
 import com.hotspot.app.ui.components.hotSpotFocusRing
 import com.hotspot.app.ui.theme.AppShapes
+import com.hotspot.app.ui.theme.ChromeInsets
 import com.hotspot.app.ui.theme.Dimens
 import com.hotspot.app.ui.theme.HotSpotTextStyles
 import com.hotspot.app.ui.theme.HotSpotTheme
@@ -221,6 +224,33 @@ fun GroupDetailScreen(
     var detail by remember(groupId) { mutableStateOf<GroupItem?>(null) }
     var detailLoading by remember(groupId) { mutableStateOf(true) }
     var detailError by remember(groupId) { mutableStateOf<String?>(null) }
+
+    // C143：移动 / 平板档群组封面顶到**屏幕最上方**（压在系统状态栏之下）——
+    // 接入既有沉浸顶栏机制（对齐安卓 MomentDetailScreen 范式、Web 移动 / 平板通栏到顶、
+    // 鸿蒙 GroupDetailPage 移动 / 平板档封面 top = 0）。
+    // 桌面档（≥1024dp）封面是内容列宽的内缩圆角卡，保持根布局默认的 safeDrawing Top 内缩。
+    val immersiveCover = !desktopCover
+    DisposableEffect(immersiveCover) {
+        ChromeInsets.edgeToEdgeTop = immersiveCover
+        onDispose {
+            ChromeInsets.edgeToEdgeTop = false
+            ChromeInsets.lightStatusBarIcons = false
+        }
+    }
+    // 封面图仍在状态栏下方时用浅色状态栏图标；图片滚出后切回主题图标，避免白底白字。
+    val hasCoverImage = detail?.group?.avatarUrl?.isNotBlank() == true
+    val statusBarPx = with(LocalDensity.current) {
+        WindowInsets.statusBars.getTop(LocalDensity.current).toFloat()
+    }
+    val coverHeightPx = with(LocalDensity.current) { coverHeight.toPx() }
+    val coverCoversStatusBar by remember(hasCoverImage) {
+        derivedStateOf {
+            if (!immersiveCover || !hasCoverImage) return@derivedStateOf false
+            // 封面（滚动态顶端）仍盖住状态栏带 → 用浅色图标
+            scrollState.value < coverHeightPx - statusBarPx
+        }
+    }
+    LaunchedEffect(coverCoversStatusBar) { ChromeInsets.lightStatusBarIcons = coverCoversStatusBar }
 
     val membersState = rememberPagedListState<GroupMemberItem>()
     val memberLoader: suspend (String?) -> ApiResult<Page<GroupMemberItem>> = { cursor ->
@@ -557,6 +587,7 @@ fun GroupDetailScreen(
                     GroupTopNavBar(
                         onBack = onBack,
                         moreEnabled = canShareGroup || canManageGroup || canLeaveGroup || canReportGroup,
+                        immersiveTop = immersiveCover,
                         canShareGroup = canShareGroup,
                         onShareGroup = {
                             val name = currentDetail?.group?.name.orEmpty().ifBlank { "HotSpot 群组" }
@@ -1246,6 +1277,7 @@ fun GroupDetailScreen(
 private fun GroupTopNavBar(
     onBack: () -> Unit,
     moreEnabled: Boolean,
+    immersiveTop: Boolean = false,
     canShareGroup: Boolean,
     onShareGroup: () -> Unit,
     canLeaveGroup: Boolean,
@@ -1261,10 +1293,19 @@ private fun GroupTopNavBar(
     onOpenBanned: () -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    // C143：沉浸态（封面顶到屏幕最上方）根布局不再加 Top 内边距，导航浮层须自行避让状态栏带
+    val statusBarTop = with(LocalDensity.current) {
+        WindowInsets.statusBars.getTop(LocalDensity.current).toDp()
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.md, bottom = Spacing.half),
+            .padding(
+                start = Spacing.lg,
+                end = Spacing.lg,
+                top = if (immersiveTop) statusBarTop + Spacing.md else Spacing.md,
+                bottom = Spacing.half,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircleNavButton(

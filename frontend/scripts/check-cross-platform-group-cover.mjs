@@ -380,28 +380,48 @@ const harmonyDetail = readFileSync(
 	join(harmonyRoot, 'features/groups/pages/GroupDetailPage.ets'),
 	'utf8'
 );
+
+// C143：封面画框按档位分两支（ArkUI 的 expandSafeArea 无法条件应用），
+// 故断言分别锚在「桌面档分支」「到顶档分支」两个作用域上，避免一处改动顶替另一处。
+const harmonyHero = extractScope(
+	'鸿蒙 群详情封面画框（两档整体）',
+	harmonyDetail,
+	'C143：封面画框按档位分两支',
+	'// 举报确认弹窗'
+);
+const harmonyDesktopHero = extractScope(
+	'鸿蒙 群详情封面画框 · 桌面档分支',
+	harmonyDetail,
+	'C143：封面画框按档位分两支',
+	'} else {'
+);
+const harmonyImmersiveHero = extractScope(
+	'鸿蒙 群详情封面画框 · 到顶档分支',
+	harmonyDetail,
+	'C143：画框高度 = 封面档高 + 状态栏带高度',
+	'// 举报确认弹窗'
+);
+// C134：桌面档（≥1024vp）封面回内容列宽 + 圆角卡（画布桌面 1303:12412 r24 / Web lg:rounded-xl），
+// 移动 / 平板档保持通栏直角 → 圆角必须**条件化**，不得无条件套卡片圆角。
 mustInclude(
 	'鸿蒙 群详情 hero 通栏用 calc(100% + 2×gutter) 宽度（ArkUI 负 margin 只位移不加宽）',
 	harmonyDetail,
 	'calc(100% + ${this.heroGutter() * 2}vp)'
 );
 mustInclude(
-	'鸿蒙 群详情 hero 用左右负 margin 抵消容器留白（桌面档回内容列宽故不破出）',
-	harmonyDetail,
-	'left: this.isDesktopCover() ? 0 : -this.heroGutter(),'
+	'C143 鸿蒙 到顶档画框用左右负 margin 抵消容器留白（通栏贴边）',
+	harmonyImmersiveHero,
+	'left: -this.heroGutter(), right: -this.heroGutter()'
 );
-const harmonyHero = extractScope(
-	'鸿蒙 群详情 hero 通栏块',
-	harmonyDetail,
-	'.width(this.isDesktopCover()',
-	'\n      // 举报确认弹窗'
-);
-// C134：桌面档（≥1024vp）封面回内容列宽 + 圆角卡（画布桌面 1303:12412 r24 / Web lg:rounded-xl），
-// 移动 / 平板档保持通栏直角 → 圆角必须**条件化**，不得无条件套卡片圆角。
 mustInclude(
-	'鸿蒙 群详情 hero 圆角按桌面档条件化（桌面 r24 卡片 / 移动平板直角）',
-	harmonyHero,
-	'.borderRadius(this.isDesktopCover() ? DesignConstants.SHAPE.HERO_CARD : 0)'
+	'C143 鸿蒙 桌面档封面圆角为卡片圆角（HERO_CARD，内容列宽内缩卡）',
+	harmonyDesktopHero,
+	'.borderRadius(DesignConstants.SHAPE.HERO_CARD)'
+);
+mustInclude(
+	'C143 鸿蒙 到顶档封面为直角（通栏贴边，无卡片圆角）',
+	harmonyImmersiveHero,
+	'.borderRadius(0)'
 );
 mustExclude(
 	'鸿蒙 群详情 hero 通栏后不再裁剪圆角',
@@ -453,7 +473,7 @@ const harmonyScrim = extractScope(
 	'鸿蒙 群详情 hero 压暗块',
 	harmonyDetail,
 	'// C128：封面底部压暗 scrim',
-	'\n          // 右上：群组图标'
+	'// 右上：群组图标'
 );
 mustExclude(
 	'反向护栏：鸿蒙 群详情 hero 不得自绘 linearGradient 做压暗（ArkUI 实测不渲染 = 等于没压暗）',
@@ -470,7 +490,7 @@ mustInclude(
 mustInclude(
 	'鸿蒙 群详情 hero 压暗容器高度须跟随封面档高（固定值在 834/1440 档错位；百分比会把内容区撑空）',
 	harmonyScrim,
-	'.height(this.coverHeight())\n              .hitTestBehavior(HitTestMode.None)'
+	'.height(this.heroFrameHeight())\n          .hitTestBehavior(HitTestMode.None)'
 );
 mustExclude(
 	'反向护栏：鸿蒙 群详情 hero 压暗容器不得用百分比高度（实测会把内容区撑空）',
@@ -509,13 +529,13 @@ mustExclude(
 );
 // ── C134：鸿蒙封面档高公式 + 顶部内缩 + 桌面档 ─────────────────────────────
 mustExclude(
-	'反向护栏：鸿蒙 群详情 hero 不得用 expandSafeArea（ArkUI 画框上扩却不加高，封面底边被裁掉安全区高度，实测可见高 181.1vp = 220 − 38.9）',
-	harmonyDetail,
+	'反向护栏：鸿蒙 桌面档封面画框不得 expandSafeArea（内缩圆角卡不参与到顶，上扩会裁掉底部 39vp）',
+	harmonyDesktopHero,
 	'.expandSafeArea('
 );
 mustInclude(
-	'鸿蒙 群详情 hero 顶部内缩 safeAreaTop（封面顶边落在状态栏下沿，对齐画布 1298:8 @0,47 / Android safeDrawing Top）',
-	harmonyHero,
+	'C143 鸿蒙 桌面档封面仍保留状态栏内缩（内缩圆角卡，顶边落在状态栏下沿）',
+	harmonyDesktopHero,
 	'top: this.safeAreaTop'
 );
 mustInclude(
@@ -670,9 +690,9 @@ mustInclude(
 	'modifier = bleedModifier,'
 );
 mustExclude(
-	'反向护栏：鸿蒙 群详情 hero 不得改回 width(100%)（ArkUI 下只位移不加宽）',
-	harmonyDetail,
-	".width('100%')\n      // C128"
+	'反向护栏：鸿蒙 到顶档封面画框不得用纯 width(100%)（ArkUI 下只位移不加宽，须用 calc 宽度破 gutter）',
+	harmonyImmersiveHero,
+	".width('100%')"
 );
 mustInclude(
 	'反向护栏：鸿蒙 群详情 hero 必须保持 calc 宽度',
@@ -752,6 +772,107 @@ assertThat(
 	`实际 ${coverHeightFor(1440)}`
 );
 
+// ── C143：移动 / 平板档封面顶到屏幕最上方（压在系统状态栏之下）──────────────
+// 口径（顾问定稿）：移动 + 平板通栏**到顶**，桌面 ≥1024 保持内容列宽的内缩圆角卡。
+// Web 端浏览器无系统状态栏，视口顶即屏幕顶（封面 y=0），故本批只动鸿蒙 / 安卓两端。
+// 画布 canonical 台账仍陈述画布节点真实几何（移动 @0,47 / 平板 @0,24），不改台账数值。
+mustInclude(
+	'C143 安卓 移动/平板档须接入沉浸顶栏（封面顶到屏幕最上方），桌面档保持内缩卡不沉浸',
+	androidDetail,
+	'val immersiveCover = !desktopCover'
+);
+mustInclude(
+	'C143 安卓 沉浸顶栏须置 ChromeInsets.edgeToEdgeTop（根布局不再加 Top 内边距）',
+	androidDetail,
+	'ChromeInsets.edgeToEdgeTop = immersiveCover'
+);
+mustInclude(
+	'C143 安卓 沉浸态顶部导航须补状态栏高度（返回 / 更多钮避开系统时钟区）',
+	androidDetail,
+	'top = if (immersiveTop) statusBarTop + Spacing.md else Spacing.md,'
+);
+mustInclude(
+	'C143 安卓 封面图盖住状态栏带时须用浅色状态栏图标（滚出后切回主题图标）',
+	androidDetail,
+	'ChromeInsets.lightStatusBarIcons = coverCoversStatusBar'
+);
+
+// C143：移动 / 平板档封面**顶到屏幕最上方**（压在系统状态栏之下）
+// ArkUI 实测要点（§20.77）：① 页面内容原点被系统安全区自动内缩 39vp（非手写 padding）；
+// ② expandSafeArea 上扩**不改变内容原点**，故画框高度必须补 safeAreaTop，否则可见高少 39vp；
+// ③ ArkUI 的 margin 会压缩 Stack 子级可用高度（margin top 归零 → 可见高 220 → 181.1vp）。
+mustInclude(
+	'C143 鸿蒙 到顶档封面画框必须 expandSafeArea 上扩进系统状态栏带（页面内容原点本就在状态栏下沿）',
+	harmonyDetail,
+	'.expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])'
+);
+mustInclude(
+	'C143 鸿蒙 到顶档画框高度必须补上状态栏带高度（抵消上扩不改内容原点的测量交互）',
+	harmonyDetail,
+	'return this.isDesktopCover() ? this.coverHeight() : this.coverHeight() + this.safeAreaTop;'
+);
+mustInclude(
+	'C143 鸿蒙 到顶档顶部浮层（返回 / 更多）必须完整避让状态栏（safeAreaTop + 呼吸）',
+	harmonyDetail,
+	'if (!this.isDesktopCover()) {\n      return this.getHeaderTopPadding();\n    }'
+);
+mustInclude(
+	'C143 鸿蒙 桌面档（≥1024vp）必须保留内容列宽的内缩圆角卡（不参与到顶）',
+	harmonyDetail,
+	'.borderRadius(DesignConstants.SHAPE.HERO_CARD)'
+);
+mustInclude(
+	'C143 鸿蒙 封面内容必须抽成 buildHeroBody（@Builder）供到顶档 / 桌面档两支画框复用',
+	harmonyDetail,
+	'private buildHeroBody() {'
+);
+
+// C143：状态栏图标色 parity —— 到顶档封面图盖住系统状态栏带时，深色状态栏文字压在深色图上读不清
+// （安卓已有 `ChromeInsets.lightStatusBarIcons`，鸿蒙原先没有对应机制）。
+// 口径：页面级覆盖位（SystemSurfaceStyle.lightStatusBarIcons）→ EntryAbility 置状态栏图标色；
+// 群详情页在**封面图真实加载成功**后才切浅色，离开页面必须复位（浅色图标不得漏到别的页面）。
+const harmonyUiController = readFileSync(
+	join(harmonyRoot, 'core/utils/SystemUiController.ets'),
+	'utf8'
+);
+const harmonyUiThemeStore = readFileSync(
+	join(harmonyRoot, 'core/utils/SystemUiThemeStore.ets'),
+	'utf8'
+);
+const harmonyEntryAbility = readFileSync(
+	join(harmonyRoot, 'entryability/EntryAbility.ets'),
+	'utf8'
+);
+mustInclude(
+	'C143 鸿蒙 系统栏样式须支持页面级覆盖位 lightStatusBarIcons（否则页面无法单独切浅色状态栏图标）',
+	harmonyUiThemeStore,
+	'lightStatusBarIcons?: boolean;'
+);
+mustInclude(
+	'C143 鸿蒙 状态栏样式覆盖位须随主题样式一并透传（setStyle 不得丢掉该字段）',
+	harmonyUiThemeStore,
+	'lightStatusBarIcons: style.lightStatusBarIcons ?? SystemUiThemeStore.currentStyle.lightStatusBarIcons'
+);
+mustInclude(
+	'C143 鸿蒙 EntryAbility 须按页面覆盖位置状态栏图标色（不得忽略 lightStatusBarIcons）',
+	harmonyEntryAbility,
+	'isStatusBarLightIcon: lightStatusIcons ? true : !contentUsesDarkColor,'
+);
+mustInclude(
+	'C143 鸿蒙 系统栏控制器须提供状态栏图标色覆盖入口（页面按需置位 / 复位）',
+	harmonyUiController,
+	'static setLightStatusBarIcons(enabled: boolean): void {'
+);
+mustInclude(
+	'C143 鸿蒙 群详情须在封面图**真实加载成功**后才切浅色状态栏图标（图裂/无图不得白图标压浅底）',
+	harmonyDetail,
+	'.onComplete(() => { this.onCoverImageLoadChanged(true); })'
+);
+mustInclude(
+	'C143 鸿蒙 群详情离开时必须复位状态栏图标色（浅色图标不得漏到别的页面）',
+	harmonyDetail,
+	'SystemUiController.setLightStatusBarIcons(false);'
+);
 // ── 7) 门禁自检：断言总数与文档登记一致 ──────────────────────────────────────
 // 断言总数 = 本脚本内的**真实断言调用点**：mustInclude / mustExclude / assertThat /
 // extractScope / fail 的调用点，减去 5 个函数定义与 5 个内部报告调用

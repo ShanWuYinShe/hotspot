@@ -195,12 +195,16 @@ export struct GroupDetailPage {
   @State showDismissConfirm: boolean = false;
   @State isDismissingGroup: boolean = false;
   @State isTransferringOwnership: boolean = false;
+  /** C143：封面图是否已真实加载（决定状态栏图标色：图盖住状态栏带 → 用浅色状态栏图标） */
+  @State coverImageLoaded: boolean = false;
 
   aboutToAppear(): void {
     SystemUiController.syncWithCurrentTheme();
   }
 
   aboutToDisappear(): void {
+    // C143：离开页面必须复位状态栏图标色（浅色图标压在浅底上读不清）
+    SystemUiController.setLightStatusBarIcons(false);
     if (this.inviteSearchTimer !== -1) {
       clearTimeout(this.inviteSearchTimer);
       this.inviteSearchTimer = -1;
@@ -230,6 +234,15 @@ export struct GroupDetailPage {
     return Math.min(Math.max(raw, DesignConstants.LAYOUT.COVER_HEIGHT), DesignConstants.LAYOUT.COVER_HEIGHT_MAX);
   }
 
+  /**
+   * C143：封面画框高度 —— 移动 / 平板档把系统状态栏带（safeAreaTop）算进画框高度，
+   * 使封面顶边能顶到屏幕最上方（压在状态栏之下）而**底边与原来一致**（标题 / 浮层位置不动）；
+   * 桌面档（≥1024vp）维持原高度（内缩圆角卡，不参与到顶）。
+   */
+  private heroFrameHeight(): number {
+    return this.isDesktopCover() ? this.coverHeight() : this.coverHeight() + this.safeAreaTop;
+  }
+
   /** C134：桌面档（≥1024vp）封面回内容列宽 + 圆角卡（对齐画布桌面 1303:12412 = 1116×340 r24 与 Web lg:mx-0 + rounded-xl） */
   private isDesktopCover(): boolean {
     return this.currentWidthVp >= DesignConstants.LAYOUT.COVER_DESKTOP_MIN_VP;
@@ -241,6 +254,26 @@ export struct GroupDetailPage {
    */
   private getGroupCoverUrl(): string {
     return MediaUrlUtil.normalize(this.groupInfo?.group?.avatar_url ?? '');
+  }
+
+  /**
+   * C143：状态栏图标色 —— 到顶档（移动 / 平板）封面图盖住系统状态栏带时用**浅色**状态栏图标，
+   * 否则深色状态栏文字压在深色封面图上读不清（对齐安卓 `ChromeInsets.lightStatusBarIcons`：
+   * 封面图在状态栏下时浅色图标，滚出后切回主题图标）。
+   * 鸿蒙的封面画框在页内**固定**（不随下方 List 滚动）→ 「封面图已加载」即等于「盖住状态栏」。
+   */
+  private syncStatusBarIconStyle(): void {
+    const coverAtTop = !this.isDesktopCover() && this.coverImageLoaded;
+    SystemUiController.setLightStatusBarIcons(coverAtTop);
+  }
+
+  /** C143：封面图加载完成 / 失败回调（仅在状态变化时改状态栏图标色，避免重复写窗口属性） */
+  private onCoverImageLoadChanged(loaded: boolean): void {
+    if (this.coverImageLoaded === loaded) {
+      return;
+    }
+    this.coverImageLoaded = loaded;
+    this.syncStatusBarIconStyle();
   }
 
   /** 封面返回按钮顶部安全区避让（对齐 SystemPageHeader 内聚逻辑） */
@@ -255,6 +288,12 @@ export struct GroupDetailPage {
    * 故浮层再叠一次完整安全区会整体下沉一个状态栏高度（实测多沉 39vp）。
    */
   private getHeroOverlayTopPadding(): number {
+    // C143：移动 / 平板档封面已顶到屏幕最上方（画框顶边 y=0），
+    // 浮层（返回 / 更多）必须**完整避让状态栏**（safeAreaTop + 呼吸），否则会画进系统时钟区；
+    // 桌面档封面仍自带 safeAreaTop 顶部内缩，浮层只取「状态栏下沿 + 呼吸」的增量。
+    if (!this.isDesktopCover()) {
+      return this.getHeaderTopPadding();
+    }
     return Math.max(0, this.getHeaderTopPadding() - this.safeAreaTop);
   }
 
@@ -1547,6 +1586,126 @@ export struct GroupDetailPage {
     this.enterOffset = 0;
   }
 
+  /**
+   * C143：封面内容（封面图 / 占位底 + 压暗 scrim + 右上群组图标 + 左下分类胶囊与群名）与顶部浮层
+   * （返回 / 更多）。抽成 @Builder 供「到顶档」与「桌面档」两支画框复用。
+   */
+  @Builder
+  private buildHeroBody() {
+    // 封面（accent 渐变占位 + 左下分类胶囊/群名）
+    // 通栏封面：用负 margin 抵消容器 gutter（对齐前端 -mx-page-gutter），
+    // 而不是让页面另写一层 padding——否则正文会比页头窄一截
+    Stack({ alignContent: Alignment.BottomStart }) {
+      // C128：群封面图（对齐 web GroupHero 封面分支：满宽图片 + 底部压暗 scrim + 浅色叠字）
+      if (this.getGroupCoverUrl() !== '') {
+        Image(this.getGroupCoverUrl())
+          .width('100%')
+          .height(this.heroFrameHeight())
+          .objectFit(ImageFit.Cover)
+          // 图片未加载时回落到浅色占位底（不出现空白洞）
+          .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
+          // C143：图**真实加载成功**后才把状态栏图标切成浅色（图裂时仍用主题图标，避免白图标压浅底）
+          .onComplete(() => { this.onCoverImageLoadChanged(true); })
+          .onError(() => { this.onCoverImageLoadChanged(false); })
+      } else {
+        // 无封面图：surface-island 浅色占位（对齐 web GroupHero 无 banner 分支）
+        Column()
+          .width('100%')
+          .height(this.heroFrameHeight())
+          .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
+      }
+
+      // C128：封面底部压暗 scrim（仅在有封面图时，保证左下叠字可读）。
+      // Web/Android 用线性渐变（web --cst-surface-cover-scrim / Android Brush.verticalGradient，
+      // 底边 70% 黑、自下而上 65% 渐隐）。ArkUI 实测：本页自绘的 linearGradient **实测不渲染**
+      // （直挂 Stack 子节点 / 嵌套 + rgba() 止点 / 嵌套 + hex 止点等组合逐条实测均「看不见」），
+      // 而**复用既有 MediaOverlay.CardScrimBottom 组件**（首页动态卡底部渐变实测可见）
+      // 渲染正常 → 鸿蒙直接复用该组件，渐变区间取封面底部 65%，与 Web/Android 对齐。
+      // 复现：构建安装后进「群组详情」，对比封面底部是否有压暗带；对照首页动态卡底部渐变。
+      if (this.getGroupCoverUrl() !== '') {
+        Column() {
+          Blank()
+          CardScrimBottom({ heightRatio: '65%' })
+        }
+          .width('100%')
+          .height(this.heroFrameHeight())
+          .hitTestBehavior(HitTestMode.None)
+          .accessibilityLevel('no')
+      }
+
+      // 右上：群组图标（对齐 web 无 banner 分支的 accent-soft Users 方块）
+      // 固定高度内层 Stack：避免 height('100%') 参与父 Stack 测量把 hero 撑满整页
+      Stack({ alignContent: Alignment.TopEnd }) {
+        Row() {
+          LucideIcon({
+            icon: AppIcon.GROUP,
+            iconSize: DesignConstants.COMPONENT.ICON_SIZE_LG,
+            color: this.getCurrentThemePalette().accentBackground
+          })
+        }
+        .width(DesignConstants.SPACING.XXL)
+        .height(DesignConstants.SPACING.XXL)
+        .justifyContent(FlexAlign.Center)
+        .borderRadius(DesignConstants.RADIUS.LG)
+        .backgroundColor(this.getCurrentThemePalette().accentMuted)
+        .margin({ right: this.heroGutter() })
+        // 下移避开右上浮层更多钮（Stack TopEnd 下 margin-top 实测不生效，用 translate）
+        .translate({ y: DesignConstants.SPACING.XXL + DesignConstants.SPACING.XXL + DesignConstants.SPACING.XXL })
+      }
+      .width('100%')
+      .height(this.heroFrameHeight())
+      .hitTestBehavior(HitTestMode.Transparent)
+
+      // 左下：分类胶囊 + 群名（对齐前端封面底部：玻璃徽章 + h1 白字）
+      Column({ space: DesignConstants.SPACING.SM }) {
+        if (this.groupInfo?.tags && this.groupInfo.tags.length > 0) {
+          // 玻璃分类徽章（对齐前端 bg-surface-glass-badge + backdrop-blur-sm）
+          Text(this.groupInfo.tags[0])
+            .fontSize(DesignConstants.FONT.SIZE.XS2)
+            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))
+            .fontColor(this.getCurrentThemePalette().textAccentOnSoft)
+            .padding({ left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM, top: DesignConstants.SPACING.THREE, bottom: DesignConstants.SPACING.THREE })
+            .borderRadius(DesignConstants.RADIUS.FULL)
+            .backgroundColor(this.getCurrentThemePalette().accentMuted)
+        }
+        if (this.groupInfo?.group?.name) {
+          Text(this.groupInfo.group.name)
+            .fontSize(DesignConstants.FONT.SIZE.XXL)
+            .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XXL))
+            .fontWeight(DesignConstants.FONT.WEIGHT.BOLD)
+            // C128：有封面图时用媒体反色文字（压在 scrim 上），无图时用主文字色
+            .fontColor(this.getGroupCoverUrl() !== '' ? DesignConstants.COLOR.MEDIA_CHROME_TEXT : this.getCurrentThemePalette().textPrimary)
+            // C128：压图白字加投影（对齐 Android Shadow(black 45%, offset 0,1, radius 4)）；
+            // 无封面图时（浅色占位 + 深色标题）不加投影，避免深色字上出现黑晕
+            .textShadow(
+              this.getGroupCoverUrl() !== ''
+                ? { radius: 4, color: '#73000000', offsetX: 0, offsetY: 1 }
+                : undefined
+            )
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+      }
+      .alignItems(HorizontalAlign.Start)
+      .width('100%')
+      // C128：封面通栏后，封面内文字按页面 gutter 自留内距（与 Web 封面包内距一致）
+      .padding({ left: this.heroGutter(), bottom: DesignConstants.SPACING.LG })
+    }
+    .width('100%')
+
+    // 顶部浮层（返回左 / 更多右）：web 详情页无标准页头，使用白色玻璃圆钮压在 hero 上，
+    // 图标用主题文字色（浅色主题下不再依赖白色图标 + 深色遮罩）。
+    Row() {
+      this.buildHeroIconButton(AppIcon.BACK, '返回', () => { AppRouter.pop(); })
+      Blank()
+      this.buildHeroIconButton(AppIcon.MORE, '更多操作', () => { this.showGroupMoreSheet = true; })
+    }
+    .width('100%')
+    // C134：只取安全区增量（封面本体已内缩 safeAreaTop），避免浮层整体下沉一个状态栏高度
+    .margin({ top: this.getHeroOverlayTopPadding() })
+    .hitTestBehavior(HitTestMode.Transparent)
+  }
+
   build() {
     NavDestination() {
     PageShellContainer({ variant: 'default', currentBreakpoint: this.currentBreakpoint }) {
@@ -1557,137 +1716,30 @@ export struct GroupDetailPage {
       // 不改变自身在 Stack 中的位置（曾致标题/分享钮全部叠在左上）。
       // 因此：标题列放进内层 Stack（BottomStart 锚到封面左下），
       // 分享按钮用通栏 Row 右对齐，返回按钮保持 TopStart + margin。
-      Stack({ alignContent: Alignment.TopStart }) {
-        // 封面（accent 渐变占位 + 左下分类胶囊/群名）
-        // 通栏封面：用负 margin 抵消容器 gutter（对齐前端 -mx-page-gutter），
-        // 而不是让页面另写一层 padding——否则正文会比页头窄一截
-        Stack({ alignContent: Alignment.BottomStart }) {
-          // C128：群封面图（对齐 web GroupHero 封面分支：满宽图片 + 底部压暗 scrim + 浅色叠字）
-          if (this.getGroupCoverUrl() !== '') {
-            Image(this.getGroupCoverUrl())
-              .width('100%')
-              .height(this.coverHeight())
-              .objectFit(ImageFit.Cover)
-              // 图片未加载时回落到浅色占位底（不出现空白洞）
-              .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
-          } else {
-            // 无封面图：surface-island 浅色占位（对齐 web GroupHero 无 banner 分支）
-            Column()
-              .width('100%')
-              .height(this.coverHeight())
-              .backgroundColor(this.getCurrentThemePalette().surfaceIsland)
-          }
-
-          // C128：封面底部压暗 scrim（仅在有封面图时，保证左下叠字可读）。
-          // Web/Android 用线性渐变（web --cst-surface-cover-scrim / Android Brush.verticalGradient，
-          // 底边 70% 黑、自下而上 65% 渐隐）。ArkUI 实测：本页自绘的 linearGradient **实测不渲染**
-          // （直挂 Stack 子节点 / 嵌套 + rgba() 止点 / 嵌套 + hex 止点等组合逐条实测均「看不见」），
-          // 而**复用既有 MediaOverlay.CardScrimBottom 组件**（首页动态卡底部渐变实测可见）
-          // 渲染正常 → 鸿蒙直接复用该组件，渐变区间取封面底部 65%，与 Web/Android 对齐。
-          // 复现：构建安装后进「群组详情」，对比封面底部是否有压暗带；对照首页动态卡底部渐变。
-          if (this.getGroupCoverUrl() !== '') {
-            Column() {
-              Blank()
-              CardScrimBottom({ heightRatio: '65%' })
-            }
-              .width('100%')
-              .height(this.coverHeight())
-              .hitTestBehavior(HitTestMode.None)
-              .accessibilityLevel('no')
-          }
-
-          // 右上：群组图标（对齐 web 无 banner 分支的 accent-soft Users 方块）
-          // 固定高度内层 Stack：避免 height('100%') 参与父 Stack 测量把 hero 撑满整页
-          Stack({ alignContent: Alignment.TopEnd }) {
-            Row() {
-              LucideIcon({
-                icon: AppIcon.GROUP,
-                iconSize: DesignConstants.COMPONENT.ICON_SIZE_LG,
-                color: this.getCurrentThemePalette().accentBackground
-              })
-            }
-            .width(DesignConstants.SPACING.XXL)
-            .height(DesignConstants.SPACING.XXL)
-            .justifyContent(FlexAlign.Center)
-            .borderRadius(DesignConstants.RADIUS.LG)
-            .backgroundColor(this.getCurrentThemePalette().accentMuted)
-            .margin({ right: this.heroGutter() })
-            // 下移避开右上浮层更多钮（Stack TopEnd 下 margin-top 实测不生效，用 translate）
-            .translate({ y: DesignConstants.SPACING.XXL + DesignConstants.SPACING.XXL + DesignConstants.SPACING.XXL })
-          }
-          .width('100%')
-          .height(this.coverHeight())
-          .hitTestBehavior(HitTestMode.Transparent)
-
-          // 左下：分类胶囊 + 群名（对齐前端封面底部：玻璃徽章 + h1 白字）
-          Column({ space: DesignConstants.SPACING.SM }) {
-            if (this.groupInfo?.tags && this.groupInfo.tags.length > 0) {
-              // 玻璃分类徽章（对齐前端 bg-surface-glass-badge + backdrop-blur-sm）
-              Text(this.groupInfo.tags[0])
-                .fontSize(DesignConstants.FONT.SIZE.XS2)
-                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XS2))
-                .fontColor(this.getCurrentThemePalette().textAccentOnSoft)
-                .padding({ left: DesignConstants.SPACING.SM, right: DesignConstants.SPACING.SM, top: DesignConstants.SPACING.THREE, bottom: DesignConstants.SPACING.THREE })
-                .borderRadius(DesignConstants.RADIUS.FULL)
-                .backgroundColor(this.getCurrentThemePalette().accentMuted)
-            }
-            if (this.groupInfo?.group?.name) {
-              Text(this.groupInfo.group.name)
-                .fontSize(DesignConstants.FONT.SIZE.XXL)
-                .lineHeight(textLineHeight(DesignConstants.FONT.SIZE.XXL))
-                .fontWeight(DesignConstants.FONT.WEIGHT.BOLD)
-                // C128：有封面图时用媒体反色文字（压在 scrim 上），无图时用主文字色
-                .fontColor(this.getGroupCoverUrl() !== '' ? DesignConstants.COLOR.MEDIA_CHROME_TEXT : this.getCurrentThemePalette().textPrimary)
-                // C128：压图白字加投影（对齐 Android Shadow(black 45%, offset 0,1, radius 4)）；
-                // 无封面图时（浅色占位 + 深色标题）不加投影，避免深色字上出现黑晕
-                .textShadow(
-                  this.getGroupCoverUrl() !== ''
-                    ? { radius: 4, color: '#73000000', offsetX: 0, offsetY: 1 }
-                    : undefined
-                )
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-            }
-          }
-          .alignItems(HorizontalAlign.Start)
-          .width('100%')
-          // C128：封面通栏后，封面内文字按页面 gutter 自留内距（与 Web 封面包内距一致）
-          .padding({ left: this.heroGutter(), bottom: DesignConstants.SPACING.LG })
+      // C143：封面画框按档位分两支 —— ArkUI 的 expandSafeArea 无法条件应用，
+      // 故「移动 / 平板档到顶」与「桌面档内缩圆角卡」各自渲染一支（内容抽到 buildHeroBody 复用）。
+      if (this.isDesktopCover()) {
+        Stack({ alignContent: Alignment.TopStart }) {
+          this.buildHeroBody()
         }
+        .height(this.coverHeight())
         .width('100%')
-
-        // 顶部浮层（返回左 / 更多右）：web 详情页无标准页头，使用白色玻璃圆钮压在 hero 上，
-        // 图标用主题文字色（浅色主题下不再依赖白色图标 + 深色遮罩）。
-        Row() {
-          this.buildHeroIconButton(AppIcon.BACK, '返回', () => { AppRouter.pop(); })
-          Blank()
-          this.buildHeroIconButton(AppIcon.MORE, '更多操作', () => { this.showGroupMoreSheet = true; })
+        .margin({ top: this.safeAreaTop, left: 0, right: 0 })
+        .borderRadius(DesignConstants.SHAPE.HERO_CARD)
+      } else {
+        Stack({ alignContent: Alignment.TopStart }) {
+          this.buildHeroBody()
         }
-        .width('100%')
-        // C134：只取安全区增量（封面本体已内缩 safeAreaTop），避免浮层整体下沉一个状态栏高度
-        .margin({ top: this.getHeroOverlayTopPadding() })
-        .hitTestBehavior(HitTestMode.Transparent)
+        // C143：画框高度 = 封面档高 + 状态栏带高度 —— expandSafeArea 上扩不改变内容原点，
+        // 补足状态栏带才能让 220 档内容全可见（否则底部被裁 39vp，C134 实测可见高 181.1vp）。
+        .height(this.heroFrameHeight())
+        .width(`calc(100% + ${this.heroGutter() * 2}vp)`)
+        .margin({ top: 0, left: -this.heroGutter(), right: -this.heroGutter() })
+        // C143：顶到屏幕最上方 —— 页面内容原点被 ArkUI 系统安全区自动内缩到状态栏下沿 39vp，
+        // 不 expandSafeArea 则封面到不了 y=0（实测顶边仍在 122px）。
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
+        .borderRadius(0)
       }
-      // C128：通栏封面 —— ArkUI 里负 margin 只位移不加宽（实测），故用 calc 宽度
-      // （可用宽 + 2×gutter）配负 margin 抵消容器留白，得到真正贴边的通栏。
-      // 通栏后不再有卡片圆角/阴影（对齐 Web 移动/平板：封面直角贴边）。
-      // C134：
-      // ① 顶部内缩 safeAreaTop —— 封面顶边落在**状态栏下沿**（画布 1298:8 = 390×220 @0,47；
-      //   Android 根布局 safeDrawing Top、Web 视口顶同口径），三端口径一致。
-      // ② 去掉 expandSafeArea(TOP) —— 它把画框上扩到状态栏区（y=0）却**不加高**，子节点仍按原
-      //   内容原点布局，封面底边被画框裁掉 39vp（实测可见高 181.1vp = 220 − 38.9）；
-      //   改用显式顶部内缩后画框 = [39, 259]，220 档全可见。
-      // ③ 桌面档（≥1024vp）回内容列宽 + 圆角卡（画布桌面 1303:12412 r24 / Web lg:mx-0 + rounded-xl）；
-      //   移动 / 平板档维持通栏直角（画布 1298:8 / 1301:5541 r0）。
-      .height(this.coverHeight())
-      .width(this.isDesktopCover() ? '100%' : `calc(100% + ${this.heroGutter() * 2}vp)`)
-      .margin({
-        // C134：顶部内缩到状态栏下沿（与画布 1298:8 @0,47 / Android safeDrawing Top 同口径）
-        top: this.safeAreaTop,
-        left: this.isDesktopCover() ? 0 : -this.heroGutter(),
-        right: this.isDesktopCover() ? 0 : -this.heroGutter(),
-      })
-      .borderRadius(this.isDesktopCover() ? DesignConstants.SHAPE.HERO_CARD : 0)
 
       // 举报确认弹窗（更多操作 sheet → 举报群组；danger 确认，对齐 ChatPage 举报范式）。
       // 挂在常驻 Stack 上：任何 tab / 加载态下都可用（更多 sheet 入口在封面右上角）。
