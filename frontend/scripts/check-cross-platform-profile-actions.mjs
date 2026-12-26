@@ -130,9 +130,9 @@ const androidScope = extractScope(
 	'private fun StatColumn('
 );
 mustInclude(
-	'Android 他人主页动作行：按视口宽（screenWidthDp）判定内容宽',
+	'Android 他人主页动作行：按窗口宽（containerDpSize）判定内容宽',
 	androidScope,
-	'LocalConfiguration.current.screenWidthDp >= Dimens.profileActionContentMinDp'
+	'LocalWindowInfo.current.containerDpSize.width.value >= Dimens.profileActionContentMinDp'
 );
 expectOccurrences(
 	'Android 他人主页两枚动作：宽屏不设权重（内容宽）、窄屏各占一半',
