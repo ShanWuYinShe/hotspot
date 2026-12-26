@@ -290,6 +290,9 @@ export struct PhoneLayout {
               }
               .width(DesignConstants.LAYOUT.HOME_COLUMN_WIDTH)
               .height('100%')
+              // C142：宽屏（≥960vp）右侧滑出面板同样避让系统状态栏 —— 平板竖屏 960vp 会命中本分支，
+              // 面板页头（返回钮 / 「通知」标题）否则画进系统状态栏带内（与窄屏分支同款）。
+              .padding({ top: this.safeAreaTop })
               .backgroundColor(this.getPalette().pageBackground)
               .borderRadius({ topLeft: DesignConstants.SHAPE.HERO_CARD, bottomLeft: DesignConstants.SHAPE.HERO_CARD })
               .shadow(this.getPalette().elevatedShadow)

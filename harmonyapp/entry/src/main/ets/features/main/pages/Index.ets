@@ -352,6 +352,37 @@ struct Index {
     }
   }
 
+  /**
+   * 返回键处理（C142）：通知中心 / 性能详情是覆盖在根页面上的 overlay，不是 NavDestination，
+   * 系统返回键默认直接退出应用。overlay 打开时消费返回键并关闭 overlay（应用留在前台），
+   * overlay 未打开时交回默认路由（栈内页回退、根页退出）。
+   */
+  onBackPress(): boolean {
+    // 栈内有页面时交回默认路由：overlay 是根页面上的覆盖层，若栈顶是 push 出来的页面，
+    // 返回键必须回退那个页面，而不是去关一个「看不见的 overlay」。
+    if (this.navPathStack.size() > 0) {
+      return false;
+    }
+    if (this.showNotificationCenter) {
+      this.showNotificationCenter = false;
+      return true;
+    }
+    if (this.showPerformanceDetails) {
+      this.showPerformanceDetails = false;
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * 退到后台时关闭覆盖层（C142）：overlay 状态此前只活在内存里，应用退后台再回前台时
+   * 通知中心仍处于打开态，看起来像「应用没退干净」。
+   */
+  onPageHide(): void {
+    this.showNotificationCenter = false;
+    this.showPerformanceDetails = false;
+  }
+
   private onPendingShareCodeChanged(): void {
     this.consumePendingShareCode();
   }

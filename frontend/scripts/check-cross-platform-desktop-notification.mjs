@@ -111,7 +111,16 @@ assertThat(
 
 // ── 2c) 鸿蒙：桌面 chrome 避让系统状态栏（顶栏铃铛不得落在状态栏带内） ──────
 mustInclude('鸿蒙桌面顶栏读状态栏安全区', harmonyDesktop, "@StorageLink('safeAreaTop') safeAreaTop: number = 0;");
-mustInclude('鸿蒙桌面画布整体避让系统状态栏', harmonyDesktop, '.padding({ top: this.safeAreaTop })');
+// C142 起 DesktopLayout 里有两处 safeAreaTop 内缩（桌面画布 + 通知中心 overlay），
+// 本断言必须锚在**画布**那一处：按出现顺序取首个并要求它落在通知中心 overlay 之前，
+// 否则删掉画布内缩会被 overlay 的那一处顶掉（断言失效、C142 引入的回归将漏检）。
+const idxDesktopCanvasInset = harmonyDesktop.indexOf('.padding({ top: this.safeAreaTop })');
+const idxDesktopOverlay = harmonyDesktop.indexOf('// 通知中心 overlay');
+assertThat(
+	'鸿蒙桌面画布整体避让系统状态栏（锚在画布 Column，而非通知中心 overlay）',
+	idxDesktopCanvasInset >= 0 && idxDesktopCanvasInset < idxDesktopOverlay,
+	`画布内缩 @${idxDesktopCanvasInset} / 通知中心 overlay 起点 @${idxDesktopOverlay}`
+);
 
 // ── 3) 鸿蒙：桌面侧栏不再有通知项（与 Web 侧栏 / 画布一致） ────────────────
 const harmonyPersonalScope = extractScope('鸿蒙桌面侧栏个人组', harmonyNav, 'export const DESKTOP_PERSONAL_NAV: AppNavItem[] = [', '];');
