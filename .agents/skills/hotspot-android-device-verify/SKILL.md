@@ -74,7 +74,7 @@ ssh liyou@<HOST_IP> 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
   `ssh liyou@<HOST_IP> 'schtasks /Query /FO CSV | findstr /I AndroidEmulator'` 确认是否已有实例；
   内存按 Windows 15.9GB 与 AVD 2048（`hw.ramSize=2048`，2GB）计（另见 `android-emulator-debug` skill）。
 
-#### Windows AVD 的三个环境坑（2026-12-27 实测，均可复现）
+#### Windows AVD 的三个环境坑
 
 1. **`win-adb` 需要 `WIN_HOST`**：其余 `win-*` 脚本（`win-docker` / `win-harmony` / `win-status`）都带默认值
    （`liyou@192.168.2.3`），唯独 `win-adb` 的 `HOST=${WIN_HOST:-}` 为空 → 直接报「未设置 WIN_HOST」。

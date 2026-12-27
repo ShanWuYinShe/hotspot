@@ -368,7 +368,7 @@ python3 ~/work/hotspot/.agents/skills/hotspot-harmony-device-verify/scripts/walk
 - **真机上 `hdc file recv` 可用且快**（实测 34ms / 9.1MB/s）；`hdc shell cat` 拉 JPEG 会**截断**
   （`image file is truncated (46 bytes not processed)`）→ 真机图片一律 `file recv`（模拟器相反：file recv 会 hang、用 cat）。
 
-## 媒体（封面/头像）加载不出来：先查端口转发，不是网络也不是 Coil（2026-12-27 实测）
+## 媒体（封面/头像）加载不出来：先查端口转发，不是网络也不是 Coil
 
 **症状**：模拟器上首页信息流、群组封面**只出首字占位 / 浅色底**，真实图片一张不出；同账号在
 Web / 安卓模拟器上正常。**API 请求照常成功** —— 这是「接口通 ≠ 图片通」，别误判为客户端渲染缺陷。
@@ -386,7 +386,7 @@ hdc -t <target> fport ls                    # 期望：tcp:8888 tcp:8888  [Rever
 
 注意 `fport` 与 `rport` 的方向相反：`fport localnode remotenode` 是「本地监听 → 远端设备」，
 本机 8888 已被 dev 网关占用时会报 `TCP Port listen failed at 8888`；**要的是「设备 → 宿主」，用 `rport`**。
-修复后同一台模拟器的真实图片立即恢复。
+完成 `rport` 后，同一台模拟器的真实图片应恢复。
 
 安卓侧是同一问题的另一半：用 `adb reverse tcp:8888 tcp:8888`（Mac adb 真机 / `win-adb` 模拟器通用）。
 **两端都不配转发都会退化成「图片全挂而 API 照通」**，排查时先看转发表，再谈网络。
