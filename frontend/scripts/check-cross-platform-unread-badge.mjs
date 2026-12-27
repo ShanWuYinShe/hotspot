@@ -110,10 +110,14 @@ function walkSvelte(dir, root, out = []) {
 }
 
 // 代码实测的角标宿主集合：凡是 import UnreadBadge 的 .svelte 都算一个宿主。
+// 匹配**任何**指向该组件的 import 写法（'@/components/shared/UnreadBadge.svelte' 或
+// 相对路径 '../../shared/UnreadBadge.svelte'）——eslint 不约束 import 别名
+// （无 no-restricted-imports 路径规则），若只认别名写法，改用相对路径的新宿主
+// 就会绕��白名单检查。宁可多认，不可漏认。
 const badgeHostFiles = walkSvelte(join(frontendRoot, 'src'), join(frontendRoot, 'src'))
 	.filter((rel) =>
-		readFileSync(join(frontendRoot, 'src', rel), 'utf8').includes(
-			"from '@/components/shared/UnreadBadge.svelte'"
+		/from\s+['"][^'"]*shared\/UnreadBadge\.svelte['"]/.test(
+			readFileSync(join(frontendRoot, 'src', rel), 'utf8')
 		)
 	)
 	.sort();
