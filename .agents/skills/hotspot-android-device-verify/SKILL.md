@@ -74,6 +74,33 @@ ssh liyou@<HOST_IP> 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
   `ssh liyou@<HOST_IP> 'schtasks /Query /FO CSV | findstr /I AndroidEmulator'` 确认是否已有实例；
   内存按 Windows 15.9GB 与 AVD 2048（`hw.ramSize=2048`，2GB）计（另见 `android-emulator-debug` skill）。
 
+#### Windows AVD 的三个环境坑（2026-12-27 实测，均可复现）
+
+1. **`win-adb` 需要 `WIN_HOST`**：其余 `win-*` 脚本（`win-docker` / `win-harmony` / `win-status`）都带默认值
+   （`liyou@192.168.2.3`），唯独 `win-adb` 的 `HOST=${WIN_HOST:-}` 为空 → 直接报「未设置 WIN_HOST」。
+   用法：`export WIN_HOST=liyou@192.168.2.3`（地址见 `~/work/dogod/notes/remote-host-address.md`，本地不入库）。
+2. **模拟器默认路由缺失 → Android 判定离线**：Windows AVD 起后 `ip route` 只有 `10.0.2.0/24 dev eth0`（**无 default 路由**），
+   此时 `dumpsys connectivity | grep 'Active default network'` = **`none`**，而 10.0.2.2 仍可 ping
+   → **「能 ping 通 ≠ Android 认为有网」**。后果按硬前置：Coil 的 `NetworkObserver` 判定离线时**不发任何图片请求**，
+   头像 / 封面只渲染首字占位 → 实拍无效。修法（需 root）：
+   ```bash
+   ~/.local/bin/win-adb -s emulator-5554 root
+   ~/.local/bin/win-adb -s emulator-5554 shell 'ip route add default via 10.0.2.2 dev eth0'
+   ~/.local/bin/win-adb -s emulator-5554 shell 'dumpsys connectivity | grep "Active default network"'  # 期望 100
+   ```
+3. **`adb root` 会重启 adbd 并清空 `adb reverse`**：root 之前设好的反向转发全部失效，必须**在 root 之后重设**，
+   否则 App 报「网络连接失败」（截图表现是首页空态 + 重试按钮，**不是真断网**，别误判为客户端缺陷）。
+   正确顺序：`adb root` → 加 default 路由 → `adb reverse tcp:8888 tcp:8888` → 再启动 App。
+
+#### 输入法：整串 `input text` 会丢字符
+
+`adb shell input text 'qa@hotspot.local'` 实测得到 `qa@hotst.lol`（丢字符）/ `qahotpo.local`（丢 `@`）——
+分多次调用会各自新建 adb 连接、与 Compose 文本框抢输入。**可靠写法：单次 adb 会话内逐字符输入**：
+
+```bash
+~/.local/bin/win-adb -s emulator-5554 shell 'for c in q a @ h o t s p o t . l o c a l; do input text "$c"; sleep 0.25; done'
+```
+
 ## 网络联调（真机走 Mac adb；Windows AVD 走 win-adb）
 
 **平台限定**：`10.0.2.2` 连接超时是 **macOS 本机 AVD**（API 36 arm64）的基线，不是通用结论；模拟器已默认迁
