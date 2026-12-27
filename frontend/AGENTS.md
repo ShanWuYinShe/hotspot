@@ -141,7 +141,7 @@ bun run audit:touch -- --base http://localhost:8898 --limit 5
 - 限流：dev 后端默认 `RATE_LIMIT_BYPASS=1`（见 `docker-compose.dev.yml`），QA/axe/触控审计与并发浏览器会话不会被 429 打断；要验证限流行为见 `backend-go/AGENTS.md`「dev 环境限流默认关闭」；
 - 登录：QA 脚本用种子账号真实登录（`QA_LOGIN_ID` / `QA_PASSWORD`，默认 `qa@hotspot.local`，见 `.env.example`）；seed 未注入或登录失败时降级为「未登录态扫描」并提示先跑 `./scripts/seed-dev.sh`；
 - 输出：仓库根 `.workwork/browser-check/{a11y,touch,qa,keyboard,permission}-<时间戳>/`（report.json + summary.txt + raw/），可重复运行；
-- 会话：脚本使用独立 `hotspot-audit-*` session 并在结束时关闭，不干扰其它浏览器会话；
+- 会话：各脚本使用独立的 `hotspot-qa-*` / `hotspot-perf-*` / `hotspot-audit-*` session，并在正常或异常退出时只关闭自己的 session，不干扰其它浏览器会话；
 - allowlist 维护：`scripts/ui-quality-touch-allowlist.json`（稳定 selector + 理由，禁止 nth-child）；新增例外必须写明理由并在 `docs/frontend-ui-audit.md` 记录，详见该文「质量门禁」节；
 - `--limit <n>` 仅用于调试抽样，正式门禁不要带；`audit:touch -- --baseline` 可只跑 r5 基线 22 页做快速对照。
 
