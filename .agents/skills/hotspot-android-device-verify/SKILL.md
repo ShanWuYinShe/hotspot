@@ -49,15 +49,15 @@ $ADB -s "$SERIAL" shell getprop ro.build.version.release # 系统版本（与型
 
 ## 环境准备（模拟器兜底路径：Windows 原生 AVD）
 
-本机 Mac 不再跑 Android 模拟器：AVD 在 Windows（`<HOST_IP>`），SDK 在
+本机 Mac 不再跑 Android 模拟器：AVD 在 Windows（SSH 别名 `windows`，`WIN_HOST` 可覆盖），SDK 在
 `C:\Users\liyou\dsh\android`，Mac 侧经 `win-adb`（SSH 隧道 `127.0.0.1:15037` → Windows `5037`）操作。
 本机 `adb`（`$HOME/Library/Android/sdk/platform-tools/adb`）只留给 Mac 真机，**不要**对 Windows AVD 用本机 adb。
 
 ### 启动与等待 boot（仅在无合格真机时）
 
 ```bash
-# Windows 计划任务启动（interactive 模式，断开 SSH 也不停；要求 liyou 保持 Windows 登录）
-ssh liyou@<HOST_IP> 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
+# Windows 计划任务启动（interactive 模式，断开 SSH 也不停；要求 Windows 保持交互登录）
+ssh "${WIN_HOST:-windows}" 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
 
 ~/.local/bin/win-adb devices -l
 ~/.local/bin/win-adb -s emulator-5554 shell getprop sys.boot_completed   # 轮询到 1 即 boot 完成
@@ -71,15 +71,12 @@ ssh liyou@<HOST_IP> 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
   `~/.local/bin/win-adb -s emulator-5554 shell dumpsys window | grep "type=statusBars frame"` 应为
   `[0,0][1080,63]`（24dp）；若为 136 则 AVD 档位不对。
 - Windows 侧同一时间只跑一个 Android AVD；用
-  `ssh liyou@<HOST_IP> 'schtasks /Query /FO CSV | findstr /I AndroidEmulator'` 确认是否已有实例；
+  `ssh "${WIN_HOST:-windows}" 'schtasks /Query /FO CSV | findstr /I AndroidEmulator'` 确认是否已有实例；
   内存按 Windows 15.9GB 与 AVD 2048（`hw.ramSize=2048`，2GB）计（另见 `android-emulator-debug` skill）。
 
-#### Windows AVD 的三个环境坑
+#### Windows AVD 的环境坑
 
-1. **`win-adb` 需要 `WIN_HOST`**：其余 `win-*` 脚本（`win-docker` / `win-harmony` / `win-status`）都带默认值
-   （`liyou@192.168.2.3`），唯独 `win-adb` 的 `HOST=${WIN_HOST:-}` 为空 → 直接报「未设置 WIN_HOST」。
-   用法：`export WIN_HOST=liyou@192.168.2.3`（地址见 `~/work/dogod/notes/remote-host-address.md`，本地不入库）。
-2. **模拟器默认路由缺失 → Android 判定离线**：Windows AVD 起后 `ip route` 只有 `10.0.2.0/24 dev eth0`（**无 default 路由**），
+1. **模拟器默认路由缺失 → Android 判定离线**：Windows AVD 起后 `ip route` 只有 `10.0.2.0/24 dev eth0`（**无 default 路由**），
    此时 `dumpsys connectivity | grep 'Active default network'` = **`none`**，而 10.0.2.2 仍可 ping
    → **「能 ping 通 ≠ Android 认为有网」**。后果按硬前置：Coil 的 `NetworkObserver` 判定离线时**不发任何图片请求**，
    头像 / 封面只渲染首字占位 → 实拍无效。修法（需 root）：
@@ -88,7 +85,7 @@ ssh liyou@<HOST_IP> 'schtasks /Run /TN AndroidEmulatorHotSpotPhone'
    ~/.local/bin/win-adb -s emulator-5554 shell 'ip route add default via 10.0.2.2 dev eth0'
    ~/.local/bin/win-adb -s emulator-5554 shell 'dumpsys connectivity | grep "Active default network"'  # 期望 100
    ```
-3. **`adb root` 会重启 adbd 并清空 `adb reverse`**：root 之前设好的反向转发全部失效，必须**在 root 之后重设**，
+2. **`adb root` 会重启 adbd 并清空 `adb reverse`**：root 之前设好的反向转发全部失效，必须**在 root 之后重设**，
    否则 App 报「网络连接失败」（截图表现是首页空态 + 重试按钮，**不是真断网**，别误判为客户端缺陷）。
    正确顺序：`adb root` → 加 default 路由 → `adb reverse tcp:8888 tcp:8888` → 再启动 App。
 
@@ -192,7 +189,7 @@ curl -s -b /tmp/c.txt -X POST "$BASE/api/v1/comments/create" -H 'Content-Type: a
 
 ```bash
 # Windows 原生 AVD：必须用 Windows adb 停止（Mac adb 的 emu kill 因 console token 不一致会失败）
-ssh liyou@<HOST_IP> '"C:\Users\liyou\dsh\android\sdk\platform-tools\adb.exe" -s emulator-5554 emu kill'
+ssh "${WIN_HOST:-windows}" '"C:\Users\liyou\dsh\android\sdk\platform-tools\adb.exe" -s emulator-5554 emu kill'
 ~/.local/bin/win-adb -s emulator-5554 reverse --remove-all
 $ADB -s "$SERIAL" reverse --remove-all         # 真机（仅真机走查时执行）：清反向转发
 pgrep -fl 'GradleDaemon|KotlinCompileDaemon'   # 应为空（构建一律 --no-daemon）
