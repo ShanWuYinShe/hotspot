@@ -104,7 +104,7 @@ bash scripts/browser-qa.sh --base http://localhost:8889 --mobile
 `capture-pages.sh` 需要已有登录态的持久 `--profile`（默认 `~/.agent-browser/profiles/main`，可用 `CAPTURE_PROFILE` 覆盖）；
 其余巡检脚本会自行用种子账号登录，每次使用独立 session。
 
-沙盒内若 `~/.agent-browser` 不可写，按当前 harness 的目录放行配置处理（DSH 见 `sandbox-adaptation`），不要修改启动参数、嵌套关闭浏览器沙盒或重定向缓存到仓库。
+沙盒内若 `~/.agent-browser` 不可写，按当前 harness 的目录放行配置处理，不要修改启动参数、嵌套关闭浏览器沙盒或重定向缓存到仓库。
 
 `bun run build` 是 `write-version-info`（注入版本信息）+ `vite build`（不含
 `svelte-kit sync`；重建 `.svelte-kit/` 的是

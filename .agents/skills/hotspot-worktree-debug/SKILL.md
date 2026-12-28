@@ -15,7 +15,7 @@ worktree 内调试同样通过 Docker Compose，与主工作树自动隔离。�
 - 在对应 worktree 根目录执行（`docker-compose.yml` 在 worktree 内同样存在），cwd 必须是该目录
 - 默认端口映射（8888 网关 / 8081 后端直连 / 5432 postgres / 8333 seaweedfs / 6379 redis / 8025 mailpit）与主实例相同，同一时间只允许一套 dev 环境运行；需要并行时按下方「目录名同名冲突」节重映射端口
 
-**环境前提**：本 skill 的 compose 命令按**本机 OrbStack** 编写——dev compose 把本机主工作树路径 bind mount 进容器。当前默认 Docker daemon 在 WSL（`win-docker`，`DOCKER_HOST=ssh://dsh-arch`），直接对远程 daemon 执行这些命令时本机路径在 WSL 内不存在或指向错误目录，容器挂载为空、`air` 看不到改动。要按本 skill 调试需手动打开本机 OrbStack；要用远程栈则先 `offload sync <本地项目>` 把代码同步到 WSL，再 `ssh dsh-arch 'cd /home/liyou/work/<项目> && docker compose ...'`。远程 dev 栈的 8888 等端口由 `win-hotspot-tunnel` 转发；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。
+**环境前提**：本 skill 的 compose 命令按**本机 OrbStack** 编写——dev compose 把本机主工作树路径 bind mount 进容器。当前默认 Docker daemon 在 WSL（`win-docker`，`DOCKER_HOST=ssh://dsh-arch`），直接对远程 daemon 执行这些命令时本机路径在 WSL 内不存在或指向错误目录，容器挂载为空、`air` 看不到改动。要按本 skill 调试需手动打开本机 OrbStack；要用远程栈则先 `offloadctl sync <本地项目>` 把代码同步到 WSL，再 `ssh dsh-arch 'cd /home/liyou/work/<项目> && docker compose ...'`。远程 dev 栈的 8888 等端口由 `win-hotspot-tunnel` 转发；在本机起占用 8888 的栈前先 `win-hotspot-tunnel stop`。
 
 
 自动隔离依赖「worktree 目录名 ≠ `hotspot`」。若 worktree 目录名恰为 `hotspot`
@@ -106,9 +106,9 @@ git branch -d <分支名>
 ## worktree 内跑 Go 工具链（直接跑，含 pre-commit 门禁）
 
 `~/Library/Caches/go-build`、`~/go`（整棵：`pkg/mod`、`pkg/sumdb`、`bin`）、
-`~/Library/Application Support/go` 按当前 harness 的沙盒目录放行配置处理（DSH 的放行清单见 `sandbox-adaptation`），worktree 内
+`~/Library/Application Support/go` 按当前 harness 的沙盒目录放行配置处理，worktree 内
 `go build/vet/test`（含 `.husky/pre-commit` 钩子触发的门禁）直接跑即可，**不要 `export GOCACHE/GOMODCACHE`**。
-若报 EPERM，把报错目录加进当前 harness 的沙盒放行配置（DSH 的写法见 `sandbox-adaptation` skill）。
+若报 EPERM，把报错目录加进当前 harness 的沙盒放行配置。
 
 - 旧 worktree 里若残留 `.workwork/` 下的 Go 模组缓存，删除目录被挡时：
   `chmod -R u+w <worktree 目录> && rm -rf <worktree 目录>`
@@ -139,12 +139,12 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --force-rec
 `docker exec <容器> nginx -t` 报 open failed 或修改不生效，即为挂载悬空（`restart` 不重做挂载）。
 
 
-## worktree 内跑鸿蒙 hvigor（直接跑，DSH 沙盒环境）
+## worktree 内跑鸿蒙 hvigor（直接跑，沙盒环境）
 
-`~/.hvigor`、`~/.ohpm`、`~/.npm` 按当前 harness 的沙盒目录放行配置处理（DSH 的放行清单见 `sandbox-adaptation`），worktree 内
+`~/.hvigor`、`~/.ohpm`、`~/.npm` 按当前 harness 的沙盒目录放行配置处理，worktree 内
 hvigorw 构建（含 `.husky/pre-commit` 钩子触发的 harmonyapp 门禁）直接跑即可，
 **不要 `export HVIGOR_USER_HOME`/`npm_config_cache` 重定向**。若报 EPERM，把报错目录
-加进当前 harness 的沙盒放行配置（DSH 的写法见 `sandbox-adaptation` skill）。
+加进当前 harness 的沙盒放行配置。
 
 - `JAVA_HOME` / `DEVECO_SDK_HOME` / `PATH` 按 `harmonyapp/AGENTS.md`「构建 & 测试」节照常设置
   （那是工具链路径，不是沙盒重定向）。

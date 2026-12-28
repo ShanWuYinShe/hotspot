@@ -66,7 +66,7 @@ $HDC -t "$TARGET" shell aa start -b com.lsyb.social -a EntryAbility
 
 判据：重启后进入附近不再弹「允许 HotSpot 访问你的位置」，且 `atm perm` 输出 `Success`。重装 HAP 后 token 会变，需重新取 token 再授权。
 
-- **宿主侧窗口（系统图库 / 相机 / 文件选择器 / 授权弹窗）需点宿主机窗口**：模拟器窗口本身是宿主机上的原生应用窗口，这些面板不在设备应用窗口内，`uitest uiInput click` 会静默点空（面板还有自己的缩放偏差，坐标不能沿用设备截图）。DSH 会话用 CUA 点（走用户级 `cua-desktop-control` skill：`getApp` 选模拟器 → `getWindows` 找面板窗口 → 优先按 AX 元素点击，取不到语义再按该窗口**最新截图**的像素坐标点）；其他 harness 无 CUA 工具时，用其自身桌面控制能力按同样原则操作（先 AX 后像素、坐标取该窗口最新截图），无可用工具时请用户手动点该面板。设备内页面仍用 hdc uitest。权限弹窗能用 `atm` 免交互时优先 `atm`（上一条）。
+- **宿主侧窗口（系统图库 / 相机 / 文件选择器 / 授权弹窗）需点宿主机窗口**：模拟器窗口本身是宿主机上的原生应用窗口，这些面板不在设备应用窗口内，`uitest uiInput click` 会静默点空（面板还有自己的缩放偏差，坐标不能沿用设备截图）。用当前 harness 的原生桌面控制/CUA 能力选择模拟器窗口和面板窗口，优先按无障碍元素语义点击，取不到语义再按该窗口**最新截图**的像素坐标点；当前 harness 无可用工具时请用户手动点该面板。设备内页面仍用 hdc uitest。权限弹窗能用 `atm` 免交互时优先 `atm`（上一条）。
 
 ## 测试账号与造数（本地 dev 库）
 
@@ -115,17 +115,17 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 
 ## 环境准备（模拟器兜底路径：实例、反向转发与恢复）
 
-> 鸿蒙模拟器当前只有本机 macOS DevEco 模拟器这条可用路径；Windows 端待用户重启/登录并准备实例镜像后再启用。
+> Windows 与 macOS 端是否就绪都按现场状态判断：Windows 用 `win-harmony status`，macOS 用 `/Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator -list` 与已下载镜像确认；只使用当前合格且可用的执行端。
 > `Emulator` 不在 PATH，先 `export EMULATOR=/Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator`（下文 `$EMULATOR` 指它）。
 
 ### 1) 启动模拟器（无合格真机时；沙盒内直接直启）
 
-`~/.Huawei/Emulator/deployed`（实例镜像，含 `*.qcow2`/`ram.bin`）按当前 harness 的沙盒目录放行配置处理（DSH 的放行清单见 `sandbox-adaptation`），沙盒内直接 `"$EMULATOR" -start <实例名>` 即可（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查；就绪判据以 `hdc list targets -v` 出现 `Connected` 为准，不固定等待时间）。**不要把实例克隆到 `.workwork/` 或改 `config.ini` 重定向路径**。
+`~/.Huawei/Emulator/deployed`（实例镜像，含 `*.qcow2`/`ram.bin`）按当前 harness 的沙盒目录放行配置处理，沙盒内直接 `"$EMULATOR" -start <实例名>` 即可（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查；就绪判据以 `hdc list targets -v` 出现 `Connected` 为准，不固定等待时间）。**不要把实例克隆到 `.workwork/` 或改 `config.ini` 重定向路径**。
 
 - `-stop` 可能 hang，清场用 `pkill -9 -f "$EMULATOR"`。
 - 只读系统镜像在 `~/Library/Huawei/Sdk/system-image/...`，读不受限，无需搬运。
-- 若报 `EPERM ... Operation not permitted`（注意是 **EPERM 而非 EACCES**，属沙盒拒绝签名）：把报错路径加进当前 harness 的沙盒放行配置（DSH 的 `extraWritableRoots` 写法见 `dsh-environment` skill；`sandbox-adaptation` 仅 DSH 加载），热生效后重试；配置不可用或仍失败时，按全局流程对单条命令申请更宽松权限（由用户审批），不要自行放宽沙盒。
-- **实例目录 EPERM 的具体形态**（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查，下面以 Pura 90 Pro 为例）：`"$EMULATOR" -start "Pura 90 Pro"` 报 `Error opening logfile /Users/<me>/.Huawei/Emulator/deployed/Pura 90 Pro/Log//qemu.log: Operation not permitted` 且**进程直接没起来**（`pgrep -f "$EMULATOR"` 为空）——但 hdc 可能仍留 `127.0.0.1:5555 Offline` 僵尸条目，别把它当「模拟器在启动中」等下去。实测实例目录 `touch` 也是 EPERM（沙盒拒绝签名，不是文件权限问题）；解法同上（把实例目录加进 `extraWritableRoots`）。
+- 若报 `EPERM ... Operation not permitted`（注意是 **EPERM 而非 EACCES**，属沙盒拒绝签名）：把报错路径加进当前 harness 的沙盒放行配置，热生效后重试；配置不可用或仍失败时，按全局流程对单条命令申请更宽松权限（由用户审批），不要自行放宽沙盒。
+- **实例目录 EPERM 的具体形态**（实例名用 `ls ~/.Huawei/Emulator/deployed` 现查，下面以 Pura 90 Pro 为例）：`"$EMULATOR" -start "Pura 90 Pro"` 报 `Error opening logfile /Users/<me>/.Huawei/Emulator/deployed/Pura 90 Pro/Log//qemu.log: Operation not permitted` 且**进程直接没起来**（`pgrep -f "$EMULATOR"` 为空）——但 hdc 可能仍留 `127.0.0.1:5555 Offline` 僵尸条目，别把它当「模拟器在启动中」等下去。实测实例目录 `touch` 也是 EPERM（沙盒拒绝签名，不是文件权限问题）；解法同上，把实例目录加入当前 harness 的沙盒放行配置。
 
 ### 1b) 折叠形态、实例稳定性与定位开关（模拟器）
 
