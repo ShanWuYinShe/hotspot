@@ -35,13 +35,12 @@ PATH=$JAVA_HOME/bin:$PATH
 - `$NODE $HVIGOR --mode project -p product=default -p buildMode=debug assembleApp --analyze=normal --parallel --incremental --no-daemon` — 编译整个应用（含 CompileArkTS + 打包 + 签名，约 45s）。**`-p buildMode=debug` 不可省**：缺省按 release 构建，`BuildProfile.DEBUG=false` 会让 `SERVER_BASE_URL` 指向生产域名（`chaoset.com`，与 Web 网关同域；api 子域未建 DNS），本地调试环境永远连不上后端且不易察觉
 - `$NODE $HVIGOR clean --no-daemon` — 清理构建产物
 
-> `assembleHap` 任务**按模式存在**（复核：`$NODE $HVIGOR --mode module -p product=default -p buildMode=debug assembleHap --no-daemon` 可成功构建，`--mode project` 下才报 `Task 'assembleHap' was not found`；hvigor 6.26.4）。不要把它当成废弃任务删掉。
+> `assembleHap` 任务**按模式存在**（复核：`$NODE $HVIGOR --mode module -p product=default -p buildMode=debug assembleHap --no-daemon` 可成功构建，`--mode project` 下才报 `Task 'assembleHap' was not found`）。不要把它当成废弃任务删掉。
 > 本项目的完整验证仍统一用 `assembleApp`（`--mode project`，含 CompileArkTS + 打包 + 签名）；类型检查在 assembleApp 启动时自动执行（首行 `TYPE CHECK SUCCESSFUL`）。
 
 **提交时的 hvigor 门禁**：repo root 的 pre-commit 钩子会对 `harmonyapp/` 改动跑 hvigor
-`assembleApp`（工具链缺失时告警跳过）。沙盒内缓存目录（`~/.hvigor`、`~/.npm`、`~/.ohpm`）按当前 harness 的沙盒目录放行配置处理（DSH 的放行清单见 `sandbox-adaptation`），直接 `git commit` 即可，**不要 export `HVIGOR_USER_HOME`/`npm_config_cache` 重定向**。
-若报 `EPERM: ... mkdir '/Users/<me>/.hvigor/project_caches/...'`（不是 Git 问题），把该目录加进当前 harness 的沙盒放行配置即可
-（DSH 的 `sandbox-extra-roots` 写法见 `sandbox-adaptation` skill）。`JAVA_HOME`/`DEVECO_SDK_HOME` 按上文「构建 & 测试」设置（工具链路径，非沙盒重定向）。
+`assembleApp`（工具链缺失时告警跳过）。沙盒内缓存目录（`~/.hvigor`、`~/.npm`、`~/.ohpm`）按当前 harness 的沙盒目录放行配置处理，直接 `git commit` 即可，**不要 export `HVIGOR_USER_HOME`/`npm_config_cache` 重定向**。
+若报 `EPERM: ... mkdir '/Users/<me>/.hvigor/project_caches/...'`（不是 Git 问题），把该目录加进当前 harness 的沙盒放行配置即可。`JAVA_HOME`/`DEVECO_SDK_HOME` 按上文「构建 & 测试」设置（工具链路径，非沙盒重定向）。
 
 如果修正 `DEVECO_SDK_HOME` / `JAVA_HOME` 后仍复用旧环境，先运行 `$NODE $HVIGOR --stop-daemon`，再重新构建。
 
@@ -82,7 +81,7 @@ Lint & Format: 依赖 DevEco Studio IDE 内置检查；`harmonyapp/code-linter.j
 - 统一入口：通过 `core/network/HttpUtil.ets` 的 `post()` 方法（`HttpUtil.post()` / `ApiClient`）发起请求
 - 成功判定：仅使用 `code === 0`，禁止依赖 HTTP 状态码或 `message` 字段
 - Token 自动携带：经 `HttpUtil.getToken()`（Asset 存储）读取，收到 `code=10100`（认证失败）时自动 refresh 并重试
-- 幂等键：MUST 幂等接口以 `spec/api_spec_base.md`「必须使用幂等键的接口（MUST）」列表为准；实现中 `MUST_IDEMPOTENT_ENDPOINTS` 须与该列表同步（增删端点时需更新），自动注入 `Idempotency-Key`
+- 幂等键：需要实现幂等的接口以 `spec/api_spec_base.md`「需要实现幂等的接口」列表为准；实现中 `MUST_IDEMPOTENT_ENDPOINTS` 须与该列表同步（增删端点时需更新），自动注入 `Idempotency-Key`
 - Cursor 不透明：请求时透传 `cursor`，收到响应后将 `next_cursor` 作为下一页的 `cursor` 透传，不解析、不构造
 - RPC + JSON：仅 POST，不实现 REST 风格
 
