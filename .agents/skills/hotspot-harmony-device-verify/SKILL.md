@@ -129,7 +129,7 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 
 ### 1b) 折叠形态、实例稳定性与定位开关（模拟器）
 
-- **折叠形态**：`"$EMULATOR" -instance "<实例名>" -foldedState open|close`。合法值按机型：WideFold（Mate X7）仅 `open | close`；Pura X Max / Foldable `open | half-open | close`；TripleFold `single | double | triple | …`。其它取值报 `Scenario simulation failed: Incorrect folding state: <值>, device type: foldable`（`folded` / `FOLDED` / `Expanded` 均无效）。取值清单现查：`strings /Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator | grep -i fold`。Mate X7 折到 `close` 后外屏 1080×2444（密度 3.125，44vp 热区 = 138px），截图尺寸用 `sips -g pixelWidth -g pixelHeight` 复核。
+- **折叠形态**：`"$EMULATOR" -instance "<实例名>" -foldedState open|close`。合法值按机型：WideFold（Mate X7）仅 `open | close`；Pura X Max / Foldable `open | half-open | close`；TripleFold `single | double | triple | …`。其它取值报 `Scenario simulation failed: Incorrect folding state: <值>, device type: foldable`（`folded` / `FOLDED` / `Expanded` 均无效）。取值清单现查：`strings /Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator | grep -i fold`。折叠后截图尺寸与外屏密度用 `sips -g pixelWidth -g pixelHeight` 和 `dumpLayout` 复核。
 - **实例稳定性**：Pura 90 Pro 实例启动约 150–180s 后 SceneBoard 崩溃循环并触发内核 panic（实例 `Log/Emulator.log` 有 `SceneBoard exits 4times in 240000ms`，`Log/kernel.log` 有 `Kernel panic - sysrq triggered crash`、`free mem is too low, remain ~49x M`；所有实例 `hw.ramSize=2048`），表现为 hdc 短暂 `Connected` 后反复 `Offline`。判据：`grep -i "SceneBoard exits\|Kernel panic" ~/.Huawei/Emulator/deployed/<实例>/Log/kernel.log`。遇到即换实例（本机 Mate X7 实例可稳定启动，约 1 分钟连上）。
 - **定位开关（默认关闭，会卡住附近 / 发布定位链路）**：不打开时日志为 `LocationUtil: 获取当前位置失败: {"code":3301100,"message":"BussinessError 3301100: The location switch is off."}`，附近页请求不带 `reference_point`（走服务端回退），「附近瞬间 → 查看全部」需 >3 条才出现、可能因此不可达。打开方式：下拉右侧控制中心 → 「位置」磁贴（dump 里文本「位置」，可点容器 id 含 `transition_toggleloc`，坐标按 `uitest dumpLayout` 现取，不要写死）。权限授予：`atm perm -g -i <tokenId> -p ohos.permission.APPROXIMATELY_LOCATION` / `ohos.permission.LOCATION`（tokenId 取 `bm dump -n <bundleName>` 的 `accessTokenId`；仅 debug hap 可改）。GPS 注入：`"$EMULATOR" -instance "<实例名>" -gps -latitude <lat> -longitude <lon>`。**注意**：应用拿到定位后会 `ApiClient.updateLocation` 改写该账号在 dev 库 `users` 行的 `latitude/longitude/location_name/s2_cell_id`——走查前 `select row_to_json(u) from users where user_id='…'` 备份该行，结束后恢复（不擅自留改用户数据）。
 
@@ -164,7 +164,7 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 1. **连接**：先按「设备选择」定目标（真机优先）；`hdc list targets -v` 出现 `Connected`，后续所有命令固定 `-t <target>`（目标地址以该命令输出为准）。
 2. **冷启动**：`aa force-stop com.lsyb.social` → `aa start -b com.lsyb.social -a EntryAbility`。
 3. **登录**：可从「消息」Tab 的登录提示进入（角色行刷新由 auth 事件驱动，与挂载顺序无关）；坐标一律 `dumpLayout` 取 bounds 后点击，不维护固定坐标基线。
-4. **进个人中心**：点底部「我的」Tab，然后 `uitest uiInput fling 628 2150 628 900 3500` 滚到动作行。
+4. **进个人中心**：点底部「我的」Tab，按当前 `dumpLayout` 的屏幕宽推导中心 x，再执行 fling 滚到动作行。
 5. **断言**：`uitest dumpLayout -p /data/local/tmp/ui.json` 后逐节点取 text，判断「升级为完整账号」/「管理员工具台」/「设置」/「退出登录」是否存在。
 6. **截图**：`snapshot_display -f /data/local/tmp/x.jpeg` → `hdc shell "cat …" > local.jpeg`（`hdc file recv` 会 hang，见下）。
 7. **设置浏览锚点**：首页空态点「设置浏览位置」进地图选择器后——
@@ -299,8 +299,8 @@ hdc shell "cat /data/local/tmp/y.jpeg" > shot.jpeg
 - **滚轮/拖拽不滚动 ArkUI 列表**：`uinput -M -s`、`uinput -M -g` 实测无效，`uinput -T -g` 报「wrong number of parameters」；滚动一律 `uitest uiInput fling`。
 - **软键盘弹出后原坐标失效**（窗口上移）：先收键盘或重新 dumpLayout。
 - **`uitest uiInput click` 坐标越界会静默点空**（不报错），必须用 bounds 中心点。
-- **临时账号 token 时效短**：「快速体验」的临时账号 token 约 30 分钟内失效；跨轮走查（间隔 >30min）后应用回到「个人中心需要登录」态，需重新 快速体验 → 开始体验。走查批次尽量在同一时效窗口内完成；「开始体验」按钮坐标每次以 dump 定位（弹层出现位置稳定在 y≈2358，但勿硬编码——在 2255 会点空）。
-- **首启会弹定位权限框**：文本「允许"GeoTalk"访问你的位置？」，「仅使用期间允许」中心 ≈ `(628,1964)`（bounds `[432,1931][824,1997]`）。不处理会挡住所有页面断言（dump 只有弹窗节点）；授权后不影响后续 Tab 走查（模拟器定位本身仍不可用）。
+- **临时账号 token 时效短**：「快速体验」的临时账号 token 约 30 分钟内失效；跨轮走查（间隔 >30min）后应用回到「个人中心需要登录」态，需重新 快速体验 → 开始体验。走查批次尽量在同一时效窗口内完成；「开始体验」按钮坐标每次以 dump 定位，不硬编码。
+- **首启会弹定位权限框**：文本「允许"GeoTalk"访问你的位置？」。不处理会挡住所有页面断言（dump 只有弹窗节点）；按 dump 取「仅使用期间允许」bounds 中心点击，或用 `atm` 授权；授权后不影响后续 Tab 走查（模拟器定位本身仍不可用）。
 - **偶发「整页空白」= 应用瞬时坏状态，不是模拟器限制**：恢复手段 `aa force-stop` → `aa start` 冷启。**反模式**：只用 `dumpLayout`（无障碍树）判空、不截图——页面可能「页头渲染正常、内容区全空」，dump 里同样有文本，只看节点数会把坏页面误判成正常页。**判断页面是否正常一律用 `snapshot_display` 截图复核**。
 - **页面只渲染页头、内容区全空 → 先查 ArkUI 裸 `{ }` 块**：块内 `.layoutWeight(1)` 不生效会导致容器高度塌陷、内部 WaterFlow/List 高度为 0；以截图和 dump 节点数复核（本例页头 10 → 正常时 52）。
 - **系统分享面板在模拟器上必然失败（不是 bug）**：分享按钮走 SystemShareService.shareText → context.startAbility（action=ohos.want.action.sendData, type=text/plain），模拟器未安装任何可处理 share 的应用，返回 code:16000019（No matching ability is found），系统弹出「暂无可用打开方式」对话框。验证：点分享后执行 hdc shell hilog -x 并 grep SystemShareService/ShareActionHelper，应见「分享失败: {code:16000019}」；真机有微信/备忘录等目标时正常出系统面板。走查分享时不要据此判页面 bug，记录为环境限制即可。
