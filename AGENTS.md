@@ -20,11 +20,11 @@
 | `hotspot-frontend-routing` | 前端文件路由表与组件放置规则 |
 | `hotspot-frontend-map` | 前端自研地图契约：marker 全量投影、GCJ-02 同口径、滚轮缩放与漂移实测 |
 | `hotspot-frontend-prod-console` | 线上控制台报错分诊：CF beacon、Firefox preload/CSS 告警、弱网 chunk 失败 |
-| `hotspot-harmony-device-verify` | 鸿蒙端端上实测（真机优先、模拟器兜底）：设备选择、hdc + uitest 走查流程、模拟器坐标基线、走查账号与陷阱 |
+| `hotspot-harmony-device-verify` | 鸿蒙端端上实测（真机优先、模拟器兜底）：签名/环境、hdc + uitest 走查、测试账号与实测陷阱 |
 | `hotspot-android-device-verify` | Android 端端上实测（真机优先、模拟器兜底）：设备选择、Windows 原生 AVD（`win-adb`）与 adb reverse 联调、平台限定的 10.0.2.2 可达判据、登录与截图走查、走查前置网络检查（设备无网络时 Coil 不发图）、造数与清理 |
-| `hotspot-worktree-debug` | worktree 内 compose 隔离调试、端口重映射与清理 |
+| `hotspot-worktree-debug` | worktree 内 compose 隔离、端口重映射、合并后刷新与媒体对象排查 |
 | `hotspot-reception-bot` | 接待机器人运行、人格与线上接入（运行时位置见该 skill 内说明） |
-| `hotspot-figma-automation` | Figma 设计稿自动化修改、清洗、视觉验收和命名版本规程（项目共享，位于 `.agents/skills/`） |
+| `hotspot-figma-automation` | Figma 官方 MCP 批量改稿的工具操作坑（不含视觉规范） |
 
 ## 构建 & 验证
 
@@ -115,17 +115,9 @@ CI 覆盖不到、必须本地/端上验证的：鸿蒙端 `harmonyapp/` 的构�
 口令仅本地开发使用，生产部署不得沿用；数据规格与实现见 `backend-go/internal/seed/`，媒体素材与
 配套设施说明见 `devdata/seed/`（`README.md`），运行细节见 `backend-go/AGENTS.md`「开发种子数据」。
 
-## worktree 调试与清理
+## worktree 调试
 
-worktree 内调试同样通过 Docker Compose，与主工作树自动隔离（以下按**本机 OrbStack** 执行；默认 Docker 在 WSL 时 bind mount 不成立，见 `docker-workflow`「远程 Docker」）。
-**完整操作细则见 skill hotspot-worktree-debug**（compose 隔离与端口、目录名同名冲突时的
-显式项目名与端口重映射、合并后重启主容器、清理顺序）。要点速记：
-
-- 不要指定 -p：compose 项目名默认取当前目录名（主工作树 hotspot，worktree 该目录名），自动隔离；显式 -p hotspot 会接管主实例。
-- worktree 目录名恰为 hotspot（目录名取分支名末段，如分支 `feat/hotspot`）时项目名冲突，必须显式 -p 加端口重映射，否则会接管主实例容器。
-- 合并后若主环境容器在运行，必须主动重启受影响容器，确保最新代码生效。
-
-> 细节、命令与排查见 skill；本处只保留必须记住的约束。
+worktree 内的 compose 隔离、目录名冲突时的端口重映射、合并后重启主容器，见 skill `hotspot-worktree-debug`。worktree 的创建、恢复与清理交给当前 harness，不要手工删除其管理的目录；合并后先清理本次启动的 compose 资源。
 
 ## 项目特有约束
 - 契约权威：`spec/` 是 API 契约的唯一权威来源；修改接口、字段、错误码前先对齐 `spec/`。
@@ -136,7 +128,6 @@ worktree 内调试同样通过 Docker Compose，与主工作树自动隔离（�
 - **环境类结论必须可复现，否则视为未验证假设**：在 skill / 文档 / 对话里写下「本机不可验证」「必须真机」「环境限制」「某页面白屏」这类结论时，必须同时给出**验证方式（命令/取数口径）+ 复现步骤**；沿用既有环境结论前，**先证伪一次**。
   - 典型失真：把问题归为「推入式页面白屏、必须真机」可能掩盖真 bug（ArkUI 裸 `{ }` 块 → `layoutWeight` 失效 → 内容区全空），须在端上截图确认。
   - 推论：判定「页面是否正常」一律以**截图**为准；`dumpLayout` 的节点数只能证明"有无渲染"，页头正常而内容区全空时它同样有文本，会被误判为正常页。
-- **开发必须独占 Worktree（红线）**：任何需要产生提交的改动（含代码、配置、文档、测试等，无例外）必须在独占的 Worktree 目录中进行，严禁直接在主仓库切分支或在主工作树上修改/提交。
-- UI 设计以当前 Figma 稿和 `docs/design-system.md` 为准，不在 AGENTS 或 skill 中复制视觉规范。画布修改、截图验收与命名版本记录使用当前官方 Figma MCP，流程见 `hotspot-figma-automation`。
+- UI 设计以当前 Figma 稿和 `docs/design-system.md` 为准，不在 AGENTS 或 skill 中复制视觉规范。画布修改与命名版本记录使用当前官方 Figma MCP，工具操作坑见 `hotspot-figma-automation`。
 - 范围外的问题记到 `.workwork/` 或如实告知用户，不擅自扩大改动面。
 

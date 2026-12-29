@@ -1,11 +1,9 @@
 ---
 name: hotspot-worktree-debug
-description: hotspot 项目的 worktree 调试环境操作细则：compose 隔离、同名冲突时的端口重映射、合并后重启主容器。
-  触发：在 hotspot worktree 内启动/清理 docker compose 环境；worktree 目录名与主工作树同名导致 compose 项目名冲突；
-  合并分支后需要让主开发容器生效最新代码；删除 worktree 前清理其 compose 资源。
+description: hotspot 项目的 worktree 隔离调试：compose 端口重映射、合并后重启主容器、媒体对象缺失排查、单文件 bind mount 刷新。触发：worktree 内起 compose、目录名冲突导致端口重映射、合并后刷新主环境、媒体 404、配置单文件挂载不生效。
 ---
 
-# hotspot worktree 调试与清理
+# hotspot worktree 调试
 
 本 skill 覆盖 worktree 内的隔离调试、同名冲突处理、以及合并后的容器重启。
 主工作树开发环境本身的启停约定见项目 AGENTS.md「调试入口」。
@@ -71,19 +69,7 @@ worktree 内调试同样通过 Docker Compose，与主工作树自动隔离。�
      -f .workwork/docker-compose.worktree.yml down -v
    ```
 
-worktree 合并完成后，先清理其 compose 资源，再删除 worktree：
-
-```bash
-# 1. 停止并删除该 worktree 的容器、网络与数据卷（-v 删除 postgres_data 等 volume，仅该 worktree 独立数据，可安全删除）
-docker compose -f docker-compose.yml -f docker-compose.dev.yml down -v
-
-# 2. 删除 worktree 与分支（git 侧流程见全局 Git 准则）
-git worktree remove <worktree 目录>
-git branch -d <分支名>
-```
-
-> 目录名同名冲突时禁止使用上面的默认清理命令（它作用于主实例项目，`-v` 会删除主实例
-> 数据卷）；改用上文第 3 步的独立项目命令。
+worktree 合并后先清理本次启动的 compose 资源；worktree 与本地分支的创建、恢复和清理由当前 harness 管理，不手工执行 `git worktree remove` 或删除分支。目录名同名冲突时，清理也必须使用上文的独立 `-p` 项目名与 override，避免 `-v` 作用到主实例数据卷。
 
 
 ## worktree 重映射端口下跑 E2E 集成测试（NGINX_PORT 契约）
@@ -103,19 +89,7 @@ git branch -d <分支名>
   hotspot_test 库上：库内有 E2E 累积数据，**IT 断言不能用绝对总数**，要用
   「播种前基线 + 增量」口径（参考 admin/repo_postgres_stats_it_test.go）。
 
-## worktree 内跑 Go 工具链（直接跑，含 pre-commit 门禁）
-
-`~/Library/Caches/go-build`、`~/go`（整棵：`pkg/mod`、`pkg/sumdb`、`bin`）、
-`~/Library/Application Support/go` 按当前 harness 的沙盒目录放行配置处理，worktree 内
-`go build/vet/test`（含 `.husky/pre-commit` 钩子触发的门禁）直接跑即可，**不要 `export GOCACHE/GOMODCACHE`**。
-若报 EPERM，把报错目录加进当前 harness 的沙盒放行配置。
-
-- 旧 worktree 里若残留 `.workwork/` 下的 Go 模组缓存，删除目录被挡时：
-  `chmod -R u+w <worktree 目录> && rm -rf <worktree 目录>`
-  （Go 模块缓存文件 0444 只读；`git worktree list` 已注销、仅剩目录时无需再跑 `git worktree remove`）。
-
-
-当 Worktree 分支代码完成验证并合并到 `main` 分支后，如果主开发环境容器正在运行（`http://localhost:8888`）：
+worktree 改动合并到 `main` 后，如果主开发环境容器正在运行（`http://localhost:8888`）：
 - **必须主动帮开发者重启受影响的主容器**，避免因 Vite dev 进程缓存或静态代理未刷新导致开发者看不到最新效果：
   ```bash
   # 前端改动
@@ -138,17 +112,6 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --force-rec
 重建后 `nginx -t` 与 `docker compose ps` healthy 再验。**判据**：改配置后
 `docker exec <容器> nginx -t` 报 open failed 或修改不生效，即为挂载悬空（`restart` 不重做挂载）。
 
-
-## worktree 内跑鸿蒙 hvigor（直接跑，沙盒环境）
-
-`~/.hvigor`、`~/.ohpm`、`~/.npm` 按当前 harness 的沙盒目录放行配置处理，worktree 内
-hvigorw 构建（含 `.husky/pre-commit` 钩子触发的 harmonyapp 门禁）直接跑即可，
-**不要 `export HVIGOR_USER_HOME`/`npm_config_cache` 重定向**。若报 EPERM，把报错目录
-加进当前 harness 的沙盒放行配置。
-
-- `JAVA_HOME` / `DEVECO_SDK_HOME` / `PATH` 按 `harmonyapp/AGENTS.md`「构建 & 测试」节照常设置
-  （那是工具链路径，不是沙盒重定向）。
-- worktree 清理时 `.workwork/` 随目录一并删除，无残留。
 
 ## worktree 内的**后端**改动无法用主环境验证
 

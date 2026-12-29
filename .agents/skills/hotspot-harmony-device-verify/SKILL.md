@@ -163,7 +163,7 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 
 1. **连接**：先按「设备选择」定目标（真机优先）；`hdc list targets -v` 出现 `Connected`，后续所有命令固定 `-t <target>`（目标地址以该命令输出为准）。
 2. **冷启动**：`aa force-stop com.lsyb.social` → `aa start -b com.lsyb.social -a EntryAbility`。
-3. **登录**：可从「消息」Tab 的登录提示进入（角色行刷新由 auth 事件驱动，与挂载顺序无关）；坐标一律 `dumpLayout` 取 bounds 后点击，模拟器基线见 `references/coords-baselines.md`（真机坐标需重新标定）。
+3. **登录**：可从「消息」Tab 的登录提示进入（角色行刷新由 auth 事件驱动，与挂载顺序无关）；坐标一律 `dumpLayout` 取 bounds 后点击，不维护固定坐标基线。
 4. **进个人中心**：点底部「我的」Tab，然后 `uitest uiInput fling 628 2150 628 900 3500` 滚到动作行。
 5. **断言**：`uitest dumpLayout -p /data/local/tmp/ui.json` 后逐节点取 text，判断「升级为完整账号」/「管理员工具台」/「设置」/「退出登录」是否存在。
 6. **截图**：`snapshot_display -f /data/local/tmp/x.jpeg` → `hdc shell "cat …" > local.jpeg`（`hdc file recv` 会 hang，见下）。
@@ -176,7 +176,7 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 
 ## 聊天与氛围画布回归清单
 
-改动聊天交互（图片点按/长按、回底按钮、overlay 挂载）或页面容器/氛围画布后，按此清单端上过一遍（坐标以 `dumpLayout` 为准，基线见 `references/coords-baselines.md`）：
+改动聊天交互（图片点按/长按、回底按钮、overlay 挂载）或页面容器/氛围画布后，按此清单端上过一遍（坐标以 `dumpLayout` 为准）：
 
 1. **造一条「仍在撤回窗口内」的图片消息**（图片点按/长按回归需要 `hasActions=true`；窗口 300s）：
 
@@ -229,34 +229,14 @@ curl -s -X POST "$API/api/v1/users/update_location" -H "Authorization: Bearer $T
 
 动作行顺序：升级行在最前（仅 temp），然后 更新位置 → 设置 → [管理员工具台] → 退出登录。管理员行点击落到「管理后台」概览页（`PageNames.ADMIN_OVERVIEW`）。
 
-## 登录流程（坐标、安全键盘与「串位」根因）
+## 登录自动化与 stale 坐标
 
-**实测可用（模拟器基线：分辨率 1256×2760、Pura 90 Pro 实例；真机分辨率/密度不同，坐标必须重新 dump 标定）**（坐标随构建会变，一律以 dump 为准，基线见 `references/coords-baselines.md`）：
-
-1. 冷启后停在首页 → 点底部「消息」`(877, 2599)`；
-2. 游客态消息页点 **「登录 / 注册」**（实测中心 `(628, 1279)`——注意不要用 `text.includes("登录")` 匹配，会命中页面文案「消息功能需要登录」而点到非按钮文字上）；
-3. 登录页两个输入框按 dump 实时坐标；提交按钮文本为 **「登录」**（同页还有 tab「登录/注册」与「访客」，按坐标或出现顺序区分）；
-4. 点「我的」`(1127, 2599)`，确认角色行符合预期（动作行刷新由 auth 事件驱动，不依赖挂载顺序）。
-
-**安全键盘坑**：密码框会弹出**安全键盘**（dump 里出现「安全键盘」节点），它盖住两个输入框——这就是「两次文本拼进同一字段」的常见原因（第二次点击落在安全键盘上，焦点没变）。
-
-**首次使用小艺输入法的向导坑**：模拟器首次聚焦输入框时弹的是**输入法首次配置 Sheet**（隐私声明 → 中文键盘布局 → 完成），不是键盘；此阶段输入命令全部被拦截，表现为「点了输入框、输入无效」。该 Sheet 属于应用窗口，uitest dumpLayout 能看到 `同意 / 同意基本模式 / 下一步 / 完成` 等 clickable 节点，按 dump 坐标走完向导再输入。向导流程可能连续出现多屏甚至重复（隐私 → 布局 → 完成 → 隐私再次弹出），未走完前不要把输入失败判成 app bug。**自动走完**：循环 `uitest dumpLayout` → 解析文本为「同意 / 下一步 / 完成」的 clickable 节点 → 取 bounds 中心点击，直到无候选（实测会重复 2 轮）；不要用固定坐标，按钮位置随屏不同。
-
-
-**实测可用的登录输入流程**：
-
-1. 点账号框 → 用 `uitest uiInput inputText <x> <y> 'uitest_admin'` 输入 → **`uitest uiInput keyEvent Back` 一次**（此时 IME 打开，Back 只关键盘 ✓）→ dump 校验仍在登录页 ✓；
-2. 点密码框 → `inputText 'UiTest#12345'`（会切安全键盘）→ **`keyEvent Back` 一次**关安全键盘 → dump 校验仍在登录页 ✓ 且「安全键盘」节点消失 ✓；
-3. 此时 dump 能看到两个字段分别持有 `uitest_admin` 与 `*************` ✓（值已正确分离），再点「登录」。
-
-**提交按钮的正确点法**：登录表单默认在**折叠线以下**，dump 只含可见节点，所以要先 `fling` 往上滚一次，再从 dump 里按特征找按钮（`clickable=true` + `w>600` + `h>120` + `cy>1200`）；实测按钮 `(628,2442)`，点它确实触发提交。
-
-**「账号/密码串位」的根因 = 自动化 stale 坐标（不是 app bug）**：`uitest uiInput inputText <x> <y> <text>` 会**先按 (x,y) 点一下**再输入；键盘弹出后窗口上移，原先的输入框 y 坐标此时落在**键盘按键**上——那一下会先敲进一个字符，再输入文本（实测会出现 `tUiTest#12345`，多出的 `t` 就是落点处键盘键）。
-
-- **复现实验**：密码框输入 `abc`（3 字符）→ dump 显示 `****`（4 个）；先点输入框、**重新 dump 取键盘弹出后的实时坐标**再 inputText，`abc` → `***`（正好 3 个）。
-- **正确用法（已跑通）**：点输入框 → dump 取**当前**输入框坐标 → `inputText` 用该坐标 → `Back` 收键盘。每次键盘开合后窗口坐标都会变，**不能复用键盘前的坐标**。
-- **纪律**：任何「输入串位 / 多字符 / 少字符」的端上现象，先用「输入 N 字符 → dump 看长度/掩码位数」做自证；长度不对先查坐标与键盘，再考虑 app 缺陷。
-- `keyEvent Back` 只有在 **IME/安全键盘打开时**才安全（只关键盘）；键盘未开时它等于导航后退，连按两次会退出应用。每次 Back 后都要 dump 校验页面没变。
+- 进入登录页：从底部「消息」Tab 的登录提示进入；按精确 text/description 找按钮，避免 `includes("登录")` 命中说明文案。
+- **坐标随键盘状态变化**：`uitest uiInput inputText <x> <y>` 会先按该坐标点击。键盘弹出或收起后窗口会上移，必须重新 `dumpLayout` 再取输入框坐标；复用旧坐标会把首字符敲进键盘或另一个字段。
+- 密码框会弹出**安全键盘**（dump 出现「安全键盘」节点）并遮住输入框；输入后按一次 Back 收起，再 dump 校验两个字段值与掩码长度正确。
+- 首次聚焦输入框可能弹**输入法首次配置 Sheet**（属于应用窗口，可 dump 到「同意 / 下一步 / 完成」），按 clickable 节点循环走完再输入；不要用固定坐标。
+- 提交按钮常在折叠线以下：先 `fling` 上滚，再从 dump 按 `clickable=true` 和尺寸特征找按钮。`keyEvent Back` 只在 IME/安全键盘打开时用于收键盘，否则会导航后退。
+- 出现「输入串位/多字符/少字符」时先用「输入 N 字符 → dump 看掩码长度」自证，优先检查 stale 坐标与键盘，再判断 app 缺陷。
 
 ## Map Kit 地图验收（模拟器/真机）
 
@@ -337,13 +317,11 @@ python3 ~/work/hotspot/.agents/skills/hotspot-harmony-device-verify/scripts/walk
 
 脚本注释里固化了本文所有坑（坐标取自 dump、每步校验、Back 只在键盘打开时按、安全键盘、按钮在折叠线下先 fling）。
 
-## 免登录可达页面与顶栏坐标
+## 免登录入口提示
 
-顶栏动作按钮坐标、免登录与需登录页面清单见 `references/coords-baselines.md`。游客态「通知」点之无反应；首页没有「地图/选点」入口（见 `references/coords-baselines.md`），不要当走查项。
+游客态可走查：首页、附近（枢纽/人/群组/瞬间）、瞬间详情、搜索、消息（游客态）、我的（游客态）、登录页。通知、设置、我的瞬间/群组/关系/举报、编辑资料、聊天、管理后台需要登录。
 
-## references
-
-- `references/coords-baselines.md`：登录/顶栏/定位弹窗实测坐标、免登录与需登录页面清单、换算基线。
+游客态点「通知」无反应；首页没有「地图/选点」入口，不要当走查项。
 
 ## 真机接入补充（BRA-AL00 / API 26 实测）
 
