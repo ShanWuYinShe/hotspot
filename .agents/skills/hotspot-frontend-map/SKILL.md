@@ -14,7 +14,7 @@ description: hotspot 前端自研地图契约：marker 覆盖全部标记（图�
 | 图钉 | `routes/(app)/map/shared/MapPinMarker.svelte` | 经纬度投影（`pos.x%/pos.y%`）|
 | 热力点 | `components/map/MapHeatDot.svelte` | 经纬度投影 |
 | **我的位置蓝点** | `routes/(app)/map/shared/MapMyLocationDot.svelte`（经 `map/shared/MapOverlays.svelte` 挂载） | 经纬度投影（与图钉同口径，缩放/平移后钉在同一地理坐标）|
-| **浏览锚点标记** | `routes/(app)/map/shared/MapAnchorMarker.svelte`（经 `MapOverlays` 挂载） | 同口径经纬度投影；44px 热区、点击回到锚点 |
+| **浏览锚点标记** | `routes/(app)/map/shared/MapAnchorMarker.svelte`（经 `MapOverlays` 挂载） | 同口径经纬度投影；点击回到锚点（热区按项目设计 token） |
 
 **蓝点语义（红线）**：蓝点代表「**我的地理位置**」，不是
 「地图中心」——禁止用 `left:50%;top:50%` 钉视口中心来模拟，任何把二者混同的实现都是 bug。

@@ -167,7 +167,7 @@ adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml /tmp/ui.xml
 1. **登录**：`uiautomator dump` 取 `EditText` bounds → `input tap` 聚焦 → `input text`；
    逐框「点 → 输 → `input keyevent 4` 收键盘」再点下一个框（键盘弹起会移动控件，沿用旧坐标会点到上一个框）。
    提交按钮取 dump 中 `text="登录"` 且 y 最大者的中心点；点击后等 10s 再截图（成功进首页，失败在按钮下方出红字错误）。
-2. **底部导航**：坐标一律从 dump 取——模拟器基线里底部 tab 行在 `y≈2285`（1080×2400），拍脑袋用内容区坐标会点进卡片；真机按自己的 dump 坐标。
+2. **底部导航**：坐标一律从 dump 取；不要沿用记忆里的基线或内容区坐标，否则可能点进卡片或系统手势区。
 3. **页面入口**：首页卡片按文本定位（如「云龙湖的落日把水面染成金色」）取节点 bounds 中心点击；
    详情页滚到评论区：`adb shell input swipe 540 2000 540 800 300`。
 4. **断言以截图为准**：方案 B 评论区的导引线、作者微徽章、回复头「回复 @昵称」、docked 输入条与键盘避让
@@ -203,12 +203,12 @@ rm -rf .workwork/android-verify                # 截图 / 布局 dump 属中间�
 聊天页输入栏紧贴系统导航区，`uiautomator dump` 的 `EditText` 边界常落在屏幕最底部
 （例如 1080×2340 设备上为 `[204,2179][840,2232]`）。此时：
 
-- `adb shell input tap` 落在该框下部（y≈2225）可能被系统手势导航区吞掉，表现为「点了输入框但不聚焦、键盘不弹」，
+- `adb shell input tap` 落在该框下部可能被系统手势导航区吞掉，表现为「点了输入框但不聚焦、键盘不弹」，
   **不是客户端 bug**；
 - 先确认前台是 hotspot 且处于聊天页：`dumpsys window | grep mCurrentFocus` 应为
   `com.hotspot.app/.MainActivity`；坐标走查期间 `keyevent 4` 多次容易退到桌面/短信等系统应用，
   在错误 App 上点击会得到完全无关的 `EditText`（曾出现 `com.android.mms`），据此判断「输入框坏了」是误判；
-- 可靠做法：按 dump 边界取**顶部 10–20px** 点击（如 y≈2185），或先点输入框再用
+- 可靠做法：按 dump 边界取**靠上的位置**点击，或先点输入框再用
   `uiautomator dump` 查该 `EditText` 的 `focused` 属性；
 - IME 是否弹出以 `dumpsys input_method | grep mInputShown` 为准；焦点与 IME 可见性可能短暂不同步；
 - 用 `input text` 前先确认输入框已聚焦，否则字符会进入其它应用（例如系统短信搜索框）。
