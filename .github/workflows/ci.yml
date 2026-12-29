@@ -512,16 +512,16 @@ jobs:
             GIT_VERSION=v0.0.0-ci
             GIT_COMMIT=${{ github.sha }}
             GIT_BUILD_TIME=2026-01-01T00:00:00Z
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
       - name: build frontend image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: frontend
           file: frontend/Dockerfile
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
 
       # 生产镜像运行时契约（ops 审计 P1-4）：非 root、CMD 可启动、启动迁移 +
       # manifest 校验通过、/readyz + /healthz 可达、OCI version 指纹一致。
