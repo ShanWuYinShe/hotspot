@@ -618,8 +618,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
 > **本表覆盖范围**：**业务组件**（有明确跨端对应物的）。基础原语
 > （`SystemButton` / `SystemToggle` / `SystemTextArea` / `SystemBadge` /
 > `SurfaceIconButton` / `Pressable` / `SoftDivider` / `LucideIcon` / `SystemIcon` /
-> `NativeMapComponent`）登记在 skill `hotspot-harmony-ui` 的「组件原语强制」章节，
-> 不重复列在这里。
+> `NativeMapComponent`）由各端组件实现直接维护，不重复列在这里。
 >
 > 注（C59）：`Badge` 非压图软底 tone 的文案字重口径为 Medium 500（Web `font-medium` / Android `Badge()` `FontWeight.Medium` / Figma 规范组件与 117 屏 172 徽章）；鸿蒙暂无通用 tone Badge 原语（`SystemBadge` 为数字未读徽章），后续复用需新增。
 
@@ -786,8 +785,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   `prefers-reduced-motion: reduce` 下全部停用（含 opt-in）；
 - `variant="chrome"` 只允许天光/边光（不得画世界层/剪影/暗角），用于顶栏、侧栏这类
   窄而高的导航 chrome；主内容区必须用默认 canvas 变体；
-- **不引入第二整层底色**：装饰层是透明渐变/图形叠加，不改变「`--cst-surface-page` 是唯一
-  整层底色」契约（见第 3 节与 `hotspot-frontend-theme` skill）；
+- **不引入第二整层底色**：装饰层是透明渐变/图形叠加，不改变「`--cst-surface-page` 是唯一整层底色」契约（见第 3 节）；
 - **颗粒抖动层（强制）**：`.ambient-backdrop::after` 是静态噪点层——不得带 `animation`
   （全屏噪声动画 = 持续合成，性能红线）；**不得用 `mix-blend-mode`**：`.ambient-backdrop`
   是 `z-index:-1` 的独立合成层，混合背景板是层内透明渐变，soft-light/overlay 会退化成
@@ -2382,7 +2380,7 @@ frontend/src/styles/theme/themes/{vibrant,forest,inkwash}.css + semantic.css + s
   与 Dock 触摸阻断底带同高）。
 - **禁止把净空写成 `List` / `Scroll` 自身的 `padding`**：ArkUI 会把滚动内容裁剪在 padding 内，
   Dock 上方出现一条内容断带（实测 List padding-bottom 132vp 时，内容在面板上方 45vp 处被硬切、
-  Dock 底下透不出内容）；排查与复现见 skill `hotspot-harmony-ui` 的 `references/layout-pitfalls.md` §8。
+  Dock 底下透不出内容）。
 - Android 当前 `MainScaffold` 的 `BottomNav` 占布局高度（内容区在 Dock 上方结束），不适用本契约；
   若后续改为覆盖式 Dock，按同口径在滚动内容末尾补净空。
 

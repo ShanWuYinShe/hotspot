@@ -17,13 +17,9 @@
 | skill | 管什么 |
 |---|---|
 | `hotspot-backend-migrations` | `backend-go/migrations/` 命名、幂等与向后兼容纪律 |
-| `hotspot-frontend-style` | 前端样式自查清单与交互状态契约 |
-| `hotspot-frontend-theme` | 前端主题/Token 三层架构与配色硬约束 |
 | `hotspot-frontend-routing` | 前端文件路由表与组件放置规则 |
-| `hotspot-frontend-layout` | 前端 Standard/Split 布局契约 |
 | `hotspot-frontend-map` | 前端自研地图契约：marker 全量投影、GCJ-02 同口径、滚轮缩放与漂移实测 |
 | `hotspot-frontend-prod-console` | 线上控制台报错分诊：CF beacon、Firefox preload/CSS 告警、弱网 chunk 失败 |
-| `hotspot-harmony-ui` | 鸿蒙端设计 token、原语与跨端同步机制 |
 | `hotspot-harmony-device-verify` | 鸿蒙端端上实测（真机优先、模拟器兜底）：设备选择、hdc + uitest 走查流程、模拟器坐标基线、走查账号与陷阱 |
 | `hotspot-android-device-verify` | Android 端端上实测（真机优先、模拟器兜底）：设备选择、Windows 原生 AVD（`win-adb`）与 adb reverse 联调、平台限定的 10.0.2.2 可达判据、登录与截图走查、走查前置网络检查（设备无网络时 Coil 不发图）、造数与清理 |
 | `hotspot-worktree-debug` | worktree 内 compose 隔离调试、端口重映射与清理 |
@@ -141,10 +137,6 @@ worktree 内调试同样通过 Docker Compose，与主工作树自动隔离（�
   - 典型失真：把问题归为「推入式页面白屏、必须真机」可能掩盖真 bug（ArkUI 裸 `{ }` 块 → `layoutWeight` 失效 → 内容区全空），须在端上截图确认。
   - 推论：判定「页面是否正常」一律以**截图**为准；`dumpLayout` 的节点数只能证明"有无渲染"，页头正常而内容区全空时它同样有文本，会被误判为正常页。
 - **开发必须独占 Worktree（红线）**：任何需要产生提交的改动（含代码、配置、文档、测试等，无例外）必须在独占的 Worktree 目录中进行，严禁直接在主仓库切分支或在主工作树上修改/提交。
-- **Figma 设计稿组织与图层纪律**：
-  - **组件与分组（Frame）内聚**：强关联视觉元素（如品牌 Logo 图标、胶囊背景、品牌名、展开指示器）必须统一打包封装在语义 Frame 容器（如 `品牌标志 / BrandLogo`）内，禁止作为画布顶层松散子节点散落，确保局部相对坐标稳定、避免不同分辨率或自适应下的踏空重叠。
-  - **Z 轴图层层级（Z-Order）防遮挡**：浮动操作条（顶部导航栏、返回胶囊、右上角更多/分享）在图层树中必须排在大图/全出血卡片之后（索引大于背景媒体），严禁浮动操作被实景大图遮挡。
-  - **吸底元素安全视距与规范画板**：移动端标准为 390x891，平板端为 834x1136，桌面端为 1440x900；列表与滚动区域底部必须保留至少 16~32px 呼吸留白，严禁内容被吸底 Dock 或评论输入栏截断。
-  - **更新通道**：画布节点修改、对齐排版、截图闭环和命名版本记录统一走当前会话接入的官方 Figma MCP；写画布使用 `use_figma`，版本记录使用 `save_file_version`。具体约束见 skill `hotspot-figma-automation`；工具不可用时先修通 MCP，不再维护桌面桥或静态 token CLI。
+- UI 设计以当前 Figma 稿和 `docs/design-system.md` 为准，不在 AGENTS 或 skill 中复制视觉规范。画布修改、截图验收与命名版本记录使用当前官方 Figma MCP，流程见 `hotspot-figma-automation`。
 - 范围外的问题记到 `.workwork/` 或如实告知用户，不擅自扩大改动面。
 

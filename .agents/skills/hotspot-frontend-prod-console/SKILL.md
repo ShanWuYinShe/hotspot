@@ -91,4 +91,4 @@ curl -sS https://raw.githubusercontent.com/mdn/browser-compat-data/main/css/prop
 
 ## 相关
 
-- 字体自托管与 preload 口径：skill `hotspot-frontend-theme`
+- 字体自托管与 preload 口径：`docs/design-system.md`
