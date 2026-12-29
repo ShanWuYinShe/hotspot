@@ -240,7 +240,7 @@
 | 复选框 | `forms/Checkbox` | 原生 checkbox 16px + `accent-accent-default` 语义色 + `focus-ring` | 权限勾选/多选/危险确认统一用它；可见文案走 children，无文案传 `ariaLabel` |
 | 表面状态 | 单一来源 `.input-surface`（utilities.css） | 静态 = `--cst-field-bg` + 1px `--cst-field-border`；hover = border-strong；focus = accent 1px + 内缘 1px 同色（视觉 2px 单层边界，不叠外层柔光环）；error = danger 单层边界；disabled = `--cst-field-bg-disabled` | 主题文件禁止覆写 `.input-surface`；输入表面禁止 `backdrop-filter`；placeholder 锁 `text-secondary` + `opacity:1`（叠 0.6 只有 2.43–4.0:1，不达标） |
 | 快捷键 | `lib/search-shortcut.ts`（纯决策 + 9 条单测）+ `(app)/+layout.svelte` + 搜索页 trailing kbd 胶囊 | ⌘K（Mac）/ Ctrl+K | 任意页唤出搜索；已在搜索页则聚焦全选（导航后 rAF 显式补聚焦，避免被路由焦点管理抢到 main）；弹层打开 / 非搜索页表单编辑中让位；提示与监听必须同时存在 |
-| 页面宽度 | `/search` hero | 桌面 `max-w-3xl`(768)，移动满宽 | 布局例外登记见 skill `hotspot-frontend-layout` |
+| 页面宽度 | `/search` hero | 桌面 `max-w-3xl`(768)，移动满宽 | 以当前 Figma 稿和 `docs/design-system.md` 为准 |
 
 源码契约测试：`src/styles/__tests__/input-surface-contract.test.ts`（锁表面状态/单一来源/placeholder 对比度，禁止回退到「双层描边 + 双向内凹阴影 + vibrant 毛玻璃」）。
 

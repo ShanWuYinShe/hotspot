@@ -163,10 +163,7 @@ bun run audit:touch -- --base http://localhost:8898 --limit 5
 | 改动领域 | 先加载 |
 |---|---|
 | 文件路由、页面/组件目录、设备分派 | `hotspot-frontend-routing` |
-| 页面骨架、PageHeader/TabBar、分栏与锚点岛 | `hotspot-frontend-layout` |
-| 交互状态、输入族、卡片/列表/媒体/详情页样式 | `hotspot-frontend-style` |
-| 配色、CSS token、主题与字体 | `hotspot-frontend-theme` |
 | 地图投影、marker 与滚轮锚点 | `hotspot-frontend-map` |
 | 线上控制台报错分诊 | `hotspot-frontend-prod-console` |
 
-设计值总表在 `docs/design-system.md`，组件原语与例外清单在 `docs/ui-components.md`；若 skill 与代码/这两份文档冲突，先核实并修正漂移，不要在本文件再留一份副本。
+页面布局、样式、主题、字体与组件设计事实只在当前 Figma 稿、`docs/design-system.md` 和 `docs/ui-components.md` 维护；若它们与代码冲突，先核实并修正漂移，不要在本文件或 skill 中再留一份副本。

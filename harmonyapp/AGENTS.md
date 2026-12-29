@@ -129,17 +129,16 @@ Lint & Format: 依赖 DevEco Studio IDE 内置检查；`harmonyapp/code-linter.j
 
 ## 组件与样式
 
-- 颜色/字号/间距/圆角等一律走 `DesignConstants` / `AppThemeManager` token，禁止硬编码——强制细则见 skill `hotspot-harmony-ui` 与 `docs/design-system.md`。
+- 颜色/字号/间距/圆角等一律走 `DesignConstants` / `AppThemeManager` token，禁止硬编码；设计值以 `docs/design-system.md` 与当前 Figma 稿为准。
 - 核心服务使用单例模式（`GlobalStateManager.getInstance()`）
 
 ## UI 与组件规范
 
-**完整契约见 skill hotspot-harmony-ui**（设计 token 强制规则、跨端同步机制、SystemPageHeader /
-PageShellContainer、路由对齐、SystemButton / SystemInput 原语与已登记例外清单）。要点速记：
+以下仅保留代码落地约束；设计值与组件形态以 `docs/design-system.md` 和当前 Figma 稿为准：
 
 - 颜色/字号/间距/圆角/边框/动效/透明度/尺寸一律走 AppThemeManager palette 与 DesignConstants token，禁止硬编码。
 - 页面头部用 SystemPageHeader（聊天页头用 ChatPageHeader，页头下方的搜索框用 SearchInput）；内容栏用 PageShellContainer。
-- 通用按钮/输入框用 SystemButton / SystemInput，禁止手写重复样式（已登记例外见 skill）。
+- 通用按钮/输入框用 SystemButton / SystemInput，禁止手写重复样式。
 - 跨端 token（色彩/字号/圆角）必须与 frontend 同步，check:theme 漂移即拦截。
 - 状态色 on-soft：`ColorConfig.accentOnSoft/onlineOnSoft/warningOnSoft/dangerOnSoft` 必须等于 web 语义色 80% + textPrimary 20%；
   `python3 harmonyapp/scripts/check_status_parity.py` 断言双端 6 配置 × 4 语义色 hex 一致与对比度 ≥4.5（palette 值不变）。
