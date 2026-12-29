@@ -587,8 +587,7 @@ Toast/震动等行为时长保留字面量并注释（非视觉 token 范畴）�
   完整字段见 `DesignConstants.ets` 的 `LAYOUT` / `COMPONENT`）
 - 其他布局尺寸：`BACK_BUTTON_SIZE 42`（`DesignConstants.ets LAYOUT.BACK_BUTTON_SIZE=42`，与前端
   「页面级返回键统一 42」、Android `Dimens.backButton` 一致）/ `PAGE_HEADER_ROW_HEIGHT 52`（页头
-  标题行高 = 返回钮 42 + 上下各 5，对齐 Android `PageHeader`）/ `MIN_HIT_TARGET 44`（触控热区底线，见 skill
-  `mobile-ui-conventions`：官方底线 ≥40vp、推荐 46）/ `UNREAD_BADGE_SIZE 20` /
+  标题行高 = 返回钮 42 + 上下各 5，对齐 Android `PageHeader`）/ `MIN_HIT_TARGET 44`（触控热区底线；官方底线 ≥40vp、推荐 46）/ `UNREAD_BADGE_SIZE 20` /
   `COVER_HEIGHT 220` / `NICKNAME_MAX_WIDTH 56` / `LOGIN_CARD_MAX_WIDTH 400`
 - **页面横向 gutter 与纵向节奏**：`PAGE_SHELL.{GUTTER_MOBILE 16, GUTTER_TABLET 24,
   GUTTER_DESKTOP 28}` 与 `PAGE_SHELL.{SECTION_GAP 24, SECTION_INNER_GAP 12,
